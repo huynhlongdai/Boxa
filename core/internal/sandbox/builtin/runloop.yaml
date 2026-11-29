@@ -3,7 +3,7 @@ id: runloop
 name: Runloop
 tier: T2
 verification: docs-verified
-verified_note: "Routes and fields from Runloop's published OpenAPI (docs.runloop.ai/openapi-specs/stainless-processed-openapi.json): POST /v1/devboxes, GET /v1/devboxes/{id}, POST …/execute_sync, …/shutdown, …/suspend, …/resume, …/write_file_contents, …/read_file_contents."
+verified_note: "Routes and fields from Runloop's published OpenAPI (docs.runloop.ai/openapi-specs/stainless-processed-openapi.json): POST /v1/devboxes, GET /v1/devboxes/{id}, POST …/execute_sync, …/shutdown, …/suspend, …/resume, …/write_file_contents, …/read_file_contents. 2026-11-29: Runloop wound its service down on 2026-11-13 and api.runloop.ai no longer resolves (docs site still up); removed from the default fallback chain, kept for existing accounts / history."
 docs: https://docs.runloop.ai/api-reference
 website: https://www.runloop.ai
 initials: RL

@@ -297,5 +297,7 @@ func DefaultRegistry(httpc *http.Client) *provider.Registry {
 }
 
 // DefaultChain is the sandbox part of the fallback chain (after the T1
-// chain): cheapest documented per-second compute first.
-var DefaultChain = []string{"e2b", "daytona", "novita", "prized", "boxdsh", "runloop", "blaxel", "boat", "agent37", "vercel", "upstash-box", "render"}
+// chain): cheapest documented per-second compute first. Runloop is out
+// since v2.3 (service wound down 2026-11-13, api.runloop.ai gone); list it
+// in BOXMES_PROVIDER_CHAIN to use it anyway.
+var DefaultChain = []string{"e2b", "daytona", "novita", "prized", "boxdsh", "blaxel", "boat", "agent37", "vercel", "upstash-box", "render"}
