@@ -10,6 +10,7 @@ package sandbox
 import (
 	"context"
 	"encoding/json"
+	"fmt"
 	"strings"
 )
 
@@ -43,9 +44,10 @@ func (d *E2B) ListTemplates(ctx context.Context, c Cred) ([]string, error) {
 		return nil, wrapErr(d.info.Name, err)
 	}
 	var l []struct {
-		TemplateID string   `json:"templateID"`
-		Aliases    []string `json:"aliases"`
-		Names      []string `json:"names"`
+		TemplateID  string   `json:"templateID"`
+		Aliases     []string `json:"aliases"`
+		Names       []string `json:"names"`
+		BuildStatus string   `json:"buildStatus"` // building | waiting | ready | error (e2b-dev/infra spec/openapi.yml)
 	}
 	if err := json.Unmarshal(raw, &l); err != nil {
 		var page struct {
@@ -57,6 +59,9 @@ func (d *E2B) ListTemplates(ctx context.Context, c Cred) ([]string, error) {
 	}
 	var out []string
 	for _, t := range l {
+		if st := strings.ToLower(t.BuildStatus); st == "error" || st == "failed" {
+			continue // a template whose last build failed cannot start a sandbox
+		}
 		out = append(out, t.TemplateID)
 		out = append(out, t.Aliases...)
 		for _, n := range t.Names { // "team-slug/name" (and the short name works inside the team)
@@ -69,33 +74,48 @@ func (d *E2B) ListTemplates(ctx context.Context, c Cred) ([]string, error) {
 	return dedupe(out), nil
 }
 
-// ListTemplates (Daytona): snapshots of the key's project.
+// ListTemplates (Daytona): snapshots the key can create sandboxes from.
+// Checked against Daytona's live OpenAPI (https://app.daytona.io/api-json,
+// 2026-11-29): GET /api/snapshots?page=&limit= (limit ≤ 200) answers
+// PaginatedSnapshots {items, total, page, totalPages}; SnapshotState is
+// building | pending | pulling | snapshotting | active | inactive | error |
+// build_failed | removing, and only "active" can start a sandbox. Items with
+// general=true are Daytona's shared snapshots (usable from every org). A
+// plain JSON array (older API / mocks) is still accepted.
 func (d *Daytona) ListTemplates(ctx context.Context, c Cred) ([]string, error) {
-	var raw json.RawMessage
-	if err := d.h.do(ctx, "GET", d.api(c)+"/snapshots", d.hdr(c), nil, &raw); err != nil {
-		return nil, wrapErr(d.info.Name, err)
-	}
 	type snap struct {
-		ID    string `json:"id"`
-		Name  string `json:"name"`
-		State string `json:"state"`
-	}
-	var l []snap
-	if err := json.Unmarshal(raw, &l); err != nil {
-		var page struct {
-			Items []snap `json:"items"`
-		}
-		if err := json.Unmarshal(raw, &page); err != nil {
-			return nil, err
-		}
-		l = page.Items
+		ID      string `json:"id"`
+		Name    string `json:"name"`
+		State   string `json:"state"`
+		General bool   `json:"general"`
 	}
 	var out []string
-	for _, s := range l {
-		if st := strings.ToLower(s.State); st != "" && st != "active" && st != "ready" {
-			continue // building / error snapshots cannot be restored yet
+	for page := 1; page <= 20; page++ {
+		var raw json.RawMessage
+		if err := d.h.do(ctx, "GET", fmt.Sprintf("%s/snapshots?page=%d&limit=200", d.api(c), page), d.hdr(c), nil, &raw); err != nil {
+			return nil, wrapErr(d.info.Name, err)
 		}
-		out = append(out, s.Name, s.ID)
+		var l []snap
+		pages := 1
+		if err := json.Unmarshal(raw, &l); err != nil {
+			var pg struct {
+				Items      []snap `json:"items"`
+				TotalPages int    `json:"totalPages"`
+			}
+			if err := json.Unmarshal(raw, &pg); err != nil {
+				return nil, err
+			}
+			l, pages = pg.Items, pg.TotalPages
+		}
+		for _, s := range l {
+			if st := strings.ToLower(s.State); st != "" && st != "active" && st != "ready" {
+				continue // building / pulling / error snapshots cannot start a sandbox
+			}
+			out = append(out, s.Name, s.ID)
+		}
+		if len(l) == 0 || page >= pages {
+			break
+		}
 	}
 	return dedupe(out), nil
 }

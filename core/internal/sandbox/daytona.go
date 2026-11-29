@@ -3,6 +3,7 @@ package sandbox
 import (
 	"bytes"
 	"context"
+	"encoding/json"
 	"fmt"
 	"io"
 	"mime/multipart"
@@ -38,7 +39,7 @@ type daytonaSandbox struct {
 func NewDaytona(c *http.Client, base string) *Daytona {
 	d := &Daytona{h: newHTTP(c), base: strings.TrimRight(orStr(base, "https://app.daytona.io/api"), "/"), tb: map[string]string{}}
 	d.info = Info{ID: "daytona", Name: "Daytona", Tier: "T2", Adapter: "native", Verification: VerifiedDocs,
-		VerifiedNote: "From Daytona's published OpenAPI (docs/openapi.json, docs/toolbox-openapi.json); toolbox URL = toolboxProxyUrl + '/' + sandboxId as in the official TS SDK.",
+		VerifiedNote: "From Daytona's published OpenAPI (docs/openapi.json, docs/toolbox-openapi.json); toolbox URL = toolboxProxyUrl + '/' + sandboxId as in the official TS SDK. Re-checked 2026-11-29 against the live spec https://app.daytona.io/api-json: base https://app.daytona.io/api, Authorization: Bearer <key>, optional X-Daytona-Organization-ID; GET /snapshots is page/limit paginated {items,total,page,totalPages}, GET /sandbox is cursor paginated {items,nextCursor}.",
 		Docs:         "https://www.daytona.io/docs/en/tools/api/", Website: "https://www.daytona.io", Initials: "DT", Color: "#0f62fe",
 		Caps:    Capabilities{Background: true, Pause: true, Snapshot: true, Fork: true, Ports: true, PTY: true, Files: true, GPU: true, BootMS: 1000, MaxCPU: 4, MaxRAMMB: 8192, Isolation: "container"},
 		Pricing: Pricing{CPUSecond: 0.000014, GBSecond: 0.0000045, DiskGBSecond: 0.00000003, Source: "https://www.daytona.io/pricing", Confidence: "estimated", Note: "published per-second rates (pricing page renders client-side; not re-fetched)"},
@@ -65,7 +66,7 @@ func (d *Daytona) hdr(c Cred) map[string]string {
 }
 
 func (d *Daytona) Validate(ctx context.Context, c Cred) error {
-	var out map[string]any
+	var out json.RawMessage // {items, nextCursor} (current API) or an array (older)
 	return d.h.do(ctx, "GET", d.api(c)+"/sandbox?limit=1", d.hdr(c), nil, &out)
 }
 
@@ -177,16 +178,42 @@ func (d *Daytona) PreviewURL(ctx context.Context, c Cred, id string, port int) (
 	return out.URL, err
 }
 
+// List follows Daytona's cursor pagination (GET /api/sandbox → ListSandboxesResponse
+// {items, nextCursor}, live OpenAPI 2026-11-29); a plain array is accepted too.
 func (d *Daytona) List(ctx context.Context, c Cred) ([]Sandbox, error) {
-	var out struct {
-		Items []daytonaSandbox `json:"items"`
-	}
-	if err := d.h.do(ctx, "GET", d.api(c)+"/sandbox", d.hdr(c), nil, &out); err != nil {
-		return nil, err
-	}
 	l := []Sandbox{}
-	for _, s := range out.Items {
-		l = append(l, *d.remember(s))
+	cursor := ""
+	for page := 0; page < 20; page++ {
+		u := d.api(c) + "/sandbox?limit=200"
+		if cursor != "" {
+			u += "&cursor=" + url.QueryEscape(cursor)
+		}
+		var raw json.RawMessage
+		if err := d.h.do(ctx, "GET", u, d.hdr(c), nil, &raw); err != nil {
+			return nil, err
+		}
+		var items []daytonaSandbox
+		next := ""
+		if err := json.Unmarshal(raw, &items); err != nil {
+			var pg struct {
+				Items      []daytonaSandbox `json:"items"`
+				NextCursor *string          `json:"nextCursor"`
+			}
+			if err := json.Unmarshal(raw, &pg); err != nil {
+				return nil, err
+			}
+			items = pg.Items
+			if pg.NextCursor != nil {
+				next = *pg.NextCursor
+			}
+		}
+		for _, s := range items {
+			l = append(l, *d.remember(s))
+		}
+		if next == "" || next == cursor || len(items) == 0 {
+			break
+		}
+		cursor = next
 	}
 	return l, nil
 }

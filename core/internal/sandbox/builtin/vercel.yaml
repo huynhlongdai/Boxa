@@ -3,7 +3,7 @@ id: vercel
 name: Vercel Sandbox
 tier: T2
 verification: docs-verified
-verified_note: "From vercel.com/docs/rest-api/sandboxes (POST /v2/sandboxes → {sandbox, session, routes}; POST /v2/sandboxes/sessions/{sessionId}/cmd; GET …/cmd/{cmdId}/logs NDJSON {stream,data}; GET …/cmd/{cmdId}?wait=true; DELETE /v2/sandboxes/{name})."
+verified_note: "From vercel.com/docs/rest-api/sandboxes (POST /v2/sandboxes → {sandbox, session, routes}; POST /v2/sandboxes/sessions/{sessionId}/cmd; GET …/cmd/{cmdId}/logs NDJSON {stream,data}; GET …/cmd/{cmdId}?wait=true; DELETE /v2/sandboxes/{name}). Re-checked 2026-11-29: GET /v2/sandboxes (list) takes the project as `project` (get/delete take `projectId`), Authorization: Bearer <access token>."
 docs: https://vercel.com/docs/rest-api/sandboxes
 website: https://vercel.com/sandbox
 initials: VC
@@ -27,7 +27,7 @@ default_template: node24
 workdir: /vercel/sandbox
 ref_vars: [session]
 states: {running: running, pending: starting, stopping: stopped, stopped: stopped, failed: error}
-validate: {method: GET, path: "/v2/sandboxes?projectId={{q:cred.project_id}}&teamId={{q:cred.team_id}}&limit=1"}
+validate: {method: GET, path: "/v2/sandboxes?project={{q:cred.project_id}}&teamId={{q:cred.team_id}}&limit=1"}
 create:
   method: POST
   path: "/v2/sandboxes?teamId={{q:cred.team_id}}"
