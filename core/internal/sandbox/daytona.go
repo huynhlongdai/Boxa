@@ -39,14 +39,18 @@ type daytonaSandbox struct {
 func NewDaytona(c *http.Client, base string) *Daytona {
 	d := &Daytona{h: newHTTP(c), base: strings.TrimRight(orStr(base, "https://app.daytona.io/api"), "/"), tb: map[string]string{}}
 	d.info = Info{ID: "daytona", Name: "Daytona", Tier: "T2", Adapter: "native", Verification: VerifiedDocs,
-		VerifiedNote: "From Daytona's published OpenAPI (docs/openapi.json, docs/toolbox-openapi.json); toolbox URL = toolboxProxyUrl + '/' + sandboxId as in the official TS SDK. Re-checked 2026-11-29 against the live spec https://app.daytona.io/api-json: base https://app.daytona.io/api, Authorization: Bearer <key>, optional X-Daytona-Organization-ID; GET /snapshots is page/limit paginated {items,total,page,totalPages}, GET /sandbox is cursor paginated {items,nextCursor}.",
+		VerifiedNote: "From Daytona's published OpenAPI (docs/openapi.json, docs/toolbox-openapi.json); toolbox URL = toolboxProxyUrl + '/' + sandboxId as in the official TS SDK. Re-checked 2026-11-29 against the live spec https://app.daytona.io/api-json: base https://app.daytona.io/api, Authorization: Bearer <key>, optional X-Daytona-Organization-ID; create sends no cpu/memory/disk (refused next to a snapshot: the snapshot sets the size); GET /snapshots is page/limit paginated {items,total,page,totalPages}, GET /sandbox is cursor paginated {items,nextCursor}.",
 		Docs:         "https://www.daytona.io/docs/en/tools/api/", Website: "https://www.daytona.io", Initials: "DT", Color: "#0f62fe",
 		Caps:    Capabilities{Background: true, Pause: true, Snapshot: true, Fork: true, Ports: true, PTY: true, Files: true, GPU: true, BootMS: 1000, MaxCPU: 4, MaxRAMMB: 8192, Isolation: "container"},
 		Pricing: Pricing{CPUSecond: 0.000014, GBSecond: 0.0000045, DiskGBSecond: 0.00000003, Source: "https://www.daytona.io/pricing", Confidence: "estimated", Note: "published per-second rates (pricing page renders client-side; not re-fetched)"},
-		Sizes: []Size{{SKU: "1x1", CPU: 1, RAMMB: 1024, DiskGB: 3}, {SKU: "1x2", CPU: 1, RAMMB: 2048, DiskGB: 5}, {SKU: "2x4", CPU: 2, RAMMB: 4096, DiskGB: 10},
-			{SKU: "4x8", CPU: 4, RAMMB: 8192, DiskGB: 10}},
+		// Daytona sizes a sandbox through its snapshot and answers 400 "Cannot
+		// specify Sandbox resources when using a snapshot" when cpu/memory/disk
+		// come with one (custom resources need an image build). The sizes are
+		// Daytona's shared snapshots (docs: daytona.io/docs/sandboxes).
+		Sizes: []Size{{SKU: "daytona-small", CPU: 1, RAMMB: 1024, DiskGB: 3}, {SKU: "daytona-medium", CPU: 2, RAMMB: 4096, DiskGB: 8},
+			{SKU: "daytona-large", CPU: 4, RAMMB: 8192, DiskGB: 10}},
 		Regions:   []Region{{ID: "us", Name: "United States"}, {ID: "eu", Name: "Europe"}},
-		Templates: []string{"(default snapshot)"}, WorkDir: "/home/daytona",
+		Templates: []string{"daytona-small", "daytona-medium", "daytona-large"}, WorkDir: "/home/daytona",
 		Credentials: []CredField{{Name: "token", Label: "API key", Secret: true, Hint: "dtn_…"},
 			{Name: "organization_id", Label: "Organization ID", Optional: true}},
 		EnvVars: []string{"DAYTONA_API_KEY", "DAYTONA_ORGANIZATION_ID"}}
@@ -88,20 +92,34 @@ func (d *Daytona) remember(s daytonaSandbox) *Sandbox {
 	return &Sandbox{ID: s.ID, State: st, Region: s.Target, Template: s.Snapshot}
 }
 
-func (d *Daytona) Create(ctx context.Context, c Cred, s Spec) (*Sandbox, error) {
-	gb := (s.RAMMB + 1023) / 1024
-	if gb < 1 {
-		gb = 1
+// daytonaSnapshot picks the snapshot of a create: the explicit template,
+// else the shared snapshot of the size (SKU, or the smallest that fits
+// CPU/RAM). "" = Daytona's default snapshot (1 vCPU / 1 GiB / 3 GiB, the
+// same shape as daytona-small), which is what the smallest size sends.
+func (d *Daytona) daytonaSnapshot(s Spec) string {
+	if t := strings.TrimSpace(s.Template); t != "" && !strings.HasPrefix(t, "(") {
+		return t
 	}
-	body := map[string]any{"cpu": int(s.CPU + 0.5), "memory": gb, "autoStopInterval": 0}
-	if s.DiskGB > 0 {
-		body["disk"] = s.DiskGB
+	z := pickSize(d.info, s)
+	if z.SKU == "" || z.SKU == d.info.Sizes[0].SKU {
+		return ""
+	}
+	return z.SKU
+}
+
+func (d *Daytona) Create(ctx context.Context, c Cred, s Spec) (*Sandbox, error) {
+	// no cpu / memory / disk: Daytona refuses resources next to a snapshot
+	// (400 "Cannot specify Sandbox resources when using a snapshot"); the
+	// snapshot decides the size.
+	body := map[string]any{"autoStopInterval": 0}
+	if s.Name != "" {
+		body["name"] = s.Name
+	}
+	if snap := d.daytonaSnapshot(s); snap != "" {
+		body["snapshot"] = snap
 	}
 	if s.Region != "" {
 		body["target"] = s.Region
-	}
-	if s.Template != "" {
-		body["snapshot"] = s.Template
 	}
 	if len(s.Env) > 0 {
 		body["env"] = s.Env

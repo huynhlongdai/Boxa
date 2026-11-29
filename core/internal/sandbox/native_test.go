@@ -398,8 +398,17 @@ func TestDaytonaDriver(t *testing.T) {
 	if err != nil || sb.State != StateStarting {
 		t.Fatalf("create %+v %v", sb, err)
 	}
-	if created["memory"].(float64) != 3 || created["target"] != "eu" || created["cpu"].(float64) != 2 {
+	// Daytona refuses cpu/memory/disk next to a snapshot: the size picks a shared snapshot
+	if created["target"] != "eu" || created["snapshot"] != "daytona-medium" || created["cpu"] != nil || created["memory"] != nil || created["disk"] != nil {
 		t.Fatalf("create body %+v", created)
+	}
+	created = nil
+	if _, err := d.Create(bg, c, Spec{CPU: 1, RAMMB: 512, Name: "mgr-x"}); err != nil || created["snapshot"] != nil || created["name"] != "mgr-x" {
+		t.Fatalf("smallest size = default snapshot: %+v %v", created, err)
+	}
+	created = nil
+	if _, err := d.Create(bg, c, Spec{SKU: "daytona-medium", Template: "my-snap"}); err != nil || created["snapshot"] != "my-snap" {
+		t.Fatalf("explicit template wins: %+v %v", created, err)
 	}
 	ws, err := WaitRunning(bg, d, c, "d1", 5*time.Second)
 	if err != nil || ws.State != StateRunning {
