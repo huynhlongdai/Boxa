@@ -1,0 +1,158 @@
+# Lịch sử Boxmes — mốc, quyết định, lý do
+
+Phần 1 là các mốc và quyết định quan trọng, có giải thích lý do. Phần 2 là toàn bộ commit theo ngày, sinh từ `git log`. Khi thêm commit mới, thêm một dòng vào phần 2 và, nếu có quyết định, thêm vào phần 1.
+
+## 1. Mốc & quyết định
+
+| Ngày | Mốc / quyết định | Lý do / ghi chú |
+|---|---|---|
+| 2026-10-26 | Khởi tạo: web Next.js + core Go (store, manager, api, boxd, provider, MCP, CLI), e2e in-process, deploy (systemd, Caddy, cloud-init, compose) | Dự án gốc tên **Boxa**. |
+| 2026-10-26 → 10-28 | v1.1–v1.11: i18n 4 ngôn ngữ, discovery (OpenAPI 3.1, llms.txt, MCP, A2A), SDK Python/TS, sandbox provider (E2B, Novita, Prized…), app supervisor, gateway trên domain thật `boxs.tech` (Cloudflare Tunnel), URL dễ đọc, terminal/SSH/forward bằng ticket một lần, SFTP/CDP/VNC/link chia sẻ | Đổi tên lần 1 Boxa → **Boxaz** trong giai đoạn này (README §12). Live test với E2B/Prized/Novita. |
+| 2026-11-19 | v1.12 provider Render (dial-only) + hosting core/web trên Render free | Chạy được không cần VPS riêng. |
+| 2026-11-20 → 11-26 | Tenancy: store layer, auth layer (đăng ký, phiên `bxs_`, mời, waitlist) | Bước đầu sang SaaS đa khách. |
+| 2026-11-26 | Spec v1.0 (28 module) + nghiên cứu đối thủ | Chủ dự án yêu cầu **hoàn thiện spec trước khi code tiếp**. |
+| 2026-11-26 | Đổi tên hoàn toàn Boxaz → **Boxmes** (code, env `BOXMES_*`, module Go, SDK, web, docs), vẫn đọc `BOXAZ_*`/`BOXA_*` | Yêu cầu của chủ dự án. Tunnel giữ tên thật `boxaz-gw`. |
+| 2026-11-27 | **§9 chốt "theo đề xuất"**: Polar (Paddle dự phòng); bảng giá §5; Free không thẻ ($5, 1 box ≤1 vCPU/2 GB, TTL ≤2 h); thứ tự v2.0 → v2.1 billing → v2.2 an toàn+beta; `boxs.tech` gateway, `app.`/`docs.boxs.tech` tạm; dữ liệu EU mặc định; BYOC v2.4 | `0cb1ff7` |
+| 2026-11-27 | UI spec v2 + mockup Page "Boxmes UI Mockup v2" (riêng tư, chủ dự án chia sẻ trong app) | Thiết kế trước khi làm web v2. |
+| 2026-11-27 | v2.0 tenancy core + SDK + web | Thêm phân loại box theo vị trí (yêu cầu chủ dự án). |
+| 2026-11-27 | Chủ dự án: "Hạ tầng quá mỏng" → spec M29 tài khoản nhà cung cấp (`4f428f7`) | Cần nhiều key/tài khoản để failover và theo dõi credit, hạn, chu kỳ hoá đơn. |
+| 2026-11-27 14:06 | **M29 chốt 8 quyết định** (`ef2f805`): (1) project/sub-account trước, tài khoản riêng chỉ dự phòng; (2) chiến lược mặc định `priority` cho VPS, `drain_first` cho sandbox có promo; (3) runway < 2 ngày → chỉ drain, không bao giờ tự xoá host; (4) ngưỡng runway 7/2 ngày, hạn mức 80/95%, hạn token/credit/hợp đồng 14/3 ngày, Telegram cho critical, email digest hằng ngày; (5) hiện USD kèm tiền gốc; (6) key billing chỉ-đọc tuỳ chọn; (7) pha A trong v2.2; (8) Runpod là provider đầu tiên đọc số dư pha B | |
+| 2026-11-27 | M29 pha A core + web mockup; M29-S sandbox nhiều key (`dc1f53d`) | Chủ dự án hỏi "sao sandbox không quản lý nhiều API key". Kết luận nghiên cứu: nhiều key cùng project/ví **không** thêm năng lực. |
+| 2026-11-28 | Web Hạ tầng v2.2 (tab Tài khoản, chi tiết provider, tab Sandbox), SDK M29-S, quên/đặt lại mật khẩu, verify-email, mật khẩu tối thiểu 8 | Template sync là **theo tài khoản** (`POST …/accounts/{a}/templates/sync`). |
+| 2026-11-28 | M29 pha B bắt đầu: reader Runpod (GraphQL `myself`), snapshot lịch sử số dư, biểu đồ web | Runpod thêm như provider chỉ quản lý tài khoản/số dư (chưa tạo pod). GraphQL Runpod khai tử đầu 2027. |
+| 2026-11-29 | Đường chạy thật: compose, dev.sh, .env.example, `boxmes-core sandbox-check`; adapter đối chiếu docs; vá §13.7 #1/#5/#7; sửa lỗi Daytona gửi cpu/mem/disk kèm snapshot; bỏ Runloop (dịch vụ chết) | Chủ dự án muốn tự chạy và test sandbox provider thật. |
+| 2026-11-29 | Thêm `AGENTS.md` + `docs/handoff/` | Để agent khác tiếp nhận triển khai. |
+
+## 2. Toàn bộ commit theo ngày
+
+### 2026-10-26
+
+- `8b1c718` web: scaffold Next.js app, API client, mock core, shell, overview
+- `24da79a` web: boxes list/detail (terminal, timeline, files, logs, snapshots, config), agents + wizard
+- `ddf2a42` web: costs, infra, templates, secrets, settings, admin, onboarding; build passes
+- `0a6c70e` core: initial Go backend (store, manager, api, boxd, providers, mcp, cli)
+- `708c484` core: in-process e2e tests, scheduler disk fix
+- `ae13324` core: unit tests (store, mcp, providers, pricefeed, boxyaml, boxd, secret)
+- `7c98b23` core: ingress reverse-tunnel via boxd, tls-ask, monthly-only price fix
+- `2e6d8ba` core: deploy (install.sh, systemd, Caddyfile, cloud-init, compose, Dockerfile), Makefile, scripts/e2e.sh
+- `a0b61d9` core: README (vi), gofmt
+- `8b89fa2` web: align with boxa/core shapes (admin jobs/quotas/users, suggestions, observe, box.exec timeline, snippets), terminal resize protocol, …
+- `a9ecdc0` core: accept boxa_key cookie for browser WS/SSE auth
+- `a39d60a` core v1.1: i18n (vi/en/zh/ja errors, AGENTS.md, snippets, llms), 22 agent kinds + snippets, discovery (openapi 3.1, llms.txt, mcp/agent c…
+- `527f96a` core: e2e.sh covers v1.1 (discovery, i18n, quote, batch, long-poll, yaml, restore/fork, MCP prompts/resources)
+- `1fcd16a` sdk: python (boxa, sync+async, httpx/urllib, as_openai_tools) + typescript (@boxa/sdk, fetch, zero deps) with integration tests; core REA…
+- `7f4e8d8` web: i18n vi/en/zh/ja, 22 agent kinds, /developers, quote, restore/fork, yaml
+- `de4ca2d` core/provider: DigitalOcean, Contabo and netcup adapters (create/list/delete/status, regions, sizes/pricing), env token helpers, fallback…
+- `11ec06a` core/objstore: dependency-free S3 client (SigV4 header + presigned URLs) for Cloudflare R2 / Backblaze B2 / S3, in-process fake S3 that v…
+- `425522e` core/notify: Telegram sendMessage + SMTP (STARTTLS / implicit TLS) senders with fake-server tests
+- `13a9766` core/egress: allowlist parsing (domains, wildcards, IPs, CIDRs, ports), agent ceiling check, DNS resolution, Incus ACL + nftables rule ge…
+- `f9d43ae` core v1.2: wire provider chain + env tokens, snapshot upload/download via presigned S3 URLs with retention and local fallback, Telegram/e…
+- `3ab95ec` web+docs v1.2: providers chain UI, egress editor, notifications & storage settings, A2A on /developers, i18n 857 keys, smoke 145, READMEs
+- `71c709c` core/v1.3 libs: provhealth (error classes, circuit breaker, rate-limit/quota awareness, p50/p95), selector (7 workload profiles, 22 agent…
+- `dd6c5e5` core v1.3: smart provider manager (health loop, breaker failover, prefs/caps, token validate, merged catalog), POST /recommend + profile/…
+- `9042b74` sdk v1.3: recommend / ensure / resume / clone / rightsize / profiles helpers + exec session (python sync+async, typescript types), tests …
+- `5726374` web v1.3: types + API client for provider manager/recommend/speed/mesh, mock handlers for all v1.3 endpoints, error.next in toasts
+- `b72b77b` web v1.3 i18n: provider manager, recommend, speed, mesh, clone/estimate/resume strings in vi/en/zh/ja (1169 keys); i18n check accepts <g>…
+- `7516f41` web v1.3 Infra: connect-provider wizard (token validate → regions/sizes → priority & caps), provider health with breaker check/reset and …
+- `58d744b` web v1.3 Recommend: requirements form + 7 profiles / 22 agent-kind defaults, ranked options with 6-factor breakdown, ETA, price, rejected…
+- `d1b05bf` web v1.3 speed: /speed summary + warm pool editor on Infra, fleet right-sizing on Costs, box detail clone / estimate / resume / right-siz…
+- `3938a21` web v1.3: smoke checks for all v1.3 endpoints and routes (197 pass), error toasts via toastError, drop unused imports
+- `439ed77` web v1.3: overflow fixes (box detail, catalog, mesh mobile), overflow-check routes/dialogs, mock health/exit codes, shorter vi/en labels
+- `c108b5a` core v1.4: T2/T3 sandbox driver interface, native adapters, YAML engine, T3 shim
+- `9462209` core v1.4: wire sandbox providers into provider manager, selector and API
+- `0f2f1ac` core v1.4: untrusted check applies with isolation=sandbox; token PUT returns provider group/adapter
+- `bbd1527` core e2e v1.4: sandbox providers, YAML adapter lint, recommend, T3 shim box end to end
+- `73b1946` sdk v1.4: sandbox providers, adapter lint, recommend untrusted/fork (python + ts) + tests
+- `fe1a866` v1.4 web + docs: sandbox API tier in connect wizard, Sandbox API tab, catalog tier filter, recommend T2 options, YAML adapter lint screen…
+
+### 2026-10-27
+
+- `ecba5cd` docs: spec v0.4 Growth/Invite module
+- `f5ef04e` prized: live-tested on the real API (free tier), fixes from real responses
+- `d208f18` e2b + novita: live-tested on the real APIs, fixes from real responses; neutral provider-visible identifiers
+- `513480f` Novita: live-verified pause/resume and boxa-core flow
+- `ad4b383` Deploy apps on sandbox boxes: preview URLs, T3 snapshot/restore/fork, native-fork clone; live-tested on E2B, Novita, Prized
+- `92a4b00` Rename Boxa → Boxaz (binaries, env BOXAZ_*, docs, web) with compat shims for legacy BOXA_* env and paths
+- `f124a09` Public URL fallback chain: provider preview → ingress (/x/<key>-<port>/ via in-box boxd ingress agent) → in-box cloudflared quick tunnel
+- `149683f` Docs + live: README/API contract for the Boxaz rename and public URL fallback; scripts/live-publicurl.sh (Prized tunnel + ingress, live-v…
+- `d12390f` Boxaz v1.7 core: gateway URL per box+port with wake-on-request (hold, 503 + Retry-After, waking page, probe filter, unbuffered WebSocket/…
+- `6c6fb8f` SDKs v1.7: app supervisor, ports/gateway, URL tokens, wake_on_request, capabilities (Python + TypeScript, tests against a real core)
+- `b4339c6` Live v1.7 (scripts/live-app.sh): app supervisor + gateway wake + URL tokens on Prized and E2B; fixes: HTTP/1.1-only preview transport (h2…
+- `05aae32` Boxaz v1.7 web + docs: box Ports & app tab (Boxaz URL per port, access toggle, issue/list/revoke URL tokens, wake_on_request, capability …
+- `480b234` Boxaz v1.8: gateway on a real domain (host-based <key>-<port>.<domain> URLs, public-URL host served as core, reserved subdomains → 404), …
+- `ef3c60d` Boxaz v1.8: vi/zh/ja catalog for gateway errors; SDK gateway() + private_preview/provider_preview types with tests
+- `9beffbd` Boxaz v1.9: readable gateway URLs — https://<name>.<domain>/ for the primary port, https://<name>-<label>.<domain>/ by port label (web/ap…
+- `9162383` Boxaz v1.9 docs + live: README §15 (readable URLs, format <name>-<label>, rules, compat, security note, live results), API contract v1.9,…
+- `970a879` Boxaz v1.10 access P0 (core): single-use access tickets (terminal|tcp|ssh, 60 s to redeem, session-bound, revocable, hashed) replace the …
+- `429df36` Boxaz v1.10 access P0 (CLI): box ticket, box forward (local port → WSS TCP stream, retries), box ssh (OpenSSH via ProxyCommand, or built-…
+- `090ff75` Boxaz v1.10 live: box ssh passes user ssh options first (they win over defaults); scripts/live-access.sh starts the probe server detached…
+- `e8bb37b` Boxaz v1.10 SDKs: access(), ticket(), tickets(), revoke_ticket(), allow_forward_port(), terminals(), kill_terminal(), ssh_info(), ssh key…
+- `6cf0066` Boxaz v1.10 access P0 (web + docs): Terminal tab on single-use tickets (fetched through the Next proxy, key stays server-side; WS ?ticket…
+- `02e1830` Boxaz v1.11 access P1 (core WIP): SFTP served by core when the box has no sftp-server (pkg/sftp request server over box shell commands); …
+- `2a082fd` Boxaz v1.11 access P1 (core): SFTP/certs/CDP/VNC/shares wired into OpenAPI (POST /v1/ssh/certs, /browser, /cdp, /desktop, /vnc, /desktop/…
+- `440facd` Boxaz v1.11 access P1: control-origin hardening (bare gateway domain is not core, box Set-Cookie Domain stripped, box-host origins never …
+- `f4fedba` Boxaz v1.11 live: scripts/live-access-p1.sh (sftp + OpenSSH sftp/scp, certificate ssh + revoke, CDP first/warm start + getVersion + navig…
+
+### 2026-10-28
+
+- `c89a3f1` Boxaz v1.11 access P1 (web): Desktop tab 'Màn hình' (noVNC page embedded from a fresh single-use vnc ticket fetched through the Next prox…
+- `30333c7` Boxaz v1.11 docs: README §17 (Vietnamese: commands, URLs, security, live timings), API contract v1.11, llms.txt 'Box access P1' section i…
+- `04298e0` Boxaz v1.11 fix: core-served SFTP keeps the SSH channel open after the request server ends so exit-status is sent (OpenSSH 10 scp over SF…
+- `f91b8f2` Boxaz v1.11 live retest: rootless Chromium libraries fall back to a private apt index (Dir::State::Lists under the box's state dir, no ro…
+
+### 2026-11-19
+
+- `7827467` Boxaz v1.12: Render provider (native, dial-only T2): each box is a Render web service running a stock image whose start command downloads…
+- `3f2544f` Render hosting: core/deploy/render Dockerfile (core + boxd amd64/arm64 + cloudflared) and start.sh (disk ownership, named tunnel when TUN…
+- `a131351` web: explicitly deny @parcel/watcher and @swc/core build scripts in pnpm allowBuilds (pnpm 11+/12 fails 'pnpm install --frozen-lockfile' …
+- `f3d4455` README §19: hosting core + web on Render free plan (services, env, tunnel cutover, no-disk state reset on every deploy/restart, keepalive…
+
+### 2026-11-20
+
+- `ac52d5e` tenancy: store layer
+
+### 2026-11-26
+
+- `af2dc05` tenancy: auth layer — sign-up (first user = platform admin, BOXAZ_SIGNUP_MODE invite|open|closed), bxs_ sessions (bcrypt, login throttlin…
+- `5eb37b8` docs: spec v1.0 — full product spec for multi-tenant Boxaz (28 modules with status/priority, data model, plans & pricing proposal, NFRs, …
+
+### 2026-11-27
+
+- `8bcce94` Rename Boxaz → Boxmes (binaries, env BOXMES_*, Go module, SDKs, web, docs) with compat shims for BOXAZ_*/BOXA_*
+- `45a39ef` docs: keep real Cloudflare tunnel name boxaz-gw
+- `d762232` docs: UI spec v2 — grouped sidebar navigation
+- `0cb1ff7` docs: spec v1.0 §9 — decisions locked (Polar, §5 pricing, Free without card, v2.0 first, boxs.tech interim domains, EU default, BYOC in v…
+- `213c624` tenancy: v2.0 workspace isolation, plan quotas, roles, members/invites, workspace keys, box locations
+- `46cc25a` docs: v2.0 tenancy — README §22 (vi) + API contract v2.0 section (en)
+- `9ae77d8` tenancy: SDK — v2.0 workspaces, members, invites, workspace keys, box locations (Python + TS)
+- `a612de3` Boxmes v2.0 web: sign-up/login/invite, HttpOnly session + CSRF, workspace switcher, members & invites, role-gated nav, plan quotas, box l…
+- `4f428f7` docs: infra provider accounts spec
+- `ef2f805` docs: M29 decisions locked
+- `a52961a` infra: provider accounts core (M29 phase A, v2.2)
+- `6d4839a` infra: provider accounts e2e tests, env labels at startup, e2e.sh checks
+- `2857181` infra: docs for provider accounts — README §23 (vi) + API contract v2.2 (en)
+- `9857ff1` infra: SDK admin methods for provider accounts (Python + TS)
+- `dc1f53d` infra: sandbox accounts with several API keys (M29-S core)
+- `d12f8ec` docs: M29-S sandbox accounts with several API keys (spec §13, vi)
+- `ab654bd` infra: docs for sandbox accounts — README §23.1 (vi) + API contract M29-S (en)
+
+### 2026-11-28
+
+- `4bfedd2` infra: SDK methods for sandbox accounts (M29-S, Python + TS)
+- `d5aa47c` Boxmes v2.2 web: provider accounts admin (M29 + M29-S sandbox tab)
+- `f3ca9c1` Boxmes v2.2 web: forgot / reset password, verify-email, password min 8
+- `a98e9b6` docs: v2.2 web screens for provider accounts + M29-S SDK methods (vi)
+- `01abcb6` infra: real balance reading (Runpod) + balance history snapshots (M29 phase B)
+- `9bbcc40` infra: SDK Python + TypeScript balance history methods (v2.3)
+- `4840407` Boxmes v2.3 web: balance / spend chart, runway trend, stale badge (M29 phase B)
+- `478c965` docs: v2.3 balance reading + history (M29 phase B) — contract, README §23.2
+
+### 2026-11-29
+
+- `b148a75` infra: sandbox adapters re-checked against the providers' live API docs
+- `02fe598` Boxmes v2.3 core: close the M29-S gaps that bite a live sandbox test
+- `2162165` infra: Daytona create no longer sends cpu/memory/disk (refused with a snapshot)
+- `57531be` infra: drop Runloop from the default sandbox fallback chain (service gone)
+- `cefc81e` infra: `boxmes-core sandbox-check` + scripts/sandbox-live-test.sh (live provider test)
+- `8ef4f76` infra: one-command local run — compose.yaml, scripts/dev.sh, .env.example
+- `36c77df` docs: "Chạy thực tế & test nhà cung cấp sandbox" (README §24) + contract v2.3 run path

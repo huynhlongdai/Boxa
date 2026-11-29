@@ -1,0 +1,51 @@
+# Kế hoạch tiếp theo — Boxmes (2026-11-29)
+
+Thứ tự ưu tiên do lộ trình spec v1.0 §7 + quyết định §9 quyết định. Mỗi việc có **tiêu chí xong**. Việc chưa có chủ dự án duyệt thì ghi "(cần duyệt)". Khi nhận một việc: ghi tên agent + ngày bên cạnh, xong thì đánh ✅ và thêm dòng vào `HISTORY.md`.
+
+## Ngay bây giờ (đang chờ chủ dự án)
+
+0. **Chủ dự án chạy thật và test sandbox** bằng key của mình (`docker compose up` + `boxmes-core sandbox-check`). Agent nhận bảng PASS/FAIL → sửa adapter theo lỗi thật. Đây là việc ưu tiên số 1 khi có kết quả.
+
+## P0 — trước khi nhận tiền người lạ (checklist spec §7)
+
+1. **v2.1 Thanh toán (M15 + M16)**
+   - `PaymentProvider` interface; Polar (checkout, subscription, webhook HMAC, portal); Paddle stub.
+   - Ví credit (1 credit = $0.01), ledger giá vốn + giá bán, meter mỗi phút, ngưỡng 20% cảnh báo, 0 → ngủ box session/task, service vào duyệt (ân hạn 24 h), chặn tạo box `PAYMENT_REQUIRED`.
+   - Tự nạp, gói credit 5/20/50/100/500 USD, giao dịch, hoá đơn, credit tặng có hạn; Free $5 không thẻ.
+   - Rate limit theo workspace × nhóm endpoint, lưu bền (không chỉ bộ nhớ).
+   - API theo spec §4 M15. Web: Cài đặt › Thanh toán. SDK.
+   - Xong khi: e2e nạp → dùng → hết tiền → box ngủ → nạp lại chạy tiếp; webhook Polar sandbox test pass.
+2. **M18 Chống lạm dụng P0**: bắt buộc xác thực email trước tạo box; chặn email dùng một lần; giới hạn đăng ký theo IP; tài khoản chưa nạp: egress allowlist, không URL công khai, ≤1 vCPU/2 GB, TTL ≤2 h; phát hiện đào coin/quét cổng/cổng 25; kill switch workspace + hàng chờ báo cáo.
+3. **M19 webhook khách + email giao dịch** (ký `X-Boxmes-Signature`, retry 24 h, lịch sử, gửi lại).
+4. **M20 audit workspace + xuất**, **M26 ops console P0**, điều khoản/AUP/privacy, sao lưu DB, status page.
+5. Vá lỗ hổng tenancy v2.0: quota `Public` trên POST /boxes; limiter bền; egress kiểm ở mọi đường đổi; admin nền tảng mặc định không thấy chéo workspace nếu không `?workspace=`.
+
+## P1 — hạ tầng (M29 pha B còn lại)
+
+6. Reader số dư/hạn mức: Vultr, DigitalOcean, Novita, Daytona (`GET /orgs/{id}/limits`, `api-keys/current`), Linode. Mỗi reader: unit test mock + ghi docs chưa kiểm chứng.
+7. Runpod: chuyển khỏi GraphQL trước đầu 2027 (theo dõi REST v2); nhóm GPU; quyết định có adapter tạo pod không (cần duyệt).
+8. Đối soát hoá đơn cuối tháng, cảnh báo `invoice_due`, `cost_mismatch`, `rotation_due`.
+9. Chuyển key không mặc định từ hàng `provider_accounts` sang vault/secret store mã hoá chung.
+10. Trạng thái chọn tài khoản (sticky, round-robin, slot, blocklist) ra kho chung để chạy nhiều core.
+11. Daytona: chọn snapshot theo box (`Spec.Template`), template `auto_build` + cảnh báo `template_drift`; volume sandbox gắn tài khoản.
+12. Web Hạ tầng: kéo thả ưu tiên, cột "Tài khoản" trang box/host, nút "Clone sang tài khoản khác", form ngưỡng theo tài khoản, dịch chi tiết cảnh báo, tiền tệ gốc cho sandbox.
+
+## P1 — web còn thiếu
+
+13. Onboarding bỏ bước hỏi token Hetzner (người dùng SaaS không cần); trang "Thanh toán" thật sau v2.1; Volumes bỏ "sắp có" khi core có.
+14. Màn admin mã mời/waitlist; xác nhận/làm `POST /v1/invites/redeem`, `GET /v1/waitlist/me`, referral, CLI/MCP lệnh invite/trial, `llms.txt`.
+15. Sửa mockup: runway `e2b-promo` thống nhất, ô chiến lược đủ 5 nhãn.
+
+## P2 — v2.3 cạnh tranh / v2.4 growth (theo spec)
+
+16. Warm pool co giãn; egress proxy giữ bí mật; volume; **API tương thích E2B**; code interpreter; computer-use; Git (M23); OpenTelemetry; chọn vùng.
+17. Referral + funnel + trang waitlist; landing/pricing/docs/status; BYOC (M29 pha C, `owner_workspace_id`); Slack/Discord.
+
+## Cách làm một việc (quy trình chuẩn)
+
+1. Đọc mục spec liên quan + `STATUS.md` lỗ hổng vùng đó.
+2. Core + migration (số tiếp theo `006_…`) + OpenAPI + catalog i18n + e2e.
+3. Docs: `api-contract-v1.md` (en) + mục README mới (vi) + spec đánh dấu đã làm.
+4. SDK Python + TS, web + 4 ngôn ngữ, smoke.
+5. Chạy toàn bộ check (AGENTS.md §3), commit nhiều commit logic, push.
+6. Cập nhật `STATUS.md`, `PLAN.md`, `HISTORY.md`.

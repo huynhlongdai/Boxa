@@ -1,5 +1,7 @@
 # Boxmes core — backend (Go)
 
+> Agent tiếp nhận dự án: đọc `../AGENTS.md` và `../docs/handoff/` (trạng thái, kế hoạch, lịch sử, ý tưởng) trước.
+
 Boxmes là hạ tầng cloud cá nhân: cấp **box** (sandbox Linux) cho AI agent trên VPS rẻ của nhiều nhà cung cấp, chọn chỗ rẻ nhất đạt yêu cầu, tự ngủ/dọn dẹp và giữ ngân sách. Thư mục này chứa toàn bộ backend: `boxmes-core` (control plane), `boxd` (host agent), `box` (CLI + MCP stdio). Dashboard nằm ở `../web` và gọi đúng hợp đồng `docs/api-contract-v1.md`.
 
 ## 1. Kiến trúc
