@@ -16,16 +16,55 @@ import (
 
 	"boxmes/core/internal/model"
 	"boxmes/core/internal/proto"
+	"boxmes/core/internal/provhealth"
 	"boxmes/core/internal/sandbox"
 	"boxmes/core/internal/secret"
 	"boxmes/core/internal/store"
 )
 
 // newShim builds a T3 shim whose snapshots land in core's snapshot dir.
-func (m *Manager) newShim(sp sandbox.Provider, c sandbox.Cred, ref string) *sandbox.Shim {
+// accountID is the host's provider account: a 429 the provider answers to
+// the shim's exec / file / pause calls is fed back to that account (v2.3,
+// M29-S §13.7 #7) — rate limit → cooldown per Retry-After, "concurrency
+// full" → learned limit — so new boxes go to another account meanwhile.
+func (m *Manager) newShim(sp sandbox.Provider, c sandbox.Cred, ref, accountID string) *sandbox.Shim {
 	s := sandbox.NewShim(sp.Driver(), c, ref)
 	s.SnapDir = m.snapshotDir()
+	prov := sp.Info().ID
+	if accountID == "" {
+		accountID = model.DefaultAccountID(prov)
+	}
+	s.OnAPIError = func(err error) { m.shimAPIError(prov, accountID, err) }
 	return s
+}
+
+// shimAPIError records a throttling answer seen by a live shim on the
+// host's account (at most once per account every 5 s: a burst of execs
+// hitting the same limit is one signal, not fifty writes).
+func (m *Manager) shimAPIError(prov, accountID string, err error) {
+	switch provhealth.Classify(err) {
+	case provhealth.ClassRateLimit, provhealth.ClassQuota:
+	default:
+		return
+	}
+	now := time.Now()
+	m.accts.mu.Lock()
+	m.accts.init()
+	if t, ok := m.accts.shimSeen[accountID]; ok && now.Sub(t) < 5*time.Second {
+		m.accts.mu.Unlock()
+		return
+	}
+	m.accts.shimSeen[accountID] = now
+	m.accts.mu.Unlock()
+	ctx, cancel := context.WithTimeout(context.Background(), 15*time.Second)
+	defer cancel()
+	a, gerr := m.Store.GetProviderAccount(ctx, accountID)
+	if gerr != nil || a == nil || a.Provider != prov {
+		return
+	}
+	m.EmitData(ctx, "system", "", "", "provider_account.shim_throttled", fmt.Sprintf("%s %s: sandbox API throttled a running box: %v", prov, a.Label, err), nil,
+		map[string]any{"provider": prov, "account_id": accountID, "class": provhealth.Classify(err)})
+	m.accountOutcome(ctx, a, err, 0)
 }
 
 func (m *Manager) snapshotDir() string {
@@ -310,7 +349,7 @@ func (m *Manager) adoptSandbox(ctx context.Context, p *Principal, like *model.Ho
 	if err := m.Store.PutHost(ctx, h); err != nil {
 		return nil, err
 	}
-	m.Hub.RegisterVirtual(h.ID, m.newShim(sp, sandbox.ParseCred(tok), ref))
+	m.Hub.RegisterVirtual(h.ID, m.newShim(sp, sandbox.ParseCred(tok), ref, h.AccountID))
 	m.Emit(ctx, p.Actor(), "", "", "host.created", fmt.Sprintf("sandbox %s %s forked natively at %s (%s/h, per second) — T3 shim", like.Provider, ref, like.Provider, fmtUSD(h.PriceHour)), nil)
 	return h, nil
 }

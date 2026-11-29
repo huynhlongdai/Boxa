@@ -58,6 +58,7 @@ type acctState struct {
 	// v2.3 balance history
 	snapAt   map[string]time.Time // account id → last snapshot written
 	prunedAt time.Time
+	shimSeen map[string]time.Time // account id → last 429 fed back by a live T3 shim
 }
 
 func (s *acctState) init() {
@@ -66,6 +67,9 @@ func (s *acctState) init() {
 	}
 	if s.snapAt == nil {
 		s.snapAt = map[string]time.Time{}
+	}
+	if s.shimSeen == nil {
+		s.shimSeen = map[string]time.Time{}
 	}
 }
 
@@ -543,7 +547,7 @@ func (m *Manager) ineligible(a *model.ProviderAccount, st *model.AccountStats, r
 		if k == "concurrent_sandboxes" && st != nil && st.SandboxStats {
 			u = float64(st.GroupRunning + st.InFlight) // paused sandboxes do not count (M29-S)
 		}
-		if l, ok := a.Limits[k]; ok && l.Limit > 0 && u+1 > l.Limit {
+		if l, ok := a.Limits[k]; ok && l.Limit > 0 && !l.Expired(time.Now(), learnedLimitTTL()) && u+1 > l.Limit {
 			return fmt.Sprintf("%s limit %.0f reached", k, l.Limit)
 		}
 	}
@@ -968,7 +972,12 @@ func (m *Manager) accountOutcome(ctx context.Context, a *model.ProviderAccount, 
 		}
 		lim := cur.Limits[key]
 		if lim.Source != "manual" || lim.Limit == 0 || used < lim.Limit {
-			cur.Limits[key] = model.AccountLimit{Limit: math.Max(used, 0), Used: used, Source: "learned", At: &now}
+			nl := model.AccountLimit{Limit: math.Max(used, 0), Used: used, Source: "learned", At: &now}
+			if ttl := learnedLimitTTL(); ttl > 0 {
+				exp := now.Add(ttl)
+				nl.ExpiresAt = &exp
+			}
+			cur.Limits[key] = nl
 			m.EmitData(ctx, "system", "", "", "provider_account.limit_learned", fmt.Sprintf("%s %s: %s limit learned = %.0f", cur.Provider, cur.Label, key, used), nil,
 				map[string]any{"provider": cur.Provider, "account_id": cur.ID, "limit": key, "value": used})
 		}
@@ -1003,6 +1012,70 @@ func (m *Manager) accountOutcome(ctx context.Context, a *model.ProviderAccount, 
 	if cls == provhealth.ClassPayment {
 		groupOut = cur
 	}
+}
+
+// learnedLimitTTL is how long a limit learned from a provider answer
+// (429 concurrency / quota) is kept before Boxmes forgets it and probes
+// again (v2.3, spec §13.7 #5): BOXMES_ACCOUNT_LEARNED_LIMIT_TTL (Go
+// duration, default 24h; "0" or "off" = keep until reset).
+func learnedLimitTTL() time.Duration {
+	v := strings.TrimSpace(os.Getenv("BOXMES_ACCOUNT_LEARNED_LIMIT_TTL"))
+	switch strings.ToLower(v) {
+	case "":
+		return 24 * time.Hour
+	case "0", "off", "never", "false":
+		return 0
+	}
+	if d, err := time.ParseDuration(v); err == nil && d > 0 {
+		return d
+	}
+	return 24 * time.Hour
+}
+
+// expireLearnedLimits drops the account's learned limits past their expiry
+// (event provider_account.limit_expired). A quota_full status caused by
+// the forgotten limit returns to active with the cooldown.
+func (m *Manager) expireLearnedLimits(ctx context.Context, a *model.ProviderAccount, now time.Time) {
+	ttl := learnedLimitTTL()
+	due := false
+	for _, l := range a.Limits {
+		if l.Expired(now, ttl) {
+			due = true
+		}
+	}
+	if !due {
+		return
+	}
+	lk := m.acctLock(a.ID)
+	lk.Lock()
+	cur, err := m.Store.GetProviderAccount(ctx, a.ID)
+	if err != nil {
+		lk.Unlock()
+		return
+	}
+	normAccount(cur)
+	var gone []string
+	for k, l := range cur.Limits {
+		if l.Expired(now, ttl) {
+			gone = append(gone, fmt.Sprintf("%s=%.0f", k, l.Limit))
+			delete(cur.Limits, k)
+		}
+	}
+	if len(gone) > 0 {
+		m.putAccount(ctx, cur)
+	}
+	lk.Unlock()
+	if len(gone) == 0 {
+		return
+	}
+	sort.Strings(gone)
+	for k := range a.Limits {
+		if _, ok := cur.Limits[k]; !ok {
+			delete(a.Limits, k)
+		}
+	}
+	m.EmitData(ctx, "system", "", "", "provider_account.limit_expired", fmt.Sprintf("%s %s: learned limit expired, probing again (%s)", cur.Provider, cur.Label, strings.Join(gone, ", ")), nil,
+		map[string]any{"provider": cur.Provider, "account_id": cur.ID, "limits": gone})
 }
 
 var retryRe = regexp.MustCompile(`(?i)retry[- _]after[":= ]+(\d+)`)
@@ -1104,6 +1177,7 @@ func (m *Manager) accountsTick(ctx context.Context) error {
 				m.clearAccountAlerts(ctx, a.ID)
 				continue
 			}
+			m.expireLearnedLimits(ctx, a, now)
 			st := m.computeStats(ctx, a, hosts, boxes, now)
 			m.applyAuto(ctx, a, st, now)
 			st = m.computeStats(ctx, a, hosts, boxes, now)

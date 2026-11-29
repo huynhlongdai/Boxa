@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/base64"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"path"
 	"strconv"
@@ -35,6 +36,25 @@ type Shim struct {
 	last    time.Time
 	logs    map[string]string // log id → full output of a truncated exec (in memory, newest shimLogKeep)
 	logIDs  []string
+	// OnAPIError (v2.3, M29-S §13.7 #7) receives provider answers that say
+	// "slow down" or "account full" (HTTP 429, already classified by
+	// wrapErr) seen while serving exec / file / pause calls, so core can put
+	// the sandbox's account on cooldown (Retry-After) or learn its limit.
+	// The call itself still fails or falls back exactly as before.
+	OnAPIError func(err error)
+}
+
+// observe hands a 429 from the provider API to OnAPIError and returns err
+// unchanged.
+func (s *Shim) observe(err error) error {
+	if err == nil || s.OnAPIError == nil {
+		return err
+	}
+	var he *HTTPError
+	if errors.As(err, &he) && he.Status == 429 {
+		s.OnAPIError(wrapErr(s.D.Info().Name, he))
+	}
+	return err
 }
 
 // shimLogKeep bounds the full-output logs a shim keeps for box_logs: the
@@ -124,6 +144,7 @@ func (s *Shim) exec(ctx context.Context, box, cmd, cwd string, env map[string]st
 	// provider's exec whether or not it takes cwd/env fields.
 	r := ExecRequest{Command: ShellCommand(ExecRequest{Command: cmd, Cwd: cwd, Env: all}), TimeoutS: timeout}
 	res, err := s.D.Exec(ctx, s.cred(), s.Ref, r)
+	s.observe(err)
 	s.mu.Lock()
 	s.last = time.Now()
 	s.mu.Unlock()
@@ -136,7 +157,7 @@ func (s *Shim) write(ctx context.Context, box, p string, data []byte) error {
 		if _, err := s.exec(ctx, box, "mkdir -p "+shq(path.Dir(full)), "/", nil, 30); err != nil {
 			return err
 		}
-		return f.PutFile(ctx, s.cred(), s.Ref, full, data)
+		return s.observe(f.PutFile(ctx, s.cred(), s.Ref, full, data))
 	}
 	b64 := base64.StdEncoding.EncodeToString(data)
 	res, err := s.exec(ctx, box, "mkdir -p "+shq(path.Dir(full))+" && printf %s "+shq(b64)+" | base64 -d > "+shq(full), "/", nil, 60)
@@ -185,9 +206,9 @@ func (s *Shim) Call(ctx context.Context, method string, params, out any) error {
 	case proto.MStart, proto.MStop:
 		if p, ok := s.D.(Pauser); ok {
 			if method == proto.MStop {
-				return p.Pause(ctx, s.cred(), s.Ref)
+				return s.observe(p.Pause(ctx, s.cred(), s.Ref))
 			}
-			return p.Resume(ctx, s.cred(), s.Ref)
+			return s.observe(p.Resume(ctx, s.cred(), s.Ref))
 		}
 		return nil
 	case proto.MDelete:
@@ -341,9 +362,11 @@ func (s *Shim) read(ctx context.Context, p proto.ReadParams, out any) error {
 	script := "if [ -d " + shq(full) + " ]; then echo __BOX_DIR__; find " + shq(full) + " -mindepth 1 -maxdepth 1 -printf '%f\\t%y\\t%s\\n' 2>/dev/null | head -500; " +
 		"elif [ -f " + shq(full) + " ]; then cat " + shq(full) + "; else echo 'no such file' >&2; exit 2; fi"
 	if f, ok := s.D.(Filer); ok {
-		if data, err := f.GetFile(ctx, s.cred(), s.Ref, full); err == nil {
+		data, err := f.GetFile(ctx, s.cred(), s.Ref, full)
+		if err == nil {
 			return encodeOut(lineRange(string(data), p.From, p.To), out)
 		}
+		s.observe(err)
 	}
 	res, err := s.exec(ctx, p.BoxID, script, "/", nil, 60)
 	if err != nil {

@@ -45,6 +45,23 @@ type AccountLimit struct {
 	Used   float64    `json:"used"`             // live usage computed by Boxmes (hosts / vCPU / sandboxes on the account)
 	Source string     `json:"source,omitempty"` // manual | learned | api
 	At     *time.Time `json:"at,omitempty"`
+	// ExpiresAt (v2.3, learned limits only): after it the limit is
+	// forgotten so Boxmes probes again (the provider may have raised it).
+	// BOXMES_ACCOUNT_LEARNED_LIMIT_TTL, default 24h; 0 = never.
+	ExpiresAt *time.Time `json:"expires_at,omitempty"`
+}
+
+// Expired reports whether a learned limit has passed its expiry (manual and
+// api limits never expire; a learned limit stored before v2.3 has no
+// ExpiresAt and expires ttl after At, ttl <= 0 = never).
+func (l AccountLimit) Expired(now time.Time, ttl time.Duration) bool {
+	if l.Source != "learned" {
+		return false
+	}
+	if l.ExpiresAt != nil {
+		return !now.Before(*l.ExpiresAt)
+	}
+	return ttl > 0 && l.At != nil && now.Sub(*l.At) >= ttl
 }
 
 // AccountThresholds override the platform alert thresholds for one account

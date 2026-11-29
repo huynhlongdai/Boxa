@@ -78,7 +78,7 @@ func (m *Manager) limitMembers(ctx context.Context, a *model.ProviderAccount) []
 func groupLimit(members []*model.ProviderAccount, k string) (float64, string) {
 	lim, src := 0.0, ""
 	for _, a := range members {
-		if l, ok := a.Limits[k]; ok && l.Limit > 0 && (lim == 0 || l.Limit < lim) {
+		if l, ok := a.Limits[k]; ok && l.Limit > 0 && !l.Expired(time.Now(), learnedLimitTTL()) && (lim == 0 || l.Limit < lim) {
 			lim, src = l.Limit, l.Source
 		}
 	}

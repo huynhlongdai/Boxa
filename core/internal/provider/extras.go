@@ -30,6 +30,16 @@ type Server struct {
 	SKU    string `json:"sku"`
 	Region string `json:"region"`
 	Status string `json:"status"` // provisioning|ready|down|unknown
+	// v2.3 (M29-S §13.7 #1): GET /providers/{id}/servers lists every
+	// account of the provider; each row names the account whose key saw it
+	// (account_ids: every account that lists the same ref, e.g. two keys of
+	// one E2B project), the Boxmes host that owns it, or untracked=true when
+	// no live host references it (orphan candidate).
+	AccountID    string   `json:"account_id,omitempty"`
+	AccountLabel string   `json:"account_label,omitempty"`
+	AccountIDs   []string `json:"account_ids,omitempty"`
+	HostID       string   `json:"host_id,omitempty"`
+	Untracked    bool     `json:"untracked,omitempty"`
 }
 
 // Regioner lists provider regions.

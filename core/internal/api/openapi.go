@@ -289,7 +289,7 @@ var ops = []op{
 		Desc: "Empty input falls back to the agent's egress_allowlist / settings.egress_deny_by_default. Enforced on incus hosts; local hosts report enforced=false."},
 	{Method: "POST", Path: "/v1/jobs/{id}/cancel", Summary: "Cancel an async job (kills the command)", Tag: "exec", Resp: model.Job{}, Params: []param{{"id", "path", "string", "job id", true}}},
 	{Method: "GET", Path: "/v1/providers/{id}/regions", Summary: "Provider regions", Tag: "infra", Resp: provider.Region{}, List: true, Params: []param{{"id", "path", "string", "provider id", true}}},
-	{Method: "GET", Path: "/v1/providers/{id}/servers", Summary: "Servers at the provider (connected token)", Tag: "infra", Resp: provider.Server{}, List: true, Params: []param{{"id", "path", "string", "provider id", true}}},
+	{Method: "GET", Path: "/v1/providers/{id}/servers", Summary: "Servers / sandboxes at the provider, listed with every usable account key (items tagged account_id, host_id, untracked; accounts[] per-account count / error)", Tag: "infra", Resp: manager.ServerList{}, Params: []param{{"id", "path", "string", "provider id", true}}},
 	// v1.3: smart providers, need-based selection, speed, agent support, mesh
 	{Method: "GET", Path: "/v1/profiles", Summary: "Workload profiles + per-agent-kind defaults", Tag: "discovery", NoAuth: true},
 	{Method: "POST", Path: "/v1/recommend", Summary: "Rank placement options for requirements (price, ETA, score, reasons)", Tag: "selection", Req: manager.RecommendInput{}, Resp: manager.RecommendResult{},

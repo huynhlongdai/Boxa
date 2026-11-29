@@ -95,9 +95,11 @@ func (s *Shim) snapshot(ctx context.Context, p proto.SnapshotParams) (*proto.Sna
 // pull reads a (binary) file from the sandbox.
 func (s *Shim) pull(ctx context.Context, box, path string) ([]byte, error) {
 	if f, ok := s.D.(Filer); ok {
-		if b, err := f.GetFile(ctx, s.cred(), s.Ref, path); err == nil {
+		b, err := f.GetFile(ctx, s.cred(), s.Ref, path)
+		if err == nil {
 			return b, nil
 		}
+		s.observe(err)
 	}
 	res, err := s.exec(ctx, box, "base64 -w0 "+shq(path), "/", nil, 600)
 	if err != nil {
@@ -112,9 +114,11 @@ func (s *Shim) pull(ctx context.Context, box, path string) ([]byte, error) {
 // push writes a (binary) file into the sandbox.
 func (s *Shim) push(ctx context.Context, box, path string, data []byte) error {
 	if f, ok := s.D.(Filer); ok {
-		if err := f.PutFile(ctx, s.cred(), s.Ref, path, data); err == nil {
+		err := f.PutFile(ctx, s.cred(), s.Ref, path, data)
+		if err == nil {
 			return nil
 		}
+		s.observe(err)
 	}
 	b64 := base64.StdEncoding.EncodeToString(data)
 	if _, err := s.exec(ctx, box, ": > "+shq(path+".b64"), "/", nil, 30); err != nil {

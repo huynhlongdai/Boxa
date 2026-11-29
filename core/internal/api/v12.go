@@ -109,7 +109,7 @@ func (s *Server) providerServers(w http.ResponseWriter, r *http.Request) {
 		writeErr(w, r, err)
 		return
 	}
-	list(w, ss)
+	writeJSON(w, 200, ss) // {items, accounts} (v2.3: every account of the provider)
 }
 
 func (s *Server) cancelJob(w http.ResponseWriter, r *http.Request) {

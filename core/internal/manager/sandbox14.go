@@ -80,7 +80,7 @@ func (m *Manager) attachShim(ctx context.Context, h *model.Host) error {
 	if err != nil {
 		return err
 	}
-	m.Hub.RegisterVirtual(h.ID, m.newShim(sp, sandbox.ParseCred(tok), h.ProviderRef))
+	m.Hub.RegisterVirtual(h.ID, m.newShim(sp, sandbox.ParseCred(tok), h.ProviderRef, h.AccountID))
 	return nil
 }
 
@@ -181,7 +181,7 @@ func (m *Manager) createSandboxHost(ctx context.Context, p *Principal, sp sandbo
 		if h.Region == "" {
 			h.Region = "global"
 		}
-		m.Hub.RegisterVirtual(h.ID, m.newShim(sp, sandbox.ParseCred(token), hd.Ref))
+		m.Hub.RegisterVirtual(h.ID, m.newShim(sp, sandbox.ParseCred(token), hd.Ref, h.AccountID))
 		how = "T3: exec-only shim at the gateway"
 	}
 	m.Store.PutHost(ctx, h)
