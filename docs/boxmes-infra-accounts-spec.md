@@ -354,7 +354,7 @@ Owner duyệt toàn bộ đề xuất trong danh sách câu hỏi mở ngày 202
 
 ## 13. M29-S: Sandbox nhiều API key (bổ sung 2026-11-27)
 
-> Trạng thái: **đã làm phần chạy offline được** (commit `dc1f53d`, test `core/internal/e2e/v221_sandbox_accounts_test.go`, `core/internal/sandbox/templates_test.go`, `scripts/e2e.sh`). Phần đọc API thật của provider (đồng bộ hạn mức/số dư, build template theo tài khoản) vẫn là thiết kế — xem §13.7.
+> Trạng thái: **đã làm phần chạy offline được** (v2.3 run path 2026-11-29 đóng thêm §13.7 #1, #5, #7 và thêm `boxmes-core sandbox-check` để test bằng khoá thật — core/README.md §24) (commit `dc1f53d`, test `core/internal/e2e/v221_sandbox_accounts_test.go`, `core/internal/sandbox/templates_test.go`, `scripts/e2e.sh`). Phần đọc API thật của provider (đồng bộ hạn mức/số dư, build template theo tài khoản) vẫn là thiết kế — xem §13.7.
 
 ### 13.0 Vì sao sandbox khác VPS
 
@@ -379,7 +379,7 @@ Pha A coi tài khoản sandbox như tài khoản VPS: chọn tài khoản → t�
 | 8 | Preview URL / traffic token (gateway) | `sandboxPreview`, `gatewaydomain.go PreviewHeaders` | `hostToken` (đúng) | Không đổi |
 | 9 | Destroy | `hosts.go destroyHost` | `hostToken` (đúng) | Không đổi |
 | 10 | Probe / validate | `provmgr.go healthTick` + `probeAccounts` | Khoá chính + từng tài khoản (đúng) | Không đổi |
-| 11 | `ProviderRegions` / `ProviderServers` (admin) | `providers_v12.go` | **Chỉ khoá chính** → danh sách sandbox ở provider chỉ của 1 tài khoản (tìm sandbox mồ côi bị sót) | **Chưa sửa** (§13.7) |
+| 11 | `ProviderRegions` / `ProviderServers` (admin) | `providers_v12.go` | **Chỉ khoá chính** → danh sách sandbox ở provider chỉ của 1 tài khoản (tìm sandbox mồ côi bị sót) | `ProviderServers`: **đã sửa v2.3** — mọi tài khoản, dòng gắn `account_id`/`host_id`/`untracked` (§13.7 #1); `ProviderRegions` vẫn khoá chính (vùng không phụ thuộc tài khoản) |
 | 12 | `gatewayProviders` | `gatewaydomain.go` | Chỉ hỏi "có khoá không" | Không cần sửa |
 | 13 | YAML engine `Cred`/`Token()`, `vars` theo sandbox id | `sandbox/yamlengine.go` | Credential truyền theo từng lệnh (đúng); `vars` khoá theo id sandbox (duy nhất toàn cục) | Thêm `Retry-After` |
 | 14 | Lỗi HTTP của driver | `sandbox.go httpClient.do`, `e2b.go`, `daytona.go`, `yamlengine.go` | **Bỏ `Retry-After`**; 429 "đầy concurrency" bị coi là rate limit (cooldown 30 s rồi thử lại vô ích) | `HTTPError.RetryAfter` → `retry_after_s`; 429 concurrency → lớp `quota` |
@@ -483,17 +483,17 @@ Lỗi mới (dịch vi/zh/ja): `"%s concurrency limit reached (429): %s"`, `"%s:
 
 ### 13.7 Còn thiếu (chưa làm)
 
-1. `ProviderServers`/`List` (admin) vẫn chỉ dùng khoá chính → nên lặp mọi tài khoản và gắn `account_id` để tìm sandbox mồ côi.
+1. ~~`ProviderServers`/`List` (admin) vẫn chỉ dùng khoá chính~~ — **đã làm v2.3 (2026-11-29)**: `GET /v1/providers/{id}/servers` lặp mọi tài khoản bật, mỗi dòng có `account_id`, `account_label`, `account_ids`, `host_id` hoặc `untracked: true`; `accounts[]` báo số dòng / lỗi từng tài khoản (một tài khoản lỗi không che các tài khoản khác).
 2. Đọc `usage/limit` thật qua API (Daytona `GET /orgs/{id}/limits`, Novita quota API, Daytona `api-keys/current` cho scope + hạn) — pha B; hiện số đếm chỉ biết sandbox do Boxmes tạo.
 3. Build template theo tài khoản / `auto_build` / cảnh báo `template_drift` (§13.4a).
 4. Slot/create-rate lưu trong bộ nhớ một core; nhiều core cần kho chung.
-5. Hạn mức học được không tự hết hạn (chỉ `reset`); nên bỏ "learned" sau ~6 h để dò lại khi provider nâng hạn mức.
+5. ~~Hạn mức học được không tự hết hạn~~ — **đã làm v2.3**: hạn mức `learned` có `expires_at` = lúc học + `BOXMES_ACCOUNT_LEARNED_LIMIT_TTL` (mặc định 24 h, `0` = không hết hạn); hết hạn thì bỏ qua ngay khi chọn tài khoản và bị xoá ở vòng tick (sự kiện `provider_account.limit_expired`). Hạn mức `manual`/`api` không hết hạn.
 6. Box snapshot gốc của provider (Daytona snapshot, `Snapshotter`) chưa có đường dùng trong core; khi có phải ghi `account_id` của snapshot và chỉ khôi phục trong tài khoản đó.
-7. Lỗi 429 trong lúc exec/file của shim (rate limit API sandbox của E2B theo IP) chưa feed về tài khoản.
-8. Daytona snapshot (template) chưa được chọn theo box — `Spec.Template` vẫn là snapshot mặc định của adapter; ma trận template của Daytona hiện chỉ để xem/đồng bộ.
+7. ~~Lỗi 429 trong lúc exec/file của shim chưa feed về tài khoản~~ — **đã làm v2.3**: `Shim.OnAPIError` chuyển mọi 429 của exec / file / snapshot / pause-resume về tài khoản của box (rate limit → cooldown theo `Retry-After`; đầy concurrency → học hạn mức + `quota_full` 2 phút), tối đa 1 lần / 5 s / tài khoản, sự kiện `provider_account.shim_throttled`; box giữ tài khoản, box mới sang tài khoản kế.
+8. Daytona snapshot (template) chưa được chọn theo box — `Spec.Template` vẫn là snapshot mặc định của adapter; ma trận template của Daytona hiện chỉ để xem/đồng bộ. (v2.3: size → snapshot dùng chung `daytona-small/medium/large`, không còn gửi cpu/memory/disk — Daytona từ chối tài nguyên đi kèm snapshot.)
 9. Volume (E2B/Daytona volumes) chưa được core dùng; khi có: volume thuộc tài khoản → box gắn volume chỉ đặt ở tài khoản có volume (cùng cơ chế template).
 10. ~~UI (web/)~~ — đã làm 2026-11-28 (tab Tài khoản, `/infra/providers/[id]`, tab Sandbox, ma trận template). Còn thiếu ở web: ~~biểu đồ số dư / chi~~ (đã làm v2.3, 2026-11-28), kéo thả đổi ưu tiên (đang nhập số), cột "Tài khoản" trên trang box / host, nút "Clone sang tài khoản khác" khi resume bị từ chối, ngưỡng cảnh báo riêng theo tài khoản (`thresholds`) chưa có form.
 
 ## Phụ lục — Biến môi trường mới
 
-`<PROVIDER_ENV>__<NHÃN>` (vd. `HETZNER_TOKEN__EU2`, `CONTABO_CLIENT_ID__B` …) · `BOXMES_ACCOUNT_POLL_BALANCE=15m` · `BOXMES_ACCOUNT_POLL_PROBE=5m` · `BOXMES_ACCOUNT_ALERT_RUNWAY_DAYS=7,2` · `BOXMES_ACCOUNT_AUTODRAIN=1` · `BOXMES_FX_SOURCE` (nếu quy đổi tiền tệ).
+`<PROVIDER_ENV>__<NHÃN>` (vd. `HETZNER_TOKEN__EU2`, `CONTABO_CLIENT_ID__B` …) · `BOXMES_ACCOUNT_LEARNED_LIMIT_TTL=24h` (v2.3) · `BOXMES_ACCOUNT_POLL_BALANCE=15m` · `BOXMES_ACCOUNT_POLL_PROBE=5m` · `BOXMES_ACCOUNT_ALERT_RUNWAY_DAYS=7,2` · `BOXMES_ACCOUNT_AUTODRAIN=1` · `BOXMES_FX_SOURCE` (nếu quy đổi tiền tệ).

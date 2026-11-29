@@ -7,6 +7,10 @@ Giao diện quản trị của **Boxmes**, hạ tầng cloud cá nhân cho AI ag
 - Tiếng Việt toàn bộ, dark mode mặc định, responsive ở 390 / 768 / 1366
 - Code bám theo `docs/api-contract-v1.md` (`lib/types.ts`, `lib/api.ts`)
 
+## Chạy với Core thật (một lệnh)
+
+Ở thư mục gốc repo: `cp .env.example .env`, điền khoá, rồi `docker compose up -d --build` (core + web, web proxy tới core thật với `BOXMES_MOCK=0`) hoặc `scripts/dev.sh` (không Docker). Hướng dẫn đầy đủ: `core/README.md` §24. `web/.env.example` giờ mặc định `BOXMES_MOCK=0`.
+
 ## Chạy nhanh (MOCK MODE, không cần Core)
 
 ```bash

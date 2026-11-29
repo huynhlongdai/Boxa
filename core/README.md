@@ -823,7 +823,7 @@ curl $BOXMES_URL/v1/admin/providers/e2b/sandbox -H "Authorization: Bearer $ADMIN
 
 **Dashboard & SDK (2026-11-28).** Web: tab **Tài khoản** của Hạ tầng (`/infra`) và trang `/infra/providers/{p}` (tài khoản, chiến lược, thêm khoá 3 bước, ngăn kéo sửa / rotate / dòng thời gian, xoá có xác nhận, cảnh báo) + tab **Sandbox** cho provider sandbox (slot concurrency, nhóm, credit, ma trận template, nút Đồng bộ) — xem `web/README.md`. SDK: Python `provider_sandbox_accounts(provider)`, `sync_account_templates(provider, account_id)`; TypeScript `providerSandboxAccounts`, `syncAccountTemplates` (kiểu `SandboxAccountsView`, `SandboxAccountRow`, `TemplateSyncResult`).
 
-**Hạn chế.** Số đếm slot nằm trong bộ nhớ một tiến trình core và chỉ biết sandbox do Boxmes tạo (sandbox tạo ngoài trong cùng project → dựa vào 429 + học hạn mức); chưa đọc usage/limit/scope thật qua API (pha B); chưa build template theo tài khoản; `GET /v1/providers/{id}/servers` vẫn chỉ liệt kê sandbox của khoá chính; snapshot gốc của Daytona chưa được chọn theo box.
+**Hạn chế.** Số đếm slot nằm trong bộ nhớ một tiến trình core và chỉ biết sandbox do Boxmes tạo (sandbox tạo ngoài trong cùng project → dựa vào 429 + học hạn mức); chưa đọc usage/limit/scope thật qua API (pha B); chưa build template theo tài khoản; snapshot gốc của Daytona chưa được chọn theo box. (v2.3: `GET /v1/providers/{id}/servers` liệt kê mọi tài khoản, hạn mức học được tự hết hạn, 429 của shim báo về tài khoản — §24.11.)
 
 ### 23.2 Đọc số dư thật + lịch sử số dư (M29 pha B, v2.3)
 
@@ -850,3 +850,126 @@ curl "$BOXMES_URL/v1/admin/providers/runpod/accounts/pa_xxxx/balance/history?day
 SDK: Python `account_balance_history(provider, account_id, days=7)`, `provider_balance_history(provider, days=7)`; TypeScript `accountBalanceHistory`, `providerBalanceHistory`. Web: biểu đồ số dư & burn trong ngăn kéo tài khoản (Tổng quan), xu hướng runway 7 ngày trên `/infra/providers/{p}`, badge "cũ".
 
 **Hạn chế.** Mới có reader cho Runpod (Vultr, DigitalOcean, Novita, Daytona, Linode vẫn nhập tay; Hetzner/Contabo/netcup không có API số dư); giá trị Runpod mới kiểm theo schema + docs công khai, chưa có khoá thật; mốc thăm dò/snapshot của tài khoản không có reader nằm trong bộ nhớ; chưa đối soát hoá đơn cuối tháng.
+
+## 24. Chạy thực tế & test nhà cung cấp sandbox (v2.3)
+
+Mục này dành cho việc chạy Boxmes **thật** trên máy/server của mình và thử từng nhà cung cấp sandbox bằng **khoá của chính mình**. Không cần Incus, không cần URL công khai: sandbox chạy chế độ T3 (shim) — core gọi exec/file API của provider. Chỉ Render (và chế độ T2 "dial-in") mới cần `BOXMES_PUBLIC_URL` truy cập được từ Internet.
+
+### 24.1 Cần gì
+
+- **Docker + Docker Compose v2** (cách nhanh nhất), *hoặc* Go 1.27+ và Node 22 + pnpm (chạy không Docker bằng `scripts/dev.sh`).
+- Ít nhất một khoá API của một provider sandbox (bảng 24.2). Free tier là đủ để test: E2B (credit Hobby), Novita (5 sandbox đồng thời), Prized (free tier), Daytona (credit khi đăng ký).
+- `openssl` để sinh admin key / master key.
+
+### 24.2 Lấy khoá từng provider
+
+| Provider | Trang lấy khoá | Biến `.env` | Template / kích thước | Ghi chú |
+|---|---|---|---|---|
+| E2B | https://e2b.dev/dashboard?tab=keys | `E2B_API_KEY` (+ `E2B_TEMPLATES`) | `base` (2 vCPU / 512 MB) có sẵn; template riêng thuộc **project** của key | 1 key = 1 project. Hết credit mà không có thẻ → E2B khoá cả workspace: đặt `min_balance` $2–5 |
+| Daytona | https://app.daytona.io/dashboard/keys | `DAYTONA_API_KEY` (+ `DAYTONA_ORGANIZATION_ID`) | snapshot dùng chung `daytona-small` (mặc định) · `daytona-medium` · `daytona-large` | Key cần quyền `write:sandboxes` **và** `delete:sandboxes` (thiếu quyền xoá = sandbox rò tiền) |
+| Novita Sandbox | https://novita.ai/settings/key-management | `NOVITA_API_KEY` (+ `NOVITA_TEMPLATES`) | `base` | Tương thích E2B; free 5 sandbox đồng thời, phiên tối đa 1 h (free) |
+| Prized | https://prized.dev/dashboard/workspace/api-keys | `PRIZED_API_KEY` | `prized-base-v1`, `prized-agent-v1` | Key quyền *Sandboxes: Write*; không có URL preview |
+| boxd.sh | https://docs.boxd.sh/cli/authentication | `BOXDSH_API_KEY` (+ `BOXDSH_ORG`) | `ubuntu:24.04` | |
+| Render | https://dashboard.render.com/u/settings#api-keys | `RENDER_API_KEY` (+ `RENDER_OWNER_ID`…) | image công khai | **Chỉ dial-in**: cần `BOXMES_PUBLIC_URL`; live test chỉ kiểm khoá (PARTIAL) |
+| Vercel Sandbox | https://vercel.com/account/settings/tokens | `VERCEL_TOKEN`, `VERCEL_PROJECT_ID` (+ `VERCEL_TEAM_ID`) | runtime `node24` | Token scope Project |
+| Blaxel | app.blaxel.ai → Workspace → API keys | `BL_API_KEY`, `BL_WORKSPACE` | `blaxel/base-image:latest` | Nên dùng khoá service account (1 workspace) |
+| boat | https://boat.dev/dashboard | `BOAT_API_KEY` | mặc định của boat | |
+| Agent 37 | https://www.agent37.com/dashboard | `AGENT37_API_KEY` | `agent37-ubuntu` | |
+| Upstash Box | https://console.upstash.com → Box | `UPSTASH_BOX_API_KEY` | `node` | T3 (chỉ exec) |
+| Runloop | — | `RUNLOOP_API_KEY` | — | **Đã ngừng dịch vụ** (13/11/2026, `api.runloop.ai` không còn); bỏ khỏi chuỗi mặc định |
+
+Nhiều khoá cho cùng provider: `<BIẾN>__<NHÃN>` (hai gạch dưới), vd `E2B_API_KEY__BACKUP=…`, `DAYTONA_API_KEY__EU=…`. Phần tuỳ chọn thiếu nhãn thì lấy biến không nhãn (vd `DAYTONA_ORGANIZATION_ID`). Hai khoá cùng một E2B project / Daytona org **không** tăng hạn mức — đặt cùng `limit_group` trên web (§23.1).
+
+### 24.3 Điền `.env`
+
+```bash
+cp .env.example .env           # ở thư mục gốc repo
+echo "bx_admin_$(openssl rand -hex 24)"   # → BOXMES_ADMIN_KEY
+openssl rand -hex 32                       # → BOXMES_MASTER_KEY (BACKUP khoá này!)
+$EDITOR .env
+```
+
+Tối thiểu: `BOXMES_ADMIN_KEY`, `BOXMES_MASTER_KEY`, `BOXMES_BOOTSTRAP_ADMIN_EMAIL` / `BOXMES_BOOTSTRAP_ADMIN_PASSWORD` (tài khoản quản trị đầu tiên, tạo một lần khi DB chưa có user) và một khoá provider. Chạy trên server thay vì localhost: đặt `BOXMES_DASHBOARD_URL=http://<ip>:3000` và `BOXMES_BROWSER_API=http://<ip>:8080/v1` (URL mà **trình duyệt** gọi được — nhúng vào web lúc build, dùng cho terminal WebSocket). `BOXMES_INSECURE_COOKIE=1` để đăng nhập qua http; khi có HTTPS đặt `0`. Telegram: `BOXMES_TELEGRAM_BOT_TOKEN`, `BOXMES_TELEGRAM_CHAT_ID` — cài mới đã bật `infra_alert` (cảnh báo critical) và `infra_digest`; `BOXMES_NOTIFY_INFRA=1` bật thêm hai sự kiện này cho cài đặt cũ. `.env` nằm trong `.gitignore`.
+
+### 24.4 Khởi động
+
+```bash
+docker compose up -d --build      # hoặc: make up
+docker compose logs -f core       # "bootstrap admin user … created", "provider accounts from env: …"
+```
+
+- Core: `http://localhost:8080/v1` (SQLite + `master.key` trong volume `boxmes-data`, giữ qua restart/rebuild). Web: `http://localhost:3000`, proxy tới core thật (`BOXMES_MOCK=0`, không bao giờ mock).
+- Không Docker: `scripts/dev.sh` (hoặc `make dev`) — build core, chạy core (dữ liệu ở `.dev/data`, log `.dev/core.log`), chờ `/v1/health`, rồi chạy web (`next dev`; `--prod` = build standalone) trỏ vào core. Ctrl-C dừng cả hai.
+- Tự chạy từng phần: §3 (core) + `web/README.md` (`BOXMES_API=http://127.0.0.1:8080/v1 BOXMES_MOCK=0 pnpm dev`).
+- Production nhiều host (Postgres, Caddy, Incus): `deploy/docker-compose.yml`, `deploy/install.sh` (§4).
+
+### 24.5 Đăng nhập
+
+Mở `http://localhost:3000` → đăng nhập bằng `BOXMES_BOOTSTRAP_ADMIN_EMAIL` / `_PASSWORD` (quản trị nền tảng, owner `ws_default`). Không đặt hai biến đó thì đăng ký tài khoản đầu tiên ở `/signup` (không cần mã mời) hoặc chọn "đăng nhập bằng admin key" với `BOXMES_ADMIN_KEY`. API/CLI: `Authorization: Bearer $BOXMES_ADMIN_KEY`.
+
+### 24.6 Thêm tài khoản trên web
+
+Khoá trong `.env` tự thành tài khoản lúc core khởi động (`pa_<provider>_default`, `pa_<provider>_env_<nhãn>`). Thêm khoá khác: **Hạ tầng → Tài khoản → Thêm khoá** (3 bước: nhãn / external id / ưu tiên → khoá → kiểm tra & lưu; khoá bị từ chối thì không lưu). Trên `/infra/providers/<p>`: đặt `limit_group` / `billing_group` cho các khoá cùng project/ví, `min_balance`, credit còn lại, hạn mức `concurrent_sandboxes`. Khoá chỉ ghi, không bao giờ hiện lại (chỉ có fingerprint).
+
+### 24.7 Template / snapshot: build & đồng bộ
+
+Template **thuộc tài khoản** (E2B project, Daytona project, Novita team). Box từ template X chỉ đặt lên tài khoản có X (§23.1).
+
+- **E2B**: `npm i -g @e2b/cli && e2b auth login`, rồi trong thư mục có `e2b.Dockerfile`: `e2b template build --name my-agent --cpu-count 4 --memory-mb 4096` (chạy với project của khoá). Khai báo cỡ: `E2B_TEMPLATES=base=2x512,my-agent=4x4096` (hoặc trường Templates trên web). Dùng chung nhiều project: publish template rồi gọi bằng tên `team-slug/my-agent` (Boxmes coi là toàn cục).
+- **Daytona**: `daytona snapshot create my-snap --image <image>` (hoặc dashboard → Snapshots) trong project của khoá; snapshot phải ở trạng thái `active`. Không cần gì cho 3 cỡ dùng chung.
+- **Novita**: build template bằng CLI của Novita (tương thích E2B) theo docs.novita.ai, khai báo `NOVITA_TEMPLATES`.
+- **Đồng bộ**: tab **Sandbox** của `/infra/providers/<p>` → nút **Đồng bộ** theo tài khoản (hoặc `POST /v1/admin/providers/<p>/accounts/<a>/templates/sync`): đọc template/snapshot bằng khoá của chính tài khoản đó, cập nhật ma trận template (có / thiếu / không liệt kê / chưa rõ).
+
+### 24.8 Chạy live test
+
+```bash
+docker compose exec core boxmes-core sandbox-check --dry-run   # xem tài khoản + các bước, KHÔNG gọi provider
+docker compose exec core boxmes-core sandbox-check             # test thật mọi tài khoản
+docker compose exec core boxmes-core sandbox-check --provider e2b --account BACKUP
+# không Docker:
+core/scripts/sandbox-live-test.sh --dry-run
+core/scripts/sandbox-live-test.sh --provider daytona,novita --json
+make check / make check-dry
+```
+
+Mỗi tài khoản (khoá trong env, kể cả `__NHÃN`, **và** tài khoản thêm trên web — đọc từ DB bằng master key, chỉ đọc; cùng một khoá chỉ test một lần): `validate` (kiểm khoá) → `usage` (đếm sandbox đang chạy/pause; số dư/hạn mức sandbox chưa đọc được qua API — nhập tay trên web) → `templates` (template sẽ dùng phải có trong tài khoản hoặc là template toàn cục) → `create` (cỡ nhỏ nhất, tên `mgr-check-…`, nhãn `managed=1`, sống tối đa 10 phút) → `exec` (`echo ok`) → `file` (ghi + đọc một file) → `delete`. **Luôn xoá** sandbox — cả khi một bước lỗi và khi bấm Ctrl-C; xoá lỗi thì dòng đó FAIL kèm "DELETE <id> BY HAND". Cờ: `--provider`, `--account` (id, `env:<BIẾN>`, nhãn hoặc fingerprint), `--keep` (giữ sandbox, in id), `--dry-run`, `--source env|db|all`, `--template`, `--env-file`, `--json`, `--parallel` (4), `--create-timeout` (3m), `--include-disabled`. Thoát mã 1 nếu có tài khoản FAIL. **Không bao giờ in khoá**: tài khoản hiện bằng `sha256:<12 hex>`, mọi thông điệp của provider được xoá giá trị khoá trước khi in.
+
+Chi phí: mỗi tài khoản tạo **một** sandbox nhỏ trong vài giây (E2B/Novita base ≈ $0.00003 cho 10 s). Chạy không tốn tiền: `--dry-run`.
+
+### 24.9 Đọc kết quả
+
+```
+RESULT   PROVIDER  ACCOUNT        KEY                  VALIDATE  CREATE  EXEC   FILE   DELETE  REASON
+PASS     e2b       default (env)  sha256:…             <ms>      <ms>    <ms>   <ms>   <ms>    -
+FAIL     daytona   default (env)  sha256:8693fed6a99a  118ms     -       -      -      -       validate: HTTP 401: {…"message":"Invalid credentials"}
+PARTIAL  render    default (env)  sha256:991cc9891220  80ms      -       -      -      -       key OK; sandbox round trip not possible without core (dial-only)
+```
+
+`PASS` = cả bảy bước qua; `FAIL` = bước đầu tiên hỏng ở cột REASON, chi tiết từng bước in bên dưới bảng; `PARTIAL` = khoá dùng được nhưng không thể chạy vòng sandbox ở đây (Render); `SKIP` = tài khoản đang tắt trên web. `CREATE` = từ lệnh tạo tới lúc sandbox chạy. Dòng FAIL / PARTIAL ở trên là kết quả thật với khoá giả (2026-11-29); dòng PASS chỉ minh hoạ cột — số đo thật của E2B / Novita / Prized xem `verified_note` của adapter (§10).
+
+### 24.10 Lỗi thường gặp
+
+| Triệu chứng | Nguyên nhân / cách sửa |
+|---|---|
+| `validate: HTTP 401` / `403` | Khoá sai, hết hạn, hoặc thiếu quyền (Daytona: tạo khoá có `write:sandboxes` + `delete:sandboxes`; Vercel: token scope Project và `VERCEL_PROJECT_ID` đúng). |
+| `templates: template "x" is not in this account` | Template thuộc project/tài khoản khác: build ở tài khoản này, publish (E2B `team/name`), hoặc `--template` khác; sau đó **Đồng bộ** trên web. |
+| `create: … concurrency limit reached (429)` | Tài khoản đã đầy sandbox đồng thời (E2B Hobby 10–20, Novita free 5). Xoá sandbox thừa ở console; Boxmes học hạn mức và tự quên sau `BOXMES_ACCOUNT_LEARNED_LIMIT_TTL` (24 h). |
+| `create: … rate limited (429)` | Tạo quá nhanh: chạy lại với `--parallel 1`. Trong core, tài khoản bị cooldown theo `Retry-After`; box mới sang tài khoản kế. |
+| `… quota/balance (402)` | Hết credit: nạp tiền ở console provider (E2B không thẻ: cả workspace bị khoá). |
+| `create: Cannot specify Sandbox resources when using a snapshot` | Bản core cũ (trước v2.3). Bản này không gửi cpu/memory cho Daytona. |
+| `exec: …` sau khi create PASS | Daemon trong sandbox chưa sẵn sàng hoặc mạng tới domain sandbox bị chặn (E2B `*.e2b.app`, Novita `*.sandbox.novita.ai`, Daytona proxy). Kiểm tra firewall/proxy ra ngoài của server. |
+| `delete: … DELETE <id> BY HAND` | Sandbox còn chạy và tốn tiền: xoá ở console provider. `GET /v1/providers/<p>/servers` liệt kê sandbox của **mọi** tài khoản, `untracked: true` = không host Boxmes nào giữ. |
+| `note: no database at …` | Chỉ tài khoản trong env được test; đặt `BOXMES_DATA_DIR` (hoặc chạy trong container) để gồm tài khoản thêm trên web. `database found but no master key` → đặt `BOXMES_MASTER_KEY`. |
+| Web đăng nhập xong vẫn về `/login` | Cookie Secure qua http: đặt `BOXMES_INSECURE_COOKIE=1` (hoặc dùng HTTPS). |
+| Terminal trên web không mở | `BOXMES_BROWSER_API` phải là URL trình duyệt gọi được, `BOXMES_DASHBOARD_URL` phải đúng origin của web (core chỉ cho origin đó mở WebSocket). Sandbox T3 không có terminal (§10) — dùng provider T2 + `BOXMES_PUBLIC_URL`. |
+
+### 24.11 Thay đổi v2.3 liên quan (đã làm 2026-11-29)
+
+- `GET /v1/providers/{id}/servers` liệt kê sandbox của **mọi** tài khoản: `{items, accounts}`, mỗi dòng có `account_id`, `account_label`, `account_ids`, `host_id` hoặc `untracked: true`; một tài khoản lỗi không che tài khoản khác (spec §13.7 #1).
+- 429 trong exec / file / snapshot / pause-resume của shim T3 đang chạy được báo về tài khoản của box: rate limit → cooldown theo `Retry-After`, đầy concurrency → học hạn mức; box mới sang tài khoản kế, box hiện tại giữ tài khoản (sự kiện `provider_account.shim_throttled`, §13.7 #7).
+- Hạn mức học được có `expires_at` (`BOXMES_ACCOUNT_LEARNED_LIMIT_TTL`, mặc định `24h`, `0` = không hết hạn); hết hạn thì Boxmes dò lại (sự kiện `provider_account.limit_expired`, §13.7 #5). Failover giữ nguyên.
+- Adapter kiểm lại theo tài liệu công khai: Daytona (OpenAPI live `https://app.daytona.io/api-json`: `GET /snapshots` phân trang page/limit, `GET /sandbox` phân trang cursor, create **không gửi** cpu/memory/disk — size chọn snapshot dùng chung), E2B (`e2b-dev/infra` `spec/openapi.yml`: bỏ template build lỗi), Vercel (list dùng tham số `project`), Runloop bỏ khỏi chuỗi mặc định. Gọi thử route kiểm khoá với khoá giả (2026-11-29): Daytona, E2B, Novita, Prized, boxd.sh, Render, Vercel, Blaxel, boat, Agent 37, Upstash Box đều trả 401/403 đúng route — base URL + kiểu header xác thực khớp; Runloop: DNS `api.runloop.ai` không còn.
+- Env khởi động: `BOXMES_BOOTSTRAP_ADMIN_EMAIL/_PASSWORD/_NAME`, `BOXMES_TELEGRAM_BOT_TOKEN`, `BOXMES_TELEGRAM_CHAT_ID`, `BOXMES_NOTIFY_EVENTS`, `BOXMES_NOTIFY_INFRA`.
+- Test: `internal/e2e/v230_live_run_test.go`, `internal/sandbox/livecheck/livecheck_test.go`, `internal/sandbox/templates_test.go` (`TestDaytonaLiveSpecPagination`), `internal/sandbox/native_test.go` (`TestDaytonaDriver`).
+
+**Chưa kiểm bằng khoá thật** (không có khoá trong môi trường build): vòng create → exec → file → delete của `sandbox-check` với từng provider; snapshot dùng chung `daytona-medium` / `daytona-large` theo tên; Daytona `toolbox` upload/download; boxd.sh, Vercel, Blaxel, boat, Agent 37, Upstash Box sau bước kiểm khoá. `docker compose up` chưa chạy trong môi trường này (không có Docker) — đã chạy `scripts/dev.sh` (core + web thật nối nhau).
