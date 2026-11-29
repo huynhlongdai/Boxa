@@ -4,7 +4,7 @@ DIST := dist
 VERSION := 0.1.0
 LDFLAGS := -s -w
 
-.PHONY: all build test vet e2e dist run-core run-boxd clean
+.PHONY: all build test vet e2e dist run-core run-boxd sandbox-check clean
 
 all: vet test build
 
@@ -36,6 +36,10 @@ run-core: build
 
 run-boxd: build
 	BOXD_CORE_URL=http://127.0.0.1:8080 BOXD_TOKEN=dev-boot BOXD_DRIVER=local BOXD_STATE_DIR=./boxd-state $(BIN)/boxd
+
+# v2.3: live test of every configured sandbox provider account (ARGS="--dry-run", "--provider e2b", …)
+sandbox-check: build
+	./scripts/sandbox-live-test.sh $(ARGS)
 
 clean:
 	rm -rf $(BIN) $(DIST)

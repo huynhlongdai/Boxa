@@ -1,0 +1,49 @@
+# Boxmes — chạy core + web trên một máy bằng một lệnh (core/README.md §24).
+#   cp .env.example .env   # điền BOXMES_ADMIN_KEY, BOXMES_BOOTSTRAP_ADMIN_PASSWORD, khoá provider…
+#   docker compose up -d --build
+#   mở http://localhost:3000  (đăng nhập bằng BOXMES_BOOTSTRAP_ADMIN_EMAIL / _PASSWORD)
+#   docker compose exec core boxmes-core sandbox-check          # test thật từng tài khoản sandbox
+# Dữ liệu (SQLite + master.key) nằm trong volume boxmes-data → giữ qua restart / rebuild.
+# Production nhiều host (Postgres + Caddy + Incus): core/deploy/docker-compose.yml, core/deploy/install.sh.
+name: boxmes
+services:
+  core:
+    build: ./core
+    image: boxmes-core:local
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      BOXMES_DATA_DIR: /data
+      BOXMES_ADDR: ":8080"
+      BOXMES_DIST_DIR: /opt/boxmes/dist
+      BOXMES_DASHBOARD_URL: ${BOXMES_DASHBOARD_URL:-http://localhost:3000}
+    volumes:
+      - boxmes-data:/data
+    ports:
+      - "${BOXMES_CORE_PORT:-8080}:8080"
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:8080/v1/health"]
+      interval: 10s
+      timeout: 3s
+      retries: 6
+      start_period: 5s
+  web:
+    build:
+      context: ./web
+      args:
+        # nhúng lúc build: URL core mà TRÌNH DUYỆT gọi được (snippet, WebSocket terminal)
+        NEXT_PUBLIC_BOXMES_API: ${BOXMES_BROWSER_API:-http://localhost:8080/v1}
+    image: boxmes-web:local
+    restart: unless-stopped
+    environment:
+      BOXMES_API: http://core:8080/v1   # proxy phía server → core thật (không mock)
+      BOXMES_MOCK: "0"
+      BOXMES_INSECURE_COOKIE: ${BOXMES_INSECURE_COOKIE:-1}
+      BOXMES_DASHBOARD_ORIGINS: ${BOXMES_DASHBOARD_URL:-http://localhost:3000}
+    ports:
+      - "${BOXMES_WEB_PORT:-3000}:3000"
+    depends_on:
+      core:
+        condition: service_healthy
+volumes:
+  boxmes-data: {}

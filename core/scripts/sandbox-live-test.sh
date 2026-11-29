@@ -12,7 +12,7 @@
 # sha256 fingerprint only.
 #
 # Env: ENV_FILE (default: <repo>/.env, then core/.env), BOXMES_DATA_DIR
-# (default core/data, or the compose volume when run inside the container),
+# (default <repo>/.dev/data from scripts/dev.sh, else core/data),
 # BIN (default core/bin/boxmes-core, built when missing).
 # Inside docker compose:  docker compose exec core boxmes-core sandbox-check
 set -euo pipefail
@@ -33,5 +33,8 @@ fi
 if [ -n "${ENV_FILE:-}" ]; then
   args+=(--env-file "$ENV_FILE")
 fi
-export BOXMES_DATA_DIR="${BOXMES_DATA_DIR:-$here/data}"
+if [ -z "${BOXMES_DATA_DIR:-}" ]; then
+  if [ -d "$repo/.dev/data" ]; then BOXMES_DATA_DIR="$repo/.dev/data"; else BOXMES_DATA_DIR="$here/data"; fi
+fi
+export BOXMES_DATA_DIR
 exec "$BIN" sandbox-check "${args[@]}" "$@"

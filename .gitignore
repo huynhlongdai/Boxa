@@ -1,0 +1,5 @@
+# local run (docs: core/README.md §24) — never commit real keys
+.env
+core/.env
+web/.env
+.dev/
