@@ -54,7 +54,10 @@ func main() {
 			return
 		case "help", "--help", "-h":
 			fmt.Println("boxmes-core — run the Boxmes control plane. Configure with env vars (see README).")
+			fmt.Println("  boxmes-core sandbox-check [--provider p] [--account a] [--keep] [--dry-run]  live-test every sandbox provider account (README §24)")
 			return
+		case "sandbox-check":
+			os.Exit(sandboxCheck(os.Args[2:]))
 		}
 	}
 	log.SetFlags(log.LstdFlags | log.Lmsgprefix)
@@ -213,6 +216,16 @@ func main() {
 	}
 	if ids := m.ConfigureProviderAccountsFromEnv(ctx, os.Environ()); len(ids) > 0 { // v2.2: <VAR>__<LABEL>
 		log.Printf("provider accounts from env: %s", strings.Join(ids, ", "))
+	}
+	if msg, err := m.BootstrapAdminFromEnv(ctx, os.Getenv); err != nil { // v2.3 run path
+		log.Printf("warning: bootstrap admin: %v", err)
+	} else if msg != "" {
+		log.Print(msg)
+	}
+	if names, err := m.ConfigureNotifyFromEnv(ctx, os.Getenv); err != nil {
+		log.Printf("warning: notify env: %v", err)
+	} else if len(names) > 0 {
+		log.Printf("notify settings from env: %s", strings.Join(names, ", "))
 	}
 	m.Start(ctx)
 	if err := m.StartSSH(ctx); err != nil {
