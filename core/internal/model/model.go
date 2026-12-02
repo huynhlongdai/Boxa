@@ -367,6 +367,9 @@ type LedgerEntry struct {
 	WorkspaceID string `json:"workspace_id,omitempty"`
 	// v2.2: provider account of the box's host ("" = unknown / pre-v2.2)
 	AccountID string `json:"account_id,omitempty"`
+	// v2.1 billing: sale price of the same usage (AmountUSD is the cost
+	// price); the wallet is debited from this column.
+	PriceUSD float64 `json:"price_usd,omitempty"`
 }
 
 type Template struct {

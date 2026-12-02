@@ -32,6 +32,7 @@ func FmtTime(t time.Time) string { return t.UTC().Format(TimeFormat) }
 type Store interface {
 	Tenancy
 	Accounts
+	Billing // v2.1
 
 	Close() error
 	Dialect() string
@@ -766,8 +767,8 @@ func (s *SQL) ListEvents(ctx context.Context, f EventFilter) ([]*model.Event, er
 // ---- ledger ----
 
 func (s *SQL) AddLedger(ctx context.Context, l *model.LedgerEntry) error {
-	return s.exec(ctx, "INSERT INTO ledger(id, ts, agent_id, box_id, provider, kind, billing, amount_usd, note, workspace_id, account_id) VALUES(?,?,?,?,?,?,?,?,?,?,?)",
-		l.ID, FmtTime(l.TS), l.AgentID, l.BoxID, l.Provider, l.Kind, l.Billing, l.AmountUSD, l.Note, l.WorkspaceID, l.AccountID)
+	return s.exec(ctx, "INSERT INTO ledger(id, ts, agent_id, box_id, provider, kind, billing, amount_usd, note, workspace_id, account_id, price_usd) VALUES(?,?,?,?,?,?,?,?,?,?,?,?)",
+		l.ID, FmtTime(l.TS), l.AgentID, l.BoxID, l.Provider, l.Kind, l.Billing, l.AmountUSD, l.Note, l.WorkspaceID, l.AccountID, l.PriceUSD)
 }
 
 func (s *SQL) ledgerWhere(f LedgerFilter) (string, []any) {
@@ -810,7 +811,7 @@ func (s *SQL) ListLedger(ctx context.Context, f LedgerFilter) ([]*model.LedgerEn
 	if limit <= 0 {
 		limit = 500
 	}
-	q := fmt.Sprintf("SELECT id, ts, agent_id, box_id, provider, kind, billing, amount_usd, note, workspace_id, account_id FROM ledger%s ORDER BY ts DESC LIMIT %d", where, limit)
+	q := fmt.Sprintf("SELECT id, ts, agent_id, box_id, provider, kind, billing, amount_usd, note, workspace_id, account_id, price_usd FROM ledger%s ORDER BY ts DESC LIMIT %d", where, limit)
 	rows, err := s.db.QueryContext(ctx, s.rebind(q), args...)
 	if err != nil {
 		return nil, err
@@ -821,10 +822,11 @@ func (s *SQL) ListLedger(ctx context.Context, f LedgerFilter) ([]*model.LedgerEn
 		var l model.LedgerEntry
 		var ts string
 		var ws, acc sql.NullString
-		if err := rows.Scan(&l.ID, &ts, &l.AgentID, &l.BoxID, &l.Provider, &l.Kind, &l.Billing, &l.AmountUSD, &l.Note, &ws, &acc); err != nil {
+		var price sql.NullFloat64
+		if err := rows.Scan(&l.ID, &ts, &l.AgentID, &l.BoxID, &l.Provider, &l.Kind, &l.Billing, &l.AmountUSD, &l.Note, &ws, &acc, &price); err != nil {
 			return nil, err
 		}
-		l.WorkspaceID, l.AccountID = ws.String, acc.String
+		l.WorkspaceID, l.AccountID, l.PriceUSD = ws.String, acc.String, price.Float64
 		l.TS, _ = time.Parse(TimeFormat, ts)
 		out = append(out, &l)
 	}
