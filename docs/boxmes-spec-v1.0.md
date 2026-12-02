@@ -218,6 +218,7 @@ Mỗi module: mục đích · trạng thái · chức năng · API chính · UI 
 - Chính sách trial v0.4 (5 box trial toàn hệ thống, TTL ≤ 12 h) được thay bằng **credit tặng** + hạn mức gói Free (M16) — đơn giản hơn và đo bằng tiền.
 
 ### M18. Chống lạm dụng (trust & safety) — **Mới** (P0)
+> **Tiến độ 2026-12-02 (core, `BOXMES_TRUST=on`):** ✅ xác thực email trước tạo box (`EMAIL_UNVERIFIED`), ✅ chặn email dùng một lần, ✅ giới hạn đăng ký theo IP, ✅ giới hạn Free (từ gói v2.0 + bậc nạp v2.1), ✅ chặn cổng 25, ✅ phát hiện CPU đầy kéo dài → ngủ box + khoá workspace chưa tin cậy + báo cáo, ✅ kill switch + hàng chờ báo cáo (form abuse công khai). ❌ quét cổng, ❌ kết nối pool đã biết, ❌ web + SDK. README §26.
 Quan trọng vì VPS thô + URL công khai dễ bị dùng để đào coin, quét cổng, phishing → nhà cung cấp (Hetzner/Contabo) khoá tài khoản.
 - **P0**: xác thực email bắt buộc trước khi tạo box; chặn email dùng một lần; giới hạn đăng ký theo IP; tài khoản chưa nạp tiền: egress allowlist (pypi, npm, github, apt…), không URL công khai, box ≤ 1 vCPU/2 GB, TTL ≤ 2 h.
 - **P0**: phát hiện đào coin (CPU 100% kéo dài + kết nối pool đã biết), quét cổng (nhiều SYN ra ngoài), gửi mail (cổng 25 chặn mặc định); hành động: ngủ box + khoá workspace + tạo mục duyệt cho admin.

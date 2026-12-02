@@ -1079,3 +1079,40 @@ except PaymentRequired as e: print(e.balance_usd, e.billing_url)   # 402, không
 
 TypeScript: `billing()`, `checkout({ pack: 20 })`, `setAutoTopup({...})`, `transactions()`, `invoices()`, `portal()`, `grantCredits(ws, {...})`, `createBox({ public: true })`; lỗi `PaymentRequired`, `RateLimited` (đều kế thừa `BoxmesError`; 429 tự thử lại theo `Retry-After`).
 Test: `sdk/python/tests/test_billing.py` và `sdk/typescript/test/sdk.test.ts` tự chạy một core `BOXMES_BILLING=on BOXMES_BILLING_PROVIDER=fake` từ `core/bin` (hoặc `BOXMES_TEST_BILLING_URL`).
+
+## 26. v2.2 An toàn & chống lạm dụng (M18 P0, phần core)
+
+Mặc định **tắt** — tự host chạy y như trước. Bật bằng `BOXMES_TRUST=on` **trước khi mở đăng ký cho người lạ** (checklist spec §7). Hợp đồng API: `docs/api-contract-v1.md` mục "v2.2 trust & safety"; test `internal/e2e/v220_trust_test.go`.
+
+### 26.1 Bật lên thì có gì
+
+| Lớp | Hành vi | Biến môi trường |
+|---|---|---|
+| Đăng ký | Chặn email dùng một lần (danh sách `internal/manager/trust_disposable.txt`, khớp cả subdomain) → 400 `INVALID` `details.reason=disposable_email` | `BOXMES_TRUST_BLOCK_DISPOSABLE` (1), `BOXMES_TRUST_DISPOSABLE_DOMAINS`, `BOXMES_TRUST_ALLOW_DOMAINS` |
+| Đăng ký | Tối đa N tài khoản / IP / 24 h → 429 `RATE_LIMITED` (đếm trong bộ nhớ, mỗi core) | `BOXMES_TRUST_SIGNUPS_PER_IP` (3; 0 = không giới hạn) |
+| Tạo box | Chủ workspace chưa xác thực email → 403 **`EMAIL_UNVERIFIED`** (mã lỗi mới; admin nền tảng và `ws_default` được miễn) | `BOXMES_TRUST_REQUIRE_VERIFIED` (1) |
+| Mạng | Chặn TCP ra cổng 25 trên mọi box (ACL Incus / nftables), kể cả box không có allowlist | `BOXMES_EGRESS_BLOCK_PORTS` (`25`; `none` = không chặn) |
+| Phát hiện | Box giữ ≥ 90% số vCPU suốt 30 phút (không tụt dưới 80% ngưỡng) → báo cáo `mining`. Workspace **chưa tin cậy** (Free / chưa nạp tới bậc mở khoá $10): box ngủ + workspace bị khoá. Workspace đã nạp / trả phí: chỉ mở báo cáo để admin xem. Mỗi box một báo cáo khi còn mở | `BOXMES_TRUST_CPU_PCT` (90), `BOXMES_TRUST_CPU_MINUTES` (30), `BOXMES_TRUST_AUTO_SUSPEND` (1) |
+| Thông báo | Loại thông báo mới `abuse` (Telegram/email cho chủ máy chủ) | bật trong Cài đặt › Thông báo |
+
+Giới hạn gói Free của spec (≤1 vCPU / 2 GB, TTL ≤ 2 h, egress allowlist, không URL công khai trước khi nạp $10) đã có sẵn từ hạn mức gói (v2.0) và bậc nạp (v2.1).
+
+### 26.2 Kill switch & hàng chờ báo cáo (admin nền tảng)
+
+| Route | Việc |
+|---|---|
+| `POST /v1/admin/workspaces/{id}/suspend` `{reason, keep_boxes?, report_id?, notify_owner?}` | Khoá workspace: ngủ mọi box đang chạy, ghi `suspended_reason/at/by`, email cho owner. Thành viên chỉ còn đọc; tạo / wake box bị từ chối |
+| `POST /v1/admin/workspaces/{id}/unsuspend` `{note?}` | Gỡ khoá (box vẫn ngủ tới khi wake) |
+| `POST /v1/abuse/reports` (không cần đăng nhập) `{kind, url?, box_id?, email?, detail}` | Form abuse@: URL gateway được khớp ra box; trả 202 `{id, status:"received"}` và không tiết lộ có khớp box hay không; 10 lần/giờ/IP; IP người báo chỉ lưu dạng hash |
+| `GET /v1/admin/abuse/reports?status=open` · `GET …/{id}` | Hàng chờ (mới nhất trước) |
+| `POST /v1/admin/abuse/reports/{id}/resolve` `{action, note}` | `dismiss` · `noted` · `sleep_box` · `terminate_box` · `suspend_workspace` |
+
+Kind: `mining`, `port_scan`, `smtp`, `phishing`, `malware`, `other`. Nguồn: `detector`, `public`, `admin`. Bảng mới `abuse_reports` (migration `007_trust.sql`).
+
+### 26.3 Chưa làm / lưu ý
+
+- Chưa phát hiện **quét cổng** (cần conntrack / đếm SYN trên host) và **kết nối tới pool đào coin** đã biết — boxd chưa gửi dữ liệu kết nối.
+- IP người đăng ký lấy từ phần tử đầu `X-Forwarded-For` → giả mạo được nếu lớp biên (Caddy/Cloudflare) không ghi đè header; khi chạy sau Cloudflare nên để Caddy đặt lại `X-Forwarded-For` từ `Cf-Connecting-Ip`.
+- boxd cũ bỏ qua `block_ports` (cần cập nhật boxd trên host để chặn cổng 25).
+- Bộ đếm IP và bộ phát hiện chạy trong bộ nhớ một core.
+- Web: chưa có màn Admin › Lạm dụng, nút khoá/gỡ khoá ở Admin › Workspace, thông báo `EMAIL_UNVERIFIED` thân thiện; SDK chưa có hàm cho các route mới.

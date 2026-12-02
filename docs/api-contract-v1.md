@@ -514,3 +514,34 @@ Contract tests: `core/internal/e2e/v230_live_run_test.go`, `core/internal/sandbo
 ### `boxmes-core sandbox-check` (CLI, no HTTP route)
 Live test of every configured sandbox account with its own key: env keys (same variables as startup, incl. `<VAR>__<LABEL>`) and dashboard accounts read-only from the database (needs the master key; never creates a DB or a key; the same key in both is tested once). Steps: `validate` → `usage` (List: running / paused count) → `templates` (the template to create must be listed or global) → `create` (smallest size, name `mgr-check-…`, labels `managed=1`, 10 min lifetime, wait running) → `exec` (`echo ok`) → `file` (write + read in the provider workdir) → `delete` (always, also after a failed step or Ctrl-C; `--keep` skips it). Dial-only providers (Render) end `PARTIAL` after the key check. Flags `--provider`, `--account` (id | `env:<VAR>` | label | fingerprint), `--keep`, `--dry-run` (no provider call), `--source env|db|all`, `--template`, `--env-file`, `--json`, `--parallel`, `--create-timeout`, `--include-disabled`; exit 1 when an account fails. JSON: `{results: [{provider, account_id, label, source, key_fingerprint ("sha256:<12 hex>", no key characters), enabled, status: PASS | FAIL | PARTIAL | SKIP | DRY-RUN, reason?, template?, size?, sandbox_id?, kept?, steps: [{name, status: pass | fail | skip, ms, detail?}], validate_ms, create_ms, exec_ms, file_ms, delete_ms, total_ms}]}`. Provider messages are scrubbed of every credential value. Wrapper: `core/scripts/sandbox-live-test.sh`.
 
+
+## v2.2 trust & safety (2026-12-02) — M18 P0 (core)
+
+Off unless `BOXMES_TRUST=on` (self-host unchanged). README §26.
+
+### New error code
+- `EMAIL_UNVERIFIED` (403): the workspace owner has not verified the email address; box create / fork / clone / restore are refused. `details: {reason: "email_unverified", email}`, `next: ["POST /v1/auth/verify-email/resend", …]`. Exempt: platform admins, `ws_default`. Listed in `GET /v1/errors`.
+
+### Changed behaviour
+- `POST /v1/auth/signup`: 400 `INVALID` with `details.reason = "disposable_email"` for throw-away domains; 429 `RATE_LIMITED` with `details.reason = "signup_ip_limit"` after `BOXMES_TRUST_SIGNUPS_PER_IP` (default 3) sign-ups per IP per 24 h.
+- Box egress: outbound TCP to `BOXMES_EGRESS_BLOCK_PORTS` (default `25`) is dropped on every box. boxd `MEgress` params gain `block_ports: [int]`.
+- `GET /v1/notify` `events_available` gains `abuse` when trust is on.
+- Workspace objects gain `suspended_reason`, `suspended_at`, `suspended_by`.
+
+### Endpoints
+| Method | Path | Auth | Body → Response |
+|---|---|---|---|
+| POST | `/v1/abuse/reports` | none (10/h per IP) | `{kind: mining\|port_scan\|smtp\|phishing\|malware\|other, url?, box_id?, email?, detail}` → 202 `{id, status: "received"}` |
+| POST | `/v1/admin/workspaces/{id}/suspend` | platform admin | `{reason, keep_boxes?, report_id?, notify_owner?}` → `{workspace, boxes_slept: [id]}` |
+| POST | `/v1/admin/workspaces/{id}/unsuspend` | platform admin | `{note?}` → workspace |
+| GET | `/v1/admin/abuse/reports` | platform admin | `?status=open\|actioned\|dismissed&workspace_id=&limit=` → `{items: [AbuseReport]}` |
+| GET | `/v1/admin/abuse/reports/{id}` | platform admin | → AbuseReport |
+| POST | `/v1/admin/abuse/reports/{id}/resolve` | platform admin | `{action: dismiss\|noted\|sleep_box\|terminate_box\|suspend_workspace, note?}` → AbuseReport (400 when not open) |
+
+`AbuseReport`: `{id, workspace_id?, box_id?, box_slug?, kind, source: detector|public|admin, status: open|actioned|dismissed, summary, detail?, url?, reporter_email?, reporter_ip_hash?, evidence?, auto_actions?: [box_slept, workspace_suspended], created_at, resolved_at?, resolved_by?, resolution?, note?}`.
+
+### Detector
+Every ledger tick: a running box whose CPU samples over `BOXMES_TRUST_CPU_MINUTES` (30) average ≥ `BOXMES_TRUST_CPU_PCT` (90) % of its vCPUs (none below 80 % of that) opens one `mining` report (`evidence: cpu_avg_pct, cpu_min_pct, vcpu, samples, window_s, threshold_pct`). Untrusted workspace (not unlimited, and with billing on: lifetime top-up below the unlock tier; billing off: plan free): the box sleeps and, with `BOXMES_TRUST_AUTO_SUSPEND` (default on), the workspace is suspended. Events: `abuse.detected`, `abuse.reported`, `abuse.resolved`, `workspace.suspended`, `workspace.unsuspended`.
+
+### Known gaps
+No port-scan or mining-pool connection detection (needs host connection data); signup IP from the first `X-Forwarded-For` entry; counters in memory per core; no web screens or SDK methods yet.
