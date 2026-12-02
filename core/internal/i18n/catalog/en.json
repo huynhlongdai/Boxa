@@ -126,6 +126,8 @@
   "billing.low_title": "Low credit balance in %s",
   "billing.low_body": "The credit balance is %s, below the alert threshold of %s. Top up or turn on auto top-up to keep boxes running.",
   "billing.empty_title": "Credit used up in %s",
-  "billing.empty_body": "The credit balance is %s. Session and task boxes are sleeping and new boxes are refused; service boxes keep running for a grace period of %s. Top up to continue."
+  "billing.empty_body": "The credit balance is %s. Session and task boxes are sleeping and new boxes are refused; service boxes keep running for a grace period of %s. Top up to continue.",
+  "trust.suspended_title": "Workspace %s has been suspended",
+  "trust.suspended_body": "Workspace %s was suspended by the Boxmes operator: %s\n\nRunning boxes were put to sleep and new boxes are refused. Reply to this email or write to the operator if you think this is a mistake."
  }
 }

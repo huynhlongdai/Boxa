@@ -146,6 +146,7 @@ type EgressParams struct {
 	Allow         []string `json:"allow"`
 	DenyByDefault bool     `json:"deny_by_default"`
 	BlockMetadata bool     `json:"block_metadata,omitempty"` // v1.11: drop cloud metadata addresses (default on)
+	BlockPorts    []int    `json:"block_ports,omitempty"`    // v2.2 (M18): drop outbound TCP to these ports (25 = SMTP)
 }
 
 // EgressResult reports how the host enforced the policy.

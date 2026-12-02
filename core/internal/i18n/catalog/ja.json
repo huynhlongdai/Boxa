@@ -218,7 +218,10 @@
   "Buy a credit pack first (POST /v1/billing/checkout).": "先にクレジットパックを購入してください（POST /v1/billing/checkout）。",
   "Configure the payment provider (see core/README.md §25).": "決済プロバイダーを設定してください（core/README.md §25 参照）。",
   "The smallest top-up is $5.": "最小チャージ額は $5 です。",
-  "Slow down; the limit is shared by every key and member of the workspace.": "ペースを落としてください。上限はワークスペースのすべてのキーとメンバーで共有されます。"
+  "Slow down; the limit is shared by every key and member of the workspace.": "ペースを落としてください。上限はワークスペースのすべてのキーとメンバーで共有されます。",
+  "Open the link in the verification email (resend: POST /v1/auth/verify-email/resend), then retry.": "確認メールのリンクを開いてから（再送：POST /v1/auth/verify-email/resend）再試行してください。",
+  "Try again tomorrow, or ask the operator for an invite.": "明日もう一度試すか、運営者に招待を依頼してください。",
+  "Use a permanent email address (work or personal).": "恒久的なメールアドレス（仕事用または個人用）を使用してください。"
  },
  "msg": {
   "%s bootstrap exit %d: %s": "%s のブートストラップが終了コード %d で失敗: %s",
@@ -539,7 +542,18 @@
   "no %s customer for this workspace yet": "このワークスペースはまだ %s の顧客がありません",
   "type must be one of %s": "type は次のいずれかです: %s",
   "customer portal failed: %v": "カスタマーポータルを開けませんでした: %v",
-  "payment provider unavailable: %v": "決済プロバイダーを利用できません: %v"
+  "payment provider unavailable: %v": "決済プロバイダーを利用できません: %v",
+  "verify the workspace owner's email address before creating boxes": "box を作成する前にワークスペース所有者のメールアドレスを確認してください",
+  "the default workspace cannot be suspended": "デフォルトのワークスペースは停止できません",
+  "describe the problem in detail or give the url": "detail に問題を記述するか url を指定してください",
+  "too many abuse reports from this network": "このネットワークからの不正利用報告が多すぎます",
+  "kind must be one of %s": "kind は次のいずれかである必要があります：%s",
+  "too many sign-ups from this network": "このネットワークからの登録が多すぎます",
+  "disposable email addresses are not accepted": "使い捨てメールアドレスは受け付けていません",
+  "action must be dismiss, noted, sleep_box, terminate_box or suspend_workspace": "action は dismiss、noted、sleep_box、terminate_box、suspend_workspace のいずれかである必要があります",
+  "this report is not linked to a workspace": "この報告はワークスペースに紐付いていません",
+  "abuse report %s is already %s": "不正利用報告 %s はすでに %s です",
+  "this report is not linked to a box": "この報告は box に紐付いていません"
  },
  "text": {
   "agentsmd.budget_box": "このボックスに $%.2f",
@@ -666,6 +680,8 @@
   "billing.low_title": "%s のクレジット残高が少なくなっています",
   "billing.low_body": "クレジット残高は %s で、アラートしきい値 %s を下回りました。box を止めないようチャージするか自動チャージを有効にしてください。",
   "billing.empty_title": "%s のクレジットを使い切りました",
-  "billing.empty_body": "クレジット残高は %s です。session と task の box はスリープし、新しい box は作成できません。service の box は猶予期間 %s の間は動き続けます。続けるにはチャージしてください。"
+  "billing.empty_body": "クレジット残高は %s です。session と task の box はスリープし、新しい box は作成できません。service の box は猶予期間 %s の間は動き続けます。続けるにはチャージしてください。",
+  "trust.suspended_title": "ワークスペース %s は停止されました",
+  "trust.suspended_body": "ワークスペース %s は Boxmes の運営者により停止されました：%s\n\n実行中の box はスリープされ、新しい box は作成できません。誤りと思われる場合はこのメールに返信するか運営者に連絡してください。"
  }
 }

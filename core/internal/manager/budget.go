@@ -81,6 +81,7 @@ func (m *Manager) ledgerTick(ctx context.Context) error {
 	}
 	m.enforceBudgets(ctx)
 	m.billingTick(ctx, now) // v2.1: debit wallets, thresholds (no-op unless BOXMES_BILLING=on)
+	m.TrustScan(ctx, now)   // v2.2: abuse detector (no-op unless BOXMES_TRUST=on)
 	m.Broker.Publish(events.Msg{Type: "overview.updated", Data: map[string]any{"ts": now}, Public: true})
 	return nil
 }

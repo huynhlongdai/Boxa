@@ -257,6 +257,9 @@ func (m *Manager) Signup(ctx context.Context, in SignupInput, ci ClientInfo) (*A
 	if err != nil {
 		return nil, err
 	}
+	if err := m.checkSignup(email, ci); err != nil { // v2.2 (M18): disposable domains, sign-ups per IP
+		return nil, err
+	}
 	ph, err := hashPassword(in.Password)
 	if err != nil {
 		return nil, err
@@ -297,6 +300,7 @@ func (m *Manager) Signup(ctx context.Context, in SignupInput, ci ClientInfo) (*A
 		return nil, err
 	}
 	m.sendVerify(ctx, u)
+	m.signupDone(ci)
 	m.EmitData(ctx, "user:"+u.ID, "", "", "user.signed_up", "user "+email+" signed up", nil, map[string]any{"invite": res.InviteCodeUsed, "platform_admin": res.First, "workspace_invite": res.WorkspaceInvite != nil})
 	if res.WorkspaceInvite != nil {
 		m.EmitWS(ctx, res.Workspace.ID, "user:"+u.ID, "", "", "member.joined", email+" joined as "+res.Role, nil, map[string]any{"user_id": u.ID, "role": res.Role})

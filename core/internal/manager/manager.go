@@ -103,10 +103,13 @@ type Config struct {
 	// v2.1 billing (BOXMES_BILLING=on; off keeps the self-host behaviour)
 	Billing         billing.Config
 	BillingProvider billing.Provider // overrides the provider built from Billing (tests)
+	// v2.2 trust & safety (BOXMES_TRUST=on; off keeps the self-host behaviour)
+	Trust TrustConfig
 }
 
 func (c *Config) defaults() {
 	c.Billing.Defaults()
+	c.Trust.defaults()
 	if c.SandboxEmptyAfter == 0 {
 		c.SandboxEmptyAfter = time.Minute
 	}

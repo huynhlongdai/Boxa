@@ -31,13 +31,18 @@ type Policy struct {
 	// BlockMetadata (v1.11, set by core unless BOXMES_EGRESS_ALLOW_METADATA=1)
 	// drops cloud metadata addresses even when nothing else is restricted.
 	BlockMetadata bool `json:"block_metadata,omitempty"`
+	// BlockPorts (v2.2, M18) drops outbound TCP to these destination ports
+	// (default 25 with BOXMES_TRUST=on: no direct mail from boxes).
+	BlockPorts []int `json:"block_ports,omitempty"`
 }
 
 // Active reports whether the policy restricts traffic at all.
 func (p *Policy) Active() bool { return p != nil && (p.DenyByDefault || len(p.Allow) > 0) }
 
 // Enforced reports whether any rule must be installed (allowlist or metadata block).
-func (p *Policy) Enforced() bool { return p != nil && (p.Active() || p.BlockMetadata) }
+func (p *Policy) Enforced() bool {
+	return p != nil && (p.Active() || p.BlockMetadata || len(p.BlockPorts) > 0)
+}
 
 // Rule is one parsed allowlist entry.
 type Rule struct {
@@ -322,7 +327,10 @@ func IncusCommands(container, nic string, p Policy, targets []Target, allowDNS b
 			cmds = append(cmds, []string{"network", "acl", "rule", "add", acl, "egress", "action=drop", "destination=" + c, "description=cloud-metadata"})
 		}
 	}
-	if !p.Active() { // metadata only: everything else allowed
+	for _, port := range p.BlockPorts {
+		cmds = append(cmds, []string{"network", "acl", "rule", "add", acl, "egress", "action=drop", "protocol=tcp", "destination_port=" + strconv.Itoa(port), "description=blocked-port"})
+	}
+	if !p.Active() { // metadata / port blocks only: everything else allowed
 		return append(cmds, []string{"config", "device", "override", container, nic, "security.acls=" + acl, "security.acls.default.egress.action=allow"})
 	}
 	if allowDNS {
@@ -400,6 +408,13 @@ func NftScript(container string, srcIPs []string, p Policy, targets []Target, al
 				}
 			}
 			fmt.Fprintf(&b, "    %s %s daddr { %s } counter drop\n", src, fam.name, strings.Join(md, ", "))
+		}
+		if len(p.BlockPorts) > 0 {
+			ports := make([]string, len(p.BlockPorts))
+			for i, port := range p.BlockPorts {
+				ports[i] = strconv.Itoa(port)
+			}
+			fmt.Fprintf(&b, "    %s tcp dport { %s } counter drop\n", src, strings.Join(ports, ", "))
 		}
 		if !p.Active() {
 			continue

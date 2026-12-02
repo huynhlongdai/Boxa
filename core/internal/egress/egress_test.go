@@ -142,3 +142,29 @@ func TestResolveAndRules(t *testing.T) {
 		t.Fatalf("inactive policy must only delete: %s", s)
 	}
 }
+
+// v2.2 (M18): blocked ports (25 = SMTP) are dropped even without an allowlist.
+func TestBlockPorts(t *testing.T) {
+	p := Policy{BlockPorts: []int{25, 465}}
+	if !p.Enforced() || p.Active() {
+		t.Fatalf("enforced=%v active=%v", p.Enforced(), p.Active())
+	}
+	nft := NftScript("boxmes-b1", []string{"10.0.0.5"}, p, nil, false)
+	if !strings.Contains(nft, "ip saddr { 10.0.0.5 } tcp dport { 25, 465 } counter drop") || strings.Contains(nft, "ct state") {
+		t.Fatalf("nft:\n%s", nft)
+	}
+	cmds := IncusCommands("boxmes-b1", "eth0", p, nil, false)
+	var drop, allowDefault bool
+	for _, c := range cmds {
+		s := strings.Join(c, " ")
+		if strings.Contains(s, "action=drop protocol=tcp destination_port=25") {
+			drop = true
+		}
+		if strings.Contains(s, "security.acls.default.egress.action=allow") {
+			allowDefault = true
+		}
+	}
+	if !drop || !allowDefault {
+		t.Fatalf("incus %v", cmds)
+	}
+}

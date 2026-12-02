@@ -56,13 +56,14 @@ func (m *Manager) effectiveEgress(ctx context.Context, agent *model.Agent, req *
 // Caller holds the box lock or owns the box (provisioning).
 func (m *Manager) applyEgress(ctx context.Context, b *model.Box, clear bool) error {
 	block := !m.Cfg.AllowMetadata
+	ports := m.blockPorts()
 	if b.Egress == nil && !clear {
-		if block && !m.Hub.IsVirtual(b.HostID) {
+		if (block || len(ports) > 0) && !m.Hub.IsVirtual(b.HostID) {
 			m.applyMetadataBlock(ctx, b)
 		}
 		return nil
 	}
-	params := proto.EgressParams{BoxID: b.ID, BlockMetadata: block}
+	params := proto.EgressParams{BoxID: b.ID, BlockMetadata: block, BlockPorts: ports}
 	if b.Egress != nil {
 		params.Allow, params.DenyByDefault = b.Egress.Allow, b.Egress.DenyByDefault
 	}
@@ -93,7 +94,7 @@ func (m *Manager) applyEgress(ctx context.Context, b *model.Box, clear bool) err
 func (m *Manager) applyMetadataBlock(ctx context.Context, b *model.Box) {
 	var res proto.EgressResult
 	cctx, cancel := context.WithTimeout(ctx, time.Minute)
-	err := m.Hub.Call(cctx, b.HostID, proto.MEgress, proto.EgressParams{BoxID: b.ID, BlockMetadata: true}, &res)
+	err := m.Hub.Call(cctx, b.HostID, proto.MEgress, proto.EgressParams{BoxID: b.ID, BlockMetadata: !m.Cfg.AllowMetadata, BlockPorts: m.blockPorts()}, &res)
 	cancel()
 	if err != nil {
 		m.Emit(ctx, "system", b.ID, b.AgentID, "box.egress_not_enforced", "cloud metadata block not applied: "+err.Error(), nil)

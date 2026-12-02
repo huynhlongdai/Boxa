@@ -207,6 +207,9 @@ func (m *Manager) checkBoxQuota(ctx context.Context, ws string, in BoxQuotaInput
 		return m.limitErr(q, "public_url", false)
 	}
 	if in.New { // v2.1: an empty wallet refuses new boxes (PAYMENT_REQUIRED)
+		if err := m.checkVerified(ctx, w); err != nil { // v2.2 (M18): owner email verified
+			return err
+		}
 		if err := m.checkPayment(ctx, ws); err != nil {
 			return err
 		}

@@ -20,12 +20,13 @@ const (
 	ErrRateLimited    = "RATE_LIMITED"
 	ErrInternal       = "INTERNAL"
 	// ErrQuotaExceeded (QUOTA_EXCEEDED, v2.0) is declared in quota.go,
-	// ErrPaymentRequired (PAYMENT_REQUIRED, v2.1) in billing.go.
+	// ErrPaymentRequired (PAYMENT_REQUIRED, v2.1) in billing.go,
+	// ErrEmailUnverified (EMAIL_UNVERIFIED, v2.2) in trust.go.
 )
 
 // Codes lists every error code with its HTTP status (served by GET /v1/errors).
 var Codes = []string{ErrBudgetExceeded, ErrNoCapacity, ErrProviderFailed, ErrBoxSleeping, ErrTimeout,
-	ErrPolicyDenied, ErrNotFound, ErrUnauthorized, ErrInvalid, ErrRateLimited, ErrInternal, ErrQuotaExceeded, ErrPaymentRequired}
+	ErrPolicyDenied, ErrNotFound, ErrUnauthorized, ErrInvalid, ErrRateLimited, ErrInternal, ErrQuotaExceeded, ErrPaymentRequired, ErrEmailUnverified}
 
 // APIError is the canonical error returned to agents. Message/Hint are English
 // at creation; the gateway localizes them (i18n) from Format/Args at write time.
@@ -89,7 +90,7 @@ func statusFor(code string) int {
 		return http.StatusConflict
 	case ErrTimeout:
 		return http.StatusGatewayTimeout
-	case ErrPolicyDenied, ErrQuotaExceeded:
+	case ErrPolicyDenied, ErrQuotaExceeded, ErrEmailUnverified:
 		return http.StatusForbidden
 	case ErrNotFound:
 		return http.StatusNotFound
@@ -117,6 +118,7 @@ var defaultHints = map[string]string{
 	ErrInternal:        "Unexpected server error; retry once, then report it to the operator.",
 	ErrQuotaExceeded:   "Your workspace plan does not allow this; free capacity (sleep or delete boxes) or upgrade the plan.",
 	ErrPaymentRequired: "The workspace has no credit left; top up (POST /v1/billing/checkout) or turn on auto top-up, then retry.",
+	ErrEmailUnverified: "Open the link in the verification email (resend: POST /v1/auth/verify-email/resend), then retry.",
 }
 
 // E builds an APIError with the default hint for the code.

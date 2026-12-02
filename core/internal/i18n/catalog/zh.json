@@ -218,7 +218,10 @@
   "Buy a credit pack first (POST /v1/billing/checkout).": "请先购买充值包（POST /v1/billing/checkout）。",
   "Configure the payment provider (see core/README.md §25).": "请配置支付服务商（见 core/README.md §25）。",
   "The smallest top-up is $5.": "最低充值 $5。",
-  "Slow down; the limit is shared by every key and member of the workspace.": "请放慢速度；该限额由工作区所有密钥和成员共享。"
+  "Slow down; the limit is shared by every key and member of the workspace.": "请放慢速度；该限额由工作区所有密钥和成员共享。",
+  "Open the link in the verification email (resend: POST /v1/auth/verify-email/resend), then retry.": "打开验证邮件中的链接（重新发送：POST /v1/auth/verify-email/resend），然后重试。",
+  "Try again tomorrow, or ask the operator for an invite.": "请明天再试，或向运营方申请邀请。",
+  "Use a permanent email address (work or personal).": "请使用长期有效的邮箱地址（工作或个人）。"
  },
  "msg": {
   "%s bootstrap exit %d: %s": "%s 引导命令退出码 %d：%s",
@@ -539,7 +542,18 @@
   "no %s customer for this workspace yet": "此工作区在 %s 上还没有客户记录",
   "type must be one of %s": "type 必须是以下之一：%s",
   "customer portal failed: %v": "打开客户门户失败：%v",
-  "payment provider unavailable: %v": "支付服务商不可用：%v"
+  "payment provider unavailable: %v": "支付服务商不可用：%v",
+  "verify the workspace owner's email address before creating boxes": "请先验证工作区所有者的邮箱地址，再创建 box",
+  "the default workspace cannot be suspended": "默认工作区不能被暂停",
+  "describe the problem in detail or give the url": "请在 detail 中描述问题或提供 url",
+  "too many abuse reports from this network": "来自该网络的滥用举报过多",
+  "kind must be one of %s": "kind 必须是以下之一：%s",
+  "too many sign-ups from this network": "来自该网络的注册过多",
+  "disposable email addresses are not accepted": "不接受一次性邮箱地址",
+  "action must be dismiss, noted, sleep_box, terminate_box or suspend_workspace": "action 必须是 dismiss、noted、sleep_box、terminate_box 或 suspend_workspace",
+  "this report is not linked to a workspace": "该举报未关联任何工作区",
+  "abuse report %s is already %s": "滥用举报 %s 已是 %s 状态",
+  "this report is not linked to a box": "该举报未关联任何 box"
  },
  "text": {
   "agentsmd.budget_box": "本盒子 $%.2f",
@@ -666,6 +680,8 @@
   "billing.low_title": "%s 的额度余额偏低",
   "billing.low_body": "额度余额为 %s，低于提醒阈值 %s。请充值或开启自动充值，以免 box 被停止。",
   "billing.empty_title": "%s 的额度已用完",
-  "billing.empty_body": "额度余额为 %s。session 和 task 类型的 box 已休眠，无法创建新 box；service 类型的 box 在 %s 宽限期内继续运行。请充值后继续。"
+  "billing.empty_body": "额度余额为 %s。session 和 task 类型的 box 已休眠，无法创建新 box；service 类型的 box 在 %s 宽限期内继续运行。请充值后继续。",
+  "trust.suspended_title": "工作区 %s 已被暂停",
+  "trust.suspended_body": "工作区 %s 已被 Boxmes 运营方暂停：%s\n\n正在运行的 box 已休眠，且无法创建新 box。如认为有误，请回复此邮件或联系运营方。"
  }
 }

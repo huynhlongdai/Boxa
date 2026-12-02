@@ -33,6 +33,7 @@ type Store interface {
 	Tenancy
 	Accounts
 	Billing // v2.1
+	Trust   // v2.2 (M18)
 
 	Close() error
 	Dialect() string

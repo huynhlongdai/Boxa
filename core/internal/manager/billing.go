@@ -50,10 +50,14 @@ func (m *Manager) billingOn() bool { return m.Cfg.Billing.Enabled }
 
 // notifyEvents are the notify kinds offered on this instance.
 func (m *Manager) notifyEvents() []string {
+	out := NotifyEvents
 	if m.billingOn() {
-		return append(append([]string{}, NotifyEvents...), BillingNotifyEvent)
+		out = append(append([]string{}, out...), BillingNotifyEvent)
 	}
-	return NotifyEvents
+	if m.trustOn() {
+		out = append(append([]string{}, out...), AbuseNotifyEvent)
+	}
+	return out
 }
 
 // BillingProvider returns the payment provider (built once).

@@ -80,6 +80,7 @@ func (s *Server) routes() http.Handler {
 		s.routesAccessWS(r)                              // v1.10 terminal / tcp / ssh WebSockets (ticket or Authorization header)
 		s.routesTenancyPublic(r)                         // v2: sign-up, login, verify, reset, waitlist
 		s.routesBillingPublic(r)                         // v2.1: payment-provider webhooks (signature verified)
+		s.routesTrustPublic(r)                           // v2.2: public abuse form
 		r.Group(func(r chi.Router) {
 			r.Use(s.authMW, s.sessionGuard)
 			s.routesTenancy(r)
@@ -179,6 +180,7 @@ func (s *Server) routes() http.Handler {
 				s.routesTenancyAdmin(r)
 				s.routesInfraAdmin(r) // v2.2 provider accounts, strategy, infra alerts
 				s.routesBillingAdmin(r) // v2.1 credit grants
+				s.routesTrustAdmin(r)   // v2.2 kill switch, abuse queue
 				r.Post("/price-feed/refresh", s.refreshPrices)
 			})
 		})

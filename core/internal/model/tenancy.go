@@ -48,6 +48,10 @@ type Workspace struct {
 	Overrides *QuotaOverrides `json:"quota_overrides,omitempty"`
 	Status    string          `json:"status,omitempty"` // active (default) | suspended
 	CreatedBy string          `json:"created_by,omitempty"`
+	// v2.2 (M18): why and when the kill switch suspended the workspace.
+	SuspendedReason string     `json:"suspended_reason,omitempty"`
+	SuspendedAt     *time.Time `json:"suspended_at,omitempty"`
+	SuspendedBy     string     `json:"suspended_by,omitempty"`
 }
 
 // ValidRole reports a workspace role name (owner, admin, developer, billing, viewer, auditor).

@@ -54,7 +54,7 @@ func (d *LocalDriver) ApplyEgress(ctx context.Context, p proto.EgressParams) (pr
 // load an nftables table filtering the container's addresses (EgressMode "nft").
 func (d *IncusDriver) ApplyEgress(ctx context.Context, p proto.EgressParams) (proto.EgressResult, error) {
 	name := cname(p.BoxID)
-	pol := egress.Policy{Allow: p.Allow, DenyByDefault: p.DenyByDefault, BlockMetadata: p.BlockMetadata}
+	pol := egress.Policy{Allow: p.Allow, DenyByDefault: p.DenyByDefault, BlockMetadata: p.BlockMetadata, BlockPorts: p.BlockPorts}
 	res := proto.EgressResult{Mode: "incus-acl"}
 	if d.EgressMode == "nft" {
 		res.Mode = "nftables"

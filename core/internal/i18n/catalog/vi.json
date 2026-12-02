@@ -218,7 +218,10 @@
   "Buy a credit pack first (POST /v1/billing/checkout).": "Mua một gói credit trước (POST /v1/billing/checkout).",
   "Configure the payment provider (see core/README.md §25).": "Cấu hình cổng thanh toán (xem core/README.md §25).",
   "The smallest top-up is $5.": "Lần nạp nhỏ nhất là $5.",
-  "Slow down; the limit is shared by every key and member of the workspace.": "Giảm tốc độ; giới hạn dùng chung cho mọi key và thành viên của workspace."
+  "Slow down; the limit is shared by every key and member of the workspace.": "Giảm tốc độ; giới hạn dùng chung cho mọi key và thành viên của workspace.",
+  "Open the link in the verification email (resend: POST /v1/auth/verify-email/resend), then retry.": "Mở liên kết trong email xác thực (gửi lại: POST /v1/auth/verify-email/resend), rồi thử lại.",
+  "Try again tomorrow, or ask the operator for an invite.": "Thử lại vào ngày mai, hoặc xin người vận hành mã mời.",
+  "Use a permanent email address (work or personal).": "Dùng địa chỉ email lâu dài (công việc hoặc cá nhân)."
  },
  "msg": {
   "%s bootstrap exit %d: %s": "%s: lệnh khởi động thoát với mã %d: %s",
@@ -539,7 +542,18 @@
   "no %s customer for this workspace yet": "workspace chưa có khách hàng trên %s",
   "type must be one of %s": "type phải là một trong %s",
   "customer portal failed: %v": "mở cổng khách hàng thất bại: %v",
-  "payment provider unavailable: %v": "cổng thanh toán không dùng được: %v"
+  "payment provider unavailable: %v": "cổng thanh toán không dùng được: %v",
+  "verify the workspace owner's email address before creating boxes": "hãy xác thực email của chủ workspace trước khi tạo box",
+  "the default workspace cannot be suspended": "không thể tạm khoá workspace mặc định",
+  "describe the problem in detail or give the url": "mô tả vấn đề trong detail hoặc cung cấp url",
+  "too many abuse reports from this network": "quá nhiều báo cáo lạm dụng từ mạng này",
+  "kind must be one of %s": "kind phải là một trong %s",
+  "too many sign-ups from this network": "quá nhiều lượt đăng ký từ mạng này",
+  "disposable email addresses are not accepted": "không chấp nhận địa chỉ email dùng một lần",
+  "action must be dismiss, noted, sleep_box, terminate_box or suspend_workspace": "action phải là dismiss, noted, sleep_box, terminate_box hoặc suspend_workspace",
+  "this report is not linked to a workspace": "báo cáo này không gắn với workspace nào",
+  "abuse report %s is already %s": "báo cáo lạm dụng %s đã ở trạng thái %s",
+  "this report is not linked to a box": "báo cáo này không gắn với box nào"
  },
  "text": {
   "agentsmd.budget_box": "$%.2f cho box này",
@@ -666,6 +680,8 @@
   "billing.low_title": "Số dư credit thấp ở %s",
   "billing.low_body": "Số dư credit còn %s, dưới ngưỡng cảnh báo %s. Nạp thêm hoặc bật tự nạp để box không bị dừng.",
   "billing.empty_title": "Đã hết credit ở %s",
-  "billing.empty_body": "Số dư credit là %s. Box session và task đã ngủ, không tạo được box mới; box service chạy tiếp thêm %s ân hạn. Nạp credit để tiếp tục."
+  "billing.empty_body": "Số dư credit là %s. Box session và task đã ngủ, không tạo được box mới; box service chạy tiếp thêm %s ân hạn. Nạp credit để tiếp tục.",
+  "trust.suspended_title": "Workspace %s đã bị tạm khoá",
+  "trust.suspended_body": "Workspace %s đã bị người vận hành Boxmes tạm khoá: %s\n\nCác box đang chạy đã được cho ngủ và không tạo được box mới. Trả lời email này hoặc liên hệ người vận hành nếu anh/chị cho rằng đây là nhầm lẫn."
  }
 }
