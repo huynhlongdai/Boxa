@@ -1441,6 +1441,8 @@ export const PERMS = {
   approvals: "approvals:decide",
   /** v2.1: mua credit, tự nạp, cổng thanh toán (owner, admin, billing; key scope billing:write). */
   billingWrite: "billing:write",
+  /** v2.2 (M19): webhook khách — endpoint, lịch sử gửi, gửi thử / gửi lại (owner, admin; key scope webhooks:write). */
+  webhooks: "webhooks:write",
 } as const;
 export type Perm = (typeof PERMS)[keyof typeof PERMS];
 
@@ -1506,6 +1508,10 @@ export interface Quota {
   max_keys: number;
   max_secrets: number;
   max_boxes_per_minute: number;
+  /** v2.2 (M19): số endpoint webhook (0 = không giới hạn). */
+  max_webhooks?: number;
+  /** v2.2 (M20): số ngày giữ audit (0 = giữ mãi). */
+  audit_retention_days?: number;
 }
 
 export interface CurrentWorkspace extends Omit<Workspace, "role"> {
@@ -1787,4 +1793,67 @@ export interface AbuseReport {
   created_at: string; resolved_at?: string; resolved_by?: string; resolution?: string; note?: string;
 }
 /** Phạm vi key workspace (core/internal/manager/scope.go WorkspaceKeyScopes). */
-export const WORKSPACE_KEY_SCOPES = ["boxes:read", "boxes:write", "exec", "secrets:read", "secrets:write", "billing:read", "billing:write", "admin"] as const;
+export const WORKSPACE_KEY_SCOPES = ["boxes:read", "boxes:write", "exec", "secrets:read", "secrets:write", "billing:read", "billing:write", "webhooks:write", "audit:read", "admin"] as const;
+
+// ---- v2.2 webhook khách (M19) + audit workspace (M20) — docs/api-contract-v1.md "v2.2 customer webhooks…" ----
+
+export type WebhookEventGroup = "box" | "job" | "budget" | "approval" | "billing" | "quota" | "abuse" | "workspace";
+export interface WebhookEventType { type: string; group: WebhookEventGroup | string; description: string }
+export interface WebhookEndpoint {
+  id: string;
+  workspace_id: string;
+  url: string;
+  description?: string;
+  /** Loại sự kiện, "<nhóm>.*" hoặc "*". */
+  events: string[];
+  enabled: boolean;
+  disabled_reason?: "paused" | "auto_disabled";
+  secret_preview: string;
+  previous_secret_expires_at?: string;
+  consecutive_failures: number;
+  last_delivery_at?: string;
+  last_status?: "succeeded" | "failed";
+  last_success_at?: string;
+  created_by?: string;
+  created_at: string;
+  updated_at: string;
+}
+/** POST /webhooks và rotate-secret trả secret đúng một lần. */
+export interface WebhookCreated extends WebhookEndpoint { secret: string }
+export interface WebhookAttempt { at: string; status_code?: number; duration_ms: number; error?: string; response_body?: string }
+export type DeliveryStatus = "pending" | "retrying" | "succeeded" | "failed";
+export interface WebhookDelivery {
+  id: string;
+  endpoint_id: string;
+  workspace_id: string;
+  event_id: string;
+  event_type: string;
+  payload: { id: string; type: string; created_at: string; workspace_id: string; data: Record<string, unknown> };
+  status: DeliveryStatus;
+  attempts: WebhookAttempt[];
+  next_attempt_at?: string;
+  test?: boolean;
+  redelivery_of?: string;
+  created_at: string;
+  updated_at: string;
+}
+
+export type AuditActorKind = "user" | "key" | "agent" | "admin" | "system" | "other";
+export interface AuditEntry extends BoxmesEvent {
+  workspace_id?: string;
+  ip?: string;
+  actor_kind: AuditActorKind;
+  actor_label?: string;
+  target?: { kind: string; id: string };
+  outcome: "success" | "failure";
+}
+export interface AuditFilters {
+  actor_kind?: AuditActorKind | "";
+  type?: string;
+  q?: string;
+  ip?: string;
+  from?: string;
+  to?: string;
+  before?: string;
+  limit?: number;
+}

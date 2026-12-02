@@ -829,7 +829,8 @@
       "money": "费用",
       "integrations": "集成",
       "platform": "平台"
-    }
+    },
+    "audit": "审计日志"
   },
   "notFound": {
     "title": "找不到该页面",
@@ -981,7 +982,8 @@
     "plan": "套餐",
     "myRole": "我的角色",
     "memberCount": "成员",
-    "tabBilling": "账单"
+    "tabBilling": "账单",
+    "tabWebhooks": "Webhooks"
   },
   "shell": {
     "searchPlaceholder": "搜索或输入命令…",
@@ -2235,7 +2237,9 @@
       "max_agents": "智能体",
       "max_keys": "API 密钥",
       "max_secrets": "机密",
-      "max_boxes_per_minute": "每分钟创建 box 数"
+      "max_boxes_per_minute": "每分钟创建 box 数",
+      "max_webhooks": "Webhook 端点",
+      "audit_retention_days": "审计保留期"
     },
     "exceededTitle": "已达到套餐限额",
     "exceededUsed": "{what}：已用 {used}/{limit}",
@@ -2831,5 +2835,118 @@
     "emailUnverifiedResend": "重新发送邮件",
     "emailUnverifiedSent": "验证邮件已重新发送",
     "emailUnverifiedFail": "无法重新发送邮件"
+  },
+  "webhooks": {
+    "title": "Webhooks",
+    "desc": "当工作区发生事件（box、任务、预算、审批、账单、配额）时，Boxmes 会向你的端点发送带签名的 HTTPS POST。投递失败会在约 24 小时内重试。",
+    "add": "添加端点",
+    "addTitle": "添加 webhook 端点",
+    "editTitle": "编辑 webhook 端点",
+    "dialogDesc": "公开的 HTTPS URL，需在 10 秒内返回 2xx。不跟随重定向。",
+    "url": "端点 URL",
+    "urlHint": "仅限 https://，不含 user:pass，不能是内网或本地地址。",
+    "descPh": "例如：Slack 桥接（生产）",
+    "urlErr": {
+      "required": "请输入端点 URL。",
+      "https": "URL 必须以 https:// 开头。",
+      "creds": "请从 URL 中去掉 user:pass。",
+      "private": "不允许内网或本地地址。"
+    },
+    "events": "事件",
+    "allEvents": "所有事件",
+    "eventsRequired": "至少选择一个事件。",
+    "enableNow": "立即启用",
+    "quota": "{used} / {max} 个端点",
+    "quotaUnlimited": "{used} 个端点 · 不限",
+    "quotaFull": "已达到套餐的 webhook 上限：请删除端点或升级套餐。",
+    "verifyHint": "校验每个请求：<mono>X-Boxmes-Signature: t=…,v1=…</mono> = 用密钥对 \"t.\" + 原始请求体做 HMAC-SHA256；超过 5 分钟则拒绝。按事件 id 去重。SDK 提供 verify_webhook / verifyWebhook。",
+    "empty": "还没有 webhook 端点",
+    "emptyDesc": "添加端点以接收 box、任务、账单和配额事件。",
+    "noPermission": "你无权管理 webhook",
+    "noPermissionDesc": "Webhook 需要 webhooks:write 权限（owner 或 admin）。",
+    "secretTitle": "签名密钥",
+    "secretDesc": "用此密钥校验 X-Boxmes-Signature 头。",
+    "secretOnce": "密钥只显示一次。请立即复制；之后只能看到最后几位。",
+    "secretOverlap": "旧密钥会继续签名 24 小时（第二个 v1= 签名），接收方可平滑切换而不丢事件。",
+    "state": {
+      "active": "已启用",
+      "paused": "已暂停",
+      "auto_disabled": "已自动停用"
+    },
+    "enabled": "启用",
+    "enabledToast": "端点已启用",
+    "pausedToast": "端点已暂停",
+    "autoDisabledHint": "连续 {n} 次投递失败（或返回 410 Gone）后已自动停用。修复接收方、发送测试后再重新启用。",
+    "secret": "密钥",
+    "lastDelivery": "最近投递",
+    "lastSuccess": "最近成功",
+    "failures": "连续失败",
+    "never": "无",
+    "overlapUntil": "旧密钥签名至 {when}",
+    "sendTest": "发送测试",
+    "testOk": "测试已送达（HTTP {code}）",
+    "testFail": "测试失败：{reason}",
+    "edit": "编辑",
+    "rotate": "轮换密钥",
+    "rotateTitle": "轮换签名密钥？",
+    "rotateDesc": "新密钥只显示一次。旧密钥继续签名 24 小时。",
+    "deleteTitle": "删除此端点？",
+    "deleteDesc": "{url} 将不再接收事件；排队中的投递会被丢弃。",
+    "deliveries": "投递记录",
+    "deliveryStatus": "投递状态",
+    "anyStatus": "所有状态",
+    "noDeliveries": "还没有投递。",
+    "colTime": "时间",
+    "colEvent": "事件",
+    "colStatus": "状态",
+    "colAttempts": "尝试次数",
+    "colLast": "最后响应",
+    "status": {
+      "succeeded": "已送达",
+      "failed": "失败",
+      "retrying": "重试中",
+      "pending": "等待中"
+    },
+    "test": "测试",
+    "redelivery": "重新投递",
+    "nextAttempt": "{when} 重试",
+    "payload": "负载",
+    "redeliver": "重新投递",
+    "redeliverOk": "已重新投递",
+    "redeliverFail": "重新投递失败"
+  },
+  "audit": {
+    "title": "审计日志",
+    "desc": "谁在此工作区做了什么：成员、API 密钥和代理，附 IP 和结果。日志只可追加。",
+    "retention": "保留 {days} 天。",
+    "retentionForever": "永久保留。",
+    "anyActor": "所有操作者",
+    "anyAction": "所有操作",
+    "searchPh": "搜索内容…",
+    "ipPh": "IP 前缀",
+    "from": "开始",
+    "to": "结束",
+    "colActor": "操作者",
+    "colAction": "操作",
+    "colTarget": "对象",
+    "colResult": "结果",
+    "kind": {
+      "user": "用户",
+      "key": "API 密钥",
+      "agent": "代理",
+      "admin": "平台管理员",
+      "system": "系统",
+      "other": "其他"
+    },
+    "outcome": {
+      "success": "成功",
+      "failure": "失败"
+    },
+    "empty": "暂无审计记录",
+    "emptyFiltered": "没有符合筛选条件的记录。",
+    "shown": "已显示 {n} 条",
+    "loadMore": "加载更多",
+    "noPermission": "你无权查看审计日志",
+    "noPermissionDesc": "审计日志需要 audit:read 权限（owner、admin 或 auditor）。"
   }
 }

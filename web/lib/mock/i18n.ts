@@ -4,6 +4,20 @@ import type { Locale } from "@/i18n/config";
 type Dict = Record<string, string>;
 
 const vi: Dict = {
+  v22_wh_url: "url phải là https:// và không chứa user:pass",
+  v22_wh_url_hint: "Dùng URL HTTPS công khai, ví dụ https://example.com/boxmes-hook.",
+  v22_wh_private: "url trỏ tới địa chỉ nội bộ ({host})",
+  v22_wh_private_hint: "Webhook chỉ gửi tới máy chủ công khai.",
+  v22_wh_events: "chọn ít nhất một sự kiện",
+  v22_wh_events_hint: "Xem GET /v1/webhooks/event-types, hoặc dùng \"*\".",
+  v22_wh_event_unknown: "sự kiện không có trong danh mục: {event}",
+  v22_wh_event_unknown_hint: "Xem GET /v1/webhooks/event-types.",
+  v22_wh_not_found: "Không tìm thấy webhook {id}",
+  v22_wh_not_found_hint: "Kiểm tra id.",
+  v22_wh_delivery_not_found: "Không tìm thấy lần gửi {id}",
+  v22_wh_delivery_not_found_hint: "Lịch sử gửi chỉ giữ 30 ngày.",
+  v22_wh_quota: "đã dùng hết hạn mức webhook max_webhooks (giới hạn {limit}, đã dùng {used})",
+  v22_wh_quota_hint: "Xoá endpoint không dùng hoặc nâng gói.",
   v22_abuse_kind: "kind phải là một trong {kinds}",
   v22_abuse_kind_hint: "Chọn đúng loại lạm dụng.",
   v22_abuse_detail: "mô tả vấn đề trong detail hoặc cung cấp url",
@@ -167,6 +181,20 @@ const vi: Dict = {
 };
 
 const en: Dict = {
+  v22_wh_url: "url must be https:// without user:pass",
+  v22_wh_url_hint: "Use a public HTTPS URL, e.g. https://example.com/boxmes-hook.",
+  v22_wh_private: "url points to a private address ({host})",
+  v22_wh_private_hint: "Webhooks are only sent to public hosts.",
+  v22_wh_events: "pick at least one event",
+  v22_wh_events_hint: "See GET /v1/webhooks/event-types, or use \"*\".",
+  v22_wh_event_unknown: "event not in the catalog: {event}",
+  v22_wh_event_unknown_hint: "See GET /v1/webhooks/event-types.",
+  v22_wh_not_found: "webhook {id} not found",
+  v22_wh_not_found_hint: "Check the id.",
+  v22_wh_delivery_not_found: "delivery {id} not found",
+  v22_wh_delivery_not_found_hint: "Deliveries are kept for 30 days.",
+  v22_wh_quota: "workspace quota max_webhooks exceeded (limit {limit}, used {used})",
+  v22_wh_quota_hint: "Delete an unused endpoint or upgrade the plan.",
   v22_abuse_kind: "kind must be one of {kinds}",
   v22_abuse_kind_hint: "Pick a valid abuse kind.",
   v22_abuse_detail: "describe the problem in detail or give the url",
@@ -327,6 +355,20 @@ const en: Dict = {
 };
 
 const zh: Dict = {
+  v22_wh_url: "url 必须是 https:// 且不含 user:pass",
+  v22_wh_url_hint: "使用公开的 HTTPS URL，例如 https://example.com/boxmes-hook。",
+  v22_wh_private: "url 指向内网地址（{host}）",
+  v22_wh_private_hint: "Webhook 只发送到公网主机。",
+  v22_wh_events: "至少选择一个事件",
+  v22_wh_events_hint: "参见 GET /v1/webhooks/event-types，或使用 \"*\"。",
+  v22_wh_event_unknown: "事件不在目录中：{event}",
+  v22_wh_event_unknown_hint: "参见 GET /v1/webhooks/event-types。",
+  v22_wh_not_found: "未找到 webhook {id}",
+  v22_wh_not_found_hint: "请检查 id。",
+  v22_wh_delivery_not_found: "未找到投递记录 {id}",
+  v22_wh_delivery_not_found_hint: "投递记录保留 30 天。",
+  v22_wh_quota: "已用完配额 max_webhooks（上限 {limit}，已用 {used}）",
+  v22_wh_quota_hint: "删除不用的端点或升级套餐。",
   v22_abuse_kind: "kind 必须是以下之一：{kinds}",
   v22_abuse_kind_hint: "请选择有效的滥用类型。",
   v22_abuse_detail: "请在 detail 中描述问题或提供 url",
@@ -483,6 +525,20 @@ const zh: Dict = {
 };
 
 const ja: Dict = {
+  v22_wh_url: "url は https:// で user:pass を含まないこと",
+  v22_wh_url_hint: "公開 HTTPS URL を使ってください（例: https://example.com/boxmes-hook）。",
+  v22_wh_private: "url がプライベートアドレス（{host}）を指しています",
+  v22_wh_private_hint: "Webhook は公開ホストにのみ送信されます。",
+  v22_wh_events: "イベントを 1 つ以上選んでください",
+  v22_wh_events_hint: "GET /v1/webhooks/event-types を参照、または \"*\" を使用。",
+  v22_wh_event_unknown: "カタログにないイベント: {event}",
+  v22_wh_event_unknown_hint: "GET /v1/webhooks/event-types を参照してください。",
+  v22_wh_not_found: "webhook {id} が見つかりません",
+  v22_wh_not_found_hint: "id を確認してください。",
+  v22_wh_delivery_not_found: "配信 {id} が見つかりません",
+  v22_wh_delivery_not_found_hint: "配信履歴は 30 日間保持されます。",
+  v22_wh_quota: "クォータ max_webhooks を使い切りました（上限 {limit}、使用 {used}）",
+  v22_wh_quota_hint: "不要なエンドポイントを削除するかプランをアップグレードしてください。",
   v22_abuse_kind: "kind は次のいずれかである必要があります：{kinds}",
   v22_abuse_kind_hint: "有効な種類を選んでください。",
   v22_abuse_detail: "detail に問題を記述するか url を指定してください",

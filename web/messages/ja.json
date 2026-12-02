@@ -829,7 +829,8 @@
       "money": "お金",
       "integrations": "連携",
       "platform": "プラットフォーム"
-    }
+    },
+    "audit": "監査ログ"
   },
   "notFound": {
     "title": "ページが見つかりません",
@@ -981,7 +982,8 @@
     "plan": "プラン",
     "myRole": "自分のロール",
     "memberCount": "メンバー",
-    "tabBilling": "支払い"
+    "tabBilling": "支払い",
+    "tabWebhooks": "Webhooks"
   },
   "shell": {
     "searchPlaceholder": "検索またはコマンド入力…",
@@ -2235,7 +2237,9 @@
       "max_agents": "エージェント",
       "max_keys": "API キー",
       "max_secrets": "シークレット",
-      "max_boxes_per_minute": "1 分あたりの box 作成数"
+      "max_boxes_per_minute": "1 分あたりの box 作成数",
+      "max_webhooks": "Webhook エンドポイント",
+      "audit_retention_days": "監査ログ保持期間"
     },
     "exceededTitle": "プランの上限に達しました",
     "exceededUsed": "{what}：{used}/{limit} 使用中",
@@ -2831,5 +2835,118 @@
     "emailUnverifiedResend": "メールを再送",
     "emailUnverifiedSent": "確認メールを再送しました",
     "emailUnverifiedFail": "メールを再送できませんでした"
+  },
+  "webhooks": {
+    "title": "Webhooks",
+    "desc": "ワークスペースで何か起きたとき（box、ジョブ、予算、承認、課金、クォータ）、Boxmes は署名付き HTTPS POST をエンドポイントに送ります。失敗した配信は約 24 時間再試行されます。",
+    "add": "エンドポイントを追加",
+    "addTitle": "Webhook エンドポイントを追加",
+    "editTitle": "Webhook エンドポイントを編集",
+    "dialogDesc": "10 秒以内に 2xx を返す公開 HTTPS URL。リダイレクトは追跡しません。",
+    "url": "エンドポイント URL",
+    "urlHint": "https:// のみ。user:pass なし、プライベート／ローカルアドレス不可。",
+    "descPh": "例: Slack ブリッジ（本番）",
+    "urlErr": {
+      "required": "エンドポイント URL を入力してください。",
+      "https": "URL は https:// で始まる必要があります。",
+      "creds": "URL から user:pass を外してください。",
+      "private": "プライベート／ローカルアドレスは使えません。"
+    },
+    "events": "イベント",
+    "allEvents": "すべてのイベント",
+    "eventsRequired": "イベントを 1 つ以上選んでください。",
+    "enableNow": "すぐに有効化",
+    "quota": "{used} / {max} エンドポイント",
+    "quotaUnlimited": "{used} エンドポイント · 無制限",
+    "quotaFull": "プランの Webhook 上限に達しました。エンドポイントを削除するかプランをアップグレードしてください。",
+    "verifyHint": "各リクエストを検証: <mono>X-Boxmes-Signature: t=…,v1=…</mono> = シークレットで \"t.\" + 生のボディを HMAC-SHA256。5 分より古ければ拒否。イベント id で重複排除。SDK に verify_webhook / verifyWebhook があります。",
+    "empty": "Webhook エンドポイントはまだありません",
+    "emptyDesc": "エンドポイントを追加して box・ジョブ・課金・クォータのイベントを受け取りましょう。",
+    "noPermission": "Webhook を管理する権限がありません",
+    "noPermissionDesc": "Webhook には webhooks:write 権限（owner または admin）が必要です。",
+    "secretTitle": "署名シークレット",
+    "secretDesc": "このシークレットで X-Boxmes-Signature ヘッダーを検証します。",
+    "secretOnce": "表示は一度だけです。今すぐコピーしてください。以後は末尾数文字のみ表示されます。",
+    "secretOverlap": "旧シークレットも 24 時間署名を続けます（2 つ目の v1=）。受信側はイベントを失わずに切り替えられます。",
+    "state": {
+      "active": "有効",
+      "paused": "一時停止",
+      "auto_disabled": "自動停止"
+    },
+    "enabled": "有効",
+    "enabledToast": "エンドポイントを有効にしました",
+    "pausedToast": "エンドポイントを一時停止しました",
+    "autoDisabledHint": "{n} 回連続で配信に失敗（または 410 Gone）したため停止しました。受信側を直してテスト送信し、再度有効にしてください。",
+    "secret": "シークレット",
+    "lastDelivery": "最終配信",
+    "lastSuccess": "最終成功",
+    "failures": "連続失敗",
+    "never": "なし",
+    "overlapUntil": "旧シークレットは {when} まで署名します",
+    "sendTest": "テスト送信",
+    "testOk": "テスト配信成功（HTTP {code}）",
+    "testFail": "テスト失敗: {reason}",
+    "edit": "編集",
+    "rotate": "シークレットを更新",
+    "rotateTitle": "署名シークレットを更新しますか？",
+    "rotateDesc": "新しいシークレットは一度だけ表示されます。旧シークレットは 24 時間署名を続けます。",
+    "deleteTitle": "このエンドポイントを削除しますか？",
+    "deleteDesc": "{url} はイベントを受け取らなくなり、待機中の配信は破棄されます。",
+    "deliveries": "配信履歴",
+    "deliveryStatus": "配信ステータス",
+    "anyStatus": "すべてのステータス",
+    "noDeliveries": "配信はまだありません。",
+    "colTime": "時刻",
+    "colEvent": "イベント",
+    "colStatus": "ステータス",
+    "colAttempts": "試行回数",
+    "colLast": "最後の応答",
+    "status": {
+      "succeeded": "配信済み",
+      "failed": "失敗",
+      "retrying": "再試行中",
+      "pending": "待機中"
+    },
+    "test": "テスト",
+    "redelivery": "再配信",
+    "nextAttempt": "次回 {when}",
+    "payload": "ペイロード",
+    "redeliver": "再配信",
+    "redeliverOk": "再配信しました",
+    "redeliverFail": "再配信に失敗しました"
+  },
+  "audit": {
+    "title": "監査ログ",
+    "desc": "このワークスペースで誰が何をしたか（ユーザー、API キー、エージェント）を IP と結果付きで記録します。ログは追記のみです。",
+    "retention": "{days} 日間保持。",
+    "retentionForever": "無期限に保持。",
+    "anyActor": "すべての実行者",
+    "anyAction": "すべての操作",
+    "searchPh": "メッセージを検索…",
+    "ipPh": "IP プレフィックス",
+    "from": "開始",
+    "to": "終了",
+    "colActor": "実行者",
+    "colAction": "操作",
+    "colTarget": "対象",
+    "colResult": "結果",
+    "kind": {
+      "user": "ユーザー",
+      "key": "API キー",
+      "agent": "エージェント",
+      "admin": "プラットフォーム管理者",
+      "system": "システム",
+      "other": "その他"
+    },
+    "outcome": {
+      "success": "成功",
+      "failure": "失敗"
+    },
+    "empty": "監査エントリはありません",
+    "emptyFiltered": "条件に一致するエントリはありません。",
+    "shown": "{n} 件表示",
+    "loadMore": "さらに読み込む",
+    "noPermission": "監査ログを閲覧する権限がありません",
+    "noPermissionDesc": "監査ログには audit:read 権限（owner、admin、auditor）が必要です。"
   }
 }

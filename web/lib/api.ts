@@ -111,6 +111,10 @@ import type {
   AbuseAction,
   AbuseReport,
   AbuseStatus,
+  AuditFilters,
+  WebhookCreated,
+  WebhookDelivery,
+  WebhookEndpoint,
 } from "./types";
 
 export const PROXY_BASE = "/api/boxmes";
@@ -312,6 +316,14 @@ export const paths = {
   billingInvoices: "/billing/invoices",
   adminWorkspaces: "/admin/workspaces",
   adminAbuse: "/admin/abuse/reports",
+  // v2.2 webhook khách (M19) + audit workspace (M20)
+  webhooks: "/webhooks",
+  webhookEventTypes: "/webhooks/event-types",
+  webhook: (id: string) => `/webhooks/${encodeURIComponent(id)}`,
+  webhookDeliveries: (id: string, status?: string) => `/webhooks/${encodeURIComponent(id)}/deliveries${qs({ status, limit: 50 })}`,
+  workspaceAudit: (f?: AuditFilters) => `/workspaces/current/audit${qs(f as Query)}`,
+  /** Tải xuống (thẻ <a download>): CSV hoặc NDJSON qua proxy. */
+  workspaceAuditExport: (format: "csv" | "json", f?: AuditFilters) => `${PROXY_BASE}/workspaces/current/audit/export${qs({ ...(f as Query), before: undefined, limit: undefined, format })}`,
   overview: "/overview",
   boxes: (f?: BoxFilters) => `/boxes${qs(f as Query)}`,
   box: (id: string) => `/boxes/${id}`,
@@ -429,6 +441,13 @@ export const api = {
   adminSuspendWorkspace: (id: string, body: { reason: string; keep_boxes?: boolean; report_id?: string; notify_owner?: boolean }) =>
     http.post<{ workspace: AdminWorkspaceRow; boxes_slept: string[] }>(`/admin/workspaces/${encodeURIComponent(id)}/suspend`, body),
   adminUnsuspendWorkspace: (id: string, note?: string) => http.post<AdminWorkspaceRow>(`/admin/workspaces/${encodeURIComponent(id)}/unsuspend`, note ? { note } : {}),
+  // ---- v2.2 webhook khách (M19) ----
+  createWebhook: (body: { url: string; events: string[]; description?: string; enabled?: boolean }) => http.post<WebhookCreated>(paths.webhooks, body),
+  updateWebhook: (id: string, patch: { url?: string; events?: string[]; description?: string; enabled?: boolean }) => http.patch<WebhookEndpoint>(paths.webhook(id), patch),
+  deleteWebhook: (id: string) => http.del<void>(paths.webhook(id)),
+  rotateWebhookSecret: (id: string) => http.post<WebhookCreated>(`${paths.webhook(id)}/rotate-secret`),
+  testWebhook: (id: string, event?: string) => http.post<WebhookDelivery>(`${paths.webhook(id)}/test`, event ? { event } : {}),
+  redeliverWebhook: (deliveryId: string) => http.post<WebhookDelivery>(`/webhooks/deliveries/${encodeURIComponent(deliveryId)}/redeliver`),
   adminAbuseReports: (status?: AbuseStatus) => http.get<List<AbuseReport>>(status ? `${paths.adminAbuse}?status=${status}` : paths.adminAbuse),
   adminResolveAbuse: (id: string, action: AbuseAction, note?: string) =>
     http.post<AbuseReport>(`${paths.adminAbuse}/${encodeURIComponent(id)}/resolve`, { action, ...(note ? { note } : {}) }),

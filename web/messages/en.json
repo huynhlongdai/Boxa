@@ -829,7 +829,8 @@
       "money": "Money",
       "integrations": "Integrations",
       "platform": "Platform"
-    }
+    },
+    "audit": "Audit log"
   },
   "notFound": {
     "title": "Page not found",
@@ -981,7 +982,8 @@
     "plan": "Plan",
     "myRole": "My role",
     "memberCount": "Members",
-    "tabBilling": "Billing"
+    "tabBilling": "Billing",
+    "tabWebhooks": "Webhooks"
   },
   "shell": {
     "searchPlaceholder": "Search or type a command…",
@@ -2235,7 +2237,9 @@
       "max_agents": "Agents",
       "max_keys": "API keys",
       "max_secrets": "Secrets",
-      "max_boxes_per_minute": "Box creations per minute"
+      "max_boxes_per_minute": "Box creations per minute",
+      "max_webhooks": "Webhook endpoints",
+      "audit_retention_days": "Audit retention"
     },
     "exceededTitle": "Plan limit reached",
     "exceededUsed": "{what}: {used} of {limit} used",
@@ -2831,5 +2835,118 @@
     "emailUnverifiedResend": "Resend email",
     "emailUnverifiedSent": "Verification email sent again",
     "emailUnverifiedFail": "Could not resend the email"
+  },
+  "webhooks": {
+    "title": "Webhooks",
+    "desc": "Boxmes sends a signed HTTPS POST to your endpoints when something happens in this workspace (boxes, jobs, budgets, approvals, billing, quotas). Failed deliveries retry for about 24 hours.",
+    "add": "Add endpoint",
+    "addTitle": "Add webhook endpoint",
+    "editTitle": "Edit webhook endpoint",
+    "dialogDesc": "Public HTTPS URL that answers 2xx within 10 seconds. Redirects are not followed.",
+    "url": "Endpoint URL",
+    "urlHint": "https:// only, no user:pass, not a private or local address.",
+    "descPh": "e.g. Slack bridge (prod)",
+    "urlErr": {
+      "required": "Enter the endpoint URL.",
+      "https": "The URL must start with https://.",
+      "creds": "Remove user:pass from the URL.",
+      "private": "Private and local addresses are not allowed."
+    },
+    "events": "Events",
+    "allEvents": "All events",
+    "eventsRequired": "Pick at least one event.",
+    "enableNow": "Enable right away",
+    "quota": "{used} / {max} endpoints",
+    "quotaUnlimited": "{used} endpoints · no limit",
+    "quotaFull": "The plan's webhook limit is reached: delete an endpoint or upgrade the plan.",
+    "verifyHint": "Check each request: <mono>X-Boxmes-Signature: t=…,v1=…</mono> = HMAC-SHA256 of \"t.\" + raw body with the secret; reject if older than 5 minutes. Dedupe on the event id. The SDKs ship verify_webhook / verifyWebhook.",
+    "empty": "No webhook endpoints yet",
+    "emptyDesc": "Add an endpoint to receive box, job, billing and quota events.",
+    "noPermission": "You can't manage webhooks",
+    "noPermissionDesc": "Webhooks need the webhooks:write permission (owner or admin).",
+    "secretTitle": "Signing secret",
+    "secretDesc": "Use this secret to verify the X-Boxmes-Signature header.",
+    "secretOnce": "It is shown only once. Copy it now; afterwards only the last characters are visible.",
+    "secretOverlap": "The previous secret keeps signing for 24 hours (a second v1= signature) so your receiver can switch without losing events.",
+    "state": {
+      "active": "Active",
+      "paused": "Paused",
+      "auto_disabled": "Auto-disabled"
+    },
+    "enabled": "Enabled",
+    "enabledToast": "Endpoint enabled",
+    "pausedToast": "Endpoint paused",
+    "autoDisabledHint": "Turned off after {n} failed deliveries in a row (or 410 Gone). Fix the receiver, send a test, then switch it back on.",
+    "secret": "Secret",
+    "lastDelivery": "Last delivery",
+    "lastSuccess": "Last success",
+    "failures": "Failures in a row",
+    "never": "never",
+    "overlapUntil": "Previous secret still signs until {when}",
+    "sendTest": "Send test",
+    "testOk": "Test delivered (HTTP {code})",
+    "testFail": "Test failed: {reason}",
+    "edit": "Edit",
+    "rotate": "Rotate secret",
+    "rotateTitle": "Rotate the signing secret?",
+    "rotateDesc": "A new secret is shown once. The old one keeps signing for 24 hours.",
+    "deleteTitle": "Delete this endpoint?",
+    "deleteDesc": "{url} stops receiving events; queued deliveries are dropped.",
+    "deliveries": "Delivery log",
+    "deliveryStatus": "Delivery status",
+    "anyStatus": "All statuses",
+    "noDeliveries": "No deliveries yet.",
+    "colTime": "Time",
+    "colEvent": "Event",
+    "colStatus": "Status",
+    "colAttempts": "Attempts",
+    "colLast": "Last response",
+    "status": {
+      "succeeded": "Delivered",
+      "failed": "Failed",
+      "retrying": "Retrying",
+      "pending": "Pending"
+    },
+    "test": "test",
+    "redelivery": "redelivery",
+    "nextAttempt": "next try {when}",
+    "payload": "Payload",
+    "redeliver": "Redeliver",
+    "redeliverOk": "Redelivered",
+    "redeliverFail": "Redelivery failed"
+  },
+  "audit": {
+    "title": "Audit log",
+    "desc": "Who did what in this workspace: people, API keys and agents, with IP and result. The log is append-only.",
+    "retention": "Kept for {days} days.",
+    "retentionForever": "Kept forever.",
+    "anyActor": "Any actor",
+    "anyAction": "Any action",
+    "searchPh": "Search messages…",
+    "ipPh": "IP prefix",
+    "from": "From",
+    "to": "To",
+    "colActor": "Actor",
+    "colAction": "Action",
+    "colTarget": "Target",
+    "colResult": "Result",
+    "kind": {
+      "user": "User",
+      "key": "API key",
+      "agent": "Agent",
+      "admin": "Platform admin",
+      "system": "System",
+      "other": "Other"
+    },
+    "outcome": {
+      "success": "Success",
+      "failure": "Failed"
+    },
+    "empty": "No audit entries",
+    "emptyFiltered": "Nothing matches these filters.",
+    "shown": "{n, plural, one {# entry} other {# entries}} shown",
+    "loadMore": "Load more",
+    "noPermission": "You can't view the audit log",
+    "noPermissionDesc": "The audit log needs the audit:read permission (owner, admin or auditor)."
   }
 }

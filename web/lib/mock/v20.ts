@@ -13,15 +13,15 @@ interface Ctx {
 
 const Q = (plan: string, o: Partial<Quota>): Quota => ({
   plan, max_boxes: 0, max_cpu_per_box: 0, max_ram_mb_per_box: 0, max_ttl_hours: 0, public_url: true, egress: "open",
-  max_members: 0, max_agents: 0, max_keys: 0, max_secrets: 0, max_boxes_per_minute: 0, ...o,
+  max_members: 0, max_agents: 0, max_keys: 0, max_secrets: 0, max_boxes_per_minute: 0, max_webhooks: 0, audit_retention_days: 0, ...o,
 });
 const PLANS: Record<string, Quota> = {
-  free: Q("free", { max_boxes: 1, max_cpu_per_box: 1, max_ram_mb_per_box: 2048, max_ttl_hours: 2, public_url: false, egress: "restricted", max_members: 1, max_agents: 3, max_keys: 5, max_secrets: 10, max_boxes_per_minute: 5 }),
-  pro: Q("pro", { max_boxes: 10, max_cpu_per_box: 8, max_ram_mb_per_box: 16384, max_ttl_hours: 24, max_members: 3, max_agents: 25, max_keys: 50, max_secrets: 100, max_boxes_per_minute: 30 }),
-  team: Q("team", { max_boxes: 50, max_cpu_per_box: 16, max_ram_mb_per_box: 32768, max_ttl_hours: 168, max_boxes_per_minute: 120 }),
+  free: Q("free", { max_boxes: 1, max_cpu_per_box: 1, max_ram_mb_per_box: 2048, max_ttl_hours: 2, public_url: false, egress: "restricted", max_members: 1, max_agents: 3, max_keys: 5, max_secrets: 10, max_boxes_per_minute: 5, max_webhooks: 2, audit_retention_days: 90 }),
+  pro: Q("pro", { max_boxes: 10, max_cpu_per_box: 8, max_ram_mb_per_box: 16384, max_ttl_hours: 24, max_members: 3, max_agents: 25, max_keys: 50, max_secrets: 100, max_boxes_per_minute: 30, max_webhooks: 10, audit_retention_days: 90 }),
+  team: Q("team", { max_boxes: 50, max_cpu_per_box: 16, max_ram_mb_per_box: 32768, max_ttl_hours: 168, max_boxes_per_minute: 120, max_webhooks: 25, audit_retention_days: 365 }),
   unlimited: Q("unlimited", {}),
 };
-const ALL_PERMS = ["view", "boxes:write", "exec", "agents:write", "secrets:read", "secrets:write", "secrets:use", "templates:write", "billing:read", "members:write", "audit:read", "emergency_stop", "workspace:write", "approvals:decide", "billing:write"];
+const ALL_PERMS = ["view", "boxes:write", "exec", "agents:write", "secrets:read", "secrets:write", "secrets:use", "templates:write", "billing:read", "members:write", "audit:read", "emergency_stop", "workspace:write", "approvals:decide", "billing:write", "webhooks:write"];
 const ROLE_PERMS: Record<string, string[]> = {
   owner: ALL_PERMS,
   // v2.1: admin có thêm billing:read + billing:write (core/internal/manager/scope.go)

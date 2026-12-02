@@ -47,7 +47,7 @@ check_page() {
   ok "[$l] 200 $path"
 }
 
-ROUTES="/ /boxes /boxes/box_7f3a91 /boxes/box_7f3a91?tab=logs /boxes/box_a9d054?tab=ports /boxes/box_5e2b70?tab=ports /boxes/box_a9d054?tab=access /boxes/box_a9d054?tab=terminal /boxes/box_51be07?tab=terminal /recommend /infra?s=health /infra?s=catalog /infra?s=speed /infra?s=mesh /infra?s=sandbox /infra?s=providers /infra/providers/hetzner /infra/providers/e2b?tab=sandbox /infra/providers/runpod /infra/adapters /boxes/box_5e2b70 /agents /agents/agt_kecon /costs /infra /templates /secrets /settings /settings/billing /approvals /admin?s=workspaces /developers /onboarding /login /forgot-password /reset-password?token=t /verify-email?token=t"
+ROUTES="/ /boxes /boxes/box_7f3a91 /boxes/box_7f3a91?tab=logs /boxes/box_a9d054?tab=ports /boxes/box_5e2b70?tab=ports /boxes/box_a9d054?tab=access /boxes/box_a9d054?tab=terminal /boxes/box_51be07?tab=terminal /recommend /infra?s=health /infra?s=catalog /infra?s=speed /infra?s=mesh /infra?s=sandbox /infra?s=providers /infra/providers/hetzner /infra/providers/e2b?tab=sandbox /infra/providers/runpod /infra/adapters /boxes/box_5e2b70 /agents /agents/agt_kecon /costs /infra /templates /secrets /settings /settings/billing /settings/webhooks /audit /approvals /admin?s=workspaces /developers /onboarding /login /forgot-password /reset-password?token=t /verify-email?token=t"
 
 echo "== Trang × ngôn ngữ (cookie boxmes_locale)"
 for l in $LOCALES; do
@@ -431,6 +431,47 @@ for l in $LOCALES; do
   node -e 'const m=require("./messages/'$l'.json");const a=m.admin;process.exit(a.tabs.abuse&&a.suspendTitle.includes("{name}")&&a.suspended.includes("{n}")&&a.abuseKinds.mining&&a.abuseActions.suspend_workspace&&a.abuseAuto.workspace_suspended&&a.abuseStatus.dismissed&&m.billing.emailUnverifiedDesc.includes("{email}")&&m.developers.errs.EMAIL_UNVERIFIED&&m.notify.event.abuse?0:1)' && ok "[$l] chuỗi v2.2 trust" || bad "[$l] thiếu chuỗi v2.2 trust"
 done
 grep -rqs "data-admin-abuse" .next/static/chunks && grep -rqs "data-suspend-ws" .next/static/chunks && grep -rqs "data-resolve-abuse" .next/static/chunks && grep -rqs "email-unverified" .next/static/chunks && ok "bundle có Admin › Lạm dụng + kill switch + toast EMAIL_UNVERIFIED" || bad "bundle thiếu UI v2.2 trust"
+
+echo "== v2.2: webhook khách (M19) + audit workspace (M20)"
+expect "GET /webhooks/event-types" "$(jx GET webhooks/event-types - 'j.items.length+"|"+j.items.some(e=>e.type==="quota.exceeded")+"|"+j.items.some(e=>e.type==="abuse.reported")')" "17|true|false"
+expect "GET /webhooks (seed, không lộ secret)" "$(jx GET webhooks - 'j.items.length+"|"+j.items.every(w=>w.secret===undefined&&w.secret_preview.startsWith("whsec_…"))+"|"+j.items.find(w=>w.id==="whk_m2").disabled_reason')" "2|true|auto_disabled"
+expect "POST /webhooks http:// → 400" "$(jx POST webhooks '{"url":"http://example.com/h","events":["*"]}' 'j.error.code')" "INVALID"
+expect "POST /webhooks localhost → 400" "$(jx POST webhooks '{"url":"https://localhost/h","events":["*"]}' 'j.error.code')" "INVALID"
+expect "POST /webhooks sự kiện lạ → 400" "$(jx POST webhooks '{"url":"https://example.com/h","events":["nope.x"]}' 'j.error.code')" "INVALID"
+wh=$(jx POST webhooks '{"url":"https://example.com/smoke","events":["box.*","job.finished"],"description":"smoke"}' 'j.id+"|"+j.secret.startsWith("whsec_")+"|"+j.enabled')
+expect "POST /webhooks → secret một lần" "${wh#*|}" "true|true"
+WH="${wh%%|*}"
+expect "GET /webhooks/{id} không có secret" "$(jx GET "webhooks/$WH" - 'String(j.secret)+"|"+j.events.join(",")')" "undefined|box.*,job.finished"
+expect "PATCH enabled=false → paused" "$(jx PATCH "webhooks/$WH" '{"enabled":false}' 'j.enabled+"|"+j.disabled_reason')" "false|paused"
+expect "PATCH enabled=true" "$(jx PATCH "webhooks/$WH" '{"enabled":true}' 'j.enabled+"|"+j.consecutive_failures')" "true|0"
+expect "rotate-secret" "$(jx POST "webhooks/$WH/rotate-secret" - 'j.secret.startsWith("whsec_")+"|"+!!j.previous_secret_expires_at')" "true|true"
+expect "POST /test → delivery" "$(jx POST "webhooks/$WH/test" '{}' 'j.status+"|"+j.test+"|"+j.attempts.length+"|"+j.payload.data.test')" "succeeded|true|1|true"
+expect "test trên endpoint hỏng → failed 500" "$(jx POST webhooks/whk_m2/test '{"event":"job.finished"}' 'j.status+"|"+j.attempts[0].status_code+"|"+j.event_type')" "failed|500|job.finished"
+expect "deliveries?status=failed" "$(jx GET 'webhooks/whk_m2/deliveries?status=failed' - 'j.items.length>=2&&j.items.every(d=>d.status==="failed")')" "true"
+expect "redeliver giữ event_id" "$(jx POST webhooks/deliveries/whd_m1/redeliver '{}' 'j.redelivery_of+"|"+j.event_id+"|"+j.attempts.length')" "whd_m1|evt_m1|1"
+expect "delivery lạ → 404" "$(jx GET webhooks/deliveries/whd_nope - 'j.error.code')" "NOT_FOUND"
+expect "DELETE webhook" "$(curl -s -o /dev/null -w '%{http_code}' -X DELETE "$BASE/api/boxmes/webhooks/$WH")" "204"
+expect "quota max_webhooks trong /workspaces/current" "$(jx GET workspaces/current - 'j.quota.max_webhooks+"|"+j.quota.audit_retention_days+"|"+j.permissions.includes("webhooks:write")')" "0|0|true"
+curl -s -o /dev/null -X POST -H "$J" "$BASE/api/boxmes/auth/workspace" -d '{"workspace_id":"ws_kecon"}'
+for i in 1 2 3 4 5 6 7 8 9 10; do curl -s -o /dev/null -X POST "$BASE/api/boxmes/webhooks" -H 'content-type: application/json' -d '{"url":"https://example.com/q'$i'","events":["*"]}'; done
+expect "ws_kecon (pro) vượt max_webhooks=10 → 403 QUOTA_EXCEEDED" "$(jx POST webhooks '{"url":"https://example.com/q11","events":["*"]}' 'j.error.code')" "QUOTA_EXCEEDED"
+expect "webhook ws khác → 404" "$(jx GET webhooks/whk_m1 - 'j.error.code')" "NOT_FOUND"
+curl -s -o /dev/null -X POST -H "$J" "$BASE/api/boxmes/auth/workspace" -d '{"workspace_id":"ws_default"}'
+expect "GET /workspaces/current/audit" "$(jx GET 'workspaces/current/audit?limit=5' - 'j.items.length+"|"+!!j.next_cursor+"|"+j.items.every(e=>e.actor_kind&&e.outcome)')" "5|true|true"
+cur=$(jx GET 'workspaces/current/audit?limit=5' - 'j.next_cursor')
+expect "audit trang 2 (before=cursor) không trùng" "$(jx GET "workspaces/current/audit?limit=5&before=$cur" - 'j.items.length>0&&!j.items.some(e=>e.id==="'$cur'")')" "true"
+expect "audit lọc type=webhook. + actor_kind=user" "$(jx GET 'workspaces/current/audit?type=webhook.&actor_kind=user' - 'j.items.length>0&&j.items.every(e=>e.type.startsWith("webhook.")&&e.actor_kind==="user")')" "true"
+expect "audit có webhook.created / deleted từ smoke" "$(jx GET 'workspaces/current/audit?types=webhook.created,webhook.deleted' - 'j.items.filter(e=>e.target&&e.target.kind==="webhook").length>=2')" "true"
+expect "audit lọc outcome failure có IP" "$(jx GET 'workspaces/current/audit?type=auth.' - 'j.items.some(e=>e.outcome==="failure"&&!!e.ip)')" "true"
+r=$(curl -s -D /tmp/smoke-audit.h "$BASE/api/boxmes/workspaces/current/audit/export?format=csv&type=webhook.")
+head -1 <<<"$r" | grep -q "^ts,id,actor_kind,actor,actor_label,ip,type,target_kind,target_id,outcome" && grep -qi "content-type: text/csv" /tmp/smoke-audit.h && grep -qi "attachment; filename=\"boxmes-audit-" /tmp/smoke-audit.h && ok "audit export CSV ($(wc -l <<<"$r") dòng)" || bad "audit export csv: $(head -c 200 <<<"$r")"
+r=$(curl -s -D /tmp/smoke-audit.h "$BASE/api/boxmes/workspaces/current/audit/export?format=json&type=webhook.")
+head -1 <<<"$r" | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{const j=JSON.parse(s);process.exit(j.type.startsWith("webhook.")&&j.actor_kind?0:1)})' && grep -qi "application/x-ndjson" /tmp/smoke-audit.h && ok "audit export NDJSON" || bad "audit export json: $(head -c 200 <<<"$r")"
+expect "export ghi audit.exported" "$(jx GET 'workspaces/current/audit?type=audit.exported' - 'j.items.length>=2')" "true"
+for l in $LOCALES; do
+  node -e 'const m=require("./messages/'$l'.json");const w=m.webhooks,a=m.audit;process.exit(m.nav.audit&&m.settings.tabWebhooks&&w.quota.includes("{used}")&&w.quota.includes("{max}")&&w.verifyHint.includes("<mono>")&&w.urlErr.https&&w.state.auto_disabled&&w.status.retrying&&w.autoDisabledHint.includes("{n}")&&a.kind.agent&&a.outcome.failure&&a.retention.includes("{days}")&&a.shown.includes("{n")&&m.quota.names.max_webhooks?0:1)' && ok "[$l] chuỗi v2.2 webhooks + audit" || bad "[$l] thiếu chuỗi webhooks/audit"
+done
+grep -rqs "data-webhooks-tab" .next/static/chunks && grep -rqs "data-webhook-secret" .next/static/chunks && grep -rqs "data-webhook-deliveries" .next/static/chunks && grep -rqs "data-webhook-redeliver" .next/static/chunks && grep -rqs "data-audit-table" .next/static/chunks && grep -rqs "data-audit-export" .next/static/chunks && grep -rqs "data-audit-more" .next/static/chunks && ok "bundle có Cài đặt › Webhooks + trang Audit" || bad "bundle thiếu UI webhooks/audit"
 
 echo "== Lỗi được dịch theo ngôn ngữ (code không đổi)"
 declare -A NF=([vi]="Không tìm thấy" [en]="not found" [zh]="未找到" [ja]="見つかりません")

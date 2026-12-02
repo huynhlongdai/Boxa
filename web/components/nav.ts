@@ -1,4 +1,4 @@
-import { Bell, Bot, Boxes, Cable, CreditCard, Database, FileCode2, KeyRound, LayoutDashboard, Server, Settings, ShieldCheck, Wallet, Wand2, type LucideIcon } from "lucide-react";
+import { Bell, Bot, Boxes, Cable, CreditCard, Database, FileCode2, KeyRound, LayoutDashboard, ScrollText, Server, Settings, ShieldCheck, Wallet, Wand2, type LucideIcon } from "lucide-react";
 import { PERMS, type Perm } from "@/lib/types";
 
 /** Khoá dịch trong namespace "nav". */
@@ -16,6 +16,7 @@ export type NavKey =
   | "secrets"
   | "developers"
   | "settings"
+  | "audit"
   | "admin";
 
 /** Khoá dịch nhóm sidebar (namespace "nav.groups"); null = không tiêu đề. */
@@ -73,7 +74,14 @@ export const NAV_GROUPS: NavGroup[] = [
     ],
   },
   { key: "integrations", items: [{ href: "/developers", key: "developers", icon: Cable }] },
-  { key: null, items: [{ href: "/settings", key: "settings", icon: Settings }] },
+  {
+    key: null,
+    items: [
+      { href: "/settings", key: "settings", icon: Settings },
+      // v2.2 (M20): nhật ký audit workspace (owner, admin, auditor).
+      { href: "/audit", key: "audit", icon: ScrollText, perm: PERMS.audit },
+    ],
+  },
   {
     key: "platform",
     platform: true,

@@ -829,7 +829,8 @@
       "money": "Tiền",
       "integrations": "Tích hợp",
       "platform": "Nền tảng"
-    }
+    },
+    "audit": "Nhật ký audit"
   },
   "notFound": {
     "title": "Không tìm thấy trang này",
@@ -981,7 +982,8 @@
     "plan": "Gói",
     "myRole": "Vai trò của tôi",
     "memberCount": "Thành viên",
-    "tabBilling": "Thanh toán"
+    "tabBilling": "Thanh toán",
+    "tabWebhooks": "Webhooks"
   },
   "shell": {
     "searchPlaceholder": "Tìm hoặc gõ lệnh…",
@@ -2235,7 +2237,9 @@
       "max_agents": "Agent",
       "max_keys": "API key",
       "max_secrets": "Secret",
-      "max_boxes_per_minute": "Tạo box mỗi phút"
+      "max_boxes_per_minute": "Tạo box mỗi phút",
+      "max_webhooks": "Endpoint webhook",
+      "audit_retention_days": "Thời gian giữ audit"
     },
     "exceededTitle": "Đã chạm hạn mức của gói",
     "exceededUsed": "{what}: đã dùng {used}/{limit}",
@@ -2831,5 +2835,118 @@
     "emailUnverifiedResend": "Gửi lại email",
     "emailUnverifiedSent": "Đã gửi lại email xác thực",
     "emailUnverifiedFail": "Không gửi lại được email"
+  },
+  "webhooks": {
+    "title": "Webhooks",
+    "desc": "Boxmes gửi POST HTTPS có ký tới endpoint của anh khi có việc xảy ra trong workspace (box, job, ngân sách, duyệt, thanh toán, hạn mức). Gửi lỗi sẽ thử lại trong khoảng 24 giờ.",
+    "add": "Thêm endpoint",
+    "addTitle": "Thêm endpoint webhook",
+    "editTitle": "Sửa endpoint webhook",
+    "dialogDesc": "URL HTTPS công khai, trả 2xx trong 10 giây. Không theo chuyển hướng.",
+    "url": "URL endpoint",
+    "urlHint": "Chỉ https://, không có user:pass, không phải địa chỉ nội bộ hay cục bộ.",
+    "descPh": "vd: Cầu nối Slack (prod)",
+    "urlErr": {
+      "required": "Nhập URL endpoint.",
+      "https": "URL phải bắt đầu bằng https://.",
+      "creds": "Bỏ user:pass khỏi URL.",
+      "private": "Không cho phép địa chỉ nội bộ hoặc cục bộ."
+    },
+    "events": "Sự kiện",
+    "allEvents": "Tất cả sự kiện",
+    "eventsRequired": "Chọn ít nhất một sự kiện.",
+    "enableNow": "Bật ngay",
+    "quota": "{used} / {max} endpoint",
+    "quotaUnlimited": "{used} endpoint · không giới hạn",
+    "quotaFull": "Đã đủ số webhook của gói: xoá bớt endpoint hoặc nâng gói.",
+    "verifyHint": "Kiểm từng request: <mono>X-Boxmes-Signature: t=…,v1=…</mono> = HMAC-SHA256 của \"t.\" + body gốc với secret; từ chối nếu cũ hơn 5 phút. Khử trùng theo id sự kiện. SDK có sẵn verify_webhook / verifyWebhook.",
+    "empty": "Chưa có endpoint webhook",
+    "emptyDesc": "Thêm endpoint để nhận sự kiện box, job, thanh toán và hạn mức.",
+    "noPermission": "Anh không có quyền quản lý webhook",
+    "noPermissionDesc": "Webhook cần quyền webhooks:write (owner hoặc admin).",
+    "secretTitle": "Secret ký",
+    "secretDesc": "Dùng secret này để kiểm header X-Boxmes-Signature.",
+    "secretOnce": "Secret chỉ hiện một lần. Sao chép ngay; sau đó chỉ còn thấy vài ký tự cuối.",
+    "secretOverlap": "Secret cũ vẫn ký thêm trong 24 giờ (chữ ký v1= thứ hai) để bên nhận đổi mà không mất sự kiện.",
+    "state": {
+      "active": "Đang bật",
+      "paused": "Tạm dừng",
+      "auto_disabled": "Tự tắt"
+    },
+    "enabled": "Bật",
+    "enabledToast": "Đã bật endpoint",
+    "pausedToast": "Đã tạm dừng endpoint",
+    "autoDisabledHint": "Đã tự tắt sau {n} lần gửi thất bại liên tiếp (hoặc 410 Gone). Sửa bên nhận, gửi thử rồi bật lại.",
+    "secret": "Secret",
+    "lastDelivery": "Lần gửi cuối",
+    "lastSuccess": "Thành công cuối",
+    "failures": "Lỗi liên tiếp",
+    "never": "chưa có",
+    "overlapUntil": "Secret cũ vẫn ký tới {when}",
+    "sendTest": "Gửi thử",
+    "testOk": "Gửi thử thành công (HTTP {code})",
+    "testFail": "Gửi thử thất bại: {reason}",
+    "edit": "Sửa",
+    "rotate": "Đổi secret",
+    "rotateTitle": "Đổi secret ký?",
+    "rotateDesc": "Secret mới chỉ hiện một lần. Secret cũ vẫn ký thêm 24 giờ.",
+    "deleteTitle": "Xoá endpoint này?",
+    "deleteDesc": "{url} sẽ không nhận sự kiện nữa; các lần gửi đang chờ bị huỷ.",
+    "deliveries": "Lịch sử gửi",
+    "deliveryStatus": "Trạng thái gửi",
+    "anyStatus": "Mọi trạng thái",
+    "noDeliveries": "Chưa có lần gửi nào.",
+    "colTime": "Thời gian",
+    "colEvent": "Sự kiện",
+    "colStatus": "Trạng thái",
+    "colAttempts": "Số lần thử",
+    "colLast": "Phản hồi cuối",
+    "status": {
+      "succeeded": "Đã gửi",
+      "failed": "Thất bại",
+      "retrying": "Đang thử lại",
+      "pending": "Đang chờ"
+    },
+    "test": "thử",
+    "redelivery": "gửi lại",
+    "nextAttempt": "thử lại {when}",
+    "payload": "Nội dung",
+    "redeliver": "Gửi lại",
+    "redeliverOk": "Đã gửi lại",
+    "redeliverFail": "Gửi lại thất bại"
+  },
+  "audit": {
+    "title": "Nhật ký audit",
+    "desc": "Ai đã làm gì trong workspace: người dùng, API key và agent, kèm IP và kết quả. Nhật ký chỉ ghi thêm, không sửa được.",
+    "retention": "Giữ {days} ngày.",
+    "retentionForever": "Giữ vĩnh viễn.",
+    "anyActor": "Mọi người làm",
+    "anyAction": "Mọi hành động",
+    "searchPh": "Tìm trong nội dung…",
+    "ipPh": "Tiền tố IP",
+    "from": "Từ ngày",
+    "to": "Đến ngày",
+    "colActor": "Người làm",
+    "colAction": "Hành động",
+    "colTarget": "Đối tượng",
+    "colResult": "Kết quả",
+    "kind": {
+      "user": "Người dùng",
+      "key": "API key",
+      "agent": "Agent",
+      "admin": "Quản trị nền tảng",
+      "system": "Hệ thống",
+      "other": "Khác"
+    },
+    "outcome": {
+      "success": "Thành công",
+      "failure": "Thất bại"
+    },
+    "empty": "Chưa có mục audit nào",
+    "emptyFiltered": "Không có mục nào khớp bộ lọc.",
+    "shown": "Đang hiện {n} mục",
+    "loadMore": "Tải thêm",
+    "noPermission": "Anh không có quyền xem nhật ký audit",
+    "noPermissionDesc": "Nhật ký audit cần quyền audit:read (owner, admin hoặc auditor)."
   }
 }

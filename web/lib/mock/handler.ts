@@ -17,6 +17,7 @@ import { boxLocation, handleV20 } from "./v20";
 import { handleV22 } from "./v22";
 import { handleV21, type Ctx21 } from "./v21";
 import { handleTrust } from "./v22trust";
+import { handleHooks } from "./v22hooks";
 import { mockQuota, mockSetPlan, mockWorkspaceInfo } from "./v20";
 
 type G = typeof globalThis & { __boxmesMock?: MockState };
@@ -460,6 +461,9 @@ export function handleMock(method: string, segs: string[], q: URLSearchParams, b
   // ---- v2.2 (M18): báo cáo lạm dụng, hàng chờ, kill switch ----
   const vt = handleTrust({ ok, list, err: (st, code, key, params) => err(st, code, key, params) }, M, segs, q, body);
   if (vt) return vt;
+  // ---- v2.2 (M19/M20): webhook khách + audit workspace ----
+  const vh = handleHooks({ ok, list, err: (st, code, key, params) => err(st, code, key, params), events: s.events }, M, segs, q, body);
+  if (vh) return vh;
   const v21 = handleV21(billingCtx(s), M, segs, q, body);
   if (v21) return v21;
 
