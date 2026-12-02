@@ -2,7 +2,7 @@
 
 > Đọc file này trước tiên. Sau đó đọc `docs/handoff/STATUS.md` (đang ở đâu), `docs/handoff/PLAN.md` (làm gì tiếp), `docs/handoff/HISTORY.md` (đã đi qua những gì, vì sao), `docs/handoff/IDEAS.md` (ý tưởng chưa lên kế hoạch).
 > Đây là AGENTS.md **của repo** (cho agent phát triển Boxmes), khác với `/AGENTS.md` mà core sinh vào từng box (template `core/internal/i18n/agentsmd/`).
-> Cập nhật lần cuối: 2026-12-02 (v2.1 billing đã push; v2.2 M18 chống lạm dụng P0 core + SDK + web, README §26).
+> Cập nhật lần cuối: 2026-12-02 (v2.1 billing đã push; v2.2 M18 chống lạm dụng P0, M19 webhook khách + email giao dịch, M20 audit workspace — core + SDK + web, README §26–§27).
 
 ## 1. Boxmes là gì
 
@@ -18,12 +18,12 @@ Tên cũ: Boxa → Boxaz → **Boxmes** (đổi hẳn ở `8bcce94`, vẫn đọ
 | `core/internal/api` | Router chi, handler, `openapi.go` (mọi route phải có op). |
 | `core/internal/manager` | Logic nghiệp vụ: box, scheduler, provider accounts (`accounts.go`, `sandboxaccounts.go`), gateway, terminal… |
 | `core/internal/provider`, `core/internal/sandbox` | Adapter VPS và sandbox. |
-| `core/internal/store` + `migrations/001…007_*.sql` | SQLite store (Postgres cùng DDL). Migration tiếp theo: `008_…`. |
+| `core/internal/store` + `migrations/001…008_*.sql` | SQLite store (Postgres cùng DDL). Migration tiếp theo: `009_…`. |
 | `core/internal/billing` | v2.1: `PaymentProvider` (Polar, fake, Paddle stub), chữ ký Standard Webhooks, bảng giá/gói. Ví + meter ở `manager/billing.go`, `store/billing.go`. |
 | `core/internal/i18n/catalog/{vi,zh,ja}.json` | Bản dịch lỗi/hint (en nằm trong code). |
 | `core/internal/e2e` | Test e2e in-process (`v1xx_test.go`, `v200_tenancy_test.go`, `v221_sandbox_accounts_test.go`…). |
 | `core/scripts/` | `e2e.sh`, `sandbox-live-test.sh`, các `live-*.sh` (test với key thật). |
-| `web/` | Next.js (App Router, pnpm). `app/(app)/…` màn chính, `app/api` proxy tới core, `lib/mock/` chế độ mock, `messages/{vi,en,zh,ja}.json`. |
+| `web/` | Next.js (App Router, pnpm). `app/(app)/…` màn chính, `app/api` proxy tới core, `lib/mock/` chế độ mock (`v22hooks.ts` webhook + audit), `messages/{vi,en,zh,ja}.json`. |
 | `sdk/python`, `sdk/typescript` | SDK chính thức. |
 | `docs/` | Spec và hợp đồng API (xem §4). |
 | `compose.yaml`, `scripts/dev.sh`, `.env.example` | Chạy local một lệnh (README §24). |
@@ -38,7 +38,7 @@ cd core && go vet ./... && go test ./...      # TestRenderDialOnlyProvider đôi
 cd core && make e2e                           # scripts/e2e.sh (~137 PASS)
 cd web && pnpm i && pnpm i18n:check && npx tsc --noEmit && npx eslint . && pnpm build
 #   máy ít RAM: NODE_OPTIONS=--max-old-space-size=2048 pnpm build
-cd web && scripts/smoke.sh                     # ~477 check
+cd web && scripts/smoke.sh                     # ~531 check (chạy lâu >2 phút; máy ít RAM: build có thể bị OOM kill khi tiến trình khác chiếm RAM)
 
 # chạy thật
 cp .env.example .env && docker compose up -d --build   # web :3000, core :8080/v1
@@ -56,7 +56,7 @@ Web có chế độ mock (`BOXMES_MOCK=1`) để xem màn hình không cần cor
 | `docs/boxmes-infra-accounts-spec.md` | vi | M29 tài khoản nhà cung cấp (nhiều key, failover, số dư, runway, cảnh báo) + §13 M29-S sandbox nhiều key; §13.7 lỗ hổng còn lại. |
 | `docs/boxmes-ui-spec-v2.md` | vi | Spec UI v2 (điều hướng nhóm, từng màn, §16 Hạ tầng). |
 | `docs/api-contract-v1.md` | en | Hợp đồng API theo phiên bản (v1.x → v2.0 → v2.2 → v2.3). Mọi thay đổi API phải cập nhật. |
-| `core/README.md` | vi | Hướng dẫn vận hành theo mục đánh số §1–§26 (mỗi phiên bản một mục; §25 billing, §26 chống lạm dụng). |
+| `core/README.md` | vi | Hướng dẫn vận hành theo mục đánh số §1–§27 (mỗi phiên bản một mục; §25 billing, §26 chống lạm dụng, §27 webhook/email/audit). |
 | `docs/research/competitors-2026-11.md` | vi | Nghiên cứu đối thủ, ma trận tính năng, 25 khoảng trống. |
 
 ## 5. Quy ước bắt buộc (test sẽ fail nếu sai)

@@ -29,4 +29,8 @@ Nơi ghi ý tưởng để không mất. Mỗi dòng: ý tưởng · lý do · n
 ## Kỹ thuật
 - Sinh test "hai workspace không thấy nhau" tự động từ OpenAPI ops cho mọi route. · spec M2
 - Trạng thái scheduler ra kho chung (SQLite → Postgres/Redis) khi chạy nhiều core.
+- Webhook: khoá gửi dùng chung (cột `locked_until` trong DB hoặc Redis) để chạy nhiều core không gửi trùng. · M19 2026-12-02
+- Webhook: đích Slack/Discord dạng sẵn (định dạng tin nhắn thay vì JSON thô) + thông báo theo từng thành viên. · M19 P1 2026-12-02
+- Audit: chuỗi hash (mỗi dòng ký hash dòng trước) + endpoint kiểm chứng; xuất toàn bộ dữ liệu workspace và xoá tài khoản (GDPR). · M20 P1/P2 2026-12-02
+- Email HTML template (giữ bản text làm phần thay thế); thử Resend + mail hook bằng tài khoản thật. · M19 2026-12-02
 - Domain thương hiệu Boxmes: khi mua chỉ đổi `BOXMES_DASHBOARD_URL`/`BOXMES_PUBLIC_URL`. · §9

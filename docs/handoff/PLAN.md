@@ -19,8 +19,13 @@ Thứ tự ưu tiên do lộ trình spec v1.0 §7 + quyết định §9 quyết 
 2. **M18 Chống lạm dụng P0** — 🟡 **core + SDK + web ✅ Hark (web agent) 2026-12-02** (`eaa88ed`…, README §26, bật bằng `BOXMES_TRUST=on`)
    - ✅ xác thực email trước tạo box (`EMAIL_UNVERIFIED`); ✅ chặn email dùng một lần; ✅ giới hạn đăng ký theo IP; ✅ giới hạn Free (có sẵn từ gói + bậc nạp); ✅ chặn cổng 25 (`BOXMES_EGRESS_BLOCK_PORTS`); ✅ phát hiện CPU đầy kéo dài → ngủ box + khoá workspace chưa tin cậy + báo cáo; ✅ kill switch + hàng chờ báo cáo + form abuse công khai (API); ✅ web Admin › Lạm dụng, nút Khoá/Gỡ khoá, toast EMAIL_UNVERIFIED.
    - Còn: ❌ phát hiện quét cổng (boxd gửi số kết nối/SYN), ❌ khớp kết nối pool đào coin, ❌ trang công khai `/abuse` (form web không cần đăng nhập — hiện chỉ có API), ❌ lấy IP thật an toàn sau proxy (`X-Forwarded-For` giả được), ❌ bộ đếm bền / nhiều core, ❌ test trên host thật (incus ACL / nft chặn cổng 25 với boxd mới).
-3. **M19 webhook khách + email giao dịch** (ký `X-Boxmes-Signature`, retry 24 h, lịch sử, gửi lại).
-4. **M20 audit workspace + xuất**, **M26 ops console P0**, điều khoản/AUP/privacy, sao lưu DB, status page.
+3. **M19 webhook khách + email giao dịch** — ✅ **core + docs + SDK + web, 2026-12-02** (`0852217`, `94d36bf`, `f85d0d8`, `c3ff068`; README §27)
+   - ✅ endpoint HTTPS + chọn sự kiện (17 loại), ký `X-Boxmes-Signature` (HMAC, xoay secret chồng 24 h), thử lại ~24 h, tự tắt sau 10 lỗi / 410, lịch sử 30 ngày, gửi thử, gửi lại; hạn mức `max_webhooks`; email giao dịch một chỗ (smtp / resend / hook, 4 ngôn ngữ, locale người dùng); web Cài đặt › Webhooks; SDK `verify_webhook` / `verifyWebhook`.
+   - Còn: ❌ thử Resend + mail hook bằng tài khoản thật; ❌ khoá gửi dùng chung khi chạy nhiều core (hiện trong bộ nhớ → có thể gửi trùng); ❌ Slack/Discord (P1); ❌ email HTML; ❌ web xem với core thật.
+   - **Cần chủ dự án duyệt**: thứ tự ngôn ngữ email (giờ fallback `en`, trước là `vi`), không phát `abuse.reported`, mặc định 10 lỗi tự tắt / 30 ngày lịch sử / 2-10-25 webhook (xem STATUS).
+4. **M20 audit workspace + xuất** — ✅ **P0 core + docs + SDK + web, 2026-12-02** (cùng các commit trên): chỉ ghi thêm + IP, lọc + phân trang, xuất CSV/NDJSON, giữ 90/90/365 ngày (**cần duyệt**), trang /audit. Còn: ❌ chuỗi hash kiểm chứng (P2), ❌ xuất toàn bộ dữ liệu workspace + xoá tài khoản GDPR (P1), ❌ ô lọc actor/box/agent trên web.
+4b. **M26 ops console P0**, điều khoản/AUP/privacy, sao lưu DB, status page.
+4c. **Deploy lại Render** (`mgr-gw` + `mgr-web` đang ở `2140bf5`, chưa có M19/M20) khi chủ dự án đồng ý — gói free, dữ liệu mất mỗi lần deploy.
 5. Vá lỗ hổng tenancy v2.0: ~~quota `Public` trên POST /boxes~~ (✅ v2.1); limiter bền; egress kiểm ở mọi đường đổi; admin nền tảng mặc định không thấy chéo workspace nếu không `?workspace=`.
 
 ## P1 — hạ tầng (M29 pha B còn lại)
@@ -42,12 +47,12 @@ Thứ tự ưu tiên do lộ trình spec v1.0 §7 + quyết định §9 quyết 
 ## P2 — v2.3 cạnh tranh / v2.4 growth (theo spec)
 
 16. Warm pool co giãn; egress proxy giữ bí mật; volume; **API tương thích E2B**; code interpreter; computer-use; Git (M23); OpenTelemetry; chọn vùng.
-17. Referral + funnel + trang waitlist; landing/pricing/docs/status; BYOC (M29 pha C, `owner_workspace_id`); Slack/Discord.
+17. Referral + funnel + trang waitlist; landing/pricing/docs/status; BYOC (M29 pha C, `owner_workspace_id`); Slack/Discord (đích thông báo/webhook dạng sẵn, M19 P1).
 
 ## Cách làm một việc (quy trình chuẩn)
 
 1. Đọc mục spec liên quan + `STATUS.md` lỗ hổng vùng đó.
-2. Core + migration (số tiếp theo `008_…`) + OpenAPI + catalog i18n + e2e.
+2. Core + migration (số tiếp theo `009_…`) + OpenAPI + catalog i18n + e2e.
 3. Docs: `api-contract-v1.md` (en) + mục README mới (vi) + spec đánh dấu đã làm.
 4. SDK Python + TS, web + 4 ngôn ngữ, smoke.
 5. Chạy toàn bộ check (AGENTS.md §3), commit nhiều commit logic, push.

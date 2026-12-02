@@ -23,6 +23,8 @@ Phần 1 là các mốc và quyết định quan trọng, có giải thích lý 
 | 2026-11-29 | Đường chạy thật: compose, dev.sh, .env.example, `boxmes-core sandbox-check`; adapter đối chiếu docs; vá §13.7 #1/#5/#7; sửa lỗi Daytona gửi cpu/mem/disk kèm snapshot; bỏ Runloop (dịch vụ chết) | Chủ dự án muốn tự chạy và test sandbox provider thật. |
 | 2026-11-29 | Thêm `AGENTS.md` + `docs/handoff/` | Để agent khác tiếp nhận triển khai. |
 | 2026-12-02 | **v2.1 billing phần core** (M15 + M16): ví credit trả trước, giá bán trong ledger, meter mỗi tick idempotent, $5 tặng, ngưỡng 20%, hết tiền → ngủ / ân hạn service / `PAYMENT_REQUIRED` (402), tự nạp, `PaymentProvider` (Polar chính + fake, Paddle stub), webhook Polar (Standard Webhooks, chống lặp), bậc nạp ≥ $10 mở URL công khai + egress, cờ `public` trên POST /boxes, rate limit theo workspace × nhóm endpoint, quyền `billing:write` | Mặc định **tắt** (`BOXMES_BILLING`) để tự host không đổi. Quyết định kỹ thuật của agent (chưa cần duyệt, có thể đổi): 1 credit = 1 cent `net_amount` (sau giảm giá, trước thuế); đơn thuê bao cộng credit đi kèm gói; credit tặng tiêu trước; viewer đọc được số dư/giao dịch (spec UI §19 chỉ ghi O/B cho màn Thanh toán; anh dặn "Viewer read-only"); admin được `billing:write` theo yêu cầu anh (UI §19 ghi O/B). Chưa gọi Polar bằng token thật. Chưa push (chưa có quyền). |
+| 2026-12-02 | **v2.2 M19 webhook khách + email giao dịch, M20 audit workspace P0** (core `0852217`, docs `94d36bf`, SDK `f85d0d8`, web `c3ff068`) | Webhook bật sẵn nhưng chỉ gửi khi workspace tự đăng ký endpoint. Quyết định của agent, **chờ chủ dự án duyệt**: email fallback người nhận → request → `BOXMES_MAIL_LOCALE` → `en` (trước `vi`); không phát `abuse.reported`; tự tắt sau 10 lỗi liên tiếp; lịch sử gửi 30 ngày; `max_webhooks` 2/10/25; audit giữ 90/90/365 ngày. Đường dẫn audit giữ `/v1/workspaces/current/audit`. Web: tab Webhooks có URL `/settings/webhooks`; trang `/audit` ở sidebar theo quyền `audit:read`. |
+| 2026-12-02 | Render: `mgr-gw` + `mgr-web` deploy `2140bf5` với bản sao env `BOXMES_*` | Gói free; dữ liệu bị xoá khi deploy. Chưa deploy M19/M20. |
 
 ## 2. Toàn bộ commit theo ngày
 
@@ -178,3 +180,11 @@ Phần 1 là các mốc và quyết định quan trọng, có giải thích lý 
 - `646380e` infra: SDK Python + TypeScript — v2.2 trust & safety
 - `b05631d` docs: v2.2 trust & safety (M18 P0) — README §26, API contract, spec progress, .env.example
 - web v2.2: Admin › Lạm dụng, kill switch, toast EMAIL_UNVERIFIED, mock + smoke (commit web sau). Quyết định của agent (chưa cần duyệt): M18 tắt mặc định (`BOXMES_TRUST=on` để bật) để không đổi hành vi tự host; chặn cổng 25 mặc định khi bật; bộ phát hiện chỉ tự hành động với workspace chưa tin cậy (Free / chưa nạp tới bậc $10), workspace đã trả tiền chỉ mở báo cáo; form abuse không tiết lộ có khớp box hay không.
+- `b98d4fa` Boxmes v2.2 web: Admin › Abuse queue, workspace kill switch, EMAIL_UNVERIFIED toast (M18)
+- `2140bf5` docs: handoff — STATUS / PLAN / HISTORY / AGENTS after v2.2 M18 trust & safety (core + SDK + web)
+- Render: `mgr-gw` + `mgr-web` deploy `2140bf5` (env `BOXMES_*` sao chép, gói free, dữ liệu bị xoá).
+- `0852217` Boxmes v2.2 core: customer webhooks + transactional email (M19), workspace audit log (M20)
+- `94d36bf` docs: v2.2 customer webhooks, transactional email (M19) and workspace audit (M20) — README §27, API contract, spec progress
+- `f85d0d8` infra: SDK Python + TypeScript — v2.2 customer webhooks (M19) and workspace audit (M20)
+- `c3ff068` Boxmes v2.2 web: Settings › Webhooks, Audit page (M19/M20) — smoke 531/531
+- docs: handoff — STATUS / PLAN / HISTORY / IDEAS / AGENTS after v2.2 M19/M20 (commit này)
