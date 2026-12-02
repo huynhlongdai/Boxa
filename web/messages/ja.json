@@ -11,7 +11,8 @@
       "quotas": "クォータと制限",
       "features": "機能 / メンテナンス",
       "users": "ユーザー",
-      "workspaces": "ワークスペース"
+      "workspaces": "ワークスペース",
+      "abuse": "不正利用"
     },
     "version": "バージョン",
     "uptime": "稼働時間",
@@ -119,7 +120,66 @@
     "colMembers": "メンバー",
     "colBoxes": "Box",
     "colSpentMonth": "今月の支出",
-    "notBilled": "課金なし"
+    "notBilled": "課金なし",
+    "suspend": "停止",
+    "suspendTitle": "ワークスペース {name} を停止",
+    "suspendDesc": "キルスイッチ：実行中の box はすべてスリープし、box の作成・起動ができなくなり、メンバーは閲覧のみになります。",
+    "suspendReason": "理由",
+    "suspendReasonPh": "例：マイニング、フィッシング、報告 abr_… による",
+    "suspendKeepBoxes": "実行中の box を残す",
+    "suspendNotify": "ワークスペース所有者にメールする",
+    "suspendSubmit": "ワークスペースを停止",
+    "suspended": "ワークスペースを停止し、{n} 個の box をスリープしました",
+    "unsuspend": "停止を解除",
+    "unsuspendTitle": "ワークスペース {name} の停止を解除しますか？",
+    "unsuspendDesc": "ワークスペースは再び使えます。box は起動されるまでスリープのままです。",
+    "unsuspended": "停止を解除しました",
+    "statusSuspended": "停止中",
+    "statusOther": "{s}",
+    "abuseDesc": "検出器（CPU 高負荷の継続）、公開 abuse@ フォーム、管理者からの報告。報告ごとに処理：却下、記録、box のスリープ、box の削除、ワークスペースの停止。",
+    "abuseAll": "すべて",
+    "abuseEmpty": "報告はありません",
+    "abuseColKind": "種類",
+    "abuseColSummary": "内容",
+    "abuseColStatus": "状態",
+    "abuseColAt": "日時",
+    "abuseResolve": "処理",
+    "abuseResolveTitle": "不正利用報告を処理",
+    "abuseAction": "操作",
+    "abuseNote": "メモ",
+    "abuseNoBox": "この報告は box に紐付いていません。",
+    "abuseNoWs": "この報告はワークスペースに紐付いていません。",
+    "abuseResolveSubmit": "確定",
+    "abuseResolved": "報告を処理しました",
+    "abuseKinds": {
+      "mining": "マイニング",
+      "port_scan": "ポートスキャン",
+      "smtp": "メール / スパム",
+      "phishing": "フィッシング",
+      "malware": "マルウェア",
+      "other": "その他"
+    },
+    "abuseSources": {
+      "detector": "検出器",
+      "public": "公開報告",
+      "admin": "管理者"
+    },
+    "abuseStatus": {
+      "open": "未処理",
+      "actioned": "処理済み",
+      "dismissed": "却下"
+    },
+    "abuseActions": {
+      "noted": "記録のみ",
+      "dismiss": "却下",
+      "sleep_box": "box をスリープ",
+      "terminate_box": "box を削除",
+      "suspend_workspace": "ワークスペースを停止"
+    },
+    "abuseAuto": {
+      "box_slept": "box を自動スリープ",
+      "workspace_suspended": "ワークスペースを自動停止"
+    }
   },
   "agentDetail": {
     "back": "エージェント",
@@ -563,7 +623,9 @@
       "QUOTA_EXCEEDED": "ワークスペースのプラン上限を超えています（同時 box、CPU/RAM、TTL、メンバー、エージェント、キー、シークレットなど）。",
       "QUOTA_EXCEEDEDHint": "error.details (quota, limit, used, plan) を確認し、box をスリープ/削除するかプランをアップグレードしてから再試行してください。",
       "PAYMENT_REQUIRED": "ワークスペースのクレジットが空です（HTTP 402）。box の作成・フォーク・クローン・復元・起動ができません。",
-      "PAYMENT_REQUIREDHint": "再試行しないでください。ユーザーにチャージ（error.details.billing_url）か自動チャージの有効化を依頼するか、キーに billing:write があれば POST /v1/billing/checkout を呼びます。"
+      "PAYMENT_REQUIREDHint": "再試行しないでください。ユーザーにチャージ（error.details.billing_url）か自動チャージの有効化を依頼するか、キーに billing:write があれば POST /v1/billing/checkout を呼びます。",
+      "EMAIL_UNVERIFIED": "ワークスペース所有者がメールアドレスを確認していません（HTTP 403、インスタンスで BOXMES_TRUST が有効）— 新しい box は作成できません。",
+      "EMAIL_UNVERIFIEDHint": "再試行しないでください：確認メールを開くようユーザーに伝えます。POST /v1/auth/verify-email/resend で再送できます。"
     },
     "a2a": "A2A: Boxmes にタスクを任せる",
     "a2aDesc": "他のエージェントは <mono>/a2a</mono> に JSON-RPC を送ります。text part はコマンド（<mono>metadata.box_id</mono> 付き）、<mono>tool</mono> + <mono>arguments</mono> の data part で任意のツールを呼べます。コマンドの task id は job id です。",
@@ -1115,7 +1177,8 @@
       "emergency_stop": "緊急停止",
       "box_failed": "Box の失敗",
       "host_down": "ホストの停止",
-      "billing": "クレジット残高の不足 / 枯渇（課金）"
+      "billing": "クレジット残高の不足 / 枯渇（課金）",
+      "abuse": "不正利用報告"
     },
     "save": "通知を保存",
     "testTelegram": "Telegram をテスト",
@@ -2762,6 +2825,11 @@
     "prLater": "後で",
     "prOpen": "支払いを開く",
     "rateLimited": "リクエストが多すぎます。{s} 秒後に再試行してください。",
-    "rateLimitedGroup": "グループ {group}: ワークスペース全体で毎分最大 {limit} リクエスト。"
+    "rateLimitedGroup": "グループ {group}: ワークスペース全体で毎分最大 {limit} リクエスト。",
+    "emailUnverified": "box を作成する前にメールを確認してください",
+    "emailUnverifiedDesc": "{email} に送信したメールのリンクを開いてください。",
+    "emailUnverifiedResend": "メールを再送",
+    "emailUnverifiedSent": "確認メールを再送しました",
+    "emailUnverifiedFail": "メールを再送できませんでした"
   }
 }

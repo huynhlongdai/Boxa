@@ -32,7 +32,7 @@ const ROLE_PERMS: Record<string, string[]> = {
   auditor: ["view", "secrets:read", "audit:read"],
 };
 
-interface WS { id: string; name: string; plan: string; status: string; created_at: string; owner_user_id: string }
+interface WS { id: string; name: string; plan: string; status: string; created_at: string; owner_user_id: string; suspended_reason?: string; suspended_at?: string; suspended_by?: string }
 interface MB { ws: string; user: string; role: WorkspaceRole; at: string }
 interface Inv extends Omit<WorkspaceInvite, "status"> { token: string }
 interface T20 {
@@ -99,6 +99,14 @@ export function mockWorkspaceInfo() {
     current: t.current,
     list: t.workspaces.map((w) => ({ ...w, members: t.members.filter((m) => m.ws === w.id).length })),
   };
+}
+/** v2.2 (M18): kill switch trong mock — trả workspace sau khi đổi, null nếu không có. */
+export function mockSetSuspended(id: string, reason: string | null, by = "key:admin") {
+  const w = st().workspaces.find((x) => x.id === id);
+  if (!w) return null;
+  if (reason) Object.assign(w, { status: "suspended", suspended_reason: reason, suspended_at: new Date().toISOString(), suspended_by: by });
+  else Object.assign(w, { status: "active", suspended_reason: undefined, suspended_at: undefined, suspended_by: undefined });
+  return { ...w };
 }
 export function mockSetPlan(id: string, plan: string) {
   const w = st().workspaces.find((x) => x.id === id);

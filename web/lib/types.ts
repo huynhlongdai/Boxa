@@ -13,9 +13,10 @@ export type ErrorCode =
   | "RATE_LIMITED"
   | "INTERNAL"
   | "QUOTA_EXCEEDED"
-  | "PAYMENT_REQUIRED";
+  | "PAYMENT_REQUIRED"
+  | "EMAIL_UNVERIFIED";
 
-export const ERROR_CODES: ErrorCode[] = ["BUDGET_EXCEEDED", "NO_CAPACITY", "PROVIDER_FAILED", "BOX_SLEEPING", "TIMEOUT", "POLICY_DENIED", "NOT_FOUND", "UNAUTHORIZED", "INVALID", "RATE_LIMITED", "INTERNAL", "QUOTA_EXCEEDED", "PAYMENT_REQUIRED"];
+export const ERROR_CODES: ErrorCode[] = ["BUDGET_EXCEEDED", "NO_CAPACITY", "PROVIDER_FAILED", "BOX_SLEEPING", "TIMEOUT", "POLICY_DENIED", "NOT_FOUND", "UNAUTHORIZED", "INVALID", "RATE_LIMITED", "INTERNAL", "QUOTA_EXCEEDED", "PAYMENT_REQUIRED", "EMAIL_UNVERIFIED"];
 
 /** v1.1: message/hint đã được Core dịch theo Accept-Language; code không đổi. */
 export interface ApiErrorBody {
@@ -1771,6 +1772,19 @@ export interface BillingBalanceEvent { workspace_id: string; balance_credits: nu
 export interface AdminWorkspaceRow {
   id: string; name: string; owner_user_id?: string; plan: string; status?: string; created_at?: string;
   members: number; boxes: number; spent_month_usd: number;
+  /** v2.2 (M18): kill switch */
+  suspended_reason?: string; suspended_at?: string; suspended_by?: string;
+}
+
+/** v2.2 (M18) an toàn & chống lạm dụng — GET /v1/admin/abuse/reports. */
+export type AbuseKind = "mining" | "port_scan" | "smtp" | "phishing" | "malware" | "other";
+export type AbuseStatus = "open" | "actioned" | "dismissed";
+export type AbuseAction = "dismiss" | "noted" | "sleep_box" | "terminate_box" | "suspend_workspace";
+export interface AbuseReport {
+  id: string; workspace_id?: string; box_id?: string; box_slug?: string; kind: AbuseKind;
+  source: "detector" | "public" | "admin"; status: AbuseStatus; summary: string; detail?: string; url?: string;
+  reporter_email?: string; reporter_ip_hash?: string; evidence?: Record<string, unknown>; auto_actions?: string[];
+  created_at: string; resolved_at?: string; resolved_by?: string; resolution?: string; note?: string;
 }
 /** Phạm vi key workspace (core/internal/manager/scope.go WorkspaceKeyScopes). */
 export const WORKSPACE_KEY_SCOPES = ["boxes:read", "boxes:write", "exec", "secrets:read", "secrets:write", "billing:read", "billing:write", "admin"] as const;

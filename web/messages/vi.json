@@ -11,7 +11,8 @@
       "quotas": "Quota & giới hạn",
       "features": "Tính năng / bảo trì",
       "users": "Người dùng",
-      "workspaces": "Workspace"
+      "workspaces": "Workspace",
+      "abuse": "Lạm dụng"
     },
     "version": "Phiên bản",
     "uptime": "Uptime",
@@ -119,7 +120,66 @@
     "colMembers": "Thành viên",
     "colBoxes": "Box",
     "colSpentMonth": "Chi tháng này",
-    "notBilled": "không tính phí"
+    "notBilled": "không tính phí",
+    "suspend": "Khoá",
+    "suspendTitle": "Khoá workspace {name}",
+    "suspendDesc": "Kill switch: mọi box đang chạy sẽ ngủ, workspace không tạo / đánh thức box được, thành viên chỉ còn quyền đọc.",
+    "suspendReason": "Lý do",
+    "suspendReasonPh": "vd: đào coin, phishing, theo báo cáo abr_…",
+    "suspendKeepBoxes": "Giữ box đang chạy",
+    "suspendNotify": "Gửi email cho chủ workspace",
+    "suspendSubmit": "Khoá workspace",
+    "suspended": "Đã khoá workspace, {n} box đã ngủ",
+    "unsuspend": "Gỡ khoá",
+    "unsuspendTitle": "Gỡ khoá workspace {name}?",
+    "unsuspendDesc": "Workspace hoạt động lại; box vẫn ngủ tới khi được đánh thức.",
+    "unsuspended": "Đã gỡ khoá workspace",
+    "statusSuspended": "Bị khoá",
+    "statusOther": "{s}",
+    "abuseDesc": "Báo cáo từ bộ phát hiện (CPU đầy kéo dài), form abuse@ công khai và admin. Xử lý từng báo cáo: bỏ qua, ghi nhận, cho box ngủ, xoá box hoặc khoá workspace.",
+    "abuseAll": "Tất cả",
+    "abuseEmpty": "Không có báo cáo nào",
+    "abuseColKind": "Loại",
+    "abuseColSummary": "Nội dung",
+    "abuseColStatus": "Trạng thái",
+    "abuseColAt": "Lúc",
+    "abuseResolve": "Xử lý",
+    "abuseResolveTitle": "Xử lý báo cáo lạm dụng",
+    "abuseAction": "Hành động",
+    "abuseNote": "Ghi chú",
+    "abuseNoBox": "Báo cáo này không gắn với box nào.",
+    "abuseNoWs": "Báo cáo này không gắn với workspace nào.",
+    "abuseResolveSubmit": "Xác nhận",
+    "abuseResolved": "Đã xử lý báo cáo",
+    "abuseKinds": {
+      "mining": "Đào coin",
+      "port_scan": "Quét cổng",
+      "smtp": "Gửi mail / spam",
+      "phishing": "Phishing",
+      "malware": "Mã độc",
+      "other": "Khác"
+    },
+    "abuseSources": {
+      "detector": "Bộ phát hiện",
+      "public": "Báo cáo công khai",
+      "admin": "Admin"
+    },
+    "abuseStatus": {
+      "open": "Đang mở",
+      "actioned": "Đã xử lý",
+      "dismissed": "Đã bỏ qua"
+    },
+    "abuseActions": {
+      "noted": "Ghi nhận (không làm gì thêm)",
+      "dismiss": "Bỏ qua",
+      "sleep_box": "Cho box ngủ",
+      "terminate_box": "Xoá box",
+      "suspend_workspace": "Khoá workspace"
+    },
+    "abuseAuto": {
+      "box_slept": "Box đã tự ngủ",
+      "workspace_suspended": "Workspace đã tự khoá"
+    }
   },
   "agentDetail": {
     "back": "Agents",
@@ -563,7 +623,9 @@
       "QUOTA_EXCEEDED": "Vượt hạn mức gói của workspace (box đồng thời, CPU/RAM, TTL, thành viên, agent, key, secret…).",
       "QUOTA_EXCEEDEDHint": "Đọc error.details (quota, limit, used, plan); cho box ngủ / xoá bớt hoặc nâng gói rồi mới thử lại.",
       "PAYMENT_REQUIRED": "Ví credit của workspace đã hết (HTTP 402) — không tạo / fork / clone / restore / đánh thức box được.",
-      "PAYMENT_REQUIREDHint": "Đừng thử lại: báo người dùng nạp credit (error.details.billing_url) hoặc bật tự nạp; POST /v1/billing/checkout nếu key có billing:write."
+      "PAYMENT_REQUIREDHint": "Đừng thử lại: báo người dùng nạp credit (error.details.billing_url) hoặc bật tự nạp; POST /v1/billing/checkout nếu key có billing:write.",
+      "EMAIL_UNVERIFIED": "Chủ workspace chưa xác thực email (HTTP 403, máy chủ bật BOXMES_TRUST) — không tạo box mới được.",
+      "EMAIL_UNVERIFIEDHint": "Đừng thử lại: báo người dùng mở email xác thực; POST /v1/auth/verify-email/resend để gửi lại."
     },
     "a2a": "A2A: giao việc cho Boxmes",
     "a2aDesc": "Agent khác gửi JSON-RPC tới <mono>/a2a</mono>: text part là lệnh (kèm <mono>metadata.box_id</mono>), data part <mono>tool</mono> + <mono>arguments</mono> để gọi bất kỳ tool nào. Task id của lệnh chính là job id.",
@@ -1115,7 +1177,8 @@
       "emergency_stop": "Dừng khẩn cấp",
       "box_failed": "Box lỗi",
       "host_down": "Host mất kết nối",
-      "billing": "Ví credit sắp hết / đã hết (thanh toán)"
+      "billing": "Ví credit sắp hết / đã hết (thanh toán)",
+      "abuse": "Báo cáo lạm dụng"
     },
     "save": "Lưu thông báo",
     "testTelegram": "Gửi thử Telegram",
@@ -2762,6 +2825,11 @@
     "prLater": "Để sau",
     "prOpen": "Mở Thanh toán",
     "rateLimited": "Gửi yêu cầu quá nhanh — thử lại sau {s} giây.",
-    "rateLimitedGroup": "Nhóm {group}: tối đa {limit} yêu cầu/phút cho cả workspace."
+    "rateLimitedGroup": "Nhóm {group}: tối đa {limit} yêu cầu/phút cho cả workspace.",
+    "emailUnverified": "Cần xác thực email trước khi tạo box",
+    "emailUnverifiedDesc": "Mở liên kết trong email đã gửi tới {email}.",
+    "emailUnverifiedResend": "Gửi lại email",
+    "emailUnverifiedSent": "Đã gửi lại email xác thực",
+    "emailUnverifiedFail": "Không gửi lại được email"
   }
 }

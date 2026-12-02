@@ -417,6 +417,21 @@ sse=$(timeout 7 curl -sN "$BASE/api/boxmes/stream")
 curl -s -o /dev/null -X POST -H "$J" "$BASE/api/boxmes/auth/workspace" -d '{"workspace_id":"ws_default"}'
 grep -q "^event: billing.balance" <<<"$sse" && grep -q '"workspace_id":"ws_kecon"' <<<"$sse" && ok "SSE billing.balance (ws_kecon)" || bad "SSE billing.balance: $(grep -m1 billing <<<"$sse")"
 
+echo "== v2.2: an toàn & chống lạm dụng (M18) — báo cáo lạm dụng, hàng chờ, kill switch, EMAIL_UNVERIFIED"
+expect "GET /admin/abuse/reports?status=open" "$(jx GET 'admin/abuse/reports?status=open' - 'j.items.length+"|"+j.items.some(r=>r.kind==="mining"&&r.source==="detector")')" "2|true"
+expect "POST /abuse/reports (form công khai)" "$(jx POST abuse/reports '{"kind":"phishing","url":"https://x.boxs.tech/login","detail":"smoke"}' 'j.status+"|"+j.id.startsWith("abr_")')" "received|true"
+expect "báo cáo kind sai → 400" "$(jx POST abuse/reports '{"kind":"nope","detail":"x"}' 'j.error.code')" "INVALID"
+expect "resolve noted" "$(jx POST admin/abuse/reports/abr_m1/resolve '{"action":"noted","note":"smoke"}' 'j.status+"|"+j.resolution')" "actioned|noted"
+expect "resolve lần 2 → 400" "$(jx POST admin/abuse/reports/abr_m1/resolve '{"action":"dismiss"}' 'j.error.code')" "INVALID"
+expect "suspend thiếu lý do → 400" "$(jx POST admin/workspaces/ws_acme/suspend '{}' 'j.error.code')" "INVALID"
+expect "suspend ws_acme" "$(jx POST admin/workspaces/ws_acme/suspend '{"reason":"smoke"}' 'j.workspace.status+"|"+j.workspace.suspended_reason')" "suspended|smoke"
+expect "admin/workspaces hiện suspended_reason" "$(jx GET admin/workspaces - 'j.items.find(w=>w.id==="ws_acme").suspended_reason')" "smoke"
+expect "unsuspend ws_acme" "$(jx POST admin/workspaces/ws_acme/unsuspend '{}' 'j.status')" "active"
+for l in $LOCALES; do
+  node -e 'const m=require("./messages/'$l'.json");const a=m.admin;process.exit(a.tabs.abuse&&a.suspendTitle.includes("{name}")&&a.suspended.includes("{n}")&&a.abuseKinds.mining&&a.abuseActions.suspend_workspace&&a.abuseAuto.workspace_suspended&&a.abuseStatus.dismissed&&m.billing.emailUnverifiedDesc.includes("{email}")&&m.developers.errs.EMAIL_UNVERIFIED&&m.notify.event.abuse?0:1)' && ok "[$l] chuỗi v2.2 trust" || bad "[$l] thiếu chuỗi v2.2 trust"
+done
+grep -rqs "data-admin-abuse" .next/static/chunks && grep -rqs "data-suspend-ws" .next/static/chunks && grep -rqs "data-resolve-abuse" .next/static/chunks && grep -rqs "email-unverified" .next/static/chunks && ok "bundle có Admin › Lạm dụng + kill switch + toast EMAIL_UNVERIFIED" || bad "bundle thiếu UI v2.2 trust"
+
 echo "== Lỗi được dịch theo ngôn ngữ (code không đổi)"
 declare -A NF=([vi]="Không tìm thấy" [en]="not found" [zh]="未找到" [ja]="見つかりません")
 for l in $LOCALES; do

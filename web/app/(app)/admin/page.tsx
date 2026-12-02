@@ -2,11 +2,11 @@
 import * as React from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { Activity, AlertTriangle, FilterX, Gift, Plus, Save } from "lucide-react";
+import { Activity, AlertTriangle, Ban, FilterX, Gift, Plus, Save, ShieldAlert, ShieldCheck } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { api, paths } from "@/lib/api";
 import { useAction, useApi } from "@/lib/hooks";
-import { WORKSPACE_KEY_SCOPES, type AdminSystem, type AdminUser, type AdminWorkspaceRow, type Agent, type ApiKey, type BoxmesEvent, type Health, type List, type Quotas, type SchedJob, type Settings } from "@/lib/types";
+import { WORKSPACE_KEY_SCOPES, type AbuseAction, type AbuseReport, type AbuseStatus, type AdminSystem, type AdminUser, type AdminWorkspaceRow, type Agent, type ApiKey, type BoxmesEvent, type Health, type List, type Quotas, type SchedJob, type Settings } from "@/lib/types";
 import { usePlanLabel } from "@/components/boxmes/workspace";
 import { cn } from "@/lib/utils";
 import { useFmt } from "@/lib/format";
@@ -365,6 +365,140 @@ function GrantCreditsDialog({ ws, onDone }: { ws: AdminWorkspaceRow; onDone: () 
   );
 }
 
+/** v2.2 (M18): kill switch — khoá workspace (ngủ mọi box đang chạy, email cho owner). */
+function SuspendDialog({ ws, onDone }: { ws: AdminWorkspaceRow; onDone: () => void }) {
+  const t = useTranslations("admin");
+  const tc = useTranslations("common");
+  const { run, pending } = useAction();
+  const [open, setOpen] = React.useState(false);
+  const [reason, setReason] = React.useState("");
+  const [keep, setKeep] = React.useState(false);
+  const [notify, setNotify] = React.useState(true);
+  return (
+    <Dialog open={open} onOpenChange={setOpen}>
+      <DialogTrigger asChild><Button size="xs" variant="outline" className="text-st-error" data-suspend-ws={ws.id}><Ban /> {t("suspend")}</Button></DialogTrigger>
+      <DialogContent>
+        <DialogHeader><DialogTitle>{t("suspendTitle", { name: ws.name })}</DialogTitle><DialogDescription>{t("suspendDesc")}</DialogDescription></DialogHeader>
+        <Field label={t("suspendReason")}><Textarea value={reason} onChange={(e) => setReason(e.target.value)} placeholder={t("suspendReasonPh")} maxLength={500} rows={3} /></Field>
+        <label className="flex items-center justify-between gap-3 text-[13px]">{t("suspendKeepBoxes")}<Switch checked={keep} onCheckedChange={setKeep} /></label>
+        <label className="flex items-center justify-between gap-3 text-[13px]">{t("suspendNotify")}<Switch checked={notify} onCheckedChange={setNotify} /></label>
+        <DialogFooter>
+          <Button variant="ghost" onClick={() => setOpen(false)}>{tc("cancel")}</Button>
+          <Button
+            variant="destructive"
+            disabled={!reason.trim() || !!pending}
+            onClick={async () => {
+              const r = await run("suspend", () => api.adminSuspendWorkspace(ws.id, { reason: reason.trim(), keep_boxes: keep, notify_owner: notify }), { success: (v) => t("suspended", { n: v.boxes_slept.length }) });
+              if (r) { setOpen(false); setReason(""); onDone(); }
+            }}
+          >
+            <Ban /> {t("suspendSubmit")}
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+function UnsuspendButton({ ws, onDone }: { ws: AdminWorkspaceRow; onDone: () => void }) {
+  const t = useTranslations("admin");
+  const { run } = useAction();
+  return (
+    <ConfirmButton size="xs" variant="outline" data-unsuspend-ws={ws.id} title={t("unsuspendTitle", { name: ws.name })} desc={t("unsuspendDesc")} confirmLabel={t("unsuspend")}
+      onConfirm={async () => { const r = await run("unsuspend", () => api.adminUnsuspendWorkspace(ws.id), { success: t("unsuspended") }); if (r) onDone(); }}>
+      <ShieldCheck /> {t("unsuspend")}
+    </ConfirmButton>
+  );
+}
+
+const ABUSE_ACTIONS: AbuseAction[] = ["noted", "dismiss", "sleep_box", "terminate_box", "suspend_workspace"];
+
+function ResolveAbuse({ r, onDone }: { r: AbuseReport; onDone: () => void }) {
+  const t = useTranslations("admin");
+  const tc = useTranslations("common");
+  const { run, pending } = useAction();
+  const [open, setOpen] = React.useState(false);
+  const [action, setAction] = React.useState<AbuseAction>("noted");
+  const [note, setNote] = React.useState("");
+  const needsBox = action === "sleep_box" || action === "terminate_box";
+  const blocked = (needsBox && !r.box_id) || (action === "suspend_workspace" && !r.workspace_id);
+  return (
+    <Dialog open={open} onOpenChange={setOpen}>
+      <DialogTrigger asChild><Button size="xs" variant="outline" data-resolve-abuse={r.id}>{t("abuseResolve")}</Button></DialogTrigger>
+      <DialogContent>
+        <DialogHeader><DialogTitle>{t("abuseResolveTitle")}</DialogTitle><DialogDescription>{r.summary}</DialogDescription></DialogHeader>
+        <Field label={t("abuseAction")}>
+          <Select value={action} onChange={(e) => setAction(e.target.value as AbuseAction)}>
+            {ABUSE_ACTIONS.map((a) => <option key={a} value={a}>{t(`abuseActions.${a}`)}</option>)}
+          </Select>
+        </Field>
+        {blocked && <p className="text-[13px] text-st-error">{t(needsBox ? "abuseNoBox" : "abuseNoWs")}</p>}
+        <Field label={t("abuseNote")}><Textarea value={note} onChange={(e) => setNote(e.target.value)} rows={2} maxLength={2000} /></Field>
+        <DialogFooter>
+          <Button variant="ghost" onClick={() => setOpen(false)}>{tc("cancel")}</Button>
+          <Button
+            variant={action === "terminate_box" || action === "suspend_workspace" ? "destructive" : "default"}
+            disabled={blocked || !!pending}
+            onClick={async () => {
+              const v = await run("resolve", () => api.adminResolveAbuse(r.id, action, note.trim() || undefined), { success: t("abuseResolved") });
+              if (v) { setOpen(false); setNote(""); onDone(); }
+            }}
+          >
+            {t("abuseResolveSubmit")}
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+const ABUSE_STATUS_VARIANT: Record<AbuseStatus, "red" | "green" | "outline"> = { open: "red", actioned: "green", dismissed: "outline" };
+
+/** v2.2 (M18): hàng chờ báo cáo lạm dụng — detector (CPU đầy kéo dài), form abuse@ công khai, admin. */
+function AbuseTab() {
+  const t = useTranslations("admin");
+  const f = useFmt();
+  const [status, setStatus] = React.useState<"" | AbuseStatus>("open");
+  const { data, error, mutate } = useApi<List<AbuseReport>>(status ? `${paths.adminAbuse}?status=${status}` : paths.adminAbuse);
+  const { mutate: mutateWs } = useApi<List<AdminWorkspaceRow>>(paths.adminWorkspaces);
+  return (
+    <Card data-admin-abuse>
+      <CardHeader className="flex flex-row flex-wrap items-start justify-between gap-3">
+        <div><CardTitle className="flex items-center gap-2"><ShieldAlert className="size-4" /> {t("tabs.abuse")}</CardTitle><CardDescription>{t("abuseDesc")}</CardDescription></div>
+        <Select value={status} onChange={(e) => setStatus(e.target.value as typeof status)} className="w-40">
+          <option value="open">{t("abuseStatus.open")}</option>
+          <option value="actioned">{t("abuseStatus.actioned")}</option>
+          <option value="dismissed">{t("abuseStatus.dismissed")}</option>
+          <option value="">{t("abuseAll")}</option>
+        </Select>
+      </CardHeader>
+      {error ? <ErrorBox error={error} retry={() => mutate()} /> : !data ? <LoadingRows /> : !data.items.length ? <Empty title={t("abuseEmpty")} /> : (
+        <Table>
+          <THead><TR className="hover:bg-transparent"><TH>{t("abuseColKind")}</TH><TH>{t("abuseColSummary")}</TH><TH className="hidden md:table-cell">{t("colWorkspace")}</TH><TH>{t("abuseColStatus")}</TH><TH className="hidden md:table-cell">{t("abuseColAt")}</TH><TH className="text-right" /></TR></THead>
+          <TBody>
+            {data.items.map((r) => (
+              <TR key={r.id} data-abuse-row={r.id}>
+                <TD className="align-top"><Badge variant={r.kind === "mining" || r.kind === "phishing" || r.kind === "malware" ? "red" : "yellow"}>{t(`abuseKinds.${r.kind}`)}</Badge><p className="mt-1 text-xs text-muted-foreground">{t(`abuseSources.${r.source}`)}</p></TD>
+                <TD className="max-w-[420px] align-top">
+                  <p className="text-[13px]">{r.summary}</p>
+                  {r.detail && <p className="text-xs text-muted-foreground">{r.detail}</p>}
+                  {r.box_slug && <Mono className="text-xs text-muted-foreground">{r.box_slug}</Mono>}
+                  {!!r.auto_actions?.length && <p className="mt-1 flex flex-wrap gap-1">{r.auto_actions.map((a) => <Badge key={a} variant="outline">{t(`abuseAuto.${a}`)}</Badge>)}</p>}
+                  {r.resolution && <p className="mt-1 text-xs text-muted-foreground">{t(`abuseActions.${r.resolution}`)}{r.note ? ` — ${r.note}` : ""}</p>}
+                </TD>
+                <TD className="hidden align-top md:table-cell"><Mono className="text-muted-foreground">{r.workspace_id ?? "—"}</Mono></TD>
+                <TD className="align-top"><Badge variant={ABUSE_STATUS_VARIANT[r.status]}>{t(`abuseStatus.${r.status}`)}</Badge></TD>
+                <TD className="hidden align-top text-[13px] text-muted-foreground md:table-cell">{f.relTime(r.created_at)}</TD>
+                <TD className="text-right align-top">{r.status === "open" && <ResolveAbuse r={r} onDone={() => { mutate(); mutateWs(); }} />}</TD>
+              </TR>
+            ))}
+          </TBody>
+        </Table>
+      )}
+    </Card>
+  );
+}
+
 /** v2.0 GET /v1/admin/workspaces + v2.1 hành động tặng credit (spec UI v2 §17 "Workspace"). */
 function WorkspacesTab() {
   const { data, error, mutate } = useApi<List<AdminWorkspaceRow>>(paths.adminWorkspaces);
@@ -381,12 +515,17 @@ function WorkspacesTab() {
         <TBody>
           {data.items.map((w) => (
             <TR key={w.id}>
-              <TD><p className="text-[13px] font-medium">{w.name}</p><Mono className="text-muted-foreground">{w.id}</Mono>{w.status && w.status !== "active" && <Badge variant="red" className="ml-1">{w.status}</Badge>}</TD>
+              <TD><p className="text-[13px] font-medium">{w.name}</p><Mono className="text-muted-foreground">{w.id}</Mono>{w.status && w.status !== "active" && <Badge variant="red" className="ml-1">{t(w.status === "suspended" ? "statusSuspended" : "statusOther", { s: w.status })}</Badge>}{w.suspended_reason && <p className="text-xs text-st-error">{w.suspended_reason}</p>}</TD>
               <TD><Badge variant="blue">{planLabel(w.plan)}</Badge></TD>
               <TD className="text-right font-mono text-[13px]">{w.members}</TD>
               <TD className="text-right font-mono text-[13px]">{w.boxes}</TD>
               <TD className="text-right font-mono text-[13px]">{usd(w.spent_month_usd)}</TD>
-              <TD className="text-right">{w.plan !== "unlimited" ? <GrantCreditsDialog ws={w} onDone={() => mutate()} /> : <span className="text-xs text-muted-foreground">{t("notBilled")}</span>}</TD>
+              <TD className="text-right">
+                <div className="flex justify-end gap-1.5">
+                  {w.plan !== "unlimited" ? <GrantCreditsDialog ws={w} onDone={() => mutate()} /> : <span className="text-xs text-muted-foreground">{t("notBilled")}</span>}
+                  {w.id !== "ws_default" && (w.status === "suspended" ? <UnsuspendButton ws={w} onDone={() => mutate()} /> : <SuspendDialog ws={w} onDone={() => mutate()} />)}
+                </div>
+              </TD>
             </TR>
           ))}
         </TBody>
@@ -395,7 +534,7 @@ function WorkspacesTab() {
   );
 }
 
-const TABS = ["system", "jobs", "audit", "keys", "quotas", "features", "users", "workspaces"] as const;
+const TABS = ["system", "jobs", "audit", "keys", "quotas", "features", "users", "workspaces", "abuse"] as const;
 
 function Inner() {
   const sp = useSearchParams();
@@ -415,6 +554,7 @@ function Inner() {
         <TabsContent value="features"><FeaturesTab /></TabsContent>
         <TabsContent value="users"><UsersTab /></TabsContent>
         <TabsContent value="workspaces"><WorkspacesTab /></TabsContent>
+        <TabsContent value="abuse"><AbuseTab /></TabsContent>
       </Tabs>
     </>
   );

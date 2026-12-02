@@ -108,6 +108,9 @@ import type {
   CreditTx,
   Invoice,
   PortalView,
+  AbuseAction,
+  AbuseReport,
+  AbuseStatus,
 } from "./types";
 
 export const PROXY_BASE = "/api/boxmes";
@@ -234,8 +237,12 @@ export function isPaymentRequired(e: unknown): boolean {
 export function isRateLimited(e: unknown): boolean {
   return e instanceof ApiError && (e.code === "RATE_LIMITED" || e.status === 429);
 }
+/** v2.2 (M18): 403 EMAIL_UNVERIFIED — chủ workspace chưa xác thực email (core bật BOXMES_TRUST). */
+export function isEmailUnverified(e: unknown): boolean {
+  return e instanceof ApiError && e.code === "EMAIL_UNVERIFIED";
+}
 function notifyApiError(e: ApiError) {
-  if (typeof window === "undefined" || !(isPaymentRequired(e) || isRateLimited(e))) return;
+  if (typeof window === "undefined" || !(isPaymentRequired(e) || isRateLimited(e) || isEmailUnverified(e))) return;
   e.notified = true;
   window.dispatchEvent(new CustomEvent<ApiError>(API_ERROR_EVENT, { detail: e }));
 }
@@ -304,6 +311,7 @@ export const paths = {
   billingTransactions: (f?: { type?: string; from?: string; to?: string; limit?: number }) => `/billing/transactions${qs(f)}`,
   billingInvoices: "/billing/invoices",
   adminWorkspaces: "/admin/workspaces",
+  adminAbuse: "/admin/abuse/reports",
   overview: "/overview",
   boxes: (f?: BoxFilters) => `/boxes${qs(f as Query)}`,
   box: (id: string) => `/boxes/${id}`,
@@ -417,6 +425,13 @@ export const api = {
   billingInvoices: () => http.get<List<Invoice>>(paths.billingInvoices),
   billingPortal: (returnUrl?: string) => http.post<PortalView>("/billing/portal", returnUrl ? { return_url: returnUrl } : {}),
   adminWorkspaces: () => http.get<List<AdminWorkspaceRow>>(paths.adminWorkspaces),
+  // v2.2 (M18) kill switch + hàng chờ báo cáo lạm dụng (admin nền tảng)
+  adminSuspendWorkspace: (id: string, body: { reason: string; keep_boxes?: boolean; report_id?: string; notify_owner?: boolean }) =>
+    http.post<{ workspace: AdminWorkspaceRow; boxes_slept: string[] }>(`/admin/workspaces/${encodeURIComponent(id)}/suspend`, body),
+  adminUnsuspendWorkspace: (id: string, note?: string) => http.post<AdminWorkspaceRow>(`/admin/workspaces/${encodeURIComponent(id)}/unsuspend`, note ? { note } : {}),
+  adminAbuseReports: (status?: AbuseStatus) => http.get<List<AbuseReport>>(status ? `${paths.adminAbuse}?status=${status}` : paths.adminAbuse),
+  adminResolveAbuse: (id: string, action: AbuseAction, note?: string) =>
+    http.post<AbuseReport>(`${paths.adminAbuse}/${encodeURIComponent(id)}/resolve`, { action, ...(note ? { note } : {}) }),
   adminGrantCredits: (workspaceId: string, body: AdminCreditInput) =>
     http.post<CreditTx>(`/admin/workspaces/${encodeURIComponent(workspaceId)}/credits`, body, body.idempotency_key ? { "Idempotency-Key": body.idempotency_key } : undefined),
 

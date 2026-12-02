@@ -5,7 +5,7 @@
 import type { BillingView, CreditPack, CreditTx, ErrorCode, Invoice, PlanPrice } from "../types";
 
 type Res = { status: number; body: unknown; headers?: Record<string, string> };
-interface WSInfo { id: string; name: string; plan: string; status: string; created_at: string; members: number }
+interface WSInfo { id: string; name: string; plan: string; status: string; created_at: string; members: number; suspended_reason?: string }
 export interface Ctx21 {
   ok: (b: unknown, status?: number) => Res;
   list: <T>(items: T[]) => Res;
@@ -229,7 +229,7 @@ export function handleV21(c: Ctx21, M: string, segs: string[], q: URLSearchParam
   // ---- admin: danh sách workspace + tặng credit ----
   if (r0 === "admin" && r1 === "workspaces") {
     if (!r2 && M === "GET") {
-      return c.list(c.workspaces().list.map((w) => ({ id: w.id, name: w.name, plan: w.plan, status: w.status, created_at: w.created_at, members: w.members, boxes: 0, spent_month_usd: 0 })));
+      return c.list(c.workspaces().list.map((w) => ({ id: w.id, name: w.name, plan: w.plan, status: w.status, ...(w.suspended_reason ? { suspended_reason: w.suspended_reason } : {}), created_at: w.created_at, members: w.members, boxes: 0, spent_month_usd: 0 })));
     }
     if (r2 && r3 === "credits" && M === "POST") {
       if (!c.workspaces().list.some((w) => w.id === r2)) return c.err(404, "NOT_FOUND", "not_found", { what: `workspace ${r2}` });

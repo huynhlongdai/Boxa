@@ -11,7 +11,8 @@
       "quotas": "Quotas & limits",
       "features": "Features / maintenance",
       "users": "Users",
-      "workspaces": "Workspaces"
+      "workspaces": "Workspaces",
+      "abuse": "Abuse"
     },
     "version": "Version",
     "uptime": "Uptime",
@@ -119,7 +120,66 @@
     "colMembers": "Members",
     "colBoxes": "Boxes",
     "colSpentMonth": "Spent this month",
-    "notBilled": "not billed"
+    "notBilled": "not billed",
+    "suspend": "Suspend",
+    "suspendTitle": "Suspend workspace {name}",
+    "suspendDesc": "Kill switch: every running box goes to sleep, the workspace cannot create or wake boxes, members can only read.",
+    "suspendReason": "Reason",
+    "suspendReasonPh": "e.g. crypto mining, phishing, per report abr_…",
+    "suspendKeepBoxes": "Keep running boxes",
+    "suspendNotify": "Email the workspace owner",
+    "suspendSubmit": "Suspend workspace",
+    "suspended": "Workspace suspended, {n} boxes put to sleep",
+    "unsuspend": "Unsuspend",
+    "unsuspendTitle": "Unsuspend workspace {name}?",
+    "unsuspendDesc": "The workspace works again; boxes stay asleep until woken.",
+    "unsuspended": "Workspace unsuspended",
+    "statusSuspended": "Suspended",
+    "statusOther": "{s}",
+    "abuseDesc": "Reports from the detector (sustained full CPU), the public abuse@ form and admins. Resolve each one: dismiss, note, sleep the box, delete the box or suspend the workspace.",
+    "abuseAll": "All",
+    "abuseEmpty": "No reports",
+    "abuseColKind": "Kind",
+    "abuseColSummary": "Summary",
+    "abuseColStatus": "Status",
+    "abuseColAt": "When",
+    "abuseResolve": "Resolve",
+    "abuseResolveTitle": "Resolve abuse report",
+    "abuseAction": "Action",
+    "abuseNote": "Note",
+    "abuseNoBox": "This report is not linked to a box.",
+    "abuseNoWs": "This report is not linked to a workspace.",
+    "abuseResolveSubmit": "Confirm",
+    "abuseResolved": "Report resolved",
+    "abuseKinds": {
+      "mining": "Crypto mining",
+      "port_scan": "Port scan",
+      "smtp": "Mail / spam",
+      "phishing": "Phishing",
+      "malware": "Malware",
+      "other": "Other"
+    },
+    "abuseSources": {
+      "detector": "Detector",
+      "public": "Public report",
+      "admin": "Admin"
+    },
+    "abuseStatus": {
+      "open": "Open",
+      "actioned": "Actioned",
+      "dismissed": "Dismissed"
+    },
+    "abuseActions": {
+      "noted": "Noted (no further action)",
+      "dismiss": "Dismiss",
+      "sleep_box": "Sleep the box",
+      "terminate_box": "Delete the box",
+      "suspend_workspace": "Suspend the workspace"
+    },
+    "abuseAuto": {
+      "box_slept": "Box put to sleep",
+      "workspace_suspended": "Workspace suspended"
+    }
   },
   "agentDetail": {
     "back": "Agents",
@@ -563,7 +623,9 @@
       "QUOTA_EXCEEDED": "The workspace plan does not allow it (concurrent boxes, CPU/RAM, TTL, members, agents, keys, secrets…).",
       "QUOTA_EXCEEDEDHint": "Read error.details (quota, limit, used, plan); sleep or delete boxes, or upgrade the plan before retrying.",
       "PAYMENT_REQUIRED": "The workspace's credit wallet is empty (HTTP 402) — boxes cannot be created, forked, cloned, restored or woken.",
-      "PAYMENT_REQUIREDHint": "Do not retry: ask the user to top up (error.details.billing_url) or turn on auto top-up; POST /v1/billing/checkout if the key has billing:write."
+      "PAYMENT_REQUIREDHint": "Do not retry: ask the user to top up (error.details.billing_url) or turn on auto top-up; POST /v1/billing/checkout if the key has billing:write.",
+      "EMAIL_UNVERIFIED": "The workspace owner has not verified the email address (HTTP 403, instance runs BOXMES_TRUST) — no new boxes.",
+      "EMAIL_UNVERIFIEDHint": "Do not retry: tell the user to open the verification email; POST /v1/auth/verify-email/resend sends it again."
     },
     "a2a": "A2A: hand tasks to Boxmes",
     "a2aDesc": "Other agents send JSON-RPC to <mono>/a2a</mono>: a text part is a command (with <mono>metadata.box_id</mono>), a data part with <mono>tool</mono> + <mono>arguments</mono> calls any tool. A command's task id is its job id.",
@@ -1115,7 +1177,8 @@
       "emergency_stop": "Emergency stop",
       "box_failed": "Box failed",
       "host_down": "Host went down",
-      "billing": "Credit wallet low / empty (billing)"
+      "billing": "Credit wallet low / empty (billing)",
+      "abuse": "Abuse reports"
     },
     "save": "Save notifications",
     "testTelegram": "Test Telegram",
@@ -2762,6 +2825,11 @@
     "prLater": "Later",
     "prOpen": "Open billing",
     "rateLimited": "Too many requests — retry in {s} s.",
-    "rateLimitedGroup": "Group {group}: at most {limit} requests/minute for the whole workspace."
+    "rateLimitedGroup": "Group {group}: at most {limit} requests/minute for the whole workspace.",
+    "emailUnverified": "Verify your email before creating boxes",
+    "emailUnverifiedDesc": "Open the link in the email sent to {email}.",
+    "emailUnverifiedResend": "Resend email",
+    "emailUnverifiedSent": "Verification email sent again",
+    "emailUnverifiedFail": "Could not resend the email"
   }
 }

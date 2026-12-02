@@ -11,7 +11,8 @@
       "quotas": "配额与限制",
       "features": "功能 / 维护",
       "users": "用户",
-      "workspaces": "工作区"
+      "workspaces": "工作区",
+      "abuse": "滥用"
     },
     "version": "版本",
     "uptime": "运行时间",
@@ -119,7 +120,66 @@
     "colMembers": "成员",
     "colBoxes": "Box",
     "colSpentMonth": "本月支出",
-    "notBilled": "不计费"
+    "notBilled": "不计费",
+    "suspend": "暂停",
+    "suspendTitle": "暂停工作区 {name}",
+    "suspendDesc": "紧急开关：所有运行中的 box 将休眠，工作区无法创建或唤醒 box，成员只能读取。",
+    "suspendReason": "原因",
+    "suspendReasonPh": "例如：挖矿、钓鱼、依据举报 abr_…",
+    "suspendKeepBoxes": "保留运行中的 box",
+    "suspendNotify": "通过邮件通知工作区所有者",
+    "suspendSubmit": "暂停工作区",
+    "suspended": "已暂停工作区，{n} 个 box 已休眠",
+    "unsuspend": "解除暂停",
+    "unsuspendTitle": "解除工作区 {name} 的暂停？",
+    "unsuspendDesc": "工作区恢复使用；box 保持休眠直到被唤醒。",
+    "unsuspended": "已解除暂停",
+    "statusSuspended": "已暂停",
+    "statusOther": "{s}",
+    "abuseDesc": "来自检测器（CPU 长时间满载）、公开 abuse@ 表单和管理员的举报。逐条处理：忽略、记录、休眠 box、删除 box 或暂停工作区。",
+    "abuseAll": "全部",
+    "abuseEmpty": "没有举报",
+    "abuseColKind": "类型",
+    "abuseColSummary": "内容",
+    "abuseColStatus": "状态",
+    "abuseColAt": "时间",
+    "abuseResolve": "处理",
+    "abuseResolveTitle": "处理滥用举报",
+    "abuseAction": "操作",
+    "abuseNote": "备注",
+    "abuseNoBox": "该举报未关联任何 box。",
+    "abuseNoWs": "该举报未关联任何工作区。",
+    "abuseResolveSubmit": "确认",
+    "abuseResolved": "举报已处理",
+    "abuseKinds": {
+      "mining": "挖矿",
+      "port_scan": "端口扫描",
+      "smtp": "邮件 / 垃圾邮件",
+      "phishing": "钓鱼",
+      "malware": "恶意软件",
+      "other": "其他"
+    },
+    "abuseSources": {
+      "detector": "检测器",
+      "public": "公开举报",
+      "admin": "管理员"
+    },
+    "abuseStatus": {
+      "open": "待处理",
+      "actioned": "已处理",
+      "dismissed": "已忽略"
+    },
+    "abuseActions": {
+      "noted": "记录（不做其他操作）",
+      "dismiss": "忽略",
+      "sleep_box": "休眠 box",
+      "terminate_box": "删除 box",
+      "suspend_workspace": "暂停工作区"
+    },
+    "abuseAuto": {
+      "box_slept": "box 已自动休眠",
+      "workspace_suspended": "工作区已自动暂停"
+    }
   },
   "agentDetail": {
     "back": "智能体",
@@ -563,7 +623,9 @@
       "QUOTA_EXCEEDED": "超出工作区套餐限额（同时运行 box、CPU/内存、TTL、成员、智能体、密钥、机密等）。",
       "QUOTA_EXCEEDEDHint": "读取 error.details (quota, limit, used, plan)；先让 box 休眠/删除或升级套餐后再重试。",
       "PAYMENT_REQUIRED": "工作区点数钱包已用完（HTTP 402）——无法创建、派生、克隆、恢复或唤醒 box。",
-      "PAYMENT_REQUIREDHint": "不要重试：请用户充值（error.details.billing_url）或开启自动充值；若密钥有 billing:write，可调用 POST /v1/billing/checkout。"
+      "PAYMENT_REQUIREDHint": "不要重试：请用户充值（error.details.billing_url）或开启自动充值；若密钥有 billing:write，可调用 POST /v1/billing/checkout。",
+      "EMAIL_UNVERIFIED": "工作区所有者尚未验证邮箱（HTTP 403，实例开启了 BOXMES_TRUST）——无法创建新 box。",
+      "EMAIL_UNVERIFIEDHint": "不要重试：提醒用户打开验证邮件；POST /v1/auth/verify-email/resend 可重新发送。"
     },
     "a2a": "A2A：把任务交给 Boxmes",
     "a2aDesc": "其他 agent 向 <mono>/a2a</mono> 发送 JSON-RPC：text part 是命令（附 <mono>metadata.box_id</mono>），带 <mono>tool</mono> + <mono>arguments</mono> 的 data part 可调用任意工具。命令的 task id 就是 job id。",
@@ -1115,7 +1177,8 @@
       "emergency_stop": "紧急停止",
       "box_failed": "Box 失败",
       "host_down": "主机断开",
-      "billing": "点数钱包不足 / 用完（计费）"
+      "billing": "点数钱包不足 / 用完（计费）",
+      "abuse": "滥用举报"
     },
     "save": "保存通知设置",
     "testTelegram": "测试 Telegram",
@@ -2762,6 +2825,11 @@
     "prLater": "稍后",
     "prOpen": "打开账单",
     "rateLimited": "请求过于频繁——{s} 秒后重试。",
-    "rateLimitedGroup": "{group} 组：整个工作区每分钟最多 {limit} 次请求。"
+    "rateLimitedGroup": "{group} 组：整个工作区每分钟最多 {limit} 次请求。",
+    "emailUnverified": "创建 box 前请先验证邮箱",
+    "emailUnverifiedDesc": "请打开发送到 {email} 的邮件中的链接。",
+    "emailUnverifiedResend": "重新发送邮件",
+    "emailUnverifiedSent": "验证邮件已重新发送",
+    "emailUnverifiedFail": "无法重新发送邮件"
   }
 }

@@ -2,13 +2,14 @@
 // v2.1: phản hồi toàn cục cho lỗi từ API client (lib/api.ts phát sự kiện API_ERROR_EVENT):
 //  - 402 PAYMENT_REQUIRED → hộp thoại "Hết credit": số dư, gói nạp nhanh (→ checkout), link Cài đặt › Thanh toán (spec UI v2 §18).
 //  - 429 RATE_LIMITED → toast có thời gian thử lại (Retry-After / retry_after_s) và nhóm endpoint.
+//  - v2.2: 403 EMAIL_UNVERIFIED → toast "xác thực email" với nút gửi lại email.
 import * as React from "react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { toast } from "sonner";
 import { useSWRConfig } from "swr";
 import { CreditCard, Wallet } from "lucide-react";
-import { API_ERROR_EVENT, ApiError, isPaymentRequired, isRateLimited, paths } from "@/lib/api";
+import { API_ERROR_EVENT, ApiError, http, isEmailUnverified, isPaymentRequired, isRateLimited, paths } from "@/lib/api";
 import { useFmt } from "@/lib/format";
 import { useSession } from "@/lib/session";
 import { PERMS, type CreditPack } from "@/lib/types";
@@ -76,6 +77,13 @@ export function BillingErrorListener() {
         const s = Math.max(1, Math.ceil(e.retryAfter ?? 1));
         const group = typeof e.details?.group === "string" ? e.details.group : "";
         toast.warning(t("rateLimited", { s }), { id: "rate-limited", description: group ? t("rateLimitedGroup", { group, limit: String(e.details?.limit_per_minute ?? "?") }) : e.hint, duration: Math.min(15000, Math.max(4000, s * 1000)) });
+      } else if (isEmailUnverified(e)) {
+        const email = typeof e.details?.email === "string" ? e.details.email : "";
+        toast.warning(t("emailUnverified"), {
+          id: "email-unverified", duration: 12000,
+          description: email ? t("emailUnverifiedDesc", { email }) : e.hint,
+          action: { label: t("emailUnverifiedResend"), onClick: () => { http.post("/auth/verify-email/resend").then(() => toast.success(t("emailUnverifiedSent")), () => toast.error(t("emailUnverifiedFail"))); } },
+        });
       }
     };
     window.addEventListener(API_ERROR_EVENT, on);
