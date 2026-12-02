@@ -6,7 +6,7 @@ import { Bell, CheckCircle2, Mail, Save, Send, XCircle } from "lucide-react";
 import { api, paths } from "@/lib/api";
 import { useAction, useApi } from "@/lib/hooks";
 import { useFmt } from "@/lib/format";
-import { NOTIFY_EVENTS, type NotifyInput, type NotifyView, type SmtpTls } from "@/lib/types";
+import { NOTIFY_EVENTS, NOTIFY_EVENTS_OPTIONAL, type NotifyInput, type NotifyView, type SmtpTls } from "@/lib/types";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -101,7 +101,8 @@ function NotifyForm({ initial }: { initial: NotifyView }) {
           <div className="flex flex-col gap-2 md:col-span-2">
             <span className="text-[13px] font-medium">{t("events")}</span>
             <div className="grid gap-2 sm:grid-cols-2">
-              {NOTIFY_EVENTS.map((id) => (
+              {/* v2.1: "billing" chỉ có khi core bật thanh toán (events_available) */}
+              {[...NOTIFY_EVENTS, ...NOTIFY_EVENTS_OPTIONAL.filter((id) => initial.events_available?.includes(id))].map((id) => (
                 <label key={id} className="flex items-center justify-between gap-3 rounded-md border border-border px-3 py-2 text-[13px]">
                   <span className="min-w-0">{t(`event.${id}`)} <span className="block font-mono text-[11px] text-muted-foreground">{id}</span></span>
                   <Switch checked={v.events.includes(id)} onCheckedChange={(c) => setV({ ...v, events: c ? [...v.events, id] : v.events.filter((x) => x !== id) })} />

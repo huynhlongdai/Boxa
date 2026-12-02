@@ -2,11 +2,12 @@
 import * as React from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { Activity, AlertTriangle, FilterX, Plus, Save } from "lucide-react";
+import { Activity, AlertTriangle, FilterX, Gift, Plus, Save } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { api, paths } from "@/lib/api";
 import { useAction, useApi } from "@/lib/hooks";
-import type { AdminSystem, AdminUser, Agent, ApiKey, BoxmesEvent, Health, List, Quotas, SchedJob, Settings } from "@/lib/types";
+import { WORKSPACE_KEY_SCOPES, type AdminSystem, type AdminUser, type AdminWorkspaceRow, type Agent, type ApiKey, type BoxmesEvent, type Health, type List, type Quotas, type SchedJob, type Settings } from "@/lib/types";
+import { usePlanLabel } from "@/components/boxmes/workspace";
 import { cn } from "@/lib/utils";
 import { useFmt } from "@/lib/format";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -137,6 +138,8 @@ function KeysTab() {
   const { run, pending } = useAction();
   const [open, setOpen] = React.useState(false);
   const [name, setName] = React.useState("");
+  // v2.0/v2.1: phạm vi key workspace; billing:write (v2.1) = mua credit, tự nạp, cổng thanh toán.
+  const [scopes, setScopes] = React.useState<string[]>(["admin"]);
   const [created, setCreated] = React.useState<ApiKey | null>(null);
   const t = useTranslations("admin");
   const tc = useTranslations("common");
@@ -148,14 +151,26 @@ function KeysTab() {
   return (
     <div className="flex flex-col gap-3">
       <div className="flex justify-end">
-        <Dialog open={open} onOpenChange={(o) => { setOpen(o); if (!o) { setCreated(null); setName(""); } }}>
+        <Dialog open={open} onOpenChange={(o) => { setOpen(o); if (!o) { setCreated(null); setName(""); setScopes(["admin"]); } }}>
           <DialogTrigger asChild><Button size="sm"><Plus /> {t("createAdminKey")}</Button></DialogTrigger>
           <DialogContent>
             <DialogHeader><DialogTitle>{t("createAdminKey")}</DialogTitle><DialogDescription>{t("adminKeyDesc")}</DialogDescription></DialogHeader>
             {!created ? (
               <>
                 <Field label={ta("keyName")}><Input value={name} onChange={(e) => setName(e.target.value)} placeholder={t("keyNamePh")} /></Field>
-                <DialogFooter><Button disabled={!name || !!pending} onClick={async () => { const k = await run("k", () => api.createKey({ name, agent_id: null, scopes: ["admin"] }), { revalidate: [paths.keys] }); if (k) setCreated(k); }}>{tc("create")}</Button></DialogFooter>
+                <div className="flex flex-col gap-1.5" data-key-scopes>
+                  <span className="text-[13px] font-medium">{ta("scopes")}</span>
+                  <div className="grid grid-cols-2 gap-1.5">
+                    {WORKSPACE_KEY_SCOPES.map((s) => (
+                      <label key={s} className="flex items-center gap-2 rounded-md border border-border px-2.5 py-1.5 text-[12.5px]">
+                        <input type="checkbox" className="accent-primary" checked={scopes.includes(s)} onChange={(e) => setScopes((x) => (e.target.checked ? [...x, s] : x.filter((y) => y !== s)))} />
+                        <span className="font-mono">{s}</span>
+                      </label>
+                    ))}
+                  </div>
+                  <p className="text-xs text-muted-foreground">{t("scopesHint")}</p>
+                </div>
+                <DialogFooter><Button disabled={!name || !scopes.length || !!pending} onClick={async () => { const k = await run("k", () => api.createKey({ name, agent_id: null, scopes }), { revalidate: [paths.keys] }); if (k) setCreated(k); }}>{tc("create")}</Button></DialogFooter>
               </>
             ) : (
               <div className="rounded-lg border border-st-warning/40 bg-st-warning/5 p-3">
@@ -302,7 +317,85 @@ function UsersTab() {
   );
 }
 
-const TABS = ["system", "jobs", "audit", "keys", "quotas", "features", "users"] as const;
+/** v2.1: tặng / trừ credit cho một workspace (POST /v1/admin/workspaces/{id}/credits). */
+function GrantCreditsDialog({ ws, onDone }: { ws: AdminWorkspaceRow; onDone: () => void }) {
+  const t = useTranslations("admin");
+  const tc = useTranslations("common");
+  const { run, pending } = useAction();
+  const [open, setOpen] = React.useState(false);
+  const [amount, setAmount] = React.useState("10");
+  const [reason, setReason] = React.useState("");
+  const [type, setType] = React.useState<"" | "grant" | "adjust" | "topup">("");
+  const [days, setDays] = React.useState("");
+  const idem = React.useMemo(() => (open ? crypto.randomUUID() : ""), [open]);
+  const amt = Number(amount);
+  const valid = Number.isFinite(amt) && amt !== 0 && reason.trim().length > 0;
+  return (
+    <Dialog open={open} onOpenChange={setOpen}>
+      <DialogTrigger asChild><Button size="xs" variant="outline" data-grant-credits={ws.id}><Gift /> {t("grantCredits")}</Button></DialogTrigger>
+      <DialogContent>
+        <DialogHeader><DialogTitle>{t("grantTitle", { name: ws.name })}</DialogTitle><DialogDescription>{t("grantDesc")}</DialogDescription></DialogHeader>
+        <div className="grid gap-3 sm:grid-cols-2">
+          <Field label={t("grantAmount")} hint={t("grantAmountHint")}><Input type="number" step={1} value={amount} onChange={(e) => setAmount(e.target.value)} className="font-mono" /></Field>
+          <Field label={t("grantType")}>
+            <Select value={type} onChange={(e) => setType(e.target.value as typeof type)}>
+              <option value="">{t("grantTypeAuto")}</option>
+              <option value="grant">{t("grantTypeGrant")}</option>
+              <option value="adjust">{t("grantTypeAdjust")}</option>
+              <option value="topup">{t("grantTypeTopup")}</option>
+            </Select>
+          </Field>
+          <Field label={t("grantReason")} className="sm:col-span-2"><Input value={reason} onChange={(e) => setReason(e.target.value)} placeholder={t("grantReasonPh")} maxLength={200} /></Field>
+          <Field label={t("grantExpires")} hint={t("grantExpiresHint")}><Input type="number" min={0} value={days} onChange={(e) => setDays(e.target.value)} className="font-mono" /></Field>
+        </div>
+        <DialogFooter>
+          <Button variant="ghost" onClick={() => setOpen(false)}>{tc("cancel")}</Button>
+          <Button
+            disabled={!valid || !!pending}
+            onClick={async () => {
+              const r = await run("grant", () => api.adminGrantCredits(ws.id, { amount_usd: amt, reason: reason.trim(), ...(type ? { type } : {}), ...(Number(days) > 0 ? { expires_in_days: Number(days) } : {}), idempotency_key: idem }), { success: t("granted") });
+              if (r) { setOpen(false); setReason(""); onDone(); }
+            }}
+          >
+            {t("grantSubmit")}
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+/** v2.0 GET /v1/admin/workspaces + v2.1 hành động tặng credit (spec UI v2 §17 "Workspace"). */
+function WorkspacesTab() {
+  const { data, error, mutate } = useApi<List<AdminWorkspaceRow>>(paths.adminWorkspaces);
+  const t = useTranslations("admin");
+  const planLabel = usePlanLabel();
+  const { usd } = useFmt();
+  if (error) return <ErrorBox error={error} retry={() => mutate()} />;
+  if (!data) return <LoadingRows />;
+  if (!data.items.length) return <Empty title={t("noWorkspaces")} />;
+  return (
+    <Card data-admin-workspaces>
+      <Table>
+        <THead><TR className="hover:bg-transparent"><TH>{t("colWorkspace")}</TH><TH>{t("colPlan")}</TH><TH className="text-right">{t("colMembers")}</TH><TH className="text-right">{t("colBoxes")}</TH><TH className="text-right">{t("colSpentMonth")}</TH><TH className="text-right" /></TR></THead>
+        <TBody>
+          {data.items.map((w) => (
+            <TR key={w.id}>
+              <TD><p className="text-[13px] font-medium">{w.name}</p><Mono className="text-muted-foreground">{w.id}</Mono>{w.status && w.status !== "active" && <Badge variant="red" className="ml-1">{w.status}</Badge>}</TD>
+              <TD><Badge variant="blue">{planLabel(w.plan)}</Badge></TD>
+              <TD className="text-right font-mono text-[13px]">{w.members}</TD>
+              <TD className="text-right font-mono text-[13px]">{w.boxes}</TD>
+              <TD className="text-right font-mono text-[13px]">{usd(w.spent_month_usd)}</TD>
+              <TD className="text-right">{w.plan !== "unlimited" ? <GrantCreditsDialog ws={w} onDone={() => mutate()} /> : <span className="text-xs text-muted-foreground">{t("notBilled")}</span>}</TD>
+            </TR>
+          ))}
+        </TBody>
+      </Table>
+    </Card>
+  );
+}
+
+const TABS = ["system", "jobs", "audit", "keys", "quotas", "features", "users", "workspaces"] as const;
 
 function Inner() {
   const sp = useSearchParams();
@@ -321,6 +414,7 @@ function Inner() {
         <TabsContent value="quotas"><QuotasTab /></TabsContent>
         <TabsContent value="features"><FeaturesTab /></TabsContent>
         <TabsContent value="users"><UsersTab /></TabsContent>
+        <TabsContent value="workspaces"><WorkspacesTab /></TabsContent>
       </Tabs>
     </>
   );

@@ -2,11 +2,13 @@
 import * as React from "react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { Calculator, Plus, Sparkles, Wand2, SlidersHorizontal } from "lucide-react";
+import Link from "next/link";
+import { Calculator, Globe, Lock, Plus, Sparkles, Wand2, SlidersHorizontal } from "lucide-react";
 import { api, paths } from "@/lib/api";
 import { startsWith, useAction, useApi } from "@/lib/hooks";
 import { useFmt } from "@/lib/format";
-import type { Agent, Lifecycle, List, Quote, QuoteBody, Template } from "@/lib/types";
+import type { Agent, BillingView, Lifecycle, List, Quote, QuoteBody, Template, WorkspaceUsage } from "@/lib/types";
+import { Switch } from "@/components/ui/switch";
 import { cn } from "@/lib/utils";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -68,6 +70,39 @@ export function QuoteView({ quote, stale }: { quote: Quote; stale?: boolean }) {
   );
 }
 
+/**
+ * v2.1: "URL công khai" (POST /boxes `public: true` — cổng mở công khai, không token URL).
+ * Khoá khi hạn mức hiệu lực không có `public_url`; lý do: chưa nạp đủ bậc ($10) khi thanh toán bật, hoặc gói không có.
+ */
+export function PublicUrlToggle({ checked, onChange, enabled }: { checked: boolean; onChange: (v: boolean) => void; enabled: boolean }) {
+  const t = useTranslations("createBox");
+  const { usd } = useFmt();
+  const { data: u } = useApi<WorkspaceUsage>(enabled ? paths.workspaceUsage : null);
+  const { data: b } = useApi<BillingView>(enabled ? paths.billing : null);
+  const allowed = !!u?.quota.public_url;
+  const tierLocked = !!b?.enabled && b.billable && !b.tier.unlocked;
+  const reason = !u ? null : allowed ? null : tierLocked
+    ? t("publicLockedTier", { need: usd(Math.max(0, b!.tier.unlock_at_usd - b!.tier.topped_up_usd), 2), at: usd(b!.tier.unlock_at_usd, 0) })
+    : t("publicLockedPlan");
+  React.useEffect(() => {
+    if (u && !allowed && checked) onChange(false);
+  }, [u, allowed, checked, onChange]);
+  return (
+    <div className="flex flex-col gap-1.5 rounded-md border border-border px-3 py-2.5 text-[13px]" data-public-url={allowed ? "unlocked" : "locked"}>
+      <label className="flex items-center justify-between gap-3">
+        <span className="flex min-w-0 items-center gap-1.5">{allowed ? <Globe className="size-3.5 shrink-0" /> : <Lock className="size-3.5 shrink-0 text-muted-foreground" />} {t("publicUrl")}</span>
+        <Switch checked={checked && allowed} disabled={!allowed} onCheckedChange={onChange} aria-label={t("publicUrl")} />
+      </label>
+      <span className="text-xs text-muted-foreground">{reason ?? t("publicUrlHint")}</span>
+      {reason && (
+        <Link href={tierLocked ? "/settings/billing" : "/settings?tab=plan"} className="self-start text-xs text-primary hover:underline">
+          {tierLocked ? t("publicTopUp") : t("publicSeePlan")}
+        </Link>
+      )}
+    </div>
+  );
+}
+
 export function CreateBoxDialog() {
   const t = useTranslations("createBox");
   const tc = useTranslations("common");
@@ -83,6 +118,7 @@ export function CreateBoxDialog() {
   const [quote, setQuote] = React.useState<{ q: Quote; sig: string } | null>(null);
   const [quoting, setQuoting] = React.useState(false);
   const [mode, setMode] = React.useState<"need" | "manual">("need");
+  const [isPublic, setPublic] = React.useState(false);
   const te = useTranslations("estimate");
   const { usd, num } = useFmt();
   const { run, pending } = useAction();
@@ -157,6 +193,7 @@ export function CreateBoxDialog() {
             <Select value={ram} onChange={(e) => setRam(Number(e.target.value))}>{[1024, 2048, 4096, 8192].map((n) => <option key={n} value={n}>{n / 1024} GB</option>)}</Select>
           </Field>
         </div>
+        <PublicUrlToggle checked={isPublic} onChange={setPublic} enabled={open} />
         {quote ? <QuoteView quote={quote.q} stale={quote.sig !== sig} /> : !agentId ? <p className="text-xs text-muted-foreground">{t("pickAgentFirst")}</p> : null}
         <DialogFooter className="gap-2 sm:justify-between">
           <Button variant="outline" disabled={quoting} onClick={getQuote}>
@@ -167,7 +204,7 @@ export function CreateBoxDialog() {
             <Button
               disabled={!agentId || !!pending}
               onClick={async () => {
-                const b = await run("create", () => api.createBox({ ...body, agent_id: agentId, slug: slug || undefined }, idem), { success: (x) => (x.estimate ? `${t("creatingToast", { slug: x.slug })} · ${te("toast", { eta: num(x.estimate.eta_seconds, 1), hour: usd(x.estimate.cost_per_hour), total: usd(x.estimate.expected_total_usd) })}` : t("creatingToast", { slug: x.slug })), revalidate: [startsWith("/boxes"), "/overview"] });
+                const b = await run("create", () => api.createBox({ ...body, agent_id: agentId, slug: slug || undefined, ...(isPublic ? { public: true } : {}) }, idem), { success: (x) => (x.estimate ? `${t("creatingToast", { slug: x.slug })} · ${te("toast", { eta: num(x.estimate.eta_seconds, 1), hour: usd(x.estimate.cost_per_hour), total: usd(x.estimate.expected_total_usd) })}` : t("creatingToast", { slug: x.slug })), revalidate: [startsWith("/boxes"), "/overview"] });
                 if (b) { setOpen(false); router.push(`/boxes/${b.id}`); }
               }}
             >

@@ -1,5 +1,6 @@
 "use client";
-import { AlertTriangle, Check, HardDrive, PauseCircle, Server, X } from "lucide-react";
+import Link from "next/link";
+import { AlertTriangle, Check, CreditCard, HardDrive, PauseCircle, Server, Wallet, X } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { api, paths } from "@/lib/api";
 import { useAction, useApi } from "@/lib/hooks";
@@ -17,6 +18,7 @@ const ICON: Record<Approval["type"], React.ReactNode> = {
   service_stop: <PauseCircle className="text-st-error" />,
   pool_expand: <Server className="text-st-provisioning" />,
   host_down: <HardDrive className="text-st-error" />,
+  billing_grace: <Wallet className="text-st-error" />,
 };
 
 export function ApprovalItem({ a }: { a: Approval }) {
@@ -34,6 +36,13 @@ export function ApprovalItem({ a }: { a: Approval }) {
             <p className="font-medium leading-snug">{a.title}</p>
           </div>
           <p className="mt-1 text-[13px] text-muted-foreground">{a.detail}</p>
+          {a.type === "billing_grace" && a.status === "pending" && (
+            // v2.1: service chạy nhờ ân hạn khi ví hết tiền — nạp credit giữ box chạy (mục tự hết hạn); Duyệt = cho ngủ ngay.
+            <div className="mt-2 flex flex-wrap items-center gap-2 text-xs" data-billing-grace>
+              <Link href="/settings/billing" className="inline-flex items-center gap-1 rounded border border-primary/40 px-2 py-0.5 font-medium text-primary hover:bg-primary/10"><CreditCard className="size-3" /> {t("graceTopUp")}</Link>
+              <span className="text-muted-foreground">{t("graceHint")}</span>
+            </div>
+          )}
           <div className="mt-2 flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
             <Badge variant="outline">{ICON[a.type] ? t(`type.${a.type}`) : a.type}</Badge>
             {a.amount_usd !== null && <span className="font-mono text-foreground">{usd(a.amount_usd)}</span>}
@@ -43,15 +52,15 @@ export function ApprovalItem({ a }: { a: Approval }) {
       </div>
       {a.status === "pending" && can(PERMS.approvals) ? (
         <div className="flex gap-2 sm:flex-col">
-          <Button size="sm" variant="success" className="flex-1" disabled={!!pending} onClick={() => run("a", () => api.approve(a.id), { success: t("approved"), revalidate: reval })}>
-            <Check /> {t("approve")}
+          <Button size="sm" variant={a.type === "billing_grace" ? "outline" : "success"} className="flex-1" disabled={!!pending} onClick={() => run("a", () => api.approve(a.id), { success: t("approved"), revalidate: reval })}>
+            <Check /> {a.type === "billing_grace" ? t("graceApprove") : t("approve")}
           </Button>
           <Button size="sm" variant="outline" className="flex-1" disabled={!!pending} onClick={() => run("r", () => api.reject(a.id), { success: t("rejected"), revalidate: reval })}>
             <X /> {t("reject")}
           </Button>
         </div>
       ) : a.status === "pending" ? null : (
-        <Badge variant={a.status === "approved" ? "green" : "gray"} className={cn("self-start")}>{a.status === "approved" ? t("approved") : t("rejected")}</Badge>
+        <Badge variant={a.status === "approved" ? "green" : "gray"} className={cn("self-start")}>{a.status === "approved" ? t("approved") : a.status === "expired" ? t("expired") : t("rejected")}</Badge>
       )}
     </div>
   );
