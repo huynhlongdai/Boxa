@@ -621,10 +621,21 @@ class _Base:
         return self._call("GET", "/workspaces/current/usage")
 
     def workspace_audit(self, *, actor: Optional[str] = None, type: Optional[str] = None, box: Optional[str] = None,
-                        agent: Optional[str] = None, limit: Optional[int] = None) -> Dict[str, List[Event]]:
-        """Workspace audit log (``audit:read``: owner, admin, auditor)."""
-        return self._call("GET", "/workspaces/current/audit",
-                          params={"actor": actor, "type": type, "box": box, "agent": agent, "limit": limit})
+                        agent: Optional[str] = None, limit: Optional[int] = None, actor_kind: Optional[str] = None,
+                        types: Optional[Iterable[str]] = None, ip: Optional[str] = None, q: Optional[str] = None,
+                        from_: Optional[str] = None, to: Optional[str] = None, before: Optional[str] = None) -> Dict[str, Any]:
+        """Workspace audit log (``audit:read``: owner, admin, auditor), newest first.
+
+        v2.2: each item adds ``actor_kind``, ``actor_label``, ``ip``, ``target``, ``outcome``.
+        Page with ``before=<next_cursor>``; ``from_``/``to`` take RFC 3339 or YYYY-MM-DD."""
+        return self._call("GET", "/workspaces/current/audit", params=_audit_params(locals()))
+
+    def export_audit(self, format: str = "csv", **filters: Any) -> str:
+        """Export the audit log (oldest first, ≤ 50 000 rows) as CSV or NDJSON (``format="json"``) text.
+        Accepts the filters of :meth:`workspace_audit` (except ``before``/``limit``)."""
+        params = _audit_params(filters)
+        params["format"] = format
+        return self._call("GET", "/workspaces/current/audit/export", params=params, raw=True)
 
     def plans(self) -> Dict[str, List[Dict[str, Any]]]:
         """Built-in plans and their quotas (no auth)."""
@@ -745,6 +756,52 @@ class _Base:
     def resolve_abuse_report(self, report_id: str, action: str, note: Optional[str] = None) -> Dict[str, Any]:
         """Platform admin: action dismiss | noted | sleep_box | terminate_box | suspend_workspace."""
         return self._call("POST", f"/admin/abuse/reports/{_q(report_id)}/resolve", _clean({"action": action, "note": note}))
+
+    # -- v2.2 customer webhooks (M19) ---------------------------------------
+    def webhook_event_types(self) -> Dict[str, List[Dict[str, Any]]]:
+        """Event types an endpoint can subscribe to (exact, ``"<group>.*"`` or ``"*"``)."""
+        return self._call("GET", "/webhooks/event-types")
+
+    def list_webhooks(self) -> Dict[str, List[Dict[str, Any]]]:
+        """Webhook endpoints of the workspace (``webhooks:write``: owner, admin)."""
+        return self._call("GET", "/webhooks")
+
+    def create_webhook(self, url: str, events: Iterable[str], *, description: Optional[str] = None,
+                       enabled: Optional[bool] = None) -> Dict[str, Any]:
+        """Register an https endpoint. The answer carries ``secret`` (``whsec_…``) once — store it to verify deliveries."""
+        return self._call("POST", "/webhooks", _clean({"url": url, "events": list(events), "description": description, "enabled": enabled}))
+
+    def get_webhook(self, webhook_id: str) -> Dict[str, Any]:
+        return self._call("GET", f"/webhooks/{_q(webhook_id)}")
+
+    def update_webhook(self, webhook_id: str, *, url: Optional[str] = None, events: Optional[Iterable[str]] = None,
+                       description: Optional[str] = None, enabled: Optional[bool] = None) -> Dict[str, Any]:
+        """Change url / events / description; ``enabled=False`` pauses, ``enabled=True`` re-enables (resets failures)."""
+        return self._call("PATCH", f"/webhooks/{_q(webhook_id)}", _clean({"url": url, "events": list(events) if events is not None else None,
+                                                                         "description": description, "enabled": enabled}))
+
+    def delete_webhook(self, webhook_id: str) -> Any:
+        return self._call("DELETE", f"/webhooks/{_q(webhook_id)}")
+
+    def rotate_webhook_secret(self, webhook_id: str) -> Dict[str, Any]:
+        """New ``secret``; the previous one keeps signing (second ``v1=``) for 24 h."""
+        return self._call("POST", f"/webhooks/{_q(webhook_id)}/rotate-secret")
+
+    def test_webhook(self, webhook_id: str, event: Optional[str] = None) -> Dict[str, Any]:
+        """Send one signed sample event now → the delivery (one attempt)."""
+        return self._call("POST", f"/webhooks/{_q(webhook_id)}/test", _clean({"event": event}))
+
+    def webhook_deliveries(self, webhook_id: str, *, status: Optional[str] = None, event: Optional[str] = None,
+                           limit: Optional[int] = None) -> Dict[str, List[Dict[str, Any]]]:
+        """Delivery log, newest first (status pending | retrying | succeeded | failed)."""
+        return self._call("GET", f"/webhooks/{_q(webhook_id)}/deliveries", params={"status": status, "event": event, "limit": limit})
+
+    def webhook_delivery(self, delivery_id: str) -> Dict[str, Any]:
+        return self._call("GET", f"/webhooks/deliveries/{_q(delivery_id)}")
+
+    def redeliver_webhook(self, delivery_id: str) -> Dict[str, Any]:
+        """Send a past delivery again now (same event id, new delivery)."""
+        return self._call("POST", f"/webhooks/deliveries/{_q(delivery_id)}/redeliver")
 
     # -- v2.2 infra: provider accounts (platform admin) ---------------------
     def admin_providers(self) -> Dict[str, Any]:
@@ -1026,7 +1083,7 @@ class AsyncBoxmes(_Base):
         async def get_workspace(self) -> Workspace: ...
         async def rename_workspace(self, name: str) -> Workspace: ...
         async def workspace_usage(self) -> Usage: ...
-        async def workspace_audit(self, *, actor: Optional[str] = None, type: Optional[str] = None, box: Optional[str] = None, agent: Optional[str] = None, limit: Optional[int] = None) -> Dict[str, List[Event]]: ...
+        async def workspace_audit(self, *, actor: Optional[str] = None, type: Optional[str] = None, box: Optional[str] = None, agent: Optional[str] = None, limit: Optional[int] = None, actor_kind: Optional[str] = None, types: Optional[Iterable[str]] = None, ip: Optional[str] = None, q: Optional[str] = None, from_: Optional[str] = None, to: Optional[str] = None, before: Optional[str] = None) -> Dict[str, Any]: ...
         async def plans(self) -> Dict[str, List[Dict[str, Any]]]: ...
         async def list_members(self) -> Dict[str, List[Member]]: ...
         async def update_member_role(self, user_id: str, role: str) -> Member: ...
@@ -1071,6 +1128,18 @@ class AsyncBoxmes(_Base):
         async def abuse_reports(self, *, status: Optional[str] = None, workspace_id: Optional[str] = None, limit: Optional[int] = None) -> Dict[str, List[Dict[str, Any]]]: ...
         async def abuse_report(self, report_id: str) -> Dict[str, Any]: ...
         async def resolve_abuse_report(self, report_id: str, action: str, note: Optional[str] = None) -> Dict[str, Any]: ...
+        async def export_audit(self, format: str = "csv", **filters: Any) -> str: ...
+        async def webhook_event_types(self) -> Dict[str, List[Dict[str, Any]]]: ...
+        async def list_webhooks(self) -> Dict[str, List[Dict[str, Any]]]: ...
+        async def create_webhook(self, url: str, events: Iterable[str], *, description: Optional[str] = None, enabled: Optional[bool] = None) -> Dict[str, Any]: ...
+        async def get_webhook(self, webhook_id: str) -> Dict[str, Any]: ...
+        async def update_webhook(self, webhook_id: str, *, url: Optional[str] = None, events: Optional[Iterable[str]] = None, description: Optional[str] = None, enabled: Optional[bool] = None) -> Dict[str, Any]: ...
+        async def delete_webhook(self, webhook_id: str) -> Any: ...
+        async def rotate_webhook_secret(self, webhook_id: str) -> Dict[str, Any]: ...
+        async def test_webhook(self, webhook_id: str, event: Optional[str] = None) -> Dict[str, Any]: ...
+        async def webhook_deliveries(self, webhook_id: str, *, status: Optional[str] = None, event: Optional[str] = None, limit: Optional[int] = None) -> Dict[str, List[Dict[str, Any]]]: ...
+        async def webhook_delivery(self, delivery_id: str) -> Dict[str, Any]: ...
+        async def redeliver_webhook(self, delivery_id: str) -> Dict[str, Any]: ...
         up = create_box
         down = delete_box
 
@@ -1078,3 +1147,45 @@ class AsyncBoxmes(_Base):
 # Typed aliases for readers (methods return these shapes).
 _ = (Agent, AgentKind, ApiKey, BatchResult, Box, Event, ExecResult, JobRef, Quote, Snapshot, Snippet, Template,
      InvitePreview, LocationsView, Me, Member, Usage, Workspace, WorkspaceInvite, BillingView, Checkout, CreditTx, Invoice, Portal)
+
+
+def _audit_params(f: Mapping[str, Any]) -> Dict[str, Any]:
+    """Query of the audit endpoints from keyword filters (``from_`` → ``from``, ``types`` joined)."""
+    out: Dict[str, Any] = {}
+    for k in ("actor", "type", "box", "agent", "limit", "actor_kind", "ip", "q", "to", "before"):
+        if f.get(k) is not None:
+            out[k] = f[k]
+    if f.get("from_") is not None:
+        out["from"] = f["from_"]
+    if f.get("types"):
+        t = f["types"]
+        out["types"] = t if isinstance(t, str) else ",".join(t)
+    return out
+
+
+def verify_webhook(secret: str, signature_header: str, body: Union[bytes, str], *, tolerance: float = 300,
+                   now: Optional[float] = None) -> bool:
+    """Check a Boxmes webhook delivery (v2.2).
+
+    ``signature_header`` is ``X-Boxmes-Signature`` (``t=<unix>,v1=<hex>[,v1=<hex>]``), ``body`` the raw
+    request body. ``v1 = hex(HMAC-SHA256(secret, "<t>." + body))``; any matching ``v1`` passes (two are sent
+    for 24 h after a secret rotation). ``tolerance`` seconds bound the clock skew (0 = no check)."""
+    import hashlib
+    import hmac
+    raw = body.encode() if isinstance(body, str) else bytes(body)
+    ts, sigs = 0, []
+    for part in (signature_header or "").split(","):
+        k, _, v = part.strip().partition("=")
+        if k == "t":
+            try:
+                ts = int(v)
+            except ValueError:
+                return False
+        elif k == "v1":
+            sigs.append(v)
+    if not ts or not sigs:
+        return False
+    if tolerance and abs((time.time() if now is None else now) - ts) > tolerance:
+        return False
+    want = hmac.new(secret.encode(), str(ts).encode() + b"." + raw, hashlib.sha256).hexdigest()
+    return any(hmac.compare_digest(want, s) for s in sigs)

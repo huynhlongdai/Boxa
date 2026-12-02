@@ -8,7 +8,7 @@ import { createServer } from "node:net";
 import { tmpdir } from "node:os";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
-import { Boxa, BoxaError, Boxaz, BoxazError, Boxmes, BoxmesError, PaymentRequired, RateLimited, asOpenAITools, asAnthropicTools, asGeminiTools, asToolMap, handleToolCall } from "../src/index.ts";
+import { Boxa, BoxaError, Boxaz, BoxazError, Boxmes, BoxmesError, PaymentRequired, RateLimited, verifyWebhook, asOpenAITools, asAnthropicTools, asGeminiTools, asToolMap, handleToolCall } from "../src/index.ts";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const bin = join(here, "..", "..", "..", "core", "bin");
@@ -645,4 +645,47 @@ test("v2.1 billing live (BOXMES_BILLING=on, fake provider)", { skip: billSkip },
     proc?.kill();
     if (bwork) rmSync(bwork, { recursive: true, force: true });
   }
+});
+
+test("v2.2 webhooks + audit routes (mocked fetch)", async () => {
+  const { calls, f } = mockFetch();
+  const bx = new Boxmes({ apiKey: "bxs_session", baseUrl: "http://core.test:9", fetch: f, maxRetries: 0 });
+  await bx.webhookEventTypes();
+  await bx.listWebhooks();
+  await bx.createWebhook({ url: "https://hooks.example.com/x", events: ["box.*"] });
+  await bx.getWebhook("whk_1");
+  await bx.updateWebhook("whk_1", { enabled: false });
+  await bx.rotateWebhookSecret("whk_1");
+  await bx.testWebhook("whk_1", "box.failed");
+  await bx.webhookDeliveries("whk_1", { status: "failed", limit: 5 });
+  await bx.webhookDelivery("whd_1");
+  await bx.redeliverWebhook("whd_1");
+  await bx.deleteWebhook("whk_1");
+  await bx.workspaceAudit({ actor_kind: "user", types: ["webhook.created", "box.running"], before: "evt_9", limit: 50 });
+  await bx.exportAudit("json", { type: "box." });
+  assert.deepEqual(calls.map((c) => `${c.method} ${c.path}`), [
+    "GET /v1/webhooks/event-types", "GET /v1/webhooks", "POST /v1/webhooks", "GET /v1/webhooks/whk_1", "PATCH /v1/webhooks/whk_1",
+    "POST /v1/webhooks/whk_1/rotate-secret", "POST /v1/webhooks/whk_1/test", "GET /v1/webhooks/whk_1/deliveries", "GET /v1/webhooks/deliveries/whd_1",
+    "POST /v1/webhooks/deliveries/whd_1/redeliver", "DELETE /v1/webhooks/whk_1", "GET /v1/workspaces/current/audit", "GET /v1/workspaces/current/audit/export",
+  ]);
+  assert.deepEqual(calls[2].body, { url: "https://hooks.example.com/x", events: ["box.*"] });
+  assert.deepEqual(calls[6].body, { event: "box.failed" });
+  assert.deepEqual(calls[7].query, { status: "failed", limit: "5" });
+  assert.deepEqual(calls[11].query, { actor_kind: "user", before: "evt_9", limit: "50", types: "webhook.created,box.running" });
+  assert.deepEqual(calls[12].query, { type: "box.", format: "json" });
+});
+
+test("v2.2 verifyWebhook", async () => {
+  const { createHmac } = await import("node:crypto");
+  const body = '{"id":"evt_1","type":"box.running"}';
+  const ts = Math.floor(Date.now() / 1000);
+  const sig = createHmac("sha256", "whsec_test").update(`${ts}.${body}`).digest("hex");
+  assert.equal(await verifyWebhook("whsec_test", `t=${ts},v1=${sig}`, body), true);
+  assert.equal(await verifyWebhook("whsec_test", `t=${ts},v1=${sig}`, new TextEncoder().encode(body)), true);
+  assert.equal(await verifyWebhook("whsec_other", `t=${ts},v1=${sig}`, body), false);
+  assert.equal(await verifyWebhook("whsec_test", `t=${ts},v1=${sig}`, body + " "), false);
+  assert.equal(await verifyWebhook("whsec_test", `t=${ts - 1000},v1=${sig}`, body), false);
+  const old = createHmac("sha256", "whsec_old").update(`${ts}.${body}`).digest("hex");
+  assert.equal(await verifyWebhook("whsec_old", `t=${ts},v1=${sig},v1=${old}`, body), true);
+  assert.equal(await verifyWebhook("whsec_test", "garbage", body), false);
 });

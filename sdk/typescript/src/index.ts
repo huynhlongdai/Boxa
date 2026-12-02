@@ -79,7 +79,7 @@ export interface ApiKey {
   created_at?: string; last_used_at?: string | null; revoked_at?: string | null;
 }
 /** v2.0 workspace key scopes */
-export type KeyScope = "boxes:read" | "boxes:write" | "exec" | "secrets:read" | "secrets:write" | "billing:read" | "billing:write" | "admin" | (string & {});
+export type KeyScope = "boxes:read" | "boxes:write" | "exec" | "secrets:read" | "secrets:write" | "billing:read" | "billing:write" | "webhooks:write" | "audit:read" | "admin" | (string & {});
 export interface List<T> { items: T[]; next_cursor: string | null }
 
 // ---- v2.2 infra: provider accounts ----
@@ -644,9 +644,14 @@ export class Boxmes {
   getWorkspace() { return this.request<Workspace>("GET", "/workspaces/current"); }
   renameWorkspace(name: string) { return this.request<Workspace>("PATCH", "/workspaces/current", { body: { name } }); }
   workspaceUsage() { return this.request<Usage>("GET", "/workspaces/current/usage"); }
-  /** Workspace audit log (audit:read — owner, admin, auditor). */
-  workspaceAudit(filter: { actor?: string; type?: string; box?: string; agent?: string; limit?: number } = {}) {
-    return this.request<List<BoxmesEvent>>("GET", "/workspaces/current/audit", { query: filter });
+  /** Workspace audit log (audit:read — owner, admin, auditor), newest first. v2.2: items carry actor_kind,
+   *  actor_label, ip, target, outcome; page with `before: <next_cursor>`. */
+  workspaceAudit(filter: AuditFilter & { limit?: number; before?: string } = {}) {
+    return this.request<List<AuditEntry>>("GET", "/workspaces/current/audit", { query: auditQuery(filter) });
+  }
+  /** v2.2: export the audit log (oldest first, ≤ 50 000 rows) as CSV or NDJSON text. */
+  exportAudit(format: "csv" | "json" = "csv", filter: AuditFilter = {}) {
+    return this.request<string>("GET", "/workspaces/current/audit/export", { query: { ...auditQuery(filter), format }, raw: true });
   }
   /** Built-in plans and quotas (no auth). */
   plans() { return this.request<List<{ id: Plan; quota: Quota }>>("GET", "/plans"); }
@@ -730,6 +735,31 @@ export class Boxmes {
   resolveAbuseReport(id: string, input: { action: "dismiss" | "noted" | "sleep_box" | "terminate_box" | "suspend_workspace"; note?: string }) {
     return this.request<AbuseReport>("POST", `/admin/abuse/reports/${enc(id)}/resolve`, { body: input });
   }
+
+  // ---- v2.2 customer webhooks (M19) — webhooks:write (owner, admin) ----
+  /** Event types an endpoint can subscribe to (exact, "<group>.*" or "*"). */
+  webhookEventTypes() { return this.request<List<WebhookEventType>>("GET", "/webhooks/event-types"); }
+  listWebhooks() { return this.request<List<WebhookEndpoint>>("GET", "/webhooks"); }
+  /** Register an https endpoint; the answer carries `secret` (whsec_…) once. */
+  createWebhook(input: { url: string; events: string[]; description?: string; enabled?: boolean }) {
+    return this.request<WebhookEndpoint & { secret: string }>("POST", "/webhooks", { body: input });
+  }
+  getWebhook(id: string) { return this.request<WebhookEndpoint>("GET", `/webhooks/${enc(id)}`); }
+  /** enabled=false pauses; enabled=true re-enables and resets the failure count. */
+  updateWebhook(id: string, patch: { url?: string; events?: string[]; description?: string; enabled?: boolean }) {
+    return this.request<WebhookEndpoint>("PATCH", `/webhooks/${enc(id)}`, { body: patch });
+  }
+  deleteWebhook(id: string) { return this.request<void>("DELETE", `/webhooks/${enc(id)}`); }
+  /** New secret; the previous one keeps signing (second v1=) for 24 h. */
+  rotateWebhookSecret(id: string) { return this.request<WebhookEndpoint & { secret: string }>("POST", `/webhooks/${enc(id)}/rotate-secret`); }
+  /** Send one signed sample event now → the delivery (one attempt). */
+  testWebhook(id: string, event?: string) { return this.request<WebhookDelivery>("POST", `/webhooks/${enc(id)}/test`, { body: event ? { event } : {} }); }
+  webhookDeliveries(id: string, f: { status?: WebhookDelivery["status"]; event?: string; limit?: number } = {}) {
+    return this.request<List<WebhookDelivery>>("GET", `/webhooks/${enc(id)}/deliveries`, { query: f });
+  }
+  webhookDelivery(deliveryId: string) { return this.request<WebhookDelivery>("GET", `/webhooks/deliveries/${enc(deliveryId)}`); }
+  /** Send a past delivery again now (same event id, new delivery id). */
+  redeliverWebhook(deliveryId: string) { return this.request<WebhookDelivery>("POST", `/webhooks/deliveries/${enc(deliveryId)}/redeliver`); }
 
   // ---- v2.2 infra: provider accounts (platform admin) ----
   /** KPI summary + one row per provider (accounts, balance, spend, runway, alerts). */
@@ -1003,4 +1033,72 @@ export interface Invoice {
 export interface CheckoutView {
   provider: string; checkout_id: string; url: string; status: "open" | "succeeded" | (string & {}); expires_at?: string;
   kind: "pack" | "plan"; pack?: string; plan?: string; credits: number; amount_usd: number; billing?: BillingView;
+}
+
+// ---- v2.2 customer webhooks (M19) + workspace audit (M20) ----
+
+export interface WebhookEventType { type: string; group: string; description: string }
+export interface WebhookEndpoint {
+  id: string; workspace_id: string; url: string; description?: string; events: string[]; enabled: boolean;
+  disabled_reason?: "paused" | "auto_disabled"; secret_preview: string; previous_secret_expires_at?: string;
+  consecutive_failures: number; last_delivery_at?: string; last_status?: "succeeded" | "failed"; last_success_at?: string;
+  created_by?: string; created_at: string; updated_at: string;
+}
+export interface WebhookAttempt { at: string; status_code?: number; duration_ms: number; error?: string; response_body?: string }
+export interface WebhookDelivery {
+  id: string; endpoint_id: string; workspace_id: string; event_id: string; event_type: string;
+  payload: { id: string; type: string; created_at: string; workspace_id: string; data: Record<string, unknown> };
+  status: "pending" | "retrying" | "succeeded" | "failed"; attempts: WebhookAttempt[]; next_attempt_at?: string;
+  test?: boolean; redelivery_of?: string; created_at: string; updated_at: string;
+}
+export interface AuditEntry extends BoxmesEvent {
+  workspace_id?: string; ip?: string;
+  actor_kind: "user" | "key" | "agent" | "admin" | "system" | "other"; actor_label?: string;
+  target?: { kind: string; id: string }; outcome: "success" | "failure";
+}
+export interface AuditFilter {
+  actor?: string; actor_kind?: AuditEntry["actor_kind"]; type?: string; types?: string[]; box?: string; agent?: string;
+  ip?: string; q?: string; from?: string; to?: string;
+}
+
+function auditQuery(f: AuditFilter & { limit?: number; before?: string }): Query {
+  const { types, ...rest } = f;
+  return { ...rest, ...(types && types.length ? { types: types.join(",") } : {}) } as Query;
+}
+
+const hex = (b: ArrayBuffer) => Array.from(new Uint8Array(b), (x) => x.toString(16).padStart(2, "0")).join("");
+
+/**
+ * Check a Boxmes webhook delivery: `header` is X-Boxmes-Signature (`t=<unix>,v1=<hex>[,v1=<hex>]`), `body` the raw
+ * request body. v1 = hex(HMAC-SHA256(secret, "<t>." + body)); any matching v1 passes (two for 24 h after a rotation).
+ * `toleranceSec` bounds clock skew (0 = no check). Uses WebCrypto (Node ≥ 18, browsers, edge runtimes).
+ */
+export async function verifyWebhook(secret: string, header: string, body: string | Uint8Array, toleranceSec = 300, nowSec = Date.now() / 1000): Promise<boolean> {
+  let ts = 0;
+  const sigs: string[] = [];
+  for (const part of (header || "").split(",")) {
+    const i = part.indexOf("=");
+    if (i < 0) continue;
+    const k = part.slice(0, i).trim(), v = part.slice(i + 1).trim();
+    if (k === "t") ts = Number(v) || 0;
+    else if (k === "v1") sigs.push(v);
+  }
+  if (!ts || !sigs.length) return false;
+  if (toleranceSec && Math.abs(nowSec - ts) > toleranceSec) return false;
+  const te = new TextEncoder();
+  const raw = typeof body === "string" ? te.encode(body) : body;
+  const prefix = te.encode(`${ts}.`);
+  const msg = new Uint8Array(prefix.length + raw.length);
+  msg.set(prefix, 0);
+  msg.set(raw, prefix.length);
+  const key = await globalThis.crypto.subtle.importKey("raw", te.encode(secret), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+  const want = hex(await globalThis.crypto.subtle.sign("HMAC", key, msg));
+  let ok = false;
+  for (const s of sigs) {
+    if (s.length !== want.length) continue;
+    let d = 0;
+    for (let i = 0; i < s.length; i++) d |= s.charCodeAt(i) ^ want.charCodeAt(i);
+    if (d === 0) ok = true;
+  }
+  return ok;
 }
