@@ -166,4 +166,10 @@ Phần 1 là các mốc và quyết định quan trọng, có giải thích lý 
 - `75a77af` Boxmes v2.1 core: wallet metering, PAYMENT_REQUIRED, top-up tier, workspace rate limit, billing API
 - `4b6f4d7` infra: .env.example — v2.1 billing and Polar variables (off by default)
 - `7603e8c` docs: v2.1 billing — API contract (en), README §25 (vi), spec M15/M16 progress
-- docs: handoff — STATUS / PLAN / HISTORY sau v2.1 core (commit này)
+- `2e93dcc` docs: handoff — STATUS / PLAN / HISTORY after v2.1 billing core
+- `1137a0d` Boxmes v2.1 core: workspace keys accept the billing:write scope (lỗi do test SDK phát hiện: `validScopes` thiếu `billing:write`)
+- `1d471b4` Boxmes v2.1 web: Settings › Billing, live balance chip, PAYMENT_REQUIRED dialog, 429 toast
+- `53860dd` Boxmes v2.1 web: billing:write gating, key scopes, billing_grace approvals, billing notify kind, public URL toggle, admin credit grant
+- `fade2d3` Boxmes v2.1 web: mock mode for billing + smoke checks (smoke 477/477)
+- `0af85f2` infra: SDK Python + TypeScript — v2.1 billing, PaymentRequired / RateLimited, public boxes
+- docs: v2.1 web/SDK — README §25.7, contract, handoff (commit này). Quyết định của agent (chưa cần duyệt): tab "Thanh toán" là `/settings/billing`, tab gói chuyển sang `/settings?tab=plan`; tab Thanh toán hiện cho mọi thành viên (core cho `view` đọc), chỉ khoá nút ghi khi thiếu `billing:write`; 402/429 xử lý toàn cục trong API client.

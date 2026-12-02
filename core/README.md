@@ -1048,4 +1048,34 @@ Workspace gói free / pro / team: mọi key và phiên đăng nhập của works
 - Paddle chỉ là stub; Stripe chưa làm.
 - Chưa tính tiền lưu trữ (snapshot/volume), egress, box pool đang ngủ.
 - Rate limit và `max_boxes_per_minute` vẫn trong bộ nhớ.
-- Web (Cài đặt › Thanh toán, số dư trên top bar, hộp thoại PAYMENT_REQUIRED) và SDK Python/TS chưa làm.
+- ~~Web và SDK~~: xong 2026-12-02 (§25.7). Web chưa được xem bằng trình duyệt thật với core bật billing (mới kiểm bằng mock + smoke).
+- Đã sửa 2026-12-02: `POST /v1/keys` từ chối scope `billing:write` ("unknown scope") dù quyền đã có; key workspace giờ nhận scope này.
+
+### 25.7 Web và SDK
+
+**Web** (dashboard):
+- **Cài đặt › Thanh toán** (`/settings/billing`, mục "Thanh toán" ở sidebar; tab "Gói & hạn mức" chuyển sang `/settings?tab=plan`): số dư lớn + "còn ~N ngày" (runway) + tốc độ tiêu/ngày; credit tặng (tiêu trước) và credit đã nạp; tổng đã nạp; bậc nạp ($X / $10 → URL công khai + egress mở); gói nạp $5/$20/$50/$100/$500 → trang thanh toán của cổng (Polar), quay về `?checkout=success` thì tự đọc lại số dư; gói tháng Pro/Team → Nâng cấp; tự nạp (bật, ngưỡng, số tiền 5–1000, ngưỡng cảnh báo); lịch sử giao dịch (lọc theo loại); hoá đơn (PDF); nút **Quản lý thanh toán** (cổng khách hàng).
+- Billing tắt (`BOXMES_BILLING=off`, tự host) → chỉ hiện thẻ "Thanh toán đang tắt trên máy chủ này"; workspace gói unlimited → "không bị tính phí".
+- **Số dư trên top bar** (chỉ workspace bị tính phí), cập nhật trực tiếp qua SSE `billing.balance`; vàng khi dưới ngưỡng, đỏ khi hết.
+- **Hộp thoại "Hết credit"** khi bất kỳ lệnh nào trả 402 `PAYMENT_REQUIRED` (số dư, nạp nhanh, link Thanh toán); **toast** khi 429 `RATE_LIMITED` ("thử lại sau N giây", nhóm endpoint).
+- Quyền: nút ghi (nạp, tự nạp, cổng) cần `billing:write` (Owner, Admin, Billing) — người khác chỉ xem. Form tạo key workspace (Admin › API keys) có chọn scope, gồm `billing:write`.
+- Mục duyệt `billing_grace` ("Cần anh"): link nạp credit, nút "Cho ngủ ngay". Thông báo: loại `billing` hiện khi core bật billing. Tạo box: công tắc **URL công khai** (khoá kèm lý do: chưa nạp đủ $10 hoặc gói không có). Admin › **Workspace**: bảng workspace + **Tặng credit** (tặng / trừ / ghi nhận thanh toán ngoài, hạn dùng, chống bấm hai lần bằng idempotency key).
+- Mock (`BOXMES_MOCK=1`): kecon-team có ví đầy đủ, acme-labs hết tiền (thử 402), `?_mock_rate_limit=1` để thử 429, `BOXMES_MOCK_BILLING=off` để xem trạng thái tắt. `scripts/smoke.sh` có phần v2.1.
+
+**SDK**:
+
+```python
+from boxmes import Boxmes, PaymentRequired, RateLimited
+bx = Boxmes()
+bx.billing()                                   # số dư, runway, tự nạp, bậc nạp, gói nạp
+bx.checkout(20) ; bx.checkout(plan="pro")      # trả về url trang thanh toán
+bx.set_auto_topup(True, threshold_usd=5, amount_usd=20)
+bx.transactions(type="usage"); bx.invoices(); bx.portal()
+bx.create_box("base", public=True)
+try: bx.create_box("base")
+except PaymentRequired as e: print(e.balance_usd, e.billing_url)   # 402, không tự thử lại
+# admin nền tảng: bx.grant_credits("ws_…", 10, "quà chào mừng", expires_in_days=30)
+```
+
+TypeScript: `billing()`, `checkout({ pack: 20 })`, `setAutoTopup({...})`, `transactions()`, `invoices()`, `portal()`, `grantCredits(ws, {...})`, `createBox({ public: true })`; lỗi `PaymentRequired`, `RateLimited` (đều kế thừa `BoxmesError`; 429 tự thử lại theo `Retry-After`).
+Test: `sdk/python/tests/test_billing.py` và `sdk/typescript/test/sdk.test.ts` tự chạy một core `BOXMES_BILLING=on BOXMES_BILLING_PROVIDER=fake` từ `core/bin` (hoặc `BOXMES_TEST_BILLING_URL`).

@@ -336,7 +336,13 @@ Reads need `view` (viewer included); writes need the new permission **`billing:w
 - Storage (snapshots / volumes) and egress are not priced; sleeping pool boxes cost nothing.
 - Rate-limit buckets and `max_boxes_per_minute` are in memory (per process, reset on restart).
 - Subscriptions: plan changes follow `subscription.*` webhooks; there is no proration or plan downgrade on `past_due`.
-- Web (Settings › Billing, balance in the top bar, PAYMENT_REQUIRED dialog) and SDK methods are not done yet.
+- ~~Web and SDK~~ done 2026-12-02 (see "Web and SDKs (v2.1)" below).
+- Fixed 2026-12-02: `POST /keys` refused the scope `billing:write` (`unknown scope`) although the permission existed; workspace keys now accept it.
+
+### Web and SDKs (v2.1)
+- Web: Settings › Billing at `/settings/billing` (the old plan tab is `/settings?tab=plan`), balance chip in the top bar updated by SSE `billing.balance`, a global dialog for 402 `PAYMENT_REQUIRED` and a toast for 429 `RATE_LIMITED` (seconds from `retry_after_s`, else `Retry-After`), `public` switch on box create (locked with the reason), `billing_grace` approvals, notify kind `billing`, key scope `billing:write`, platform-admin credit grant (Admin › Workspaces). `BOXMES_MOCK=1` simulates all of it (`BOXMES_MOCK_BILLING=off` = billing off).
+- Python (`boxmes`): `billing()`, `checkout(pack=|plan=, success_url=, return_url=)`, `set_auto_topup(enabled, threshold_usd=, amount_usd=, low_balance_usd=)`, `transactions(type=, from_=, to=, limit=)`, `invoices()`, `portal(return_url)`, `grant_credits(ws, amount_usd, reason, type=, expires_in_days=, idempotency_key=)` (alias `admin_grant_credits`), `create_box(..., public=True)`; errors `PaymentRequired` (402, never retried; `.balance_usd`, `.billing_url`) and `RateLimited` (429; `.retry_after`; retried up to `max_retries`), both subclasses of `BoxmesError`.
+- TypeScript (`@boxmes/sdk`): same in camelCase — `billing()`, `checkout({pack}|{plan}, urls)`, `setAutoTopup()`, `transactions()`, `invoices()`, `portal()`, `grantCredits()` / `adminGrantCredits()`, `CreateBoxInput.public`, `KeyScope` `billing:write`; `PaymentRequired` (`balanceUsd`, `billingUrl`), `RateLimited` (`retryAfter`, also from the `Retry-After` header).
 
 ## v2.2 additions (2026-11-27) — infra: provider accounts (M29 phase A)
 

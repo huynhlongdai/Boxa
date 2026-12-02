@@ -8,12 +8,13 @@ Thứ tự ưu tiên do lộ trình spec v1.0 §7 + quyết định §9 quyết 
 
 ## P0 — trước khi nhận tiền người lạ (checklist spec §7)
 
-1. **v2.1 Thanh toán (M15 + M16)** — 🟡 **core ✅ Hark (web agent) 2026-12-02** (`40bf0ee`…`7603e8c`, chưa push); còn web + SDK + test Polar sandbox thật
+1. **v2.1 Thanh toán (M15 + M16)** — 🟡 **core + web + SDK ✅ Hark (web agent) 2026-12-02** (`40bf0ee`…`0af85f2`, chưa push); còn test Polar sandbox thật
    - ✅ `PaymentProvider` interface; Polar (checkout, subscription, webhook HMAC, portal); Paddle stub. (+ provider `fake`)
    - ✅ Ví credit (1 credit = $0.01), ledger giá vốn + giá bán, meter mỗi phút, ngưỡng 20% cảnh báo, 0 → ngủ box session/task, service vào duyệt (ân hạn 24 h), chặn tạo box `PAYMENT_REQUIRED`.
    - ✅ Tự nạp, gói credit 5/20/50/100/500 USD, giao dịch, hoá đơn, credit tặng có hạn; Free $5 không thẻ.
    - ✅ Rate limit theo workspace × nhóm endpoint. ❌ lưu bền (vẫn trong bộ nhớ).
-   - ✅ API theo spec §4 M15. ❌ Web: Cài đặt › Thanh toán, số dư top bar, hộp thoại PAYMENT_REQUIRED, quyền `billing:write`, sự kiện SSE `billing.balance`. ❌ SDK Python + TS (`billing()`, `checkout(pack|plan)`, `set_auto_topup`, `transactions`, `invoices`, `portal`, admin `grant_credits`; lỗi `PaymentRequired`).
+   - ✅ API theo spec §4 M15. ✅ Web: Cài đặt › Thanh toán, số dư top bar (SSE `billing.balance`), hộp thoại PAYMENT_REQUIRED, toast 429, quyền `billing:write` + scope key, `billing_grace`, loại thông báo `billing`, công tắc URL công khai, Admin › Workspace tặng credit, mock + smoke. ✅ SDK Python + TS (`billing()`, `checkout(pack|plan)`, `set_auto_topup`, `transactions`, `invoices`, `portal`, admin `grant_credits`; lỗi `PaymentRequired`, `RateLimited`).
+   - Còn (web): xem bằng trình duyệt thật với core `BOXMES_BILLING=on BOXMES_BILLING_PROVIDER=fake`; cột số dư ở Admin › Workspace (cần core trả số dư trong `GET /admin/workspaces`).
    - Xong khi: ✅ e2e nạp → dùng → hết tiền → box ngủ → nạp lại chạy tiếp (`v210_billing_test.go`, provider fake); ❌ webhook Polar sandbox test pass (cần token + secret sandbox của anh, README §25.3).
 2. **M18 Chống lạm dụng P0**: bắt buộc xác thực email trước tạo box; chặn email dùng một lần; giới hạn đăng ký theo IP; tài khoản chưa nạp: egress allowlist, không URL công khai, ≤1 vCPU/2 GB, TTL ≤2 h; phát hiện đào coin/quét cổng/cổng 25; kill switch workspace + hàng chờ báo cáo.
 3. **M19 webhook khách + email giao dịch** (ký `X-Boxmes-Signature`, retry 24 h, lịch sử, gửi lại).
@@ -32,7 +33,7 @@ Thứ tự ưu tiên do lộ trình spec v1.0 §7 + quyết định §9 quyết 
 
 ## P1 — web còn thiếu
 
-13. Onboarding bỏ bước hỏi token Hetzner (người dùng SaaS không cần); trang "Thanh toán" thật sau v2.1; Volumes bỏ "sắp có" khi core có.
+13. Onboarding bỏ bước hỏi token Hetzner (người dùng SaaS không cần); ~~trang "Thanh toán" thật sau v2.1~~ (✅ 2026-12-02); Volumes bỏ "sắp có" khi core có.
 14. Màn admin mã mời/waitlist; xác nhận/làm `POST /v1/invites/redeem`, `GET /v1/waitlist/me`, referral, CLI/MCP lệnh invite/trial, `llms.txt`.
 15. Sửa mockup: runway `e2b-promo` thống nhất, ô chiến lược đủ 5 nhãn.
 

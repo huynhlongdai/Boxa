@@ -1,10 +1,10 @@
 # Trạng thái Boxmes — 2026-12-02
 
-HEAD `7603e8c` + commit handoff. Đến `36c77df` đã push lên `main`; **các commit v2.1 (2026-12-02) mới commit local, CHƯA push** (agent web chưa có quyền push). Mọi thứ đã qua test (core `go vet ./...` + `go test ./...` gồm 44 e2e, `scripts/e2e.sh` 137 PASS; web i18n/tsc/eslint/build + smoke 441/441 ở mốc 2026-11-29), trừ khi ghi "chưa kiểm chứng".
+HEAD `0af85f2` + commit docs. Đến `36c77df` đã push lên `main`; **các commit v2.1 (2026-12-02, `40bf0ee`…) mới commit local, CHƯA push** (agent web chưa có quyền push). Mọi thứ đã qua test (core `go vet ./...` + `go test ./...`; web i18n/tsc/eslint/build + smoke **477/477** ở mốc 2026-12-02; SDK Python 26 test, TS 21 test), trừ khi ghi "chưa kiểm chứng". `scripts/e2e.sh` chưa chạy lại sau v2.1.
 
 ## Tóm tắt một dòng
 
-Lõi điều phối (v1.x) **đã chín**; tenancy v2.0 **xong**; hạ tầng nhiều tài khoản M29 pha A + M29-S + đầu pha B **xong**; **thanh toán v2.1: core xong (2026-12-02), web + SDK chưa; Polar chưa thử bằng token thật; chưa có chống lạm dụng (M18)** → chưa được nhận tiền người lạ. Chưa từng chạy vòng sandbox thật bằng key thật sau các thay đổi v2.x.
+Lõi điều phối (v1.x) **đã chín**; tenancy v2.0 **xong**; hạ tầng nhiều tài khoản M29 pha A + M29-S + đầu pha B **xong**; **thanh toán v2.1: core + web + SDK xong (2026-12-02); Polar chưa thử bằng token thật; chưa có chống lạm dụng (M18)** → chưa được nhận tiền người lạ. Chưa từng chạy vòng sandbox thật bằng key thật sau các thay đổi v2.x.
 
 ## Theo phiên bản
 
@@ -12,7 +12,7 @@ Lõi điều phối (v1.x) **đã chín**; tenancy v2.0 **xong**; hạ tầng nh
 |---|---|---|
 | v1.7–v1.12 (app, gateway domain thật, URL dễ đọc, terminal/SSH/forward, SFTP/CDP/VNC/share, Render dial-only) | ✅ Xong, đã test live 2026-10 | README §13–§19 |
 | v2.0 Tenancy (cô lập workspace, gói/hạn mức, vai trò, thành viên/mời, key workspace, vị trí box; web đăng ký/đăng nhập, cookie HttpOnly + CSRF, switcher) | ✅ Xong | README §20–§22. Xem "lỗ hổng v2.0" bên dưới. |
-| **v2.1 Thanh toán (M15 ví credit + Polar, M16 rate limit theo workspace, giá bán trong ledger)** | 🟡 **Core xong 2026-12-02** (chưa push) | README §25, contract "v2.1 additions". Mặc định tắt (`BOXMES_BILLING`). ❌ web Cài đặt › Thanh toán, ❌ SDK, ❌ test Polar sandbox bằng token thật. |
+| **v2.1 Thanh toán (M15 ví credit + Polar, M16 rate limit theo workspace, giá bán trong ledger)** | 🟡 **Core + web + SDK xong 2026-12-02** (chưa push) | README §25 (§25.7 web/SDK), contract "v2.1 additions". Mặc định tắt (`BOXMES_BILLING`). ❌ test Polar sandbox bằng token thật; web chưa xem bằng trình duyệt thật với core bật billing. |
 | v2.2 An toàn & beta | 🟡 Một phần | ✅ M29 pha A (tài khoản provider). ❌ M18 chống lạm dụng, ❌ M19 webhook khách + email giao dịch, ❌ M20 audit xuất, ❌ M26 ops console P0, ❌ điều khoản/AUP/privacy. |
 | v2.2 M29-S sandbox nhiều key | ✅ Xong | spec infra §13, README §23.1 |
 | v2.3 M29 pha B (đo thật) | 🟡 Bắt đầu | ✅ Runpod reader + snapshot lịch sử + biểu đồ web. ❌ reader Vultr/DO/Novita/Daytona/Linode, ❌ đối soát hoá đơn tháng, ❌ đọc usage/limit sandbox qua API. |
@@ -30,14 +30,14 @@ Lõi điều phối (v1.x) **đã chín**; tenancy v2.0 **xong**; hạ tầng nh
 | M4–M9, M13, M14, M22 | ✅ (lõi v1.x) |
 | M10 Snapshot/volume | Một phần; volume web còn "sắp có". |
 | M11 Template & warm pool | Một phần; template theo tài khoản sandbox ✅, warm pool ❌. |
-| M15 Thanh toán | Core ✅ (ví, meter, ngưỡng, PAYMENT_REQUIRED, tự nạp, Polar/fake, webhook, hoá đơn, portal, admin credit). Web/SDK ❌. Polar chưa thử token thật. |
+| M15 Thanh toán | Core ✅ (ví, meter, ngưỡng, PAYMENT_REQUIRED, tự nạp, Polar/fake, webhook, hoá đơn, portal, admin credit). Web ✅ (Cài đặt › Thanh toán, chip số dư SSE, hộp thoại 402, toast 429, tặng credit admin, scope `billing:write`). SDK ✅. Polar chưa thử token thật. |
 | M16 Gói/hạn mức | Hạn mức gói ✅; rate limit theo workspace × nhóm endpoint ✅ (vẫn trong bộ nhớ); bậc nạp ≥ $10 ✅; `public` trên POST /boxes ✅; bảng `plans` cấu hình được ❌. |
 | M17 Growth | Mã mời + waitlist ✅; referral, `GET /v1/waitlist/me`, trial grants chưa xác nhận/chưa làm. |
 | M18 Chống lạm dụng | ❌ |
 | M19 Thông báo | Telegram + email ✅, `infra_alert`/`infra_digest` ✅. Webhook khách ❌. |
 | M20 Audit | Một phần. |
-| M25 Web | Đủ màn chính + Hạ tầng v2.2/v2.3. Onboarding vẫn hỏi token Hetzner; "Thanh toán" trỏ tab gói. |
-| M26 Ops console | Một phần (Users, Hạ tầng). |
+| M25 Web | Đủ màn chính + Hạ tầng v2.2/v2.3 + Thanh toán v2.1. Onboarding vẫn hỏi token Hetzner. |
+| M26 Ops console | Một phần (Users, Hạ tầng, Workspace + tặng credit). |
 | M29 Tài khoản provider | Pha A ✅, M29-S ✅, pha B một phần (chỉ Runpod). |
 
 ## Lỗ hổng đã biết (ưu tiên đọc trước khi sửa vùng đó)
@@ -45,6 +45,8 @@ Lõi điều phối (v1.x) **đã chín**; tenancy v2.0 **xong**; hạ tầng nh
 **Tenancy v2.0:** ~~quota `Public` trên POST /boxes không set~~ (vá ở v2.1); limiter (rate limit + `max_boxes_per_minute`) vẫn trong bộ nhớ; egress chỉ kiểm khi tạo + PUT egress; box/agent không chuyển workspace được.
 
 **M29 / sandbox:** key không mặc định mã hoá trong hàng `provider_accounts` (chưa vào vault); sticky/round-robin/blocklist/slot đếm trong bộ nhớ một core; ngày chi tính theo UTC; snapshot Daytona chưa chọn theo box (`Spec.Template` dùng snapshot mặc định); volume sandbox chưa dùng; template `auto_build`/`template_drift` chưa có; sửa số dư tay trên tài khoản Runpod bị lần đọc sau ghi đè; Runpod nằm nhóm "vps" (chưa có nhóm GPU, chưa có adapter tạo pod); GraphQL Runpod bị khai tử đầu 2027.
+
+**Billing v2.1 (web/SDK):** web mới kiểm bằng mock + smoke (chưa xem bằng trình duyệt thật, chưa chạy với core bật billing); hộp thoại 402 chỉ nạp nhanh theo gói (không nhập số tuỳ ý); bảng Admin › Workspace chưa có cột số dư (core `GET /admin/workspaces` không trả); tab Thanh toán hiện cho mọi thành viên (đọc được theo core), chỉ nút ghi bị khoá; chip số dư không hiện ở workspace unlimited.
 
 **Billing v2.1 (core):** chưa gọi Polar bằng token thật (checkout, portal, order off-session, invoice URL, payload webhook theo docs 2026-10); Paddle chỉ stub; chưa tính tiền lưu trữ/egress/box pool đang ngủ; rate limit trong bộ nhớ; thuê bao: không proration, không xử lý `past_due`; webhook route chỉ `/v1/billing/webhooks/polar`; dữ liệu thông báo billing cho owner là email (tiếng theo `settings.locale`).
 

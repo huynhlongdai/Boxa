@@ -200,6 +200,8 @@ Tab:
 | Provider của tôi (BYOC, P1) | kết nối token cloud riêng (Hetzner, Vultr, E2B…), host của tôi, phí nền tảng | O/A |
 | Nguy hiểm | chuyển owner, xuất dữ liệu, đóng workspace (gõ tên xác nhận) | O |
 
+**Trạng thái web (2026-12-02, v2.1):** đã có tab **Thanh toán** (`/settings/billing`: số dư + runway, credit tặng/đã nạp, bậc nạp $10, gói nạp → checkout, gói tháng, tự nạp, giao dịch, hoá đơn, cổng quản lý; trạng thái "thanh toán đang tắt" khi tự host), tab Gói & hạn mức ở `/settings?tab=plan`, chip số dư top bar (SSE `billing.balance`), hộp thoại `PAYMENT_REQUIRED`, toast 429, Admin › Workspace + tặng credit. Chưa có: Audit, Thông báo theo workspace, Provider của tôi, Nguy hiểm.
+
 ## 15. Cá nhân — [Mới]
 - **Hồ sơ:** tên, email (đổi = xác thực lại), ngôn ngữ, múi giờ, giao diện sáng/tối.
 - **Bảo mật:** đổi mật khẩu; MFA (QR + mã khôi phục, P1); bảng phiên (thiết bị, IP, vị trí ước lượng, lần cuối, "Thu hồi"; "Đăng xuất mọi nơi").

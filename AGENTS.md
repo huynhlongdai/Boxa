@@ -2,7 +2,7 @@
 
 > Đọc file này trước tiên. Sau đó đọc `docs/handoff/STATUS.md` (đang ở đâu), `docs/handoff/PLAN.md` (làm gì tiếp), `docs/handoff/HISTORY.md` (đã đi qua những gì, vì sao), `docs/handoff/IDEAS.md` (ý tưởng chưa lên kế hoạch).
 > Đây là AGENTS.md **của repo** (cho agent phát triển Boxmes), khác với `/AGENTS.md` mà core sinh vào từng box (template `core/internal/i18n/agentsmd/`).
-> Cập nhật lần cuối: 2026-12-02 (v2.1 billing core, HEAD `7603e8c` + commit handoff; chưa push).
+> Cập nhật lần cuối: 2026-12-02 (v2.1 billing core + web + SDK, HEAD `0af85f2` + commit docs; chưa push).
 
 ## 1. Boxmes là gì
 
@@ -38,7 +38,7 @@ cd core && go vet ./... && go test ./...      # TestRenderDialOnlyProvider đôi
 cd core && make e2e                           # scripts/e2e.sh (~137 PASS)
 cd web && pnpm i && pnpm i18n:check && npx tsc --noEmit && npx eslint . && pnpm build
 #   máy ít RAM: NODE_OPTIONS=--max-old-space-size=2048 pnpm build
-cd web && scripts/smoke.sh                     # ~441 check
+cd web && scripts/smoke.sh                     # ~477 check
 
 # chạy thật
 cp .env.example .env && docker compose up -d --build   # web :3000, core :8080/v1
