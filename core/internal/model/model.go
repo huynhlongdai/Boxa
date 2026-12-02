@@ -251,6 +251,7 @@ type Event struct {
 	// Data carries structured details (e.g. box.exec: exit_code, tokens_saved, log_id).
 	Data        map[string]any `json:"data,omitempty"`
 	WorkspaceID string         `json:"workspace_id,omitempty"` // v2.0 ("" = platform-wide)
+	IP          string         `json:"ip,omitempty"`           // v2.2 audit: caller IP (API requests)
 }
 
 type Host struct {

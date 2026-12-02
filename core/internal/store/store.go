@@ -32,8 +32,9 @@ func FmtTime(t time.Time) string { return t.UTC().Format(TimeFormat) }
 type Store interface {
 	Tenancy
 	Accounts
-	Billing // v2.1
-	Trust   // v2.2 (M18)
+	Billing  // v2.1
+	Trust    // v2.2 (M18)
+	Webhooks // v2.2 (M19 webhooks, M20 audit retention)
 
 	Close() error
 	Dialect() string
@@ -133,6 +134,14 @@ type EventFilter struct {
 	BoxID, AgentID, Actor, Type string
 	WorkspaceID                 string // v2.0: "" = every workspace
 	Limit                       int
+	// v2.2 audit (M20)
+	ActorPrefix string    // "user:", "key:", "agent:", "admin", "system"…
+	IP          string    // exact caller IP
+	Types       []string  // exact types (any of)
+	From, To    time.Time // ts >= From, ts < To
+	Before      string    // cursor: events strictly older than this event id's ts (then id)
+	Query       string    // substring of message
+	Ascending   bool      // oldest first (exports)
 }
 
 type LedgerFilter struct {
@@ -700,8 +709,12 @@ func (s *SQL) AddEvent(ctx context.Context, e *model.Event) error {
 		d := string(b)
 		data = &d
 	}
-	return s.exec(ctx, "INSERT INTO events(id, ts, actor, box_id, agent_id, type, message, cost_usd, data, workspace_id) VALUES(?,?,?,?,?,?,?,?,?,?)",
-		e.ID, FmtTime(e.TS), e.Actor, e.BoxID, e.AgentID, e.Type, e.Message, e.CostUSD, data, e.WorkspaceID)
+	var ip *string
+	if e.IP != "" {
+		ip = &e.IP
+	}
+	return s.exec(ctx, "INSERT INTO events(id, ts, actor, box_id, agent_id, type, message, cost_usd, data, workspace_id, ip) VALUES(?,?,?,?,?,?,?,?,?,?,?)",
+		e.ID, FmtTime(e.TS), e.Actor, e.BoxID, e.AgentID, e.Type, e.Message, e.CostUSD, data, e.WorkspaceID, ip)
 }
 
 func (s *SQL) ListEvents(ctx context.Context, f EventFilter) ([]*model.Event, error) {
@@ -723,15 +736,50 @@ func (s *SQL) ListEvents(ctx context.Context, f EventFilter) ([]*model.Event, er
 	if f.WorkspaceID != "" {
 		add("workspace_id=?", f.WorkspaceID)
 	}
-	q := "SELECT id, ts, actor, box_id, agent_id, type, message, cost_usd, data, workspace_id FROM events"
+	if f.ActorPrefix != "" {
+		add("actor LIKE ?", f.ActorPrefix+"%")
+	}
+	if f.IP != "" {
+		add("ip=?", f.IP)
+	}
+	if len(f.Types) > 0 {
+		conds = append(conds, "type IN ("+strings.TrimSuffix(strings.Repeat("?,", len(f.Types)), ",")+")")
+		for _, t := range f.Types {
+			args = append(args, t)
+		}
+	}
+	if !f.From.IsZero() {
+		add("ts>=?", FmtTime(f.From))
+	}
+	if !f.To.IsZero() {
+		add("ts<?", FmtTime(f.To))
+	}
+	if f.Query != "" {
+		add("message LIKE ?", "%"+f.Query+"%")
+	}
+	if f.Before != "" {
+		var bts string
+		if err := s.db.QueryRowContext(ctx, s.rebind("SELECT ts FROM events WHERE id=?"), f.Before).Scan(&bts); err == nil {
+			conds = append(conds, "(ts<? OR (ts=? AND id<?))")
+			args = append(args, bts, bts, f.Before)
+		}
+	}
+	q := "SELECT id, ts, actor, box_id, agent_id, type, message, cost_usd, data, workspace_id, ip FROM events"
 	if len(conds) > 0 {
 		q += " WHERE " + strings.Join(conds, " AND ")
 	}
 	limit := f.Limit
-	if limit <= 0 || limit > 1000 {
+	if limit <= 0 || (limit > 1000 && !f.Ascending) {
 		limit = 200
 	}
-	q += fmt.Sprintf(" ORDER BY ts DESC LIMIT %d", limit)
+	if limit > 50000 { // exports (Ascending) go up to 50 000 rows
+		limit = 50000
+	}
+	if f.Ascending {
+		q += fmt.Sprintf(" ORDER BY ts, id LIMIT %d", limit)
+	} else {
+		q += fmt.Sprintf(" ORDER BY ts DESC, id DESC LIMIT %d", limit)
+	}
 	rows, err := s.db.QueryContext(ctx, s.rebind(q), args...)
 	if err != nil {
 		return nil, err
@@ -741,12 +789,12 @@ func (s *SQL) ListEvents(ctx context.Context, f EventFilter) ([]*model.Event, er
 	for rows.Next() {
 		var e model.Event
 		var ts string
-		var box, agent, data, ws sql.NullString
+		var box, agent, data, ws, ip sql.NullString
 		var cost sql.NullFloat64
-		if err := rows.Scan(&e.ID, &ts, &e.Actor, &box, &agent, &e.Type, &e.Message, &cost, &data, &ws); err != nil {
+		if err := rows.Scan(&e.ID, &ts, &e.Actor, &box, &agent, &e.Type, &e.Message, &cost, &data, &ws, &ip); err != nil {
 			return nil, err
 		}
-		e.WorkspaceID = ws.String
+		e.WorkspaceID, e.IP = ws.String, ip.String
 		if data.Valid && data.String != "" {
 			json.Unmarshal([]byte(data.String), &e.Data)
 		}

@@ -221,7 +221,12 @@
   "Slow down; the limit is shared by every key and member of the workspace.": "Giảm tốc độ; giới hạn dùng chung cho mọi key và thành viên của workspace.",
   "Open the link in the verification email (resend: POST /v1/auth/verify-email/resend), then retry.": "Mở liên kết trong email xác thực (gửi lại: POST /v1/auth/verify-email/resend), rồi thử lại.",
   "Try again tomorrow, or ask the operator for an invite.": "Thử lại vào ngày mai, hoặc xin người vận hành mã mời.",
-  "Use a permanent email address (work or personal).": "Dùng địa chỉ email lâu dài (công việc hoặc cá nhân)."
+  "Use a permanent email address (work or personal).": "Dùng địa chỉ email lâu dài (công việc hoặc cá nhân).",
+  "Use vi, en, zh or ja.": "Dùng vi, en, zh hoặc ja.",
+  "Use an https:// URL that is reachable from the internet.": "Dùng URL https:// truy cập được từ internet.",
+  "See GET /v1/webhooks/event-types.": "Xem GET /v1/webhooks/event-types.",
+  "Use user, key, agent, admin, system or other.": "Dùng user, key, agent, admin, system hoặc other.",
+  "Use format=csv or format=json.": "Dùng format=csv hoặc format=json."
  },
  "msg": {
   "%s bootstrap exit %d: %s": "%s: lệnh khởi động thoát với mã %d: %s",
@@ -553,7 +558,13 @@
   "action must be dismiss, noted, sleep_box, terminate_box or suspend_workspace": "action phải là dismiss, noted, sleep_box, terminate_box hoặc suspend_workspace",
   "this report is not linked to a workspace": "báo cáo này không gắn với workspace nào",
   "abuse report %s is already %s": "báo cáo lạm dụng %s đã ở trạng thái %s",
-  "this report is not linked to a box": "báo cáo này không gắn với box nào"
+  "this report is not linked to a box": "báo cáo này không gắn với box nào",
+  "unsupported locale %q": "ngôn ngữ %q không được hỗ trợ",
+  "webhook url %q is not valid: %s": "URL webhook %q không hợp lệ: %s",
+  "pick at least one webhook event type": "hãy chọn ít nhất một loại sự kiện webhook",
+  "unknown webhook event type %q": "không có loại sự kiện webhook %q",
+  "unknown actor_kind %q": "actor_kind %q không hợp lệ",
+  "unknown export format %q": "không hỗ trợ định dạng xuất %q"
  },
  "text": {
   "agentsmd.budget_box": "$%.2f cho box này",
@@ -682,6 +693,27 @@
   "billing.empty_title": "Đã hết credit ở %s",
   "billing.empty_body": "Số dư credit là %s. Box session và task đã ngủ, không tạo được box mới; box service chạy tiếp thêm %s ân hạn. Nạp credit để tiếp tục.",
   "trust.suspended_title": "Workspace %s đã bị tạm khoá",
-  "trust.suspended_body": "Workspace %s đã bị người vận hành Boxmes tạm khoá: %s\n\nCác box đang chạy đã được cho ngủ và không tạo được box mới. Trả lời email này hoặc liên hệ người vận hành nếu anh/chị cho rằng đây là nhầm lẫn."
+  "trust.suspended_body": "Workspace %s đã bị người vận hành Boxmes tạm khoá: %s\n\nCác box đang chạy đã được cho ngủ và không tạo được box mới. Trả lời email này hoặc liên hệ người vận hành nếu anh/chị cho rằng đây là nhầm lẫn.",
+  "mail.footer": "\n\n— Boxmes",
+  "mail.verify.subject": "Xác nhận email của anh/chị",
+  "mail.verify.body": "Mở liên kết này để xác nhận địa chỉ email Boxmes (hiệu lực 48 giờ):\n\n%s\n\nNếu anh/chị không đăng ký, hãy bỏ qua email này.",
+  "mail.reset.subject": "Đặt lại mật khẩu",
+  "mail.reset.body": "Có yêu cầu đặt lại mật khẩu tài khoản Boxmes của anh/chị. Mở liên kết này trong vòng 1 giờ để chọn mật khẩu mới:\n\n%s\n\nNếu không phải anh/chị, hãy bỏ qua email này; mật khẩu vẫn giữ nguyên.",
+  "mail.welcome.subject": "Chào mừng đến với Boxmes",
+  "mail.welcome.body": "Email của anh/chị đã được xác nhận. Mở bảng điều khiển để kết nối agent và tạo box đầu tiên:\n\n%s\n\nAgent có thể đọc hướng dẫn API ở /llms.txt và kết nối qua MCP.",
+  "mail.workspace_invite.subject": "Anh/chị được mời vào %s",
+  "mail.workspace_invite.body": "%s đã mời anh/chị vào workspace Boxmes \"%s\" với vai trò %s.\n\nMở liên kết này trong vòng 7 ngày để chấp nhận (đăng ký bằng chính địa chỉ email này nếu chưa có tài khoản):\n\n%s\n\nNếu anh/chị không biết workspace này, hãy bỏ qua email.",
+  "mail.platform_invite.subject": "Mã mời của anh/chị",
+  "mail.platform_invite.body": "Anh/chị được mời dùng Boxmes. Đăng ký bằng mã mời này:\n\n    %s\n\n%s",
+  "mail.low_balance.subject": "Số dư credit thấp ở %s",
+  "mail.low_balance.body": "Số dư credit là %s, dưới ngưỡng cảnh báo %s. Nạp thêm hoặc bật tự nạp để box tiếp tục chạy:\n\n%s",
+  "mail.payment_required.subject": "Đã hết credit ở %s",
+  "mail.payment_required.body": "Số dư credit là %s. Box session và task đã ngủ, không tạo được box mới; box service chạy tiếp thêm %s ân hạn. Nạp credit để tiếp tục:\n\n%s",
+  "mail.payment_received.subject": "Đã nhận thanh toán cho %s",
+  "mail.payment_received.body": "Cảm ơn anh/chị. Đã cộng %s credit vào workspace %s (%s). Số dư hiện là %s.\n\nHoá đơn và biên nhận:\n\n%s",
+  "mail.payment_failed.subject": "Tự nạp thất bại ở %s",
+  "mail.payment_failed.body": "Không trừ được tiền cho lần tự nạp %s: %s\n\nCập nhật phương thức thanh toán hoặc nạp thủ công:\n\n%s",
+  "mail.webhook_disabled.subject": "Webhook bị tắt ở %s",
+  "mail.webhook_disabled.body": "Boxmes đã ngừng gửi sự kiện tới %s sau %d lần gửi thất bại liên tiếp (lỗi cuối: %s).\n\nSửa endpoint rồi bật lại ở Cài đặt › Webhook:\n\n%s"
  }
 }

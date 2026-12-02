@@ -53,7 +53,8 @@ func (m *Manager) WorkspaceQuota(ctx context.Context, ws string) (model.Quota, *
 	return q, w
 }
 
-func (m *Manager) quotaErr(ctx context.Context, q model.Quota, name string, limit, used any) *model.APIError {
+func (m *Manager) quotaErr(ctx context.Context, ws string, q model.Quota, name string, limit, used any) *model.APIError {
+	m.quotaExceeded(ctx, ws, q.Plan, name, limit, used)
 	e := model.EH(model.ErrQuotaExceeded, "Free capacity (sleep or delete boxes, remove unused items) or upgrade the workspace plan.",
 		"workspace quota %s exceeded (limit %v, used %v)", name, limit, used)
 	e.Details = map[string]any{"quota": name, "limit": limit, "used": used, "plan": q.Plan, "upgrade_url": m.upgradeURL()}
@@ -118,6 +119,12 @@ func (m *Manager) quotaCount(ctx context.Context, ws, which string) error {
 				}
 			}
 		}
+	case "max_webhooks": // v2.2 (M19)
+		limit = q.MaxWebhooks
+		if limit > 0 {
+			l, _ := m.Store.ListWebhookEndpoints(ctx, ws, false)
+			used = len(l)
+		}
 	case "max_members":
 		limit = q.MaxMembers
 		if limit > 0 {
@@ -133,7 +140,7 @@ func (m *Manager) quotaCount(ctx context.Context, ws, which string) error {
 		}
 	}
 	if limit > 0 && used >= limit {
-		return m.quotaErr(ctx, q, which, limit, used)
+		return m.quotaErr(ctx, ws, q, which, limit, used)
 	}
 	return nil
 }
@@ -216,13 +223,13 @@ func (m *Manager) checkBoxQuota(ctx context.Context, ws string, in BoxQuotaInput
 	}
 	if q.MaxBoxes > 0 {
 		if n := m.runningBoxes(ctx, ws, ""); n >= q.MaxBoxes {
-			return m.quotaErr(ctx, q, "max_boxes", q.MaxBoxes, n)
+			return m.quotaErr(ctx, ws, q, "max_boxes", q.MaxBoxes, n)
 		}
 	}
 	if in.New && q.MaxBoxesPerMinute > 0 {
 		now := time.Now()
 		if n := rateCount(ws, now, false); n >= q.MaxBoxesPerMinute {
-			e := m.quotaErr(ctx, q, "max_boxes_per_minute", q.MaxBoxesPerMinute, n)
+			e := m.quotaErr(ctx, ws, q, "max_boxes_per_minute", q.MaxBoxesPerMinute, n)
 			return e.WithRetry(60)
 		}
 		rateCount(ws, now, true)
@@ -241,7 +248,7 @@ func (m *Manager) checkWakeQuota(ctx context.Context, b *model.Box) error {
 	}
 	if q.MaxBoxes > 0 {
 		if n := m.runningBoxes(ctx, b.WorkspaceID, b.ID); n >= q.MaxBoxes {
-			return m.quotaErr(ctx, q, "max_boxes", q.MaxBoxes, n)
+			return m.quotaErr(ctx, b.WorkspaceID, q, "max_boxes", q.MaxBoxes, n)
 		}
 	}
 	return nil
@@ -359,3 +366,23 @@ func (m *Manager) ListPlans() []PlanView {
 }
 
 var _ = fmt.Sprintf
+
+// quotaExceeded records quota.exceeded (v2.2: audit + customer webhooks), at
+// most once per workspace and quota every 10 minutes (an agent retrying in a
+// loop must not flood webhooks and the audit log).
+func (m *Manager) quotaExceeded(ctx context.Context, ws, plan, name string, limit, used any) {
+	if ws == "" {
+		return
+	}
+	key, now := ws+"|"+name, time.Now()
+	if v, ok := m.wh.quotaThrottle.Load(key); ok && now.Sub(v.(time.Time)) < 10*time.Minute {
+		return
+	}
+	m.wh.quotaThrottle.Store(key, now)
+	actor := "system"
+	if p := principalFrom(ctx); p != nil {
+		actor = p.Actor()
+	}
+	m.EmitWS(ctx, ws, actor, "", "", "quota.exceeded", fmt.Sprintf("quota %s exceeded (limit %v, used %v)", name, limit, used), nil,
+		map[string]any{"quota": name, "limit": limit, "used": used, "plan": plan})
+}

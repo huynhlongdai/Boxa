@@ -113,7 +113,7 @@ func TestV210Billing(t *testing.T) {
 	if len(ld) == 0 || ld[0].PriceUSD <= 0 {
 		t.Fatalf("ledger price %+v", ld)
 	}
-	waitUntil(t, "empty-wallet mail", 5*time.Second, func() bool { return mb.has("alice@example.com", "đã ngủ") })
+	waitUntil(t, "empty-wallet mail", 5*time.Second, func() bool { return mb.has("alice@example.com", "boxes are sleeping") }) // v2.2: owner mail in the user's language (none set → BOXMES_MAIL_LOCALE, en)
 
 	// ---- empty wallet: create and wake → PAYMENT_REQUIRED (402) ----
 	st, v = call(t, u, "POST", "/v1/boxes", tok, map[string]any{"template": "base", "spec": map[string]any{"cpu": 1, "ram_mb": 256, "disk_gb": 5}})

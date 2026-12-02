@@ -304,17 +304,6 @@ func (m *Manager) Audit(ctx context.Context, p *Principal, f store.EventFilter) 
 }
 
 // WorkspaceAudit is GET /v1/workspaces/current/audit (owner, admin, auditor).
-func (m *Manager) WorkspaceAudit(ctx context.Context, p *Principal, f store.EventFilter) ([]*model.Event, error) {
-	if err := p.Can(PermAudit); err != nil {
-		return nil, err
-	}
-	ws, err := p.TargetWS()
-	if err != nil {
-		return nil, err
-	}
-	f.WorkspaceID = ws
-	return m.Store.ListEvents(ctx, f)
-}
 
 func (m *Manager) Users(ctx context.Context) []map[string]any {
 	keys, _ := m.Store.ListKeys(ctx, "")

@@ -221,7 +221,12 @@
   "Slow down; the limit is shared by every key and member of the workspace.": "请放慢速度；该限额由工作区所有密钥和成员共享。",
   "Open the link in the verification email (resend: POST /v1/auth/verify-email/resend), then retry.": "打开验证邮件中的链接（重新发送：POST /v1/auth/verify-email/resend），然后重试。",
   "Try again tomorrow, or ask the operator for an invite.": "请明天再试，或向运营方申请邀请。",
-  "Use a permanent email address (work or personal).": "请使用长期有效的邮箱地址（工作或个人）。"
+  "Use a permanent email address (work or personal).": "请使用长期有效的邮箱地址（工作或个人）。",
+  "Use vi, en, zh or ja.": "请使用 vi、en、zh 或 ja。",
+  "Use an https:// URL that is reachable from the internet.": "请使用可从互联网访问的 https:// URL。",
+  "See GET /v1/webhooks/event-types.": "参见 GET /v1/webhooks/event-types。",
+  "Use user, key, agent, admin, system or other.": "请使用 user、key、agent、admin、system 或 other。",
+  "Use format=csv or format=json.": "请使用 format=csv 或 format=json。"
  },
  "msg": {
   "%s bootstrap exit %d: %s": "%s 引导命令退出码 %d：%s",
@@ -553,7 +558,13 @@
   "action must be dismiss, noted, sleep_box, terminate_box or suspend_workspace": "action 必须是 dismiss、noted、sleep_box、terminate_box 或 suspend_workspace",
   "this report is not linked to a workspace": "该举报未关联任何工作区",
   "abuse report %s is already %s": "滥用举报 %s 已是 %s 状态",
-  "this report is not linked to a box": "该举报未关联任何 box"
+  "this report is not linked to a box": "该举报未关联任何 box",
+  "unsupported locale %q": "不支持的语言 %q",
+  "webhook url %q is not valid: %s": "webhook URL %q 无效：%s",
+  "pick at least one webhook event type": "请至少选择一种 webhook 事件类型",
+  "unknown webhook event type %q": "未知的 webhook 事件类型 %q",
+  "unknown actor_kind %q": "未知的 actor_kind %q",
+  "unknown export format %q": "未知的导出格式 %q"
  },
  "text": {
   "agentsmd.budget_box": "本盒子 $%.2f",
@@ -682,6 +693,27 @@
   "billing.empty_title": "%s 的额度已用完",
   "billing.empty_body": "额度余额为 %s。session 和 task 类型的 box 已休眠，无法创建新 box；service 类型的 box 在 %s 宽限期内继续运行。请充值后继续。",
   "trust.suspended_title": "工作区 %s 已被暂停",
-  "trust.suspended_body": "工作区 %s 已被 Boxmes 运营方暂停：%s\n\n正在运行的 box 已休眠，且无法创建新 box。如认为有误，请回复此邮件或联系运营方。"
+  "trust.suspended_body": "工作区 %s 已被 Boxmes 运营方暂停：%s\n\n正在运行的 box 已休眠，且无法创建新 box。如认为有误，请回复此邮件或联系运营方。",
+  "mail.footer": "\n\n— Boxmes",
+  "mail.verify.subject": "确认您的邮箱",
+  "mail.verify.body": "打开此链接以确认您的 Boxmes 邮箱地址（48 小时内有效）：\n\n%s\n\n如果您没有注册，请忽略此邮件。",
+  "mail.reset.subject": "重置密码",
+  "mail.reset.body": "有人请求重置您的 Boxmes 账户密码。请在 1 小时内打开此链接设置新密码：\n\n%s\n\n如果不是您本人操作，请忽略此邮件，您的密码不会改变。",
+  "mail.welcome.subject": "欢迎使用 Boxmes",
+  "mail.welcome.body": "您的邮箱已确认。打开控制台连接智能体并创建第一个 box：\n\n%s\n\n智能体可以阅读 /llms.txt 中的 API 指南，并通过 MCP 连接。",
+  "mail.workspace_invite.subject": "您受邀加入 %s",
+  "mail.workspace_invite.body": "%s 邀请您加入 Boxmes 工作区“%s”，角色为 %s。\n\n请在 7 天内打开此链接接受邀请（如果还没有账户，请用此邮箱注册）：\n\n%s\n\n如果您不了解这个工作区，请忽略此邮件。",
+  "mail.platform_invite.subject": "您的邀请码",
+  "mail.platform_invite.body": "您受邀使用 Boxmes。请使用此邀请码注册：\n\n    %s\n\n%s",
+  "mail.low_balance.subject": "%s 的额度余额偏低",
+  "mail.low_balance.body": "额度余额为 %s，低于提醒阈值 %s。请充值或开启自动充值，以保持 box 运行：\n\n%s",
+  "mail.payment_required.subject": "%s 的额度已用完",
+  "mail.payment_required.body": "额度余额为 %s。session 和 task 类型的 box 已休眠，新 box 将被拒绝；service 类型的 box 在 %s 宽限期内继续运行。请充值以继续：\n\n%s",
+  "mail.payment_received.subject": "已收到 %s 的付款",
+  "mail.payment_received.body": "谢谢。已添加 %s 额度到工作区 %s（%s）。当前余额为 %s。\n\n发票和收据：\n\n%s",
+  "mail.payment_failed.subject": "%s 的自动充值失败",
+  "mail.payment_failed.body": "无法扣款完成 %s 的自动充值：%s\n\n请更新付款方式或手动充值：\n\n%s",
+  "mail.webhook_disabled.subject": "%s 的 webhook 端点已停用",
+  "mail.webhook_disabled.body": "Boxmes 已停止向 %s 发送事件：连续 %d 次投递失败（最后一次错误：%s）。\n\n请修复端点，然后在“设置 › Webhooks”中重新启用：\n\n%s"
  }
 }

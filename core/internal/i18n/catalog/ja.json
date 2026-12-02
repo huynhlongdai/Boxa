@@ -221,7 +221,12 @@
   "Slow down; the limit is shared by every key and member of the workspace.": "ペースを落としてください。上限はワークスペースのすべてのキーとメンバーで共有されます。",
   "Open the link in the verification email (resend: POST /v1/auth/verify-email/resend), then retry.": "確認メールのリンクを開いてから（再送：POST /v1/auth/verify-email/resend）再試行してください。",
   "Try again tomorrow, or ask the operator for an invite.": "明日もう一度試すか、運営者に招待を依頼してください。",
-  "Use a permanent email address (work or personal).": "恒久的なメールアドレス（仕事用または個人用）を使用してください。"
+  "Use a permanent email address (work or personal).": "恒久的なメールアドレス（仕事用または個人用）を使用してください。",
+  "Use vi, en, zh or ja.": "vi、en、zh、ja のいずれかを使ってください。",
+  "Use an https:// URL that is reachable from the internet.": "インターネットから到達できる https:// の URL を使ってください。",
+  "See GET /v1/webhooks/event-types.": "GET /v1/webhooks/event-types を参照してください。",
+  "Use user, key, agent, admin, system or other.": "user、key、agent、admin、system、other のいずれかを使ってください。",
+  "Use format=csv or format=json.": "format=csv または format=json を使ってください。"
  },
  "msg": {
   "%s bootstrap exit %d: %s": "%s のブートストラップが終了コード %d で失敗: %s",
@@ -553,7 +558,13 @@
   "action must be dismiss, noted, sleep_box, terminate_box or suspend_workspace": "action は dismiss、noted、sleep_box、terminate_box、suspend_workspace のいずれかである必要があります",
   "this report is not linked to a workspace": "この報告はワークスペースに紐付いていません",
   "abuse report %s is already %s": "不正利用報告 %s はすでに %s です",
-  "this report is not linked to a box": "この報告は box に紐付いていません"
+  "this report is not linked to a box": "この報告は box に紐付いていません",
+  "unsupported locale %q": "サポートされていない言語 %q",
+  "webhook url %q is not valid: %s": "webhook URL %q は無効です：%s",
+  "pick at least one webhook event type": "webhook のイベント種別を 1 つ以上選んでください",
+  "unknown webhook event type %q": "不明な webhook イベント種別 %q",
+  "unknown actor_kind %q": "不明な actor_kind %q",
+  "unknown export format %q": "不明なエクスポート形式 %q"
  },
  "text": {
   "agentsmd.budget_box": "このボックスに $%.2f",
@@ -682,6 +693,27 @@
   "billing.empty_title": "%s のクレジットを使い切りました",
   "billing.empty_body": "クレジット残高は %s です。session と task の box はスリープし、新しい box は作成できません。service の box は猶予期間 %s の間は動き続けます。続けるにはチャージしてください。",
   "trust.suspended_title": "ワークスペース %s は停止されました",
-  "trust.suspended_body": "ワークスペース %s は Boxmes の運営者により停止されました：%s\n\n実行中の box はスリープされ、新しい box は作成できません。誤りと思われる場合はこのメールに返信するか運営者に連絡してください。"
+  "trust.suspended_body": "ワークスペース %s は Boxmes の運営者により停止されました：%s\n\n実行中の box はスリープされ、新しい box は作成できません。誤りと思われる場合はこのメールに返信するか運営者に連絡してください。",
+  "mail.footer": "\n\n— Boxmes",
+  "mail.verify.subject": "メールアドレスの確認",
+  "mail.verify.body": "このリンクを開いて Boxmes のメールアドレスを確認してください（48 時間有効）：\n\n%s\n\n登録していない場合は、このメールを無視してください。",
+  "mail.reset.subject": "パスワードの再設定",
+  "mail.reset.body": "Boxmes アカウントのパスワード再設定がリクエストされました。1 時間以内にこのリンクを開いて新しいパスワードを設定してください：\n\n%s\n\n心当たりがない場合は、このメールを無視してください。パスワードは変更されません。",
+  "mail.welcome.subject": "Boxmes へようこそ",
+  "mail.welcome.body": "メールアドレスが確認されました。ダッシュボードを開いてエージェントを接続し、最初の box を作成しましょう：\n\n%s\n\nエージェントは /llms.txt の API ガイドを読み、MCP で接続できます。",
+  "mail.workspace_invite.subject": "%s への招待",
+  "mail.workspace_invite.body": "%s さんから Boxmes のワークスペース「%s」への招待が届きました（ロール：%s）。\n\n7 日以内にこのリンクを開いて承諾してください（アカウントがない場合はこのメールアドレスで登録してください）：\n\n%s\n\nこのワークスペースに心当たりがない場合は、このメールを無視してください。",
+  "mail.platform_invite.subject": "招待コード",
+  "mail.platform_invite.body": "Boxmes に招待されました。この招待コードで登録してください：\n\n    %s\n\n%s",
+  "mail.low_balance.subject": "%s のクレジット残高が少なくなっています",
+  "mail.low_balance.body": "クレジット残高は %s で、アラートしきい値 %s を下回っています。box を動かし続けるにはチャージするか自動チャージを有効にしてください：\n\n%s",
+  "mail.payment_required.subject": "%s のクレジットがなくなりました",
+  "mail.payment_required.body": "クレジット残高は %s です。session と task の box はスリープし、新しい box は作成できません。service の box は猶予期間 %s の間は動き続けます。続けるにはチャージしてください：\n\n%s",
+  "mail.payment_received.subject": "%s のお支払いを受け付けました",
+  "mail.payment_received.body": "ありがとうございます。%s のクレジットをワークスペース %s に追加しました（%s）。現在の残高は %s です。\n\n請求書と領収書：\n\n%s",
+  "mail.payment_failed.subject": "%s の自動チャージに失敗しました",
+  "mail.payment_failed.body": "%s の自動チャージを決済できませんでした：%s\n\nお支払い方法を更新するか、手動でチャージしてください：\n\n%s",
+  "mail.webhook_disabled.subject": "%s の webhook エンドポイントを無効にしました",
+  "mail.webhook_disabled.body": "Boxmes は %s へのイベント送信を停止しました：%d 回連続で配信に失敗しました（最後のエラー：%s）。\n\nエンドポイントを修正し、設定 › Webhooks で再度有効にしてください：\n\n%s"
  }
 }

@@ -216,7 +216,10 @@ func (m *Manager) createApproval(ctx context.Context, typ, dedupe, title, detail
 	if err := m.Store.PutApproval(ctx, a); err != nil {
 		return nil
 	}
-	m.EmitWS(ctx, a.WorkspaceID, "system", boxID, agentID, "approval.created", title, amount, nil)
+	m.EmitWS(ctx, a.WorkspaceID, "system", boxID, agentID, "approval.created", title, amount, map[string]any{"approval_id": a.ID, "approval_type": typ})
+	if typ == "budget" { // v2.2 (M19): customer webhook budget.threshold
+		m.EmitWS(ctx, a.WorkspaceID, "system", boxID, agentID, "budget.threshold", title, amount, map[string]any{"approval_id": a.ID, "detail": detail})
+	}
 	m.Broker.Publish(events.Msg{Type: "approval.created", Data: a, AgentID: "", WorkspaceID: a.WorkspaceID})
 	m.notifyApproval(a)
 	return a

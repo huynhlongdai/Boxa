@@ -33,6 +33,9 @@ type User struct {
 	EmailVerified bool      `json:"email_verified"`
 	PlatformAdmin bool      `json:"platform_admin"`
 	CreatedAt     time.Time `json:"created_at"`
+	// Locale (v2.2) is the language of transactional email (vi|en|zh|ja):
+	// set from Accept-Language at sign-up, PATCH /v1/auth/me changes it.
+	Locale string `json:"locale,omitempty"`
 }
 
 type Workspace struct {

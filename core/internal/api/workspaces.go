@@ -9,7 +9,6 @@ import (
 	"github.com/go-chi/chi/v5"
 
 	"boxmes/core/internal/manager"
-	"boxmes/core/internal/store"
 )
 
 func (s *Server) createWorkspace(w http.ResponseWriter, r *http.Request) {
@@ -56,16 +55,6 @@ func (s *Server) workspaceUsage(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	writeJSON(w, 200, v)
-}
-
-func (s *Server) workspaceAudit(w http.ResponseWriter, r *http.Request) {
-	q := r.URL.Query()
-	es, err := s.M.WorkspaceAudit(r.Context(), pr(r), store.EventFilter{Actor: q.Get("actor"), Type: q.Get("type"), BoxID: q.Get("box"), AgentID: q.Get("agent"), Limit: qint(r, "limit")})
-	if err != nil {
-		writeErr(w, r, err)
-		return
-	}
-	list(w, es)
 }
 
 func (s *Server) listMembers(w http.ResponseWriter, r *http.Request) {

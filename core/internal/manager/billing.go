@@ -491,7 +491,11 @@ func (m *Manager) autoTopup(ctx context.Context, w *model.Wallet) {
 	if err != nil {
 		w.State.AutoTopupError = err.Error()
 		m.Store.PutWalletDoc(ctx, w)
-		m.EmitWS(ctx, w.WorkspaceID, "billing", "", "", "billing.auto_topup_failed", err.Error(), nil, nil)
+		m.EmitWS(ctx, w.WorkspaceID, "billing", "", "", "billing.auto_topup_failed", err.Error(), nil,
+			map[string]any{"amount_credits": w.AutoTopup.AmountCredits, "error": err.Error()})
+		if wsp, e := m.Store.GetWorkspace(ctx, w.WorkspaceID); e == nil { // v2.2 (M19) transactional email
+			m.mailWorkspaceOwner(ctx, wsp, MailPaymentFailed, []any{wsp.Name}, usd(w.AutoTopup.AmountCredits), err.Error(), m.billingURL())
+		}
 		return
 	}
 	m.Store.PutWalletDoc(ctx, w)
@@ -621,11 +625,11 @@ func (m *Manager) notifyBilling(ctx context.Context, wsp *model.Workspace, title
 	loc := s.Locale
 	title := i18n.T(loc, titleKey, wsp.Name)
 	body := i18n.T(loc, bodyKey, args...) + "\n\n" + m.billingURL()
-	if wsp.OwnerUserID != "" {
-		if u, err := m.Store.GetUser(ctx, wsp.OwnerUserID); err == nil && u.Email != "" {
-			m.sendMail(ctx, u.Email, title, body)
-		}
+	kind := MailLowBalance // v2.2 (M19): the owner gets the transactional mail in their language
+	if titleKey == "billing.empty_title" {
+		kind = MailPaymentRequired
 	}
+	m.mailWorkspaceOwner(ctx, wsp, kind, []any{wsp.Name}, append(append([]any{}, args...), m.billingURL())...)
 	if contains(s.Notify.Events, BillingNotifyEvent) {
 		go func() {
 			dctx, cancel := context.WithTimeout(context.Background(), 60*time.Second)
@@ -931,7 +935,15 @@ func (m *Manager) applyOrder(ctx context.Context, prov string, ev *billing.Event
 			return "", err
 		}
 		if !dup {
-			m.EmitWS(ctx, ws, prov, "", "", "billing.topup", fmt.Sprintf("%s +%s (order %s)", note, usd(credits), o.ID), nil, nil)
+			bal := int64(0)
+			if w, e := m.Store.GetWallet(ctx, ws); e == nil {
+				bal = w.BalanceCredits
+			}
+			m.EmitWS(ctx, ws, prov, "", "", "billing.topup", fmt.Sprintf("%s +%s (order %s)", note, usd(credits), o.ID), nil,
+				map[string]any{"amount_credits": credits, "amount_usd": model.CreditsToUSD(credits), "balance_credits": bal, "order_id": o.ID, "note": note})
+			if wsp, e := m.Store.GetWorkspace(ctx, ws); e == nil { // v2.2 (M19) receipt
+				m.mailWorkspaceOwner(ctx, wsp, MailPaymentReceived, []any{wsp.Name}, usd(credits), wsp.Name, note, usd(bal), m.billingURL())
+			}
 		}
 		if plan := o.Metadata["plan"]; plan != "" && strings.HasPrefix(o.BillingReason, "subscription") {
 			m.setPlanFromBilling(ctx, ws, plan)

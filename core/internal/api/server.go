@@ -114,6 +114,7 @@ func (s *Server) routes() http.Handler {
 			r.Get("/boxes/{id}/events", s.boxEvents)
 			r.Get("/boxes/{id}/snapshots", s.boxSnapshots)
 			s.routesAccess(r)
+			s.routesWebhooks(r) // v2.2 customer webhooks (M19), audit export (M20)
 
 			r.Get("/jobs/{id}", s.getJob)
 			r.Post("/jobs/{id}/cancel", s.cancelJob)

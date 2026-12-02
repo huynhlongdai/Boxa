@@ -35,17 +35,18 @@ const (
 	PermWorkspace    = "workspace:write"  // rename the workspace
 	PermApprovals    = "approvals:decide" // approve / reject "Cần anh" items
 	PermBillingWrite = "billing:write"    // v2.1: buy credit, auto top-up, customer portal
+	PermWebhooks     = "webhooks:write"   // v2.2: webhook endpoints, delivery log, test / redeliver
 )
 
 // AllPerms in display order.
 var AllPerms = []string{PermView, PermBoxWrite, PermExec, PermAgents, PermSecretsRead, PermSecretsWrite, PermSecretUse,
-	PermTemplates, PermBilling, PermMembers, PermAudit, PermEmergency, PermWorkspace, PermApprovals, PermBillingWrite}
+	PermTemplates, PermBilling, PermMembers, PermAudit, PermEmergency, PermWorkspace, PermApprovals, PermBillingWrite, PermWebhooks}
 
 // RolePerms is the implemented role → permission table.
 var RolePerms = map[string][]string{
 	model.RoleOwner: AllPerms,
 	model.RoleAdmin: {PermView, PermBoxWrite, PermExec, PermAgents, PermSecretsRead, PermSecretsWrite, PermSecretUse,
-		PermTemplates, PermMembers, PermAudit, PermEmergency, PermWorkspace, PermApprovals, PermBilling, PermBillingWrite},
+		PermTemplates, PermMembers, PermAudit, PermEmergency, PermWorkspace, PermApprovals, PermBilling, PermBillingWrite, PermWebhooks},
 	model.RoleDeveloper: {PermView, PermBoxWrite, PermExec, PermAgents, PermSecretsRead, PermSecretUse, PermTemplates},
 	model.RoleBilling:   {PermView, PermBilling, PermBillingWrite},
 	model.RoleViewer:    {PermView, PermSecretsRead},
@@ -60,11 +61,13 @@ const (
 	KeyScopeSecretsRead  = "secrets:read"
 	KeyScopeSecretsWrite = "secrets:write"
 	KeyScopeBillingRead  = "billing:read"
-	KeyScopeBillingWrite = "billing:write" // v2.1
+	KeyScopeBillingWrite = "billing:write"  // v2.1
+	KeyScopeWebhooks     = "webhooks:write" // v2.2
+	KeyScopeAuditRead    = "audit:read"     // v2.2
 )
 
 // WorkspaceKeyScopes lists the scopes a workspace key may carry.
-var WorkspaceKeyScopes = []string{KeyScopeBoxesRead, KeyScopeBoxesWrite, KeyScopeExec, KeyScopeSecretsRead, KeyScopeSecretsWrite, KeyScopeBillingRead, KeyScopeBillingWrite, model.ScopeAdmin}
+var WorkspaceKeyScopes = []string{KeyScopeBoxesRead, KeyScopeBoxesWrite, KeyScopeExec, KeyScopeSecretsRead, KeyScopeSecretsWrite, KeyScopeBillingRead, KeyScopeBillingWrite, KeyScopeWebhooks, KeyScopeAuditRead, model.ScopeAdmin}
 
 // DefaultWorkspaceKeyScopes is used when a workspace key is created without scopes.
 var DefaultWorkspaceKeyScopes = []string{KeyScopeBoxesRead, KeyScopeBoxesWrite, KeyScopeExec}
@@ -77,6 +80,8 @@ var scopePerms = map[string][]string{
 	KeyScopeSecretsWrite: {PermSecretsRead, PermSecretsWrite, PermSecretUse},
 	KeyScopeBillingRead:  {PermView, PermBilling},
 	KeyScopeBillingWrite: {PermView, PermBilling, PermBillingWrite},
+	KeyScopeWebhooks:     {PermView, PermWebhooks},
+	KeyScopeAuditRead:    {PermView, PermAudit},
 	model.ScopeAdmin:     AllPerms, // a workspace key's admin scope: everything inside its workspace
 	// pre-v2.0 agent key scopes
 	model.ScopeBoxCreate: {PermView, PermBoxWrite},

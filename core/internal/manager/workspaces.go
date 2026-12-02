@@ -401,8 +401,11 @@ func (m *Manager) CreateWorkspaceInvite(ctx context.Context, p *Principal, in Wo
 			inviter = p.User.Name + " (" + p.User.Email + ")"
 		}
 	}
-	m.sendMail(ctx, email, "You are invited to "+w.Name,
-		inviter+" invited you to the Boxmes workspace \""+w.Name+"\" as "+role+".\n\nOpen this link within 7 days to accept (sign up with this email address if you have no account yet):\n\n"+link+"\n\nIf you do not know this workspace, ignore this email.\n")
+	var invitee *model.User
+	if u, err := m.Store.GetUserByEmail(ctx, email); err == nil {
+		invitee = u
+	}
+	m.mailTx(ctx, email, m.mailLocale(ctx, invitee), MailWorkspaceInvite, []any{w.Name}, inviter, w.Name, role, link)
 	m.EmitWS(ctx, w.ID, p.Actor(), "", "", "member.invited", email+" invited as "+role, nil, map[string]any{"email": email, "role": role, "invite_id": inv.ID})
 	return &WorkspaceInviteCreated{WorkspaceInvite: inv, Status: "pending", InviteURL: link, Mailed: m.mailConfigured(ctx)}, nil
 }

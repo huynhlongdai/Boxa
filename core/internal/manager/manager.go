@@ -105,11 +105,16 @@ type Config struct {
 	BillingProvider billing.Provider // overrides the provider built from Billing (tests)
 	// v2.2 trust & safety (BOXMES_TRUST=on; off keeps the self-host behaviour)
 	Trust TrustConfig
+	// v2.2 customer webhooks + transactional email (M19), audit retention (M20)
+	Webhooks WebhookConfig
+	Mail     MailConfig
 }
 
 func (c *Config) defaults() {
 	c.Billing.Defaults()
 	c.Trust.defaults()
+	c.Webhooks.defaults()
+	c.Mail.defaults()
 	if c.SandboxEmptyAfter == 0 {
 		c.SandboxEmptyAfter = time.Minute
 	}
@@ -203,6 +208,7 @@ type Manager struct {
 	accts acctState   // v2.2 provider accounts
 	sbx   sbxState    // M29-S sandbox account slots (in-flight creates, create rate)
 	bill  billState   // v2.1 payment provider
+	wh    whState     // v2.2 customer webhooks (M19)
 }
 
 // SetObjectStoreHTTP overrides the HTTP client used for object storage (tests).
@@ -281,7 +287,9 @@ func (m *Manager) Start(ctx context.Context) {
 	go m.loop(ctx, "notify", time.Minute, m.notifyTick)
 	go m.loop(ctx, "provider_health", m.Cfg.HealthInterval, m.healthTick)
 	go m.loop(ctx, "warm_pool", m.Cfg.WarmInterval, m.warmTick)
-	go m.loop(ctx, "provider_accounts", time.Minute, m.accountsTick) // v2.2
+	go m.loop(ctx, "provider_accounts", time.Minute, m.accountsTick)   // v2.2
+	go m.loop(ctx, "webhooks", m.Cfg.Webhooks.Interval, m.webhookTick) // v2.2 (M19) retries
+	go m.loop(ctx, "audit_retention", time.Hour, m.AuditRetentionTick) // v2.2 (M20)
 	if !m.Cfg.DisablePriceFeed {
 		go m.loop(ctx, "price_feed", m.Cfg.PriceFeedInterval, m.refreshPrices)
 	} else {
@@ -401,10 +409,12 @@ func (m *Manager) EmitWS(ctx context.Context, ws, actor, boxID, agentID, typ, ms
 	if agentID != "" {
 		e.AgentID = &agentID
 	}
+	e.IP = ClientIPFrom(ctx) // v2.2 audit (M20): "" for core's own actions
 	if err := m.Store.AddEvent(ctx, e); err != nil {
 		log.Printf("event: %v", err)
 	}
 	m.Broker.Publish(events.Msg{Type: "event.created", Data: e, AgentID: agentID, WorkspaceID: ws})
+	m.webhookFanout(e) // v2.2 (M19) customer webhooks
 }
 
 func (m *Manager) publishBox(b *model.Box) {

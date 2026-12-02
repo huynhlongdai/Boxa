@@ -852,7 +852,11 @@ func (m *Manager) runJob(j *model.Job, b *model.Box, in ExecInput) {
 		}
 	}
 	m.Store.PutJob(ctx, j)
-	m.Emit(ctx, "job", b.ID, b.AgentID, "job."+j.Status, "job "+j.ID+" "+j.Status, nil)
+	jd := map[string]any{"job_id": j.ID, "command": trunc(j.Command, 160)}
+	if j.Result != nil {
+		jd["exit_code"] = j.Result.ExitCode
+	}
+	m.EmitData(ctx, "job", b.ID, b.AgentID, "job."+j.Status, "job "+j.ID+" "+j.Status, nil, jd)
 }
 
 func (m *Manager) GetJob(ctx context.Context, p *Principal, id string) (*model.Job, error) {

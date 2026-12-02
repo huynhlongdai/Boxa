@@ -18,8 +18,8 @@ import (
 
 	"golang.org/x/crypto/bcrypt"
 
+	"boxmes/core/internal/i18n"
 	"boxmes/core/internal/model"
-	"boxmes/core/internal/notify"
 	"boxmes/core/internal/secret"
 	"boxmes/core/internal/store"
 )
@@ -266,6 +266,9 @@ func (m *Manager) Signup(ctx context.Context, in SignupInput, ci ClientInfo) (*A
 	}
 	now := time.Now().UTC()
 	u := &model.User{ID: secret.ID("usr"), Email: email, Name: clip(strings.TrimSpace(in.Name), 80), PasswordHash: ph, CreatedAt: now}
+	if l, ok := i18n.Lookup(ctx); ok { // v2.2: transactional email language
+		u.Locale = l
+	}
 	code := strings.ToUpper(strings.TrimSpace(in.InviteCode))
 	name := strings.TrimSpace(in.Workspace)
 	if name == "" {
@@ -431,7 +434,8 @@ func (m *Manager) sessionByID(ctx context.Context, p *Principal) (*model.Session
 }
 
 type ProfileInput struct {
-	Name *string `json:"name"`
+	Name   *string `json:"name"`
+	Locale *string `json:"locale,omitempty"` // v2.2: vi | en | zh | ja (transactional email); "" = instance default
 }
 
 func (m *Manager) UpdateProfile(ctx context.Context, p *Principal, in ProfileInput) (*model.User, error) {
@@ -444,6 +448,13 @@ func (m *Manager) UpdateProfile(ctx context.Context, p *Principal, in ProfileInp
 	}
 	if in.Name != nil {
 		u.Name = clip(strings.TrimSpace(*in.Name), 80)
+	}
+	if in.Locale != nil {
+		l := i18n.Normalize(strings.TrimSpace(*in.Locale))
+		if *in.Locale != "" && !i18n.Supported(l) {
+			return nil, model.EH(model.ErrInvalid, "Use vi, en, zh or ja.", "unsupported locale %q", *in.Locale)
+		}
+		u.Locale = l
 	}
 	return u, m.Store.PutUser(ctx, u)
 }
@@ -534,8 +545,7 @@ func (m *Manager) sendVerify(ctx context.Context, u *model.User) {
 		return
 	}
 	link := m.dashboardLink("/verify-email", tok)
-	m.sendMail(ctx, u.Email, "Confirm your email",
-		"Confirm your Boxmes email address by opening this link (valid 48 hours):\n\n"+link+"\n\nIf you did not sign up, ignore this email.\n")
+	m.mailUser(ctx, u, MailVerify, nil, link)
 }
 
 func (m *Manager) ResendVerify(ctx context.Context, p *Principal) error {
@@ -559,6 +569,7 @@ func (m *Manager) VerifyEmail(ctx context.Context, tok string) (*model.User, err
 		return nil, err
 	}
 	m.Emit(ctx, "user:"+u.ID, "", "", "user.email_verified", u.Email+" verified", nil)
+	m.mailUser(ctx, u, MailWelcome, nil, m.dashboardURL("/", nil)) // v2.2 (M19)
 	return u, nil
 }
 
@@ -574,8 +585,7 @@ func (m *Manager) ForgotPassword(ctx context.Context, email string) {
 		return
 	}
 	link := m.dashboardLink("/reset-password", tok)
-	m.sendMail(ctx, u.Email, "Reset your password",
-		"Someone asked to reset the password of your Boxmes account. Open this link within 1 hour to choose a new one:\n\n"+link+"\n\nIf it was not you, ignore this email; your password stays the same.\n")
+	m.mailUser(ctx, u, MailReset, nil, link)
 }
 
 type ResetPasswordInput struct {
@@ -605,40 +615,6 @@ func (m *Manager) ResetPassword(ctx context.Context, in ResetPasswordInput) erro
 }
 
 // ---- mail ----
-
-func (m *Manager) mailConfigured(ctx context.Context) bool {
-	if m.Cfg.Mailer != nil {
-		return true
-	}
-	s := m.Settings(ctx).Notify.SMTP
-	return s.Host != "" && s.From != ""
-}
-
-// sendMail uses Config.Mailer, else the SMTP server from settings.notify.
-// Without SMTP the message is logged so a self-hosted operator can copy the link.
-func (m *Manager) sendMail(ctx context.Context, to, subject, body string) {
-	subject = "[Boxmes] " + subject
-	if m.Cfg.Mailer != nil {
-		if err := m.Cfg.Mailer(ctx, to, subject, body); err != nil {
-			log.Printf("mail to %s failed: %v", to, err)
-		}
-		return
-	}
-	s := m.Settings(ctx).Notify.SMTP
-	cfg := notify.SMTP{Host: s.Host, Port: s.Port, Username: s.Username, From: s.From, TLS: s.TLS}
-	if !cfg.Configured() {
-		log.Printf("mail (SMTP not configured) to %s: %s\n%s", to, subject, body)
-		return
-	}
-	cfg.Password, _ = m.systemSecret(ctx, sysSecretSMTP)
-	go func() {
-		c, cancel := context.WithTimeout(context.Background(), 30*time.Second)
-		defer cancel()
-		if err := cfg.Send(c, []string{to}, subject, body); err != nil {
-			log.Printf("mail to %s failed: %v", to, err)
-		}
-	}()
-}
 
 // ---- waitlist ----
 
@@ -853,8 +829,7 @@ func (m *Manager) CreateInvite(ctx context.Context, p *Principal, in InviteInput
 
 func (m *Manager) mailInvite(ctx context.Context, to string, c *model.InviteCode) {
 	link := m.dashboardURL("/signup", url.Values{"invite": {c.Code}})
-	m.sendMail(ctx, to, "Your invite",
-		"You are invited to Boxmes. Sign up with this invite code:\n\n    "+c.Code+"\n\n"+link+"\n")
+	m.mailTx(ctx, to, m.mailLocale(ctx, nil), MailPlatformInvite, nil, c.Code, link)
 }
 
 func (m *Manager) ListInvites(ctx context.Context, p *Principal) ([]*InviteView, error) {

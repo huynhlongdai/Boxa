@@ -30,31 +30,36 @@ type Quota struct {
 	MaxKeys           int     `json:"max_keys"`             // active workspace + agent keys (0 = unlimited)
 	MaxSecrets        int     `json:"max_secrets"`          // 0 = unlimited
 	MaxBoxesPerMinute int     `json:"max_boxes_per_minute"` // create rate (0 = unlimited)
+	// v2.2
+	MaxWebhooks        int `json:"max_webhooks"`         // webhook endpoints (0 = unlimited)
+	AuditRetentionDays int `json:"audit_retention_days"` // workspace audit log kept this long (0 = forever)
 }
 
 // QuotaOverrides replace single plan limits for one workspace (nil = plan value).
 type QuotaOverrides struct {
-	MaxBoxes          *int     `json:"max_boxes,omitempty"`
-	MaxCPUPerBox      *float64 `json:"max_cpu_per_box,omitempty"`
-	MaxRAMMBPerBox    *int     `json:"max_ram_mb_per_box,omitempty"`
-	MaxTTLHours       *int     `json:"max_ttl_hours,omitempty"`
-	PublicURL         *bool    `json:"public_url,omitempty"`
-	Egress            *string  `json:"egress,omitempty"`
-	MaxMembers        *int     `json:"max_members,omitempty"`
-	MaxAgents         *int     `json:"max_agents,omitempty"`
-	MaxKeys           *int     `json:"max_keys,omitempty"`
-	MaxSecrets        *int     `json:"max_secrets,omitempty"`
-	MaxBoxesPerMinute *int     `json:"max_boxes_per_minute,omitempty"`
+	MaxBoxes           *int     `json:"max_boxes,omitempty"`
+	MaxCPUPerBox       *float64 `json:"max_cpu_per_box,omitempty"`
+	MaxRAMMBPerBox     *int     `json:"max_ram_mb_per_box,omitempty"`
+	MaxTTLHours        *int     `json:"max_ttl_hours,omitempty"`
+	PublicURL          *bool    `json:"public_url,omitempty"`
+	Egress             *string  `json:"egress,omitempty"`
+	MaxMembers         *int     `json:"max_members,omitempty"`
+	MaxAgents          *int     `json:"max_agents,omitempty"`
+	MaxKeys            *int     `json:"max_keys,omitempty"`
+	MaxSecrets         *int     `json:"max_secrets,omitempty"`
+	MaxBoxesPerMinute  *int     `json:"max_boxes_per_minute,omitempty"`
+	MaxWebhooks        *int     `json:"max_webhooks,omitempty"`
+	AuditRetentionDays *int     `json:"audit_retention_days,omitempty"`
 }
 
 // Plans are the built-in plan quotas (spec §5: Free / Pro / Team).
 var Plans = map[string]Quota{
 	PlanFree: {Plan: PlanFree, MaxBoxes: 1, MaxCPUPerBox: 1, MaxRAMMBPerBox: 2048, MaxTTLHours: 2, PublicURL: false, Egress: EgressRestricted,
-		MaxMembers: 1, MaxAgents: 3, MaxKeys: 5, MaxSecrets: 10, MaxBoxesPerMinute: 5},
+		MaxMembers: 1, MaxAgents: 3, MaxKeys: 5, MaxSecrets: 10, MaxBoxesPerMinute: 5, MaxWebhooks: 2, AuditRetentionDays: 90},
 	PlanPro: {Plan: PlanPro, MaxBoxes: 10, MaxCPUPerBox: 8, MaxRAMMBPerBox: 16384, MaxTTLHours: 24, PublicURL: true, Egress: EgressOpen,
-		MaxMembers: 3, MaxAgents: 25, MaxKeys: 50, MaxSecrets: 100, MaxBoxesPerMinute: 30},
+		MaxMembers: 3, MaxAgents: 25, MaxKeys: 50, MaxSecrets: 100, MaxBoxesPerMinute: 30, MaxWebhooks: 10, AuditRetentionDays: 90},
 	PlanTeam: {Plan: PlanTeam, MaxBoxes: 50, MaxCPUPerBox: 16, MaxRAMMBPerBox: 32768, MaxTTLHours: 168, PublicURL: true, Egress: EgressOpen,
-		MaxMembers: 0, MaxAgents: 0, MaxKeys: 0, MaxSecrets: 0, MaxBoxesPerMinute: 120},
+		MaxMembers: 0, MaxAgents: 0, MaxKeys: 0, MaxSecrets: 0, MaxBoxesPerMinute: 120, MaxWebhooks: 25, AuditRetentionDays: 365},
 	PlanUnlimited: {Plan: PlanUnlimited, PublicURL: true, Egress: EgressOpen},
 }
 
@@ -108,6 +113,12 @@ func (o *QuotaOverrides) Apply(q Quota) Quota {
 	}
 	if o.MaxBoxesPerMinute != nil {
 		q.MaxBoxesPerMinute = *o.MaxBoxesPerMinute
+	}
+	if o.MaxWebhooks != nil {
+		q.MaxWebhooks = *o.MaxWebhooks
+	}
+	if o.AuditRetentionDays != nil {
+		q.AuditRetentionDays = *o.AuditRetentionDays
 	}
 	return q
 }

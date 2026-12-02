@@ -128,6 +128,27 @@
   "billing.empty_title": "Credit used up in %s",
   "billing.empty_body": "The credit balance is %s. Session and task boxes are sleeping and new boxes are refused; service boxes keep running for a grace period of %s. Top up to continue.",
   "trust.suspended_title": "Workspace %s has been suspended",
-  "trust.suspended_body": "Workspace %s was suspended by the Boxmes operator: %s\n\nRunning boxes were put to sleep and new boxes are refused. Reply to this email or write to the operator if you think this is a mistake."
+  "trust.suspended_body": "Workspace %s was suspended by the Boxmes operator: %s\n\nRunning boxes were put to sleep and new boxes are refused. Reply to this email or write to the operator if you think this is a mistake.",
+  "mail.footer": "\n\n— Boxmes",
+  "mail.verify.subject": "Confirm your email",
+  "mail.verify.body": "Confirm your Boxmes email address by opening this link (valid 48 hours):\n\n%s\n\nIf you did not sign up, ignore this email.",
+  "mail.reset.subject": "Reset your password",
+  "mail.reset.body": "Someone asked to reset the password of your Boxmes account. Open this link within 1 hour to choose a new one:\n\n%s\n\nIf it was not you, ignore this email; your password stays the same.",
+  "mail.welcome.subject": "Welcome to Boxmes",
+  "mail.welcome.body": "Your email is confirmed. Open the dashboard to connect an agent and create your first box:\n\n%s\n\nAgents can read the API guide at /llms.txt and connect through MCP.",
+  "mail.workspace_invite.subject": "You are invited to %s",
+  "mail.workspace_invite.body": "%s invited you to the Boxmes workspace \"%s\" as %s.\n\nOpen this link within 7 days to accept (sign up with this email address if you have no account yet):\n\n%s\n\nIf you do not know this workspace, ignore this email.",
+  "mail.platform_invite.subject": "Your invite",
+  "mail.platform_invite.body": "You are invited to Boxmes. Sign up with this invite code:\n\n    %s\n\n%s",
+  "mail.low_balance.subject": "Low credit balance in %s",
+  "mail.low_balance.body": "The credit balance is %s, below the alert threshold of %s. Top up or turn on auto top-up to keep boxes running:\n\n%s",
+  "mail.payment_required.subject": "Credit used up in %s",
+  "mail.payment_required.body": "The credit balance is %s. Session and task boxes are sleeping and new boxes are refused; service boxes keep running for a grace period of %s. Top up to continue:\n\n%s",
+  "mail.payment_received.subject": "Payment received for %s",
+  "mail.payment_received.body": "Thank you. %s of credit was added to the workspace %s (%s). The balance is now %s.\n\nInvoices and receipts:\n\n%s",
+  "mail.payment_failed.subject": "Automatic top-up failed in %s",
+  "mail.payment_failed.body": "The automatic top-up of %s could not be charged: %s\n\nUpdate the payment method or top up by hand:\n\n%s",
+  "mail.webhook_disabled.subject": "Webhook endpoint disabled in %s",
+  "mail.webhook_disabled.body": "Boxmes stopped sending events to %s after %d deliveries in a row failed (last error: %s).\n\nFix the endpoint, then turn it back on in Settings › Webhooks:\n\n%s"
  }
 }

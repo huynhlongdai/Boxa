@@ -506,8 +506,8 @@ func (m *Manager) mailOwner(ctx context.Context, w *model.Workspace, titleKey, b
 	if err != nil || u.Email == "" {
 		return
 	}
-	loc := m.Settings(ctx).Locale
-	m.sendMail(ctx, u.Email, i18n.T(loc, titleKey, w.Name), i18n.T(loc, bodyKey, args...))
+	loc := m.mailLocale(ctx, u) // v2.2 (M19): the owner's language
+	m.sendMsg(ctx, mailMsg{Kind: MailWorkspaceSuspend, To: u.Email, Locale: loc, Subject: i18n.T(loc, titleKey, w.Name), Text: i18n.T(loc, bodyKey, args...)})
 }
 
 // ---- abuse reports ----
