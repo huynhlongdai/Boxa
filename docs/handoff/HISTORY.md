@@ -173,3 +173,8 @@ Phần 1 là các mốc và quyết định quan trọng, có giải thích lý 
 - `fade2d3` Boxmes v2.1 web: mock mode for billing + smoke checks (smoke 477/477)
 - `0af85f2` infra: SDK Python + TypeScript — v2.1 billing, PaymentRequired / RateLimited, public boxes
 - docs: v2.1 web/SDK — README §25.7, contract, handoff (commit này). Quyết định của agent (chưa cần duyệt): tab "Thanh toán" là `/settings/billing`, tab gói chuyển sang `/settings?tab=plan`; tab Thanh toán hiện cho mọi thành viên (core cho `view` đọc), chỉ khoá nút ghi khi thiếu `billing:write`; 402/429 xử lý toàn cục trong API client.
+- `a8a73d4` … pushed 2026-12-02 09:40 (token mới của chủ dự án).
+- `eaa88ed` Boxmes v2.2 core: trust & safety P0 (M18) — sign-up guards, verified email, SMTP block, CPU detector, kill switch, abuse queue
+- `646380e` infra: SDK Python + TypeScript — v2.2 trust & safety
+- `b05631d` docs: v2.2 trust & safety (M18 P0) — README §26, API contract, spec progress, .env.example
+- web v2.2: Admin › Lạm dụng, kill switch, toast EMAIL_UNVERIFIED, mock + smoke (commit web sau). Quyết định của agent (chưa cần duyệt): M18 tắt mặc định (`BOXMES_TRUST=on` để bật) để không đổi hành vi tự host; chặn cổng 25 mặc định khi bật; bộ phát hiện chỉ tự hành động với workspace chưa tin cậy (Free / chưa nạp tới bậc $10), workspace đã trả tiền chỉ mở báo cáo; form abuse không tiết lộ có khớp box hay không.

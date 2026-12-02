@@ -8,7 +8,7 @@ Thứ tự ưu tiên do lộ trình spec v1.0 §7 + quyết định §9 quyết 
 
 ## P0 — trước khi nhận tiền người lạ (checklist spec §7)
 
-1. **v2.1 Thanh toán (M15 + M16)** — 🟡 **core + web + SDK ✅ Hark (web agent) 2026-12-02** (`40bf0ee`…`0af85f2`, chưa push); còn test Polar sandbox thật
+1. **v2.1 Thanh toán (M15 + M16)** — 🟡 **core + web + SDK ✅ Hark (web agent) 2026-12-02** (`40bf0ee`…`a8a73d4`, đã push); còn test Polar sandbox thật
    - ✅ `PaymentProvider` interface; Polar (checkout, subscription, webhook HMAC, portal); Paddle stub. (+ provider `fake`)
    - ✅ Ví credit (1 credit = $0.01), ledger giá vốn + giá bán, meter mỗi phút, ngưỡng 20% cảnh báo, 0 → ngủ box session/task, service vào duyệt (ân hạn 24 h), chặn tạo box `PAYMENT_REQUIRED`.
    - ✅ Tự nạp, gói credit 5/20/50/100/500 USD, giao dịch, hoá đơn, credit tặng có hạn; Free $5 không thẻ.
@@ -16,7 +16,9 @@ Thứ tự ưu tiên do lộ trình spec v1.0 §7 + quyết định §9 quyết 
    - ✅ API theo spec §4 M15. ✅ Web: Cài đặt › Thanh toán, số dư top bar (SSE `billing.balance`), hộp thoại PAYMENT_REQUIRED, toast 429, quyền `billing:write` + scope key, `billing_grace`, loại thông báo `billing`, công tắc URL công khai, Admin › Workspace tặng credit, mock + smoke. ✅ SDK Python + TS (`billing()`, `checkout(pack|plan)`, `set_auto_topup`, `transactions`, `invoices`, `portal`, admin `grant_credits`; lỗi `PaymentRequired`, `RateLimited`).
    - Còn (web): xem bằng trình duyệt thật với core `BOXMES_BILLING=on BOXMES_BILLING_PROVIDER=fake`; cột số dư ở Admin › Workspace (cần core trả số dư trong `GET /admin/workspaces`).
    - Xong khi: ✅ e2e nạp → dùng → hết tiền → box ngủ → nạp lại chạy tiếp (`v210_billing_test.go`, provider fake); ❌ webhook Polar sandbox test pass (cần token + secret sandbox của anh, README §25.3).
-2. **M18 Chống lạm dụng P0**: bắt buộc xác thực email trước tạo box; chặn email dùng một lần; giới hạn đăng ký theo IP; tài khoản chưa nạp: egress allowlist, không URL công khai, ≤1 vCPU/2 GB, TTL ≤2 h; phát hiện đào coin/quét cổng/cổng 25; kill switch workspace + hàng chờ báo cáo.
+2. **M18 Chống lạm dụng P0** — 🟡 **core + SDK + web ✅ Hark (web agent) 2026-12-02** (`eaa88ed`…, README §26, bật bằng `BOXMES_TRUST=on`)
+   - ✅ xác thực email trước tạo box (`EMAIL_UNVERIFIED`); ✅ chặn email dùng một lần; ✅ giới hạn đăng ký theo IP; ✅ giới hạn Free (có sẵn từ gói + bậc nạp); ✅ chặn cổng 25 (`BOXMES_EGRESS_BLOCK_PORTS`); ✅ phát hiện CPU đầy kéo dài → ngủ box + khoá workspace chưa tin cậy + báo cáo; ✅ kill switch + hàng chờ báo cáo + form abuse công khai (API); ✅ web Admin › Lạm dụng, nút Khoá/Gỡ khoá, toast EMAIL_UNVERIFIED.
+   - Còn: ❌ phát hiện quét cổng (boxd gửi số kết nối/SYN), ❌ khớp kết nối pool đào coin, ❌ trang công khai `/abuse` (form web không cần đăng nhập — hiện chỉ có API), ❌ lấy IP thật an toàn sau proxy (`X-Forwarded-For` giả được), ❌ bộ đếm bền / nhiều core, ❌ test trên host thật (incus ACL / nft chặn cổng 25 với boxd mới).
 3. **M19 webhook khách + email giao dịch** (ký `X-Boxmes-Signature`, retry 24 h, lịch sử, gửi lại).
 4. **M20 audit workspace + xuất**, **M26 ops console P0**, điều khoản/AUP/privacy, sao lưu DB, status page.
 5. Vá lỗ hổng tenancy v2.0: ~~quota `Public` trên POST /boxes~~ (✅ v2.1); limiter bền; egress kiểm ở mọi đường đổi; admin nền tảng mặc định không thấy chéo workspace nếu không `?workspace=`.
@@ -45,7 +47,7 @@ Thứ tự ưu tiên do lộ trình spec v1.0 §7 + quyết định §9 quyết 
 ## Cách làm một việc (quy trình chuẩn)
 
 1. Đọc mục spec liên quan + `STATUS.md` lỗ hổng vùng đó.
-2. Core + migration (số tiếp theo `006_…`) + OpenAPI + catalog i18n + e2e.
+2. Core + migration (số tiếp theo `008_…`) + OpenAPI + catalog i18n + e2e.
 3. Docs: `api-contract-v1.md` (en) + mục README mới (vi) + spec đánh dấu đã làm.
 4. SDK Python + TS, web + 4 ngôn ngữ, smoke.
 5. Chạy toàn bộ check (AGENTS.md §3), commit nhiều commit logic, push.
