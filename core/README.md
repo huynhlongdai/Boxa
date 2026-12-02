@@ -975,3 +975,77 @@ PARTIAL  render    default (env)  sha256:991cc9891220  80ms      -       -      
 - Test: `internal/e2e/v230_live_run_test.go`, `internal/sandbox/livecheck/livecheck_test.go`, `internal/sandbox/templates_test.go` (`TestDaytonaLiveSpecPagination`), `internal/sandbox/native_test.go` (`TestDaytonaDriver`).
 
 **Chưa kiểm bằng khoá thật** (không có khoá trong môi trường build): vòng create → exec → file → delete của `sandbox-check` với từng provider; snapshot dùng chung `daytona-medium` / `daytona-large` theo tên; Daytona `toolbox` upload/download; boxd.sh, Vercel, Blaxel, boat, Agent 37, Upstash Box sau bước kiểm khoá. `docker compose up` chưa chạy trong môi trường này (không có Docker) — đã chạy `scripts/dev.sh` (core + web thật nối nhau).
+
+## 25. v2.1 Thanh toán — ví credit trả trước, Polar, PAYMENT_REQUIRED, bậc nạp tiền, rate limit theo workspace (M15/M16, phần core)
+
+Mặc định **tắt** (`BOXMES_BILLING` để trống hoặc `off`): tự host một người chạy y như trước — không ví, không trừ tiền, không `PAYMENT_REQUIRED`, route webhook trả 404. Bật bằng `BOXMES_BILLING=on` khi chạy SaaS. Workspace gói `unlimited` (`ws_default` của chủ máy chủ) **không bao giờ** bị tính phí. Hợp đồng API: `docs/api-contract-v1.md` mục "v2.1 additions"; test: `internal/e2e/v210_billing_test.go`, `internal/store/billing_test.go`, `internal/billing/billing_test.go`.
+
+### 25.1 Mô hình
+
+- **1 credit = $0.01.** Mỗi workspace có một ví, tạo khi dùng lần đầu, kèm **credit tặng một lần** `BOXMES_BILLING_FREE_CREDIT_USD` (mặc định $5; hạn dùng `BOXMES_BILLING_FREE_CREDIT_DAYS`, 0 = không hết hạn). Credit tặng được tiêu trước, cái sắp hết hạn tiêu trước; hết hạn thì phần chưa dùng bị trừ (dòng `expire`).
+- **Giá bán trong ledger.** Mỗi dòng ledger có `price_usd` (giá bán) cạnh `amount_usd` (giá vốn): box pool `cpu × $0.006 + RAM(GB) × $0.003` mỗi giờ; box sandbox và VPS thuê theo giờ `giá vốn × 1.15`. Box pool đang ngủ chưa tính tiền đĩa.
+- **Trừ tiền mỗi phút.** Sau mỗi nhịp ledger (`BOXMES_LEDGER_INTERVAL`, 1 phút) core cộng `price_usd` các dòng mới của từng workspace và trừ ví **đúng một lần** (con trỏ `metered_through` dời trong cùng giao dịch DB; phần lẻ dưới 1 credit được cộng dồn sang lần sau).
+- **Cảnh báo số dư thấp**: dưới ngưỡng riêng của ví, hoặc `BOXMES_BILLING_LOW_PCT` (20%) của lần nạp/tặng gần nhất → sự kiện `billing.low_balance`, email cho owner workspace, và Telegram/email cho chủ máy chủ nếu bật sự kiện thông báo `billing` (chỉ hiện trong danh sách khi billing bật). Mỗi lần vượt ngưỡng báo một lần.
+- **Hết tiền (số dư ≤ 0)**: sự kiện `billing.payment_required` + email; box `session` ngủ, box `task` chụp snapshot rồi ngủ, box `service` có mục duyệt `billing_grace` ("Cần anh") và ngủ khi hết ân hạn `BOXMES_BILLING_GRACE` (24 h) — duyệt = cho ngủ ngay. Tạo / fork / clone / restore / wake box trả **402 `PAYMENT_REQUIRED`**. Nạp tiền là gỡ ngay: sự kiện `billing.restored`, mục duyệt `billing_grace` đang mở chuyển `expired`.
+- **Tự nạp**: bật trong `PUT /v1/billing/auto-topup`; khi số dư dưới ngưỡng, core trừ thẻ đã lưu qua cổng thanh toán (Polar: tạo order nháp + finalize — cần đã thanh toán qua checkout một lần và tổ chức Polar có tính năng `off_session_charges_enabled`). Thử tối đa 1 lần/giờ; lỗi nằm ở `auto_topup.last_error`.
+- **Bậc theo nạp tiền**: tổng nạp (trừ hoàn tiền) ≥ `BOXMES_BILLING_UNLOCK_USD` ($10) → mở **URL công khai + egress mở** trên nền gói (trước `quota_overrides`). Free sau $10 đầu tiên được URL công khai. Hoàn tiền có thể khoá lại.
+- **Sửa lỗ hổng v2.0**: `POST /v1/boxes` nhận `"public": true` và chuyển cờ này vào kiểm tra hạn mức — gói chưa có URL công khai → 403 `QUOTA_EXCEEDED` (`details.quota = "public_url"`).
+
+### 25.2 API
+
+| Route | Quyền | Việc |
+|---|---|---|
+| `GET /v1/billing` | `view` (cả viewer) | Số dư, credit tặng còn lại, tự nạp, cảnh báo / hết tiền, tốc độ tiêu 24 h + số ngày còn lại, bậc nạp, gói nạp, giá gói, bảng giá |
+| `POST /v1/billing/checkout` `{pack:"20"}` hoặc `{plan:"pro"}` | `billing:write` | Tạo trang thanh toán; chuyển người dùng tới `url`. Credit vào khi webhook `order.paid` tới |
+| `PUT /v1/billing/auto-topup` `{enabled, threshold_usd, amount_usd ≥ 5, low_balance_usd?}` | `billing:write` | Tự nạp + ngưỡng cảnh báo |
+| `GET /v1/billing/transactions?type=&from=&to=&limit=` | `view` | Lịch sử: `topup`, `usage`, `grant`, `refund`, `adjust`, `expire` |
+| `GET /v1/billing/invoices` | `view` | Hoá đơn do Polar (merchant of record) phát hành, có link PDF |
+| `POST /v1/billing/portal` | `billing:write` | Link cổng khách hàng Polar (thẻ, biên lai, thuê bao) |
+| `POST /v1/billing/webhooks/polar` | không auth, kiểm chữ ký | Webhook Polar, chống lặp theo `webhook-id` |
+| `POST /v1/admin/workspaces/{id}/credits` `{amount_usd, reason, type?, expires_in_days?, idempotency_key?}` | admin nền tảng | Tặng (`grant`), trừ (`adjust`), ghi nhận thanh toán ngoài (`topup`) |
+
+Quyền mới **`billing:write`**: owner, admin, vai trò billing; key workspace có scope `billing:write`. Admin được thêm `billing:read`. Gói nạp: 5 / 20 / 50 / 100 / 500 USD (= 500 … 50 000 credit). Gói tháng: Pro $20 (+ $20 credit/tháng), Team $99 (+ $100 credit/tháng). `GET /v1/plans` có thêm `price_usd_month`, `included_credit_usd`.
+
+### 25.3 Cấu hình Polar (sandbox trước, production sau)
+
+1. Tạo tổ chức trên **sandbox** https://sandbox.polar.sh (tách biệt với production https://polar.sh).
+2. **Sản phẩm**: tối thiểu một sản phẩm **một lần, giá tuỳ khách** (pay what you want) → `BOXMES_POLAR_PRODUCT_TOPUP` (Boxmes truyền `amount` theo gói). Tuỳ chọn sản phẩm giá cố định cho từng gói → `BOXMES_POLAR_PRODUCT_PACK_5` … `_500`. Gói tháng: sản phẩm thuê bao tháng → `BOXMES_POLAR_PRODUCT_PRO`, `BOXMES_POLAR_PRODUCT_TEAM`.
+3. **Access token**: Settings → Developers → tạo *organization access token* với quyền `checkouts:write`, `customer_sessions:write`, `orders:read`, `orders:write` → `BOXMES_POLAR_ACCESS_TOKEN`.
+4. **Webhook**: Settings → Webhooks → endpoint `<BOXMES_PUBLIC_URL>/v1/billing/webhooks/polar`, định dạng *raw*, API version `2026-10`, sự kiện `order.paid`, `order.refunded`, `order.updated`, `subscription.active`, `subscription.revoked` (thêm `subscription.created`, `subscription.uncanceled` nếu muốn) → secret `whsec_…` vào `BOXMES_POLAR_WEBHOOK_SECRET`. Secret tạo trước 08/09/2026 (kiểu HMAC cũ của Polar) cũng được chấp nhận.
+5. `.env`: `BOXMES_BILLING=on`, `BOXMES_BILLING_PROVIDER=polar`, `BOXMES_POLAR_SERVER=sandbox` (mặc định). Khởi động lại core; log in `billing on: provider polar` hoặc cảnh báo thiếu gì. `GET /v1/billing` → `provider_ready: true`.
+6. Thử: `POST /v1/billing/checkout {"pack":"5"}` → mở `url`, trả bằng thẻ test của Polar sandbox → webhook tới → `GET /v1/billing` thấy +500 credit, `GET /v1/billing/invoices` có hoá đơn. Chạy được rồi mới đổi `BOXMES_POLAR_SERVER=production` + token/secret/sản phẩm production.
+
+Phát triển không cần Polar: `BOXMES_BILLING_PROVIDER=fake` — checkout và tự nạp **thành công ngay**, đi qua đúng đường webhook (sự kiện ký giả định dạng Polar). Có thể tự gửi webhook dạng Polar ký bằng `BOXMES_POLAR_WEBHOOK_SECRET` (hoặc secret dev mặc định của fake). `BOXMES_BILLING_PROVIDER=paddle` hiện chỉ là chỗ giữ: mọi lệnh báo "not implemented".
+
+### 25.4 Biến môi trường
+
+| Biến | Mặc định | Ý nghĩa |
+|---|---|---|
+| `BOXMES_BILLING` | `off` | `on` bật thanh toán |
+| `BOXMES_BILLING_PROVIDER` | `polar` | `polar` \| `fake` \| `paddle` (chưa làm) |
+| `BOXMES_BILLING_FREE_CREDIT_USD` | `5` | Credit tặng một lần mỗi workspace (0 = không tặng) |
+| `BOXMES_BILLING_FREE_CREDIT_DAYS` | `0` | Hạn credit tặng (0 = không hết hạn) |
+| `BOXMES_BILLING_GRACE` | `24h` | Ân hạn của box service khi hết tiền |
+| `BOXMES_BILLING_LOW_PCT` | `20` | Ngưỡng cảnh báo (% lần nạp gần nhất) |
+| `BOXMES_BILLING_UNLOCK_USD` | `10` | Tổng nạp mở URL công khai + egress mở |
+| `BOXMES_PRICE_VCPU_HOUR` / `BOXMES_PRICE_GB_HOUR` | `0.006` / `0.003` | Giá bán box pool |
+| `BOXMES_PRICE_MARKUP` | `1.15` | Hệ số giá box sandbox / VPS theo giờ |
+| `BOXMES_POLAR_ACCESS_TOKEN` | — | Organization access token |
+| `BOXMES_POLAR_WEBHOOK_SECRET` | — | Secret webhook `whsec_…` |
+| `BOXMES_POLAR_SERVER` | `sandbox` | `sandbox` \| `production` |
+| `BOXMES_POLAR_API_VERSION` | `2026-10` | Header `Polar-Version` |
+| `BOXMES_POLAR_PRODUCT_TOPUP` | — | Sản phẩm giá tuỳ khách cho mọi gói |
+| `BOXMES_POLAR_PRODUCT_PACK_{5,20,50,100,500}` | — | Sản phẩm giá cố định từng gói (tuỳ chọn) |
+| `BOXMES_POLAR_PRODUCT_PRO` / `_TEAM` | — | Sản phẩm thuê bao tháng |
+
+### 25.5 Rate limit theo workspace (M16)
+
+Workspace gói free / pro / team: mọi key và phiên đăng nhập của workspace **dùng chung** một bucket cho từng nhóm endpoint — `read` (GET), `write`, `boxes:create` (tạo / fork / clone / restore), `exec` (exec, file, grep, job, log), `billing`, `agent` (/mcp, /a2a). Giới hạn = `rate_limit_per_minute` (`PUT /v1/admin/quotas`, mặc định 600/phút). Vượt → **429 `RATE_LIMITED`** + header `Retry-After` + `details {group, limit_per_minute}`. Gói `unlimited` giữ cách cũ (bucket theo agent / key / user); admin nền tảng không bị giới hạn. Bucket nằm trong bộ nhớ (mất khi khởi động lại, mỗi core một bộ).
+
+### 25.6 Chưa kiểm chứng / còn thiếu
+
+- **Chưa gọi Polar bằng token thật** — checkout, portal, order off-session, link hoá đơn và payload webhook viết theo tài liệu API 2026-10. Đã kiểm: `sandbox-api.polar.sh` trả 401 (token giả) cho `POST /v1/checkouts/`, `/v1/customer-sessions/`, `/v1/orders/` với `Polar-Version: 2026-10`, và 404 với version sai (nghĩa là version 2026-10 được nhận). Chữ ký webhook kiểm bằng vector chuẩn của Standard Webhooks.
+- Paddle chỉ là stub; Stripe chưa làm.
+- Chưa tính tiền lưu trữ (snapshot/volume), egress, box pool đang ngủ.
+- Rate limit và `max_boxes_per_minute` vẫn trong bộ nhớ.
+- Web (Cài đặt › Thanh toán, số dư trên top bar, hộp thoại PAYMENT_REQUIRED) và SDK Python/TS chưa làm.

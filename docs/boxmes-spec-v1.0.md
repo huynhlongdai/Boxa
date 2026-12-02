@@ -195,7 +195,8 @@ Mỗi module: mục đích · trạng thái · chức năng · API chính · UI 
 - Ngân sách ngày/tháng theo agent và toàn hệ thống, ngưỡng 80/100%, mục "Cần anh" (pool_expand, budget, host_down, service_stop), policy (provider cho phép, egress).
 - Bổ sung: **P0 ngân sách cấp workspace** (trần cứng tháng, cảnh báo 50/80/100%); **P1 duyệt qua Telegram/email/webhook** (nút Duyệt/Từ chối); **P2 DLP** quét prompt/tool call MCP, audit có chuỗi hash kiểm chứng được (khác biệt hoá như Sandscale).
 
-### M15. Thanh toán & ví credit — **Mới** (P0)
+### M15. Thanh toán & ví credit — **Một phần: core xong 2026-12-02** (P0)
+- **Tiến độ (2026-12-02, v2.1 core):** ✅ ví credit + ledger giá bán, meter mỗi phút idempotent, credit tặng $5 + hết hạn, ngưỡng 20% (sự kiện + email owner + thông báo `billing`), hết tiền → session/task ngủ, service duyệt + ân hạn 24 h, `PAYMENT_REQUIRED` khi tạo/wake, tự nạp (Polar order off-session), `PaymentProvider` (Polar + fake, Paddle stub), webhook Polar ký Standard Webhooks + chống lặp, hoàn tiền, hoá đơn, cổng khách hàng, admin tặng credit, toàn bộ API ở dưới (README §25, contract "v2.1 additions"). ❌ Web Cài đặt › Thanh toán, ❌ SDK, ❌ báo cáo biên lợi nhuận admin, ❌ giá lưu trữ/egress, ❌ chưa gọi Polar bằng token thật.
 - Mô hình: **trả trước bằng credit** (1 credit = $0.01) + **tự nạp** khi số dư dưới ngưỡng; gói tháng cộng credit hằng tháng. Lý do: VPS là chi phí thật của anh; trả trước giới hạn rủi ro nợ xấu; giống Daytona/Steel/Morph/Blaxel.
 - Luồng: meter (mỗi phút, từ ledger) → `price` theo bảng giá bán → trừ ví → ngưỡng: 20% cảnh báo, 0 → box `session/task` ngủ, `service` vào duyệt (ân hạn 24 giờ cấu hình được), chặn tạo box mới (`PAYMENT_REQUIRED`).
 - Cổng: **Polar** (merchant of record: thu thuế, hoá đơn, chi trả về VN; có meter/credit) — mặc định; **Paddle** dự phòng; **Stripe** khi có pháp nhân Mỹ (Stripe Atlas). Thiết kế `PaymentProvider` interface: `CreateCheckout(pack)`, `CreateSubscription(plan)`, `Webhook(event)`, `Portal(customer)`.
@@ -204,7 +205,8 @@ Mỗi module: mục đích · trạng thái · chức năng · API chính · UI 
 - UI: Cài đặt › Thanh toán (số dư lớn, nút nạp, tự nạp, bảng giao dịch, hoá đơn, gói hiện tại, dự báo "còn ~N ngày với mức dùng hiện tại").
 - Kế toán nội bộ: ledger giữ **giá vốn** (provider) và **giá bán**; báo cáo biên lợi nhuận theo provider/gói cho admin.
 
-### M16. Gói, hạn mức, rate limit — **Mới** (P0)
+### M16. Gói, hạn mức, rate limit — **Một phần** (P0)
+- **Tiến độ (2026-12-02):** ✅ hạn mức gói (v2.0), ✅ rate limit theo workspace × nhóm endpoint (`429` + `Retry-After`, chưa lưu bền), ✅ bậc nạp ≥ $10 mở URL công khai + egress mở, ✅ cờ `public` trên `POST /v1/boxes` đi qua kiểm hạn mức, ✅ giá gói trong `GET /v1/plans`. ❌ bảng `plans` cấu hình được, ❌ bậc ≥ $50, ❌ limiter lưu bền / nhiều core.
 - Bảng `plans` cấu hình được (không hard-code); hạn mức kiểm tra ở một chỗ (`quota.Check(ws, action, amount)`), lỗi `QUOTA_EXCEEDED` kèm `limit`, `used`, `upgrade_url`.
 - Hạn mức: box đồng thời, vCPU/RAM đồng thời, TTL tối đa, thời gian chạy liên tục tối đa, box tạo/phút, số agent, số key, số secret, dung lượng snapshot/volume, URL công khai (bật/tắt), egress (hạn chế/mở), provider cho phép (pool / sandbox / BYOC), GPU.
 - Rate limit API theo workspace × nhóm endpoint, `429` + `Retry-After` (đã có cơ chế bucket theo key — chuyển sang theo workspace).
@@ -374,6 +376,6 @@ Danh sách kiểm tra trước khi nhận tiền người lạ: cô lập worksp
 
 ## Phụ lục B. Biến môi trường mới dự kiến
 
-`BOXMES_SIGNUP_MODE`, `BOXMES_SESSION_TTL` (có) · `BOXMES_DASHBOARD_URL` (có) · `BOXMES_POLAR_TOKEN`, `BOXMES_POLAR_WEBHOOK_SECRET`, `BOXMES_BILLING_MODE=off|prepaid` · `BOXMES_FREE_CREDIT_USD` · `BOXMES_ABUSE_*` (ngưỡng) · `BOXMES_OAUTH_{GITHUB,GOOGLE}_{ID,SECRET}` · `BOXMES_MAIL_PROVIDER=smtp|resend|ses`.
+`BOXMES_SIGNUP_MODE`, `BOXMES_SESSION_TTL` (có) · `BOXMES_DASHBOARD_URL` (có) · thanh toán (có từ v2.1, tên thật khác bản nháp: `BOXMES_BILLING=off|on`, `BOXMES_POLAR_ACCESS_TOKEN`, `BOXMES_POLAR_WEBHOOK_SECRET`, `BOXMES_BILLING_FREE_CREDIT_USD`… — xem `core/README.md` §25.4) · `BOXMES_ABUSE_*` (ngưỡng) · `BOXMES_OAUTH_{GITHUB,GOOGLE}_{ID,SECRET}` · `BOXMES_MAIL_PROVIDER=smtp|resend|ses`.
 
-Chế độ tự host một người (như hiện nay) vẫn được giữ: `BOXMES_BILLING_MODE=off`, `BOXMES_SIGNUP_MODE=closed` → hành vi giống v1.12.
+Chế độ tự host một người (như hiện nay) vẫn được giữ: `BOXMES_BILLING=off` (mặc định), `BOXMES_SIGNUP_MODE=closed` → hành vi giống v1.12.

@@ -1,7 +1,7 @@
 # Boxmes API contract v1 (shared by core + web) — 2026-10-28 (v1.11)
 
 Base: `http://localhost:8080/v1`. Auth: `Authorization: Bearer <key>`. Admin key (scope `admin`) sees everything; agent keys see only own boxes. JSON, snake_case. Times RFC3339 UTC. Money as number USD (float, 4 decimals).
-Errors: HTTP 4xx/5xx with `{ "error": { "code": "BUDGET_EXCEEDED|NO_CAPACITY|PROVIDER_FAILED|BOX_SLEEPING|TIMEOUT|POLICY_DENIED|NOT_FOUND|UNAUTHORIZED|INVALID", "message": "...", "hint": "one sentence for the agent" } }`.
+Errors: HTTP 4xx/5xx with `{ "error": { "code": "BUDGET_EXCEEDED|NO_CAPACITY|PROVIDER_FAILED|BOX_SLEEPING|TIMEOUT|POLICY_DENIED|NOT_FOUND|UNAUTHORIZED|INVALID|RATE_LIMITED|QUOTA_EXCEEDED (v2.0)|PAYMENT_REQUIRED (v2.1)", "message": "...", "hint": "one sentence for the agent" } }`.
 Lists: `{ "items": [...], "next_cursor": null }`. Create box accepts header `Idempotency-Key`.
 
 ## Objects
@@ -280,10 +280,63 @@ Platform admin:
 - `max_boxes_per_minute` is counted in core's memory (reset on restart, per process).
 - Plan egress is enforced when a box is created and on `PUT /boxes/:id/egress`; changing a plan does not re-apply it to running boxes.
 - Agents and boxes cannot be moved between workspaces.
-- Plan prices / billing land in v2.1 (`GET /plans` returns quotas only).
+- Plan prices / billing: see v2.1 below (`GET /plans` now carries `price_usd_month`, `included_credit_usd`).
 
 ### SDKs
 Python (`boxmes`): `me`, `switch_workspace`, `list_workspaces`, `create_workspace`, `get_workspace`, `rename_workspace`, `workspace_usage`, `workspace_audit`, `plans`, `list_members`, `update_member_role`, `remove_member`, `create_invite`, `list_invites`, `revoke_invite`, `get_invite`, `accept_invite`, `create_key(agent_id=None, name, scopes, expires_in_days=, expires_at=)`, `list_keys`, `revoke_key`, `list_boxes(region=, location=, workspace=)`, `box_locations`, `admin_workspaces`, `admin_update_workspace`; `BoxmesError.details`. TypeScript (`@boxmes/sdk`): same in camelCase; `createKey(agentId, name, scopes, {expires_in_days, expires_at, workspace_id})`; `BoxmesError.details`.
+
+## v2.1 additions (2026-12-02) — billing: prepaid credit wallet, Polar, PAYMENT_REQUIRED, top-up tier, workspace rate limit (M15/M16, core)
+
+Off by default: with `BOXMES_BILLING=off` (or unset) nothing below changes behaviour — no wallet, no metering, no `PAYMENT_REQUIRED`, the webhook route answers 404, and `GET /billing` returns `{enabled: false, …}`. Workspaces on the `unlimited` plan (`ws_default`, the operator's own) are never billed. Contract tests: `core/internal/e2e/v210_billing_test.go`.
+
+### Model
+- **1 credit = $0.01.** Each billable workspace has one wallet, created on first use with a one-time free grant (`BOXMES_BILLING_FREE_CREDIT_USD`, default $5; optional expiry `BOXMES_BILLING_FREE_CREDIT_DAYS`).
+- **Sale price.** Every ledger row carries `price_usd` (sale) next to `amount_usd` (cost): pool boxes `cpu × $0.006 + ram_GB × $0.003` per hour (`BOXMES_PRICE_VCPU_HOUR`, `BOXMES_PRICE_GB_HOUR`); burst VPS and sandbox boxes `cost × 1.15` (`BOXMES_PRICE_MARKUP`). Sleeping pool boxes write no ledger row (storage is not billed yet).
+- **Metering.** After every ledger tick (`BOXMES_LEDGER_INTERVAL`, 1 min) the new rows of each workspace are priced and debited once (a per-wallet cursor moves in the same DB transaction; fractions of a credit carry over). Free credit (grants) is spent first, soonest expiry first; expired grants are written off (`expire` row).
+- **Low balance.** Below `low_balance_threshold_credits` (the wallet's own threshold, else `BOXMES_BILLING_LOW_PCT` = 20 % of the last top-up or grant): event `billing.low_balance`, a mail to the workspace owner, and the operator notify kind `billing` (listed in `GET /notify` `events_available` only while billing is on). Once per crossing.
+- **Empty wallet (balance ≤ 0).** Event `billing.payment_required` + mail; `session` boxes sleep, `task` boxes snapshot then sleep, `service` boxes get an approval of type `billing_grace` and sleep when `BOXMES_BILLING_GRACE` (24 h) has passed since the wallet emptied (approving it sleeps the box at once while the wallet is still empty). Box create / fork / clone / restore and wake answer **402 `PAYMENT_REQUIRED`**. A credit lifts it immediately: event `billing.restored`, open `billing_grace` approvals become `expired`.
+- **Auto top-up.** When enabled and the balance is below its threshold, core charges the saved payment method (`Polar`: draft order + finalize, needs a first checkout and the organization feature `off_session_charges_enabled`); one attempt per hour, errors in `auto_topup.last_error`. The credit arrives through the `order.paid` webhook.
+- **Top-up tier.** Lifetime top-up (paid top-ups minus refunds) ≥ `BOXMES_BILLING_UNLOCK_USD` ($10) sets `public_url: true` and `egress: open` on top of the plan (before `quota_overrides`), so a Free workspace gets public URLs after its first $10. Refunds can re-lock it.
+- SSE: `billing.balance` `{workspace_id, balance_credits, balance_usd}` after each tick.
+
+### Objects
+- `BillingView`: `{enabled, billable, provider?, provider_ready, provider_note?, workspace_id, plan, balance_credits, balance_usd, free_credit_credits, next_grant_expiry?, lifetime_topup_usd, low_balance_threshold_credits, low_balance, payment_required, empty_since?, service_grace_until?, burn_usd_per_day (usage of the last 24 h), runway_days?, metered_through?, auto_topup: {enabled, threshold_usd, amount_usd, threshold_credits, amount_credits, pending_since?, last_error?}, tier: {unlock_at_usd, topped_up_usd, unlocked, public_url, egress}, packs: [{id, usd, credits}], plans: [{plan, usd_month, included_credit_usd, included_credits}], prices: {vcpu_hour_usd, gb_ram_hour_usd, markup}}`.
+- `CreditTx`: `{id, workspace_id, ts, type: topup|usage|grant|refund|adjust|expire, amount_credits (signed), balance_after, remaining_credits? (grants), expires_at?, ref? (provider order id / grant id), note?, actor?}`.
+- `Invoice`: `{id, workspace_id, provider, provider_ref (order id), number?, description?, amount_cents (incl. tax), currency, status: paid|refunded|partially_refunded|…, url?, created_at}` — the provider (merchant of record) issues it; `url` is fetched lazily and cached.
+- `CheckoutView`: `{provider, checkout_id, url, status: open|succeeded, expires_at?, kind: pack|plan, pack?, plan?, credits, amount_usd, billing?}` (`billing` = wallet after the credit, fake provider only).
+- `LedgerEntry` gains `price_usd`. `GET /plans` items gain `price_usd_month`, `included_credit_usd` (pro $20 + $20 credit, team $99 + $100 credit).
+
+### Endpoints
+Reads need `view` (viewer included); writes need the new permission **`billing:write`** (roles owner, admin, billing; workspace key scope `billing:write`). Admin now also holds `billing:read`. Platform callers act on `?workspace=`.
+- `GET /billing` → `BillingView`.
+- `POST /billing/checkout` `{pack: "5"|"20"|"50"|"100"|"500"} | {plan: "pro"|"team"}, success_url?, return_url?` → 201 `CheckoutView`. Redirect the user to `url`; the credit arrives with the provider's `order.paid` webhook (1 credit per US cent of `net_amount`, i.e. after discounts and before tax; subscription orders: the plan's included credit). Both or neither field / unknown pack → 400; billing off, provider not configured or unlimited plan → 400 `INVALID`; provider error → 503 `PROVIDER_FAILED`.
+- `PUT /billing/auto-topup` `{enabled, threshold_usd, amount_usd (≥ 5, ≤ 1000 when enabled), low_balance_usd?}` → `BillingView`.
+- `GET /billing/transactions?type=&from=&to=&limit=` → `{items: [CreditTx]}` newest first (limit default 100, max 1000).
+- `GET /billing/invoices` → `{items: [Invoice]}`.
+- `POST /billing/portal` `{return_url?}` → `{url, expires_at}` (provider customer portal: payment methods, receipts, subscription). 404 until the workspace paid once.
+- `POST /billing/webhooks/polar` — **no auth**. Standard Webhooks headers `webhook-id`, `webhook-timestamp`, `webhook-signature` verified with `BOXMES_POLAR_WEBHOOK_SECRET` (±5 min; new `whsec_` base64 key and Polar's pre-2026-09-08 raw-string key both accepted) → bad signature **403**. De-duplicated by `webhook-id`: a replay answers `{ok: true, duplicate: true}` and changes nothing; credits are also idempotent per order. Handled: `order.paid` (credit, invoice, provider customer), `order.refunded` / `order.updated` (refund of the `refunded_amount` delta, invoice status), `subscription.active|created|uncanceled` (plan from metadata), `subscription.revoked` (back to the default plan); everything else `{ok: true, status: "ignored"}`. A processing error answers 500 so the provider retries. 404 while billing is off.
+- Platform admin: `POST /admin/workspaces/:id/credits` `{amount_usd, reason, type?: grant|adjust|topup, expires_in_days?, idempotency_key?}` (or header `Idempotency-Key`) → 201 `CreditTx`. `amount_usd > 0` defaults to `grant`, `< 0` to `adjust`; `topup` records an offline payment and counts toward the tier.
+
+### Boxes
+- `POST /boxes` accepts `public: true` (ports public, no URL token). It now reaches the quota check (v2.0 gap closed): without `public_url` in the effective quota → 403 `QUOTA_EXCEEDED` `details.quota = "public_url"`.
+
+### Rate limit (M16)
+- Callers in a workspace on a metered plan (free, pro, team) share **one token bucket per workspace × endpoint group**, whatever key or session they use: groups `read` (GET), `write`, `boxes:create` (POST /boxes, fork, clone, restore), `exec` (exec, files, grep, jobs, logs), `billing`, `agent` (/mcp, /a2a). Limit = `rate_limit_per_minute` of `PUT /admin/quotas` (600). Over the limit: **429 `RATE_LIMITED`** with `Retry-After`, `retry_after_s` and `details {group, limit_per_minute, workspace_id}`.
+- The `unlimited` plan keeps the pre-v2.1 bucket per agent / key / user; platform callers are not limited. Buckets live in memory (reset on restart; per core process).
+
+### Errors
+- **`PAYMENT_REQUIRED`** (HTTP 402): `{"error": {"code": "PAYMENT_REQUIRED", "message": "workspace credit balance is $-0.01; top up to continue", "hint", "details": {"balance_credits", "balance_usd", "billing_url": "<BOXMES_DASHBOARD_URL>/settings/billing", "packs"}, "next": ["GET /v1/billing", "POST /v1/billing/checkout"]}}`. Listed in `GET /errors`.
+
+### Environment (core)
+`BOXMES_BILLING` (off | on), `BOXMES_BILLING_PROVIDER` (polar | fake | paddle — paddle is a stub that refuses with "not implemented"), `BOXMES_BILLING_FREE_CREDIT_USD` (5), `BOXMES_BILLING_FREE_CREDIT_DAYS` (0 = never), `BOXMES_BILLING_GRACE` (24h), `BOXMES_BILLING_LOW_PCT` (20), `BOXMES_BILLING_UNLOCK_USD` (10), `BOXMES_PRICE_VCPU_HOUR` (0.006), `BOXMES_PRICE_GB_HOUR` (0.003), `BOXMES_PRICE_MARKUP` (1.15), `BOXMES_POLAR_ACCESS_TOKEN`, `BOXMES_POLAR_WEBHOOK_SECRET`, `BOXMES_POLAR_SERVER` (sandbox | production), `BOXMES_POLAR_API_VERSION` (2026-10), `BOXMES_POLAR_PRODUCT_TOPUP` (pay-what-you-want one-time product used for any amount), `BOXMES_POLAR_PRODUCT_PACK_{5,20,50,100,500}` (optional fixed-price products), `BOXMES_POLAR_PRODUCT_{PRO,TEAM}` (monthly subscription products).
+
+### Known gaps (v2.1 core)
+- No call has been made to Polar with a real token: checkout, portal, off-session charge, invoice URL and webhook payloads follow the 2026-10 docs; the webhook path is exercised only with locally signed Polar-shaped deliveries.
+- Paddle is a stub; Stripe is not started.
+- Storage (snapshots / volumes) and egress are not priced; sleeping pool boxes cost nothing.
+- Rate-limit buckets and `max_boxes_per_minute` are in memory (per process, reset on restart).
+- Subscriptions: plan changes follow `subscription.*` webhooks; there is no proration or plan downgrade on `past_due`.
+- Web (Settings › Billing, balance in the top bar, PAYMENT_REQUIRED dialog) and SDK methods are not done yet.
 
 ## v2.2 additions (2026-11-27) — infra: provider accounts (M29 phase A)
 
