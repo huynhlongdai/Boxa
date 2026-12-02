@@ -226,12 +226,14 @@ Quan trọng vì VPS thô + URL công khai dễ bị dùng để đào coin, qu�
 - **P1** điểm rủi ro đăng ký (IP/ASN, quốc gia, tốc độ), xác minh bằng thẻ (micro-charge qua MoR) cho tính năng rủi ro.
 
 ### M19. Thông báo & webhook — **Một phần** (P0)
+> **Tiến độ 2026-12-02:** ✅ webhook khách P0 (endpoint theo workspace, 17 loại sự kiện, ký `X-Boxmes-Signature: t=…,v1=…`, xoay secret có ân hạn 24 h, thử lại ≈24 h, lịch sử + gửi thử + gửi lại, tự tắt sau 10 lần thất bại hoặc 410, chặn SSRF, hạn mức `max_webhooks`); ✅ email giao dịch (verify, reset, chào mừng, mời, sắp hết tiền, hết tiền, biên nhận nạp, tự nạp lỗi, webhook bị tắt — 4 ngôn ngữ theo `locale` người nhận; SMTP / Resend / hook). ❌ Slack/Discord, ❌ thông báo theo thành viên, ❌ email HTML. README §27.
 - Đã có: Telegram, email SMTP (báo cáo ngày, ngân sách, duyệt, box lỗi, host down).
 - **P0 webhook cho khách**: đăng ký URL + chọn sự kiện (`box.created|running|sleeping|terminated|failed`, `job.finished`, `budget.threshold`, `billing.low_balance`, `approval.created`), ký `X-Boxmes-Signature: t=…,v1=HMAC-SHA256`, thử lại lũy thừa 24 h, lịch sử gửi + gửi lại thủ công, tự tắt sau nhiều lần lỗi.
 - **P1** Slack, Discord; thông báo theo người dùng (mỗi thành viên chọn kênh).
 - **P1 email giao dịch**: chào mừng, xác thực, đặt lại mật khẩu, mời thành viên, sắp hết tiền, hoá đơn — mẫu đa ngôn ngữ; dùng SMTP/Resend/SES.
 
 ### M20. Audit & tuân thủ — **Một phần** (P0/P1)
+> **Tiến độ 2026-12-02:** ✅ P0 audit workspace (ai/IP/hành động/đối tượng/kết quả, lọc + con trỏ, xuất CSV/NDJSON, chỉ ghi thêm, giữ theo gói 90 ngày / Team 365). ❌ P1 xuất toàn bộ dữ liệu, xoá tài khoản GDPR, DPA/AUP/status page; ❌ P2 chuỗi hash. README §27.3.
 - Đã có: bảng event, `GET /v1/admin/audit` (toàn hệ thống).
 - **P0** audit theo workspace cho khách: ai (user/key/agent), IP, hành động, đối tượng, kết quả; lọc + xuất CSV/JSON; giữ 90 ngày (Team: 1 năm).
 - **P1** dữ liệu & quyền riêng tư: xuất toàn bộ dữ liệu workspace, xoá tài khoản (GDPR), chính sách lưu trữ log/snapshot, DPA, điều khoản dịch vụ + chính sách sử dụng chấp nhận được (AUP), trang trạng thái (status page) + SLA cho Team.

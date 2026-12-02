@@ -1116,3 +1116,78 @@ Kind: `mining`, `port_scan`, `smtp`, `phishing`, `malware`, `other`. Nguồn: `d
 - boxd cũ bỏ qua `block_ports` (cần cập nhật boxd trên host để chặn cổng 25).
 - Bộ đếm IP và bộ phát hiện chạy trong bộ nhớ một core.
 - Web: chưa có màn Admin › Lạm dụng, nút khoá/gỡ khoá ở Admin › Workspace, thông báo `EMAIL_UNVERIFIED` thân thiện; SDK chưa có hàm cho các route mới.
+
+## 27. v2.2 Webhook khách hàng, email giao dịch (M19) & nhật ký audit workspace (M20)
+
+Hợp đồng API: `docs/api-contract-v1.md` mục "v2.2 customer webhooks, transactional email, workspace audit"; test `internal/e2e/v222_webhooks_test.go`, `internal/manager/webhooks_test.go`. Không cần bật gì: webhook chỉ gửi khi workspace tự đăng ký endpoint (`BOXMES_WEBHOOKS=off` để tắt hẳn).
+
+### 27.1 Webhook khách hàng
+
+Mỗi workspace đăng ký URL HTTPS + chọn sự kiện; core ký từng lần gửi, thử lại ~24 h, giữ lịch sử, tự tắt endpoint hỏng. Quyền mới **`webhooks:write`** (owner, admin) và scope key `webhooks:write`.
+
+| Route | Việc |
+|---|---|
+| `GET /v1/webhooks/event-types` | Danh mục sự kiện (17 loại) |
+| `GET /v1/webhooks` · `POST /v1/webhooks` `{url, events, description?, enabled?}` | Danh sách / tạo. Tạo trả **`secret` một lần** (`whsec_…`); sau đó chỉ còn `secret_preview` |
+| `GET` · `PATCH` · `DELETE /v1/webhooks/{id}` | Xem (kèm sức khoẻ: `consecutive_failures`, `last_status`, `last_success_at`) / sửa `url, events, description, enabled` / xoá. `enabled=false` = tạm dừng (`disabled_reason=paused`); `enabled=true` bật lại và đặt lại bộ đếm lỗi |
+| `POST /v1/webhooks/{id}/rotate-secret` | Secret mới; secret cũ vẫn ký thêm (chữ ký `v1=` thứ hai) trong 24 h để bên nhận đổi không mất sự kiện |
+| `POST /v1/webhooks/{id}/test` `{event?}` | Gửi ngay một sự kiện mẫu đã ký (`webhook.test` hoặc giả một loại trong danh mục, `data.test=true`), một lần, trả về delivery |
+| `GET /v1/webhooks/{id}/deliveries?status=&event=&limit=` | Lịch sử gửi (mới nhất trước, giữ 30 ngày) |
+| `GET /v1/webhooks/deliveries/{delivery_id}` · `POST …/redeliver` | Chi tiết từng lần thử (mã HTTP, thời gian, 1 KiB đầu của phản hồi) / gửi lại thủ công (cùng `event id`, delivery mới, một lần) |
+
+**Sự kiện:** `box.created|running|sleeping|terminated|failed`, `job.finished` (`data.status` done/failed/canceled, `exit_code`), `budget.threshold` (đạt 80% ngân sách), `approval.created`, `billing.low_balance|payment_required|restored|topup|auto_topup_failed`, `quota.exceeded` (`data.quota, limit, used`; tối đa 1 lần / workspace / hạn mức / 10 phút), `abuse.detected`, `workspace.suspended|unsuspended`. Đăng ký bằng tên đúng, `box.*` hoặc `*`. **Không** gửi `abuse.reported` (báo cáo từ form công khai) để không báo động người bị báo cáo.
+
+**Gói tin:** `POST` JSON `{id: "evt_…", type, created_at, workspace_id, data}` — `id` giữ nguyên qua mọi lần thử và gửi lại (bên nhận khử trùng theo `id`); sự kiện box có `data.box {id, slug, name, status, lifecycle, template, provider, region, agent_id, url, spent_usd, created_at}`. Header: `X-Boxmes-Event`, `X-Boxmes-Event-Id`, `X-Boxmes-Delivery`, `X-Boxmes-Timestamp`, `X-Boxmes-Signature: t=<unix>,v1=<hex>`.
+
+**Kiểm chữ ký (bên nhận):** `hex(HMAC-SHA256(key = secret nguyên chuỗi "whsec_…", msg = "<t>." + raw body))`, so với từng `v1=`, từ chối nếu `|now − t| > 5 phút`. SDK có sẵn `verify_webhook` / `verifyWebhook`.
+
+```python
+from boxmes import verify_webhook
+ok = verify_webhook(secret, request.headers["X-Boxmes-Signature"], request.body)  # tolerance 300 s
+```
+
+**Thử lại:** lần đầu gửi ngay; lỗi (không phải 2xx, timeout 10 s, chuyển hướng 3xx) → thử lại sau 30s, 2m, 10m, 30m, 1h, 2h, 4h, 8h, 8h (±10%) ≈ 24 h. Hết lượt → delivery `failed`, `consecutive_failures+1`. **10** delivery thất bại hẳn liên tiếp (hoặc một lần trả **410 Gone**) → endpoint tự tắt (`disabled_reason=auto_disabled`), ghi sự kiện `webhook.disabled`, email cho owner. Test và gửi lại thủ công không tính lỗi.
+
+**An toàn:** chỉ `https://`; không có user:pass trong URL; chặn `localhost`, `*.internal`, `*.local` và IP nội bộ / loopback / link-local / 169.254.169.254 / CGNAT — kiểm cả lúc tạo và lúc kết nối (IP sau khi phân giải, chống DNS rebinding); không theo redirect. Tự host gửi vào mạng nội bộ: `BOXMES_WEBHOOK_ALLOW_PRIVATE=1`, `BOXMES_WEBHOOK_ALLOW_HTTP=1` (**không bật trên SaaS**). Secret được mã hoá bằng master key của core.
+
+**Hạn mức gói** `max_webhooks`: Free 2, Pro 10, Team 25, unlimited không giới hạn (ghi đè được qua `quota_overrides`).
+
+Biến môi trường: `BOXMES_WEBHOOKS`, `BOXMES_WEBHOOK_TIMEOUT` (10s), `BOXMES_WEBHOOK_RETRY_SCHEDULE`, `BOXMES_WEBHOOK_DISABLE_AFTER` (10), `BOXMES_WEBHOOK_RETENTION_DAYS` (30), `BOXMES_WEBHOOK_ALLOW_HTTP`, `BOXMES_WEBHOOK_ALLOW_PRIVATE`. Bảng mới `webhook_endpoints`, `webhook_deliveries` (migration `008_webhooks_audit.sql`); vòng nền `webhooks` (10 s).
+
+### 27.2 Email giao dịch
+
+Mọi email gửi khách đi qua một chỗ (`internal/manager/mailtx.go`), nội dung từ catalog i18n `mail.<loại>.subject/body` (vi/en/zh/ja):
+
+| Loại | Khi nào |
+|---|---|
+| `verify` | Đăng ký / gửi lại xác thực |
+| `reset` | Quên mật khẩu |
+| `welcome` (mới) | Vừa xác thực email |
+| `workspace_invite` · `platform_invite` | Mời vào workspace / mã mời nền tảng |
+| `low_balance` · `payment_required` | Số dư dưới ngưỡng / hết credit (v2.1, nay theo ngôn ngữ người nhận) |
+| `payment_received` (mới) | Nạp credit thành công (biên nhận: số tiền, số dư mới, link hoá đơn) |
+| `payment_failed` (mới) | Tự nạp không trừ được tiền |
+| `webhook_disabled` (mới) | Endpoint webhook bị tự tắt |
+| `workspace_suspended` | Kill switch (M18) |
+
+**Ngôn ngữ:** `locale` của người nhận (trường mới của user — lấy từ `Accept-Language` lúc đăng ký, đổi bằng `PATCH /v1/auth/me {"locale":"vi"}`) → `Accept-Language` của request → `BOXMES_MAIL_LOCALE` → `en`. **Thay đổi hành vi:** email billing cho owner trước đây theo `settings.locale` (mặc định vi); nay người chưa có locale nhận tiếng Anh trừ khi đặt `BOXMES_MAIL_LOCALE=vi`.
+
+**Kênh gửi** (`BOXMES_MAIL_PROVIDER`):
+- `smtp` (mặc định) — SMTP ở Cài đặt › Thông báo; chưa cấu hình thì in ra log (như cũ).
+- `resend` — `BOXMES_RESEND_API_KEY`, `BOXMES_MAIL_FROM`.
+- `hook` — `POST` JSON `{id, kind, to, locale, subject, text, created_at}` tới `BOXMES_MAIL_HOOK_URL`, ký `X-Boxmes-Signature` bằng `BOXMES_MAIL_HOOK_SECRET` (cùng thuật toán webhook khách) — để anh gửi bằng hệ thống riêng (Postmark/SES template, CRM…).
+
+### 27.3 Nhật ký audit workspace (M20 P0)
+
+- Bảng `events` là **chỉ ghi thêm**: không API nào sửa/xoá; chỉ job giữ hạn (`audit_retention`, mỗi giờ) xoá dòng quá hạn. Cột mới `ip` = IP người gọi API (trống với hành động của chính core).
+- `GET /v1/workspaces/current/audit` (owner, admin, auditor; scope key `audit:read`): mỗi dòng là event cũ cộng `actor_kind` (user/key/agent/admin/system/other), `actor_label` (email, tên key, tên agent), `ip`, `target {kind, id}` (box, agent, webhook, approval, abuse_report…), `outcome` (success/failure). Lọc: `actor`, `actor_kind`, `type` (tiền tố), `types` (danh sách đúng), `box`, `agent`, `ip`, `q` (chữ trong message), `from`, `to`, `limit` (≤ 1000). Phân trang: `next_cursor` → `?before=`.
+- `GET /v1/workspaces/current/audit/export?format=csv|json` (json = NDJSON): cùng bộ lọc, cũ nhất trước, tối đa 50 000 dòng; ghi sự kiện `audit.exported`.
+- Thời gian giữ theo gói `audit_retention_days`: Free/Pro 90 ngày, Team 365, unlimited (`ws_default`) giữ mãi; ghi đè từng workspace bằng `quota_overrides.audit_retention_days`. Sự kiện cấp nền tảng (`workspace_id` trống) không bị xoá.
+
+### 27.4 Chưa làm / lưu ý
+
+- Hàng đợi webhook nằm trong DB nhưng cờ "đang gửi" ở bộ nhớ một core — chạy nhiều core có thể gửi trùng (bên nhận khử trùng theo `id`).
+- Chưa có Slack/Discord (P1), chưa có thông báo theo từng thành viên.
+- Email chỉ dạng text (chưa HTML template); Resend/hook chưa thử với tài khoản thật.
+- Audit chưa có chuỗi hash kiểm chứng (P2), chưa xuất toàn bộ dữ liệu workspace / xoá tài khoản GDPR (P1).
+- Đường dẫn audit giữ quy ước `/v1/workspaces/current/audit` (không thêm bí danh `/v1/workspace/audit`).

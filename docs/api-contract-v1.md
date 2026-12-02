@@ -545,3 +545,58 @@ Every ledger tick: a running box whose CPU samples over `BOXMES_TRUST_CPU_MINUTE
 
 ### Known gaps
 No port-scan or mining-pool connection detection (needs host connection data); signup IP from the first `X-Forwarded-For` entry; counters in memory per core; no web screens or SDK methods yet.
+
+## v2.2 customer webhooks, transactional email, workspace audit (2026-12-02) — M19 + M20 P0
+
+On by default (deliveries only happen for endpoints a workspace registers; `BOXMES_WEBHOOKS=off` disables sending). README §27.
+
+### Permissions and quotas
+- New workspace permission `webhooks:write` (owner, admin) and workspace key scopes `webhooks:write`, `audit:read`.
+- Quota gains `max_webhooks` (free 2, pro 10, team 25, unlimited 0 = no limit) and `audit_retention_days` (free/pro 90, team 365, unlimited 0 = forever); both are also `quota_overrides` keys.
+
+### Objects
+- `WebhookEndpoint`: `{id: "whk_…", workspace_id, url, description?, events: [type | "<group>.*" | "*"], enabled, disabled_reason?: paused|auto_disabled, secret_preview: "whsec_…abcd", previous_secret_expires_at?, consecutive_failures, last_delivery_at?, last_status?: succeeded|failed, last_success_at?, created_by?, created_at, updated_at}`. Create and rotate return the same object plus `secret` (shown once).
+- `WebhookDelivery`: `{id: "whd_…", endpoint_id, workspace_id, event_id, event_type, payload (the exact JSON body sent), status: pending|retrying|succeeded|failed, attempts: [{at, status_code?, duration_ms, error?, response_body? (≤1 KiB)}], next_attempt_at?, test?, redelivery_of?, created_at, updated_at}`.
+- `WebhookEventType`: `{type, group, description}`.
+- `User` gains `locale?` (vi|en|zh|ja). `Event` gains `ip?`.
+
+### Endpoints
+| Method | Path | Body → Response |
+|---|---|---|
+| GET | `/v1/webhooks/event-types` | → `{items: [WebhookEventType]}` |
+| GET | `/v1/webhooks` | → `{items: [WebhookEndpoint]}` |
+| POST | `/v1/webhooks` | `{url, events, description?, enabled?}` → 201 WebhookEndpoint + `secret` |
+| GET | `/v1/webhooks/{id}` | → WebhookEndpoint |
+| PATCH | `/v1/webhooks/{id}` | `{url?, events?, description?, enabled?}` → WebhookEndpoint (`enabled: true` clears `disabled_reason` and `consecutive_failures`) |
+| DELETE | `/v1/webhooks/{id}` | → 204 (queued deliveries fail) |
+| POST | `/v1/webhooks/{id}/rotate-secret` | → WebhookEndpoint + `secret` |
+| POST | `/v1/webhooks/{id}/test` | `{event?}` → WebhookDelivery (one attempt, `data.test: true`; works on a paused endpoint) |
+| GET | `/v1/webhooks/{id}/deliveries` | `?status=&event=&limit=` (default 100, max 1000) → `{items: [WebhookDelivery]}` newest first |
+| GET | `/v1/webhooks/deliveries/{delivery_id}` | → WebhookDelivery |
+| POST | `/v1/webhooks/deliveries/{delivery_id}/redeliver` | → new WebhookDelivery (same `event_id`, `redelivery_of`, one attempt) |
+| GET | `/v1/workspaces/current/audit` | see Audit → `{items: [AuditEntry], next_cursor}` |
+| GET | `/v1/workspaces/current/audit/export` | `?format=csv\|json` + audit filters → `text/csv` or `application/x-ndjson` attachment |
+| PATCH | `/v1/auth/me` | gains `{locale?}` (400 `INVALID` for an unsupported language) |
+
+All webhook routes need `webhooks:write`; another workspace's endpoint or delivery answers 404. Validation errors are 400 `INVALID`; a full `max_webhooks` is `QUOTA_EXCEEDED`.
+
+### Event catalog
+`box.created` (from `box.requested`), `box.running`, `box.sleeping`, `box.terminated` (`data.cost_usd`), `box.failed`, `job.finished` (`data.status: done|failed|canceled`, `job_id`, `exit_code`), `budget.threshold` (80% budget approval opened), `approval.created` (`approval_id`, `approval_type`), `billing.low_balance`, `billing.payment_required`, `billing.restored`, `billing.topup` (`amount_credits`, `amount_usd`, `balance_credits`, `order_id`), `billing.auto_topup_failed`, `quota.exceeded` (`quota`, `limit`, `used`, `plan`; at most once per workspace and quota every 10 minutes), `abuse.detected`, `workspace.suspended`, `workspace.unsuspended`. `abuse.reported` (public form) is not published.
+
+### Delivery
+`POST <url>` with `Content-Type: application/json`, `User-Agent: Boxmes-Webhooks/1.0`, body `{id: "evt_…", type, created_at, workspace_id, data: {…event data, source_type, actor, message, box_id?, box?: {id, slug, name, status, lifecycle, template, provider, region, agent_id, url, spent_usd, created_at}, agent_id?, cost_usd?}}`. `id` is stable across retries and redeliveries: dedupe on it.
+
+Headers: `X-Boxmes-Event`, `X-Boxmes-Event-Id`, `X-Boxmes-Delivery`, `X-Boxmes-Timestamp`, `X-Boxmes-Signature: t=<unix seconds>,v1=<hex>[,v1=<hex>]` where `v1 = hex(HMAC-SHA256(key = the whole secret string, message = "<t>." + raw body))`. During 24 h after a rotation a second `v1` is signed with the previous secret. Receivers should accept any matching `v1` and reject `|now - t| > 300 s`.
+
+2xx = delivered. Anything else (including 3xx — redirects are not followed — and a 10 s timeout) retries after 30s, 2m, 10m, 30m, 1h, 2h, 4h, 8h, 8h (±10% jitter). A delivery that exhausts its attempts is `failed` and increments `consecutive_failures`; 10 in a row (`BOXMES_WEBHOOK_DISABLE_AFTER`) or one `410 Gone` disable the endpoint (`disabled_reason: auto_disabled`, event `webhook.disabled`, owner mailed). URLs must be `https://`, without credentials, and must not resolve to private, loopback, link-local or CGNAT addresses (checked at create and at connect time) unless the instance sets `BOXMES_WEBHOOK_ALLOW_HTTP` / `BOXMES_WEBHOOK_ALLOW_PRIVATE`. Deliveries are kept 30 days.
+
+Audit events recorded for webhook management: `webhook.created`, `webhook.updated`, `webhook.deleted`, `webhook.secret_rotated`, `webhook.redelivered`, `webhook.disabled`.
+
+### Transactional email
+Kinds: `verify`, `reset`, `welcome` (new, after verification), `workspace_invite`, `platform_invite`, `low_balance`, `payment_required`, `payment_received` (new, on every top-up), `payment_failed` (new, auto top-up charge failed), `webhook_disabled` (new), `workspace_suspended`. Language: `user.locale` (set from `Accept-Language` at sign-up, `PATCH /v1/auth/me`) → request `Accept-Language` → `BOXMES_MAIL_LOCALE` → `en` (owner billing mails previously used `settings.locale`). Transport `BOXMES_MAIL_PROVIDER`: `smtp` (default), `resend` (`BOXMES_RESEND_API_KEY`, `BOXMES_MAIL_FROM`), `hook` (signed `POST` of `{id, kind, to, locale, subject, text, created_at}` to `BOXMES_MAIL_HOOK_URL` with `BOXMES_MAIL_HOOK_SECRET`, header `X-Boxmes-Event: mail.<kind>`).
+
+### Audit (M20 P0)
+`AuditEntry` = every `Event` field plus `actor_kind: user|key|agent|admin|system|other`, `actor_label?` (email, key name, agent name), `ip?`, `target?: {kind: box|agent|webhook|approval|abuse_report|key|member, id}`, `outcome: success|failure`. Filters: `actor`, `actor_kind`, `type` (prefix), `types` (comma-separated exact), `box`, `agent`, `ip`, `q` (message substring), `from`, `to` (RFC 3339 or `YYYY-MM-DD`, `to` inclusive), `limit` (default 200, max 1000), `before` (cursor = previous `next_cursor`). Newest first. Export: oldest first, ≤ 50 000 rows, records `audit.exported`. Needs `audit:read` (owner, admin, auditor). The log is append-only; rows older than `audit_retention_days` are deleted hourly (platform-wide events are kept).
+
+### Known gaps
+In-flight delivery tracking is per core (several cores may double-send; receivers dedupe on `id`); no Slack/Discord; text-only email; Resend / hook not tried against real accounts; no audit hash chain, full data export or account deletion yet.
