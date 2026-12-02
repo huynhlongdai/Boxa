@@ -1,4 +1,4 @@
-# Kế hoạch tiếp theo — Boxmes (2026-11-29)
+# Kế hoạch tiếp theo — Boxmes (2026-12-02)
 
 Thứ tự ưu tiên do lộ trình spec v1.0 §7 + quyết định §9 quyết định. Mỗi việc có **tiêu chí xong**. Việc chưa có chủ dự án duyệt thì ghi "(cần duyệt)". Khi nhận một việc: ghi tên agent + ngày bên cạnh, xong thì đánh ✅ và thêm dòng vào `HISTORY.md`.
 
@@ -8,17 +8,17 @@ Thứ tự ưu tiên do lộ trình spec v1.0 §7 + quyết định §9 quyết 
 
 ## P0 — trước khi nhận tiền người lạ (checklist spec §7)
 
-1. **v2.1 Thanh toán (M15 + M16)**
-   - `PaymentProvider` interface; Polar (checkout, subscription, webhook HMAC, portal); Paddle stub.
-   - Ví credit (1 credit = $0.01), ledger giá vốn + giá bán, meter mỗi phút, ngưỡng 20% cảnh báo, 0 → ngủ box session/task, service vào duyệt (ân hạn 24 h), chặn tạo box `PAYMENT_REQUIRED`.
-   - Tự nạp, gói credit 5/20/50/100/500 USD, giao dịch, hoá đơn, credit tặng có hạn; Free $5 không thẻ.
-   - Rate limit theo workspace × nhóm endpoint, lưu bền (không chỉ bộ nhớ).
-   - API theo spec §4 M15. Web: Cài đặt › Thanh toán. SDK.
-   - Xong khi: e2e nạp → dùng → hết tiền → box ngủ → nạp lại chạy tiếp; webhook Polar sandbox test pass.
+1. **v2.1 Thanh toán (M15 + M16)** — 🟡 **core ✅ Hark (web agent) 2026-12-02** (`40bf0ee`…`7603e8c`, chưa push); còn web + SDK + test Polar sandbox thật
+   - ✅ `PaymentProvider` interface; Polar (checkout, subscription, webhook HMAC, portal); Paddle stub. (+ provider `fake`)
+   - ✅ Ví credit (1 credit = $0.01), ledger giá vốn + giá bán, meter mỗi phút, ngưỡng 20% cảnh báo, 0 → ngủ box session/task, service vào duyệt (ân hạn 24 h), chặn tạo box `PAYMENT_REQUIRED`.
+   - ✅ Tự nạp, gói credit 5/20/50/100/500 USD, giao dịch, hoá đơn, credit tặng có hạn; Free $5 không thẻ.
+   - ✅ Rate limit theo workspace × nhóm endpoint. ❌ lưu bền (vẫn trong bộ nhớ).
+   - ✅ API theo spec §4 M15. ❌ Web: Cài đặt › Thanh toán, số dư top bar, hộp thoại PAYMENT_REQUIRED, quyền `billing:write`, sự kiện SSE `billing.balance`. ❌ SDK Python + TS (`billing()`, `checkout(pack|plan)`, `set_auto_topup`, `transactions`, `invoices`, `portal`, admin `grant_credits`; lỗi `PaymentRequired`).
+   - Xong khi: ✅ e2e nạp → dùng → hết tiền → box ngủ → nạp lại chạy tiếp (`v210_billing_test.go`, provider fake); ❌ webhook Polar sandbox test pass (cần token + secret sandbox của anh, README §25.3).
 2. **M18 Chống lạm dụng P0**: bắt buộc xác thực email trước tạo box; chặn email dùng một lần; giới hạn đăng ký theo IP; tài khoản chưa nạp: egress allowlist, không URL công khai, ≤1 vCPU/2 GB, TTL ≤2 h; phát hiện đào coin/quét cổng/cổng 25; kill switch workspace + hàng chờ báo cáo.
 3. **M19 webhook khách + email giao dịch** (ký `X-Boxmes-Signature`, retry 24 h, lịch sử, gửi lại).
 4. **M20 audit workspace + xuất**, **M26 ops console P0**, điều khoản/AUP/privacy, sao lưu DB, status page.
-5. Vá lỗ hổng tenancy v2.0: quota `Public` trên POST /boxes; limiter bền; egress kiểm ở mọi đường đổi; admin nền tảng mặc định không thấy chéo workspace nếu không `?workspace=`.
+5. Vá lỗ hổng tenancy v2.0: ~~quota `Public` trên POST /boxes~~ (✅ v2.1); limiter bền; egress kiểm ở mọi đường đổi; admin nền tảng mặc định không thấy chéo workspace nếu không `?workspace=`.
 
 ## P1 — hạ tầng (M29 pha B còn lại)
 

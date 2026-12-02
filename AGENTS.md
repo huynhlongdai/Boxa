@@ -2,7 +2,7 @@
 
 > Đọc file này trước tiên. Sau đó đọc `docs/handoff/STATUS.md` (đang ở đâu), `docs/handoff/PLAN.md` (làm gì tiếp), `docs/handoff/HISTORY.md` (đã đi qua những gì, vì sao), `docs/handoff/IDEAS.md` (ý tưởng chưa lên kế hoạch).
 > Đây là AGENTS.md **của repo** (cho agent phát triển Boxmes), khác với `/AGENTS.md` mà core sinh vào từng box (template `core/internal/i18n/agentsmd/`).
-> Cập nhật lần cuối: 2026-11-29 (HEAD lúc viết: `36c77df`).
+> Cập nhật lần cuối: 2026-12-02 (v2.1 billing core, HEAD `7603e8c` + commit handoff; chưa push).
 
 ## 1. Boxmes là gì
 
@@ -18,7 +18,8 @@ Tên cũ: Boxa → Boxaz → **Boxmes** (đổi hẳn ở `8bcce94`, vẫn đọ
 | `core/internal/api` | Router chi, handler, `openapi.go` (mọi route phải có op). |
 | `core/internal/manager` | Logic nghiệp vụ: box, scheduler, provider accounts (`accounts.go`, `sandboxaccounts.go`), gateway, terminal… |
 | `core/internal/provider`, `core/internal/sandbox` | Adapter VPS và sandbox. |
-| `core/internal/store` + `migrations/001…005_*.sql` | SQLite store. |
+| `core/internal/store` + `migrations/001…006_*.sql` | SQLite store (Postgres cùng DDL). |
+| `core/internal/billing` | v2.1: `PaymentProvider` (Polar, fake, Paddle stub), chữ ký Standard Webhooks, bảng giá/gói. Ví + meter ở `manager/billing.go`, `store/billing.go`. |
 | `core/internal/i18n/catalog/{vi,zh,ja}.json` | Bản dịch lỗi/hint (en nằm trong code). |
 | `core/internal/e2e` | Test e2e in-process (`v1xx_test.go`, `v200_tenancy_test.go`, `v221_sandbox_accounts_test.go`…). |
 | `core/scripts/` | `e2e.sh`, `sandbox-live-test.sh`, các `live-*.sh` (test với key thật). |

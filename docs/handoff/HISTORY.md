@@ -22,6 +22,7 @@ Phần 1 là các mốc và quyết định quan trọng, có giải thích lý 
 | 2026-11-28 | M29 pha B bắt đầu: reader Runpod (GraphQL `myself`), snapshot lịch sử số dư, biểu đồ web | Runpod thêm như provider chỉ quản lý tài khoản/số dư (chưa tạo pod). GraphQL Runpod khai tử đầu 2027. |
 | 2026-11-29 | Đường chạy thật: compose, dev.sh, .env.example, `boxmes-core sandbox-check`; adapter đối chiếu docs; vá §13.7 #1/#5/#7; sửa lỗi Daytona gửi cpu/mem/disk kèm snapshot; bỏ Runloop (dịch vụ chết) | Chủ dự án muốn tự chạy và test sandbox provider thật. |
 | 2026-11-29 | Thêm `AGENTS.md` + `docs/handoff/` | Để agent khác tiếp nhận triển khai. |
+| 2026-12-02 | **v2.1 billing phần core** (M15 + M16): ví credit trả trước, giá bán trong ledger, meter mỗi tick idempotent, $5 tặng, ngưỡng 20%, hết tiền → ngủ / ân hạn service / `PAYMENT_REQUIRED` (402), tự nạp, `PaymentProvider` (Polar chính + fake, Paddle stub), webhook Polar (Standard Webhooks, chống lặp), bậc nạp ≥ $10 mở URL công khai + egress, cờ `public` trên POST /boxes, rate limit theo workspace × nhóm endpoint, quyền `billing:write` | Mặc định **tắt** (`BOXMES_BILLING`) để tự host không đổi. Quyết định kỹ thuật của agent (chưa cần duyệt, có thể đổi): 1 credit = 1 cent `net_amount` (sau giảm giá, trước thuế); đơn thuê bao cộng credit đi kèm gói; credit tặng tiêu trước; viewer đọc được số dư/giao dịch (spec UI §19 chỉ ghi O/B cho màn Thanh toán; anh dặn "Viewer read-only"); admin được `billing:write` theo yêu cầu anh (UI §19 ghi O/B). Chưa gọi Polar bằng token thật. Chưa push (chưa có quyền). |
 
 ## 2. Toàn bộ commit theo ngày
 
@@ -156,3 +157,13 @@ Phần 1 là các mốc và quyết định quan trọng, có giải thích lý 
 - `cefc81e` infra: `boxmes-core sandbox-check` + scripts/sandbox-live-test.sh (live provider test)
 - `8ef4f76` infra: one-command local run — compose.yaml, scripts/dev.sh, .env.example
 - `36c77df` docs: "Chạy thực tế & test nhà cung cấp sandbox" (README §24) + contract v2.3 run path
+- `520c34a` docs: agent handoff — AGENTS.md + docs/handoff (status, plan, history, ideas)
+
+### 2026-12-02
+
+- `40bf0ee` Boxmes v2.1 core: billing schema — wallets, credit ledger, invoices, webhook dedupe, ledger sale price
+- `514898c` Boxmes v2.1 core: PaymentProvider interface — Polar (primary), Paddle stub, fake provider
+- `75a77af` Boxmes v2.1 core: wallet metering, PAYMENT_REQUIRED, top-up tier, workspace rate limit, billing API
+- `4b6f4d7` infra: .env.example — v2.1 billing and Polar variables (off by default)
+- `7603e8c` docs: v2.1 billing — API contract (en), README §25 (vi), spec M15/M16 progress
+- docs: handoff — STATUS / PLAN / HISTORY sau v2.1 core (commit này)
