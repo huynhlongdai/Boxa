@@ -69,6 +69,27 @@ except BoxmesError as e:
 #   account_balance_history("runpod", "pa_1", days=7)  # points + stale + runway trend; provider_balance_history("runpod", days=30)
 ```
 
+### v2.1 — billing: prepaid credit wallet (1 credit = $0.01)
+
+```python
+from boxmes import Boxmes, PaymentRequired, RateLimited
+bx = Boxmes(session_or_workspace_key)
+b = bx.billing()            # enabled=False → instance without billing (self-host); billable=False → unlimited plan
+print(b["balance_usd"], b.get("runway_days"), b["free_credit_credits"], b["tier"]["unlocked"])
+ck = bx.checkout(20)                      # pack 5 | 20 | 50 | 100 | 500 USD — or bx.checkout(plan="pro")
+print(ck["url"])                          # send the user there; credit lands with the provider webhook
+bx.set_auto_topup(True, threshold_usd=5, amount_usd=20)   # needs billing:write (owner, admin, billing; key scope billing:write)
+bx.transactions(type="usage", limit=50); bx.invoices(); bx.portal("https://app.example/settings/billing")
+bx.create_box("base", public=True)       # public URL: plan quota or ≥ $10 topped up, else 403 QUOTA_EXCEEDED (details.quota="public_url")
+try:
+    bx.create_box("base")
+except PaymentRequired as e:              # 402: wallet empty — never retried
+    print(e.balance_usd, e.billing_url, e.details["packs"])
+except RateLimited as e:                  # 429 after max_retries (each retry waits retry_after)
+    print(e.retry_after, e.details["group"])
+# platform admin: grant_credits(ws_id, 10, "welcome", expires_in_days=30, idempotency_key="…")  (< 0 = deduction, type="topup" = offline payment)
+```
+
 ## Function calling with any LLM
 
 Tool schemas come from the server (`GET /v1/tools`, the same source as the MCP server); tool calls are
@@ -100,4 +121,5 @@ Also: `as_openai_tools(bx, responses_api=True)`, `as_anthropic_tools(bx)`, `as_g
 (cd ../../core && go build -o bin/ ./cmd/...)    # tests start core + boxd (local driver) from core/bin
 python3 -m pytest -q tests                        # or BOXMES_TEST_URL=… BOXMES_TEST_ADMIN_KEY=… against a running core
 ```
-Tests skip when no core binary / URL is available.
+Tests skip when no core binary / URL is available. `tests/test_billing.py` starts its own core with
+`BOXMES_BILLING=on BOXMES_BILLING_PROVIDER=fake` (or uses `BOXMES_TEST_BILLING_URL`).

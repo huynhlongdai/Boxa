@@ -79,7 +79,7 @@ export interface ApiKey {
   created_at?: string; last_used_at?: string | null; revoked_at?: string | null;
 }
 /** v2.0 workspace key scopes */
-export type KeyScope = "boxes:read" | "boxes:write" | "exec" | "secrets:read" | "secrets:write" | "billing:read" | "admin" | (string & {});
+export type KeyScope = "boxes:read" | "boxes:write" | "exec" | "secrets:read" | "secrets:write" | "billing:read" | "billing:write" | "admin" | (string & {});
 export interface List<T> { items: T[]; next_cursor: string | null }
 
 // ---- v2.2 infra: provider accounts ----
@@ -242,6 +242,8 @@ export interface CreateBoxInput {
   app?: AppSpec; wake_on_request?: boolean;
   /** v1.9: gateway name (default: name, else slug; a taken derived name gets a word suffix) */
   subdomain?: string;
+  /** v2.1: public ports without URL token; needs `public_url` in the workspace quota (plan, or ≥ $10 topped up), else 403 QUOTA_EXCEEDED */
+  public?: boolean;
   /** full box.yaml instead of the fields above */
   yaml?: string;
 }
@@ -288,6 +290,36 @@ export class BoxmesError extends Error {
     this.details = e.details ?? {};
   }
   get retryable(): boolean { return RETRYABLE.has(this.code); }
+}
+
+/** v2.1: HTTP 402 `PAYMENT_REQUIRED` — the workspace's credit wallet is empty (box create / fork / clone / restore / wake).
+ * `details`: `{balance_credits, balance_usd, billing_url, packs}`. Top up with `checkout()` or `setAutoTopup()`; never retried. */
+export class PaymentRequired extends BoxmesError {
+  constructor(status: number, e: Partial<ApiErrorBody>, body?: unknown) {
+    super(status, e, body);
+    this.name = "PaymentRequired";
+  }
+  get balanceUsd(): number | undefined { return typeof this.details.balance_usd === "number" ? this.details.balance_usd : undefined; }
+  get billingUrl(): string | undefined { return typeof this.details.billing_url === "string" ? this.details.billing_url : undefined; }
+}
+
+/** HTTP 429 `RATE_LIMITED` (v2.1: one bucket per workspace × endpoint group). Retried up to `maxRetries` after
+ * `retryAfter` seconds, thrown when retries run out. `details`: `{group, limit_per_minute, workspace_id}`. */
+export class RateLimited extends BoxmesError {
+  /** seconds (from `retry_after_s`, else the `Retry-After` header) */
+  readonly retryAfter?: number;
+  constructor(status: number, e: Partial<ApiErrorBody>, body?: unknown, retryAfterHeader?: number) {
+    super(status, e, body);
+    this.name = "RateLimited";
+    this.retryAfter = e.retry_after_s ?? retryAfterHeader;
+  }
+}
+
+/** Builds the right error class for an API error envelope. */
+export function apiError(status: number, e: Partial<ApiErrorBody>, body?: unknown, retryAfterHeader?: number): BoxmesError {
+  if (e.code === "PAYMENT_REQUIRED" || status === 402) return new PaymentRequired(status, e, body);
+  if (e.code === "RATE_LIMITED" || status === 429) return new RateLimited(status, e, body, retryAfterHeader);
+  return new BoxmesError(status, e, body);
 }
 
 function env(name: string): string | undefined {
@@ -382,9 +414,11 @@ export class Boxmes {
       let env: Partial<ApiErrorBody> = {};
       let parsed: unknown;
       try { parsed = JSON.parse(text); env = (parsed as { error?: ApiErrorBody }).error ?? {}; } catch { env = { message: text.slice(0, 500) }; }
-      const err = new BoxmesError(res.status, env, parsed);
+      const ra = Number(res.headers.get("retry-after"));
+      const err = apiError(res.status, env, parsed, Number.isFinite(ra) && ra > 0 ? ra : undefined);
       if (!err.retryable || attempt >= this.maxRetries) throw err;
-      await sleep(Math.min((err.retryAfterS ?? 0.5 * 2 ** attempt) * 1000, 30_000));
+      const wait = err instanceof RateLimited ? err.retryAfter : err.retryAfterS;
+      await sleep(Math.min((wait ?? 0.5 * 2 ** attempt) * 1000, 30_000));
     }
   }
 
@@ -616,6 +650,44 @@ export class Boxmes {
     return this.request<Workspace>("PATCH", `/admin/workspaces/${enc(workspaceId)}`, { body: patch });
   }
 
+  // ---- v2.1 billing: prepaid credit wallet (1 credit = $0.01) ----
+  /** Wallet of the current workspace: balance, free credit, runway, auto top-up, top-up tier, packs, plan prices.
+   * `enabled` false = billing off on this instance (self-host); `billable` false = unlimited plan. */
+  billing() { return this.request<BillingView>("GET", "/billing"); }
+  /** Start a payment for a credit pack (5 | 20 | 50 | 100 | 500 USD) or a monthly plan (pro | team). Send the user to `url`;
+   * the credit arrives with the provider's webhook (`status: "succeeded"` = already credited, fake provider). Needs billing:write. */
+  checkout(sel: { pack: CreditPackId | number } | { plan: "pro" | "team" | (string & {}) }, urls: { success_url?: string; return_url?: string } = {}) {
+    const body: Record<string, unknown> = { ...urls };
+    if ("pack" in sel && sel.pack !== undefined) body.pack = String(sel.pack);
+    if ("plan" in sel && sel.plan !== undefined) body.plan = sel.plan;
+    if ((body.pack === undefined) === (body.plan === undefined)) throw new TypeError("checkout: pass exactly one of pack or plan");
+    return this.request<CheckoutView>("POST", "/billing/checkout", { body });
+  }
+  /** Charge the saved payment method `amount_usd` (5..1000) when the balance drops below `threshold_usd`;
+   * `low_balance_usd` sets the low-balance alert (0 = 20 % of the last top-up). Returns the wallet. */
+  setAutoTopup(input: { enabled: boolean; threshold_usd?: number; amount_usd?: number; low_balance_usd?: number }) {
+    return this.request<BillingView>("PUT", "/billing/auto-topup", { body: { threshold_usd: 0, amount_usd: 0, ...input } });
+  }
+  /** Credit ledger, newest first (limit ≤ 1000, default 100). */
+  transactions(f: { type?: CreditTxType; from?: string; to?: string; limit?: number } = {}) {
+    return this.request<List<CreditTx>>("GET", "/billing/transactions", { query: f });
+  }
+  /** Invoices issued by the payment provider (merchant of record), with a PDF `url` when available. */
+  invoices() { return this.request<List<Invoice>>("GET", "/billing/invoices"); }
+  /** Customer-portal link (cards, receipts, subscription). 404 until the workspace paid once. */
+  portal(returnUrl?: string) { return this.request<{ url: string; expires_at?: string }>("POST", "/billing/portal", { body: returnUrl ? { return_url: returnUrl } : {} }); }
+  /** Platform admin: add (> 0 → grant) or remove (< 0 → adjust) credit; `type: "topup"` records an offline payment
+   * (counts toward the top-up tier). `idempotency_key` (also sent as the Idempotency-Key header) makes retries safe. */
+  grantCredits(workspaceId: string, input: { amount_usd: number; reason: string; type?: "grant" | "adjust" | "topup"; expires_in_days?: number; idempotency_key?: string }) {
+    return this.request<CreditTx>("POST", `/admin/workspaces/${enc(workspaceId)}/credits`, {
+      body: input, headers: input.idempotency_key ? { "Idempotency-Key": input.idempotency_key } : undefined,
+    });
+  }
+  /** alias of grantCredits */
+  adminGrantCredits(workspaceId: string, input: { amount_usd: number; reason: string; type?: "grant" | "adjust" | "topup"; expires_in_days?: number; idempotency_key?: string }) {
+    return this.grantCredits(workspaceId, input);
+  }
+
   // ---- v2.2 infra: provider accounts (platform admin) ----
   /** KPI summary + one row per provider (accounts, balance, spend, runway, alerts). */
   adminProviders() { return this.request<{ summary: InfraSummary; items: AdminProviderRow[] }>("GET", "/admin/providers"); }
@@ -690,7 +762,7 @@ export class Boxmes {
     }
     if (r.isError && out && typeof out === "object" && "error" in out) {
       const e = (out as { error: ApiErrorBody }).error;
-      throw new BoxmesError(400, e, out);
+      throw apiError(400, e, out);
     }
     return out as T;
   }
@@ -862,3 +934,30 @@ export interface BoxLocation { region: LocationRegion; country?: string; city?: 
 export interface LocationRow extends BoxLocation { running: number; sleeping: number; total: number; cost_today_usd: number }
 export interface RegionRow { region: string; running: number; sleeping: number; total: number; cost_today_usd: number }
 export interface LocationsView { items: LocationRow[]; regions: RegionRow[]; total: RegionRow }
+
+// ---- v2.1 billing ----
+export type CreditPackId = "5" | "20" | "50" | "100" | "500";
+export interface CreditPack { id: CreditPackId | (string & {}); usd: number; credits: number }
+export interface PlanPrice { plan: string; usd_month: number; included_credit_usd: number; included_credits: number }
+export interface BillingView {
+  enabled: boolean; billable: boolean; provider?: string; provider_ready: boolean; provider_note?: string; workspace_id: string; plan: string;
+  balance_credits: number; balance_usd: number; free_credit_credits: number; next_grant_expiry?: string; lifetime_topup_usd: number;
+  low_balance_threshold_credits: number; low_balance: boolean; payment_required: boolean; empty_since?: string; service_grace_until?: string;
+  burn_usd_per_day: number; runway_days?: number; metered_through?: string;
+  auto_topup: { enabled: boolean; threshold_usd: number; amount_usd: number; threshold_credits: number; amount_credits: number; pending_since?: string; last_error?: string };
+  tier: { unlock_at_usd: number; topped_up_usd: number; unlocked: boolean; public_url: boolean; egress: string };
+  packs: CreditPack[] | null; plans: PlanPrice[] | null; prices: { vcpu_hour_usd: number; gb_ram_hour_usd: number; markup: number };
+}
+export type CreditTxType = "topup" | "usage" | "grant" | "refund" | "adjust" | "expire";
+export interface CreditTx {
+  id: string; workspace_id: string; ts: string; type: CreditTxType; amount_credits: number; balance_after: number;
+  remaining_credits?: number; expires_at?: string; ref?: string; note?: string; actor?: string;
+}
+export interface Invoice {
+  id: string; workspace_id: string; provider: string; provider_ref: string; number?: string; description?: string;
+  amount_cents: number; currency: string; status: string; url?: string; created_at: string;
+}
+export interface CheckoutView {
+  provider: string; checkout_id: string; url: string; status: "open" | "succeeded" | (string & {}); expires_at?: string;
+  kind: "pack" | "plan"; pack?: string; plan?: string; credits: number; amount_usd: number; billing?: BillingView;
+}

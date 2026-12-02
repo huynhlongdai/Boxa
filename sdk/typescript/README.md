@@ -60,6 +60,23 @@ await me.listBoxes({ region: "eu", location: "hetzner-fsn" }); await me.boxLocat
 //   providerBalanceHistory("runpod", 30) → ProviderBalanceHistory (USD buckets across accounts)
 ```
 
+### v2.1 — billing: prepaid credit wallet (1 credit = $0.01)
+
+```ts
+import { Boxmes, PaymentRequired, RateLimited } from "@boxmes/sdk";
+const b = await bx.billing();         // enabled=false → billing off (self-host); billable=false → unlimited plan
+console.log(b.balance_usd, b.runway_days, b.free_credit_credits, b.tier.unlocked);
+const ck = await bx.checkout({ pack: 20 });   // or { plan: "pro" }; send the user to ck.url (credit arrives with the webhook)
+await bx.setAutoTopup({ enabled: true, threshold_usd: 5, amount_usd: 20 });   // needs billing:write
+await bx.transactions({ type: "usage", limit: 50 }); await bx.invoices(); await bx.portal("https://app.example/settings/billing");
+await bx.createBox({ template: "base", public: true });   // public URL: plan quota or ≥ $10 topped up, else 403 QUOTA_EXCEEDED
+try { await bx.createBox({ template: "base" }); } catch (e) {
+  if (e instanceof PaymentRequired) console.log(e.balanceUsd, e.billingUrl, e.details.packs);   // 402, never retried
+  if (e instanceof RateLimited) console.log(e.retryAfter, e.details.group);                     // 429 after maxRetries
+}
+// platform admin: grantCredits(wsId, { amount_usd: 10, reason: "welcome", expires_in_days: 30, idempotency_key })
+```
+
 ## Function calling
 
 ```ts

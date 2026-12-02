@@ -330,6 +330,114 @@ class LocationsView(TypedDict, total=False):
     total: RegionRow
 
 
+# ---- v2.1 billing (prepaid credit wallet; 1 credit = $0.01) ----
+class CreditPack(TypedDict):
+    id: str  # "5" | "20" | "50" | "100" | "500" (USD)
+    usd: float
+    credits: int
+
+
+class PlanPrice(TypedDict):
+    plan: str
+    usd_month: float
+    included_credit_usd: float
+    included_credits: int
+
+
+class AutoTopup(TypedDict, total=False):
+    enabled: bool
+    threshold_usd: float
+    amount_usd: float
+    threshold_credits: int
+    amount_credits: int
+    pending_since: str
+    last_error: str
+
+
+class BillingTier(TypedDict, total=False):
+    unlock_at_usd: float
+    topped_up_usd: float
+    unlocked: bool
+    public_url: bool
+    egress: str
+
+
+class BillingView(TypedDict, total=False):
+    """GET /v1/billing. ``enabled`` false = billing off on the instance; ``billable`` false = unlimited plan."""
+    enabled: bool
+    billable: bool
+    provider: str
+    provider_ready: bool
+    provider_note: str
+    workspace_id: str
+    plan: str
+    balance_credits: int
+    balance_usd: float
+    free_credit_credits: int
+    next_grant_expiry: str
+    lifetime_topup_usd: float
+    low_balance_threshold_credits: int
+    low_balance: bool
+    payment_required: bool
+    empty_since: str
+    service_grace_until: str
+    burn_usd_per_day: float
+    runway_days: float
+    metered_through: str
+    auto_topup: AutoTopup
+    tier: BillingTier
+    packs: List[CreditPack]
+    plans: List[PlanPrice]
+    prices: Dict[str, float]
+
+
+class CreditTx(TypedDict, total=False):
+    id: str
+    workspace_id: str
+    ts: str
+    type: Literal["topup", "usage", "grant", "refund", "adjust", "expire"]
+    amount_credits: int  # signed
+    balance_after: int
+    remaining_credits: int
+    expires_at: str
+    ref: str
+    note: str
+    actor: str
+
+
+class Invoice(TypedDict, total=False):
+    id: str
+    workspace_id: str
+    provider: str
+    provider_ref: str
+    number: str
+    description: str
+    amount_cents: int
+    currency: str
+    status: str
+    url: str
+    created_at: str
+
+
+class Checkout(TypedDict, total=False):
+    provider: str
+    checkout_id: str
+    url: str
+    status: str  # open | succeeded (fake provider: already credited)
+    expires_at: str
+    kind: Literal["pack", "plan"]
+    pack: str
+    plan: str
+    credits: int
+    amount_usd: float
+    billing: BillingView
+
+
+class Portal(TypedDict, total=False):
+    url: str
+    expires_at: str
+
+
 BatchCommand = Union[str, Dict[str, Any]]
 
 __all__ = [
@@ -339,4 +447,6 @@ __all__ = [
     # v2.0 tenancy
     "BoxLocation", "InvitePreview", "LocationRow", "LocationsView", "Me", "Member", "Plan", "Quota", "RegionRow", "Role",
     "Usage", "UsageCounts", "Workspace", "WorkspaceInvite",
+    # v2.1 billing
+    "AutoTopup", "BillingTier", "BillingView", "Checkout", "CreditPack", "CreditTx", "Invoice", "PlanPrice", "Portal",
 ]

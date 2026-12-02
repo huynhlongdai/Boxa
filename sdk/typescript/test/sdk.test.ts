@@ -8,7 +8,7 @@ import { createServer } from "node:net";
 import { tmpdir } from "node:os";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
-import { Boxa, BoxaError, Boxaz, BoxazError, Boxmes, BoxmesError, asOpenAITools, asAnthropicTools, asGeminiTools, asToolMap, handleToolCall } from "../src/index.ts";
+import { Boxa, BoxaError, Boxaz, BoxazError, Boxmes, BoxmesError, PaymentRequired, RateLimited, asOpenAITools, asAnthropicTools, asGeminiTools, asToolMap, handleToolCall } from "../src/index.ts";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const bin = join(here, "..", "..", "..", "core", "bin");
@@ -518,4 +518,131 @@ test("v2.3 balance history routes (mocked fetch)", async () => {
   ]);
   assert.deepEqual(calls[0].query, { days: "30" });
   assert.deepEqual(calls[1].query, { days: "7" });
+});
+
+// ---- v2.1 billing ----
+function mockFetchSeq(answers: Record<string, [number, unknown, Record<string, string>?][]>) {
+  const calls: (Rec & { headers: Record<string, string> })[] = [];
+  const f = (async (input: string | URL | Request, init?: RequestInit) => {
+    const u = new URL(String(input));
+    const method = init?.method ?? "GET";
+    const h = (init?.headers ?? {}) as Record<string, string>;
+    calls.push({ method, path: u.pathname, query: Object.fromEntries(u.searchParams), body: init?.body ? JSON.parse(String(init.body)) : undefined, auth: h.Authorization, headers: h });
+    const q = answers[`${method} ${u.pathname}`];
+    const [st, ans, hd] = q ? (q.length > 1 ? q.shift()! : q[0]) : [200, { ok: true }];
+    return new Response(JSON.stringify(ans), { status: st, headers: { "content-type": "application/json", ...hd } });
+  }) as typeof fetch;
+  return { calls, f };
+}
+
+test("v2.1 billing routes (mocked fetch)", async () => {
+  const { calls, f } = mockFetch();
+  const bx = new Boxmes({ apiKey: "bxs_session", baseUrl: "http://core.test:9", fetch: f, maxRetries: 0 });
+  await bx.billing();
+  await bx.checkout({ pack: 20 });
+  await bx.checkout({ plan: "pro" }, { success_url: "https://app/x?ok=1", return_url: "https://app/x" });
+  await bx.setAutoTopup({ enabled: true, threshold_usd: 5, amount_usd: 20 });
+  await bx.setAutoTopup({ enabled: false, low_balance_usd: 2 });
+  await bx.transactions({ type: "usage", from: "2026-12-01", to: "2026-12-02", limit: 50 });
+  await bx.invoices();
+  await bx.portal("https://app/billing");
+  await bx.portal();
+  await bx.grantCredits("ws_a", { amount_usd: 10, reason: "welcome", expires_in_days: 30, idempotency_key: "k1" });
+  await bx.adminGrantCredits("ws_a", { amount_usd: -2.5, reason: "abuse refund", type: "adjust" });
+  await bx.createBox({ template: "base", public: true });
+  assert.deepEqual(calls.map((c) => `${c.method} ${c.path}`), [
+    "GET /v1/billing", "POST /v1/billing/checkout", "POST /v1/billing/checkout", "PUT /v1/billing/auto-topup", "PUT /v1/billing/auto-topup",
+    "GET /v1/billing/transactions", "GET /v1/billing/invoices", "POST /v1/billing/portal", "POST /v1/billing/portal",
+    "POST /v1/admin/workspaces/ws_a/credits", "POST /v1/admin/workspaces/ws_a/credits", "POST /v1/boxes",
+  ]);
+  assert.deepEqual(calls[1].body, { pack: "20" });
+  assert.deepEqual(calls[2].body, { plan: "pro", success_url: "https://app/x?ok=1", return_url: "https://app/x" });
+  assert.deepEqual(calls[3].body, { enabled: true, threshold_usd: 5, amount_usd: 20 });
+  assert.deepEqual(calls[4].body, { enabled: false, threshold_usd: 0, amount_usd: 0, low_balance_usd: 2 });
+  assert.deepEqual(calls[5].query, { type: "usage", from: "2026-12-01", to: "2026-12-02", limit: "50" });
+  assert.deepEqual(calls[7].body, { return_url: "https://app/billing" });
+  assert.deepEqual(calls[8].body, {});
+  assert.deepEqual(calls[9].body, { amount_usd: 10, reason: "welcome", expires_in_days: 30, idempotency_key: "k1" });
+  assert.deepEqual(calls[10].body, { amount_usd: -2.5, reason: "abuse refund", type: "adjust" });
+  assert.equal((calls[11].body as { public: boolean }).public, true);
+  assert.throws(() => bx.checkout({} as { pack: "5" }), TypeError);
+});
+
+test("v2.1 PaymentRequired / RateLimited (mocked fetch)", async () => {
+  const pr = { error: { code: "PAYMENT_REQUIRED", message: "workspace credit balance is $-0.01; top up to continue", hint: "Top up", details: { balance_credits: -1, balance_usd: -0.01, billing_url: "https://dash/settings/billing", packs: [{ id: "5", usd: 5, credits: 500 }] }, next: ["GET /v1/billing"] } };
+  const rl = { error: { code: "RATE_LIMITED", message: "rate limit", hint: "wait", details: { group: "write", limit_per_minute: 600, workspace_id: "ws_a" } } };
+  const { calls, f } = mockFetchSeq({
+    "POST /v1/boxes": [[402, pr]],
+    "GET /v1/billing": [[429, rl, { "Retry-After": "0.01" }], [429, rl, { "Retry-After": "0.01" }], [200, { enabled: true, balance_usd: 1.5 }]],
+    "GET /v1/billing/invoices": [[429, { error: { ...rl.error, retry_after_s: 0.01 } }]],
+  });
+  const bx = new Boxmes({ apiKey: "bx_ws_x", baseUrl: "http://core.test:9", fetch: f, maxRetries: 2 });
+  await assert.rejects(bx.createBox({ template: "base" }), (e: unknown) => e instanceof PaymentRequired && e instanceof BoxmesError && e.status === 402 && !e.retryable && e.balanceUsd === -0.01 && e.billingUrl === "https://dash/settings/billing");
+  assert.equal(calls.filter((c) => c.path === "/v1/boxes").length, 1); // never retried
+  assert.equal((await bx.billing()).balance_usd, 1.5); // 429 retried after Retry-After
+  assert.equal(calls.filter((c) => c.path === "/v1/billing").length, 3);
+  await assert.rejects(bx.invoices(), (e: unknown) => e instanceof RateLimited && e.status === 429 && e.retryable && e.retryAfter === 0.01 && e.details.group === "write");
+  assert.equal(calls.filter((c) => c.path === "/v1/billing/invoices").length, 3);
+});
+
+const billSkip = !process.env.BOXMES_TEST_BILLING_URL && !existsSync(join(bin, "boxmes-core"));
+test("v2.1 billing live (BOXMES_BILLING=on, fake provider)", { skip: billSkip }, async () => {
+  let burl = process.env.BOXMES_TEST_BILLING_URL ?? "";
+  let badmin = process.env.BOXMES_TEST_ADMIN_KEY ?? "";
+  let proc: ChildProcess | null = null;
+  let bwork = "";
+  if (!burl) {
+    bwork = mkdtempSync(join(tmpdir(), "boxmes-sdk-ts-bill-"));
+    const port = await freePort();
+    burl = `http://127.0.0.1:${port}`;
+    badmin = "bx_admin_sdk_ts_bill";
+    proc = spawn(join(bin, "boxmes-core"), [], { env: { ...process.env, BOXMES_DATA_DIR: `${bwork}/data`, BOXMES_ADMIN_KEY: badmin, BOXMES_BOOTSTRAP_TOKEN: "boot-ts-bill", BOXMES_ADDR: `127.0.0.1:${port}`, BOXMES_PRICE_FEED: "off", BOXMES_BILLING: "on", BOXMES_BILLING_PROVIDER: "fake" }, stdio: ["ignore", "ignore", openSync(`${bwork}/core.log`, "w")] });
+    for (let i = 0; i < 100; i++) { try { if ((await fetch(burl + "/v1/health")).ok) break; } catch { /* starting */ } await wait(100); }
+  }
+  try {
+    const pub = new Boxmes({ apiKey: "", baseUrl: burl, maxRetries: 0 });
+    const adm = new Boxmes({ apiKey: badmin, baseUrl: burl, maxRetries: 0 });
+    const tag = String(Date.now());
+    await pub.request("POST", "/auth/signup", { body: { email: `root-${tag}@example.com`, password: "rootrootroot" } }).catch(() => null);
+    const own = await adm.billing();
+    assert.equal(own.enabled, true);
+    assert.equal(own.billable, false);
+    const { code } = await adm.request<{ code: string }>("POST", "/admin/invites", { body: { max_uses: 1 } });
+    const a = await pub.request<{ token: string }>("POST", "/auth/signup", { body: { email: `bill-${tag}@example.com`, password: "password123", invite_code: code, workspace: "TS Billing" } });
+    const A = new Boxmes({ apiKey: a.token, baseUrl: burl, maxRetries: 0 });
+    const ws = (await A.me()).workspace!.id;
+    let b = await A.billing();
+    assert.ok(b.enabled && b.billable && b.provider === "fake" && b.provider_ready);
+    assert.equal(b.balance_credits, 500);
+    assert.deepEqual(b.packs!.map((p) => p.id), ["5", "20", "50", "100", "500"]);
+    await assert.rejects(A.createBox({ template: "base", public: true }), (e: BoxmesError) => e.status === 403 && e.code === "QUOTA_EXCEEDED" && e.details.quota === "public_url");
+    const ck = await A.checkout({ pack: 5 });
+    assert.equal(ck.status, "succeeded");
+    assert.equal(ck.credits, 500);
+    await A.checkout({ pack: "5" });
+    b = await A.billing();
+    assert.equal(b.balance_credits, 1500);
+    assert.equal(b.tier.unlocked, true);
+    assert.equal((await A.transactions({ type: "topup" })).items.length, 2);
+    assert.equal((await A.invoices()).items.length, 2);
+    const v = await A.setAutoTopup({ enabled: true, threshold_usd: 2, amount_usd: 20 });
+    assert.equal(v.auto_topup.amount_credits, 2000);
+    await assert.rejects(A.setAutoTopup({ enabled: true, threshold_usd: 2, amount_usd: 1 }), (e: BoxmesError) => e.status === 400);
+    await A.setAutoTopup({ enabled: false });
+    assert.ok((await A.portal("https://dash.example/settings/billing")).url);
+    const rw = new Boxmes({ apiKey: (await A.createKey(null, "rw", ["billing:write"])).key!, baseUrl: burl, maxRetries: 0 });
+    assert.equal((await rw.setAutoTopup({ enabled: false })).auto_topup.enabled, false);
+    const g1 = await adm.grantCredits(ws, { amount_usd: 1, reason: "ts test", idempotency_key: `ts-${tag}` });
+    const g2 = await adm.grantCredits(ws, { amount_usd: 1, reason: "ts test", idempotency_key: `ts-${tag}` });
+    assert.equal(g1.id, g2.id);
+    const bal = (await A.billing()).balance_credits;
+    assert.equal(bal, 1600);
+    assert.equal((await adm.grantCredits(ws, { amount_usd: -bal / 100, reason: "drain" })).balance_after, 0);
+    await assert.rejects(A.createBox({ template: "base" }), (e: unknown) => e instanceof PaymentRequired && e.balanceUsd === 0 && (e.details.packs as unknown[]).length === 5);
+    await A.checkout({ pack: 20 });
+    assert.equal((await A.billing()).payment_required, false);
+  } finally {
+    proc?.kill();
+    if (bwork) rmSync(bwork, { recursive: true, force: true });
+  }
 });

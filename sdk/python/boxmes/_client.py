@@ -20,6 +20,7 @@ from typing import TYPE_CHECKING, Any, Dict, Iterable, List, Mapping, Optional, 
 from .types import (
     Agent, AgentKind, ApiKey, BatchCommand, BatchResult, Box, Event, ExecResult, Job, JobRef, Quote,
     Snapshot, Snippet, Template, InvitePreview, LocationsView, Me, Member, Usage, Workspace, WorkspaceInvite,
+    BillingView, Checkout, CreditTx, Invoice, Portal,
 )
 
 try:  # optional dependency
@@ -27,7 +28,7 @@ try:  # optional dependency
 except Exception:  # pragma: no cover - exercised when httpx is absent
     httpx = None  # type: ignore
 
-__all__ = ["Boxmes", "AsyncBoxmes", "BoxmesError"]
+__all__ = ["Boxmes", "AsyncBoxmes", "BoxmesError", "PaymentRequired", "RateLimited"]
 
 def _env(name: str) -> "str | None":
     """BOXMES_<name>, falling back to the pre-rename BOXAZ_<name>, then BOXA_<name> (both deprecated)."""
@@ -72,15 +73,49 @@ class BoxmesError(Exception):
         return d if isinstance(d, dict) else {}
 
 
+class PaymentRequired(BoxmesError):
+    """v2.1: HTTP 402 ``PAYMENT_REQUIRED`` — the workspace's credit wallet is empty (box create / fork /
+    clone / restore / wake). ``details`` has ``balance_credits``, ``balance_usd``, ``billing_url`` and ``packs``;
+    top up with :meth:`Boxmes.checkout` or turn on :meth:`Boxmes.set_auto_topup`. Never retried."""
+
+    @property
+    def balance_usd(self) -> Optional[float]:
+        v = self.details.get("balance_usd")
+        return float(v) if isinstance(v, (int, float)) else None
+
+    @property
+    def billing_url(self) -> Optional[str]:
+        v = self.details.get("billing_url")
+        return v if isinstance(v, str) else None
+
+
+class RateLimited(BoxmesError):
+    """HTTP 429 ``RATE_LIMITED`` (v2.1: one bucket per workspace × endpoint group). Retried automatically
+    up to ``max_retries`` after ``retry_after`` seconds; raised when the retries run out.
+    ``details``: ``{group, limit_per_minute, workspace_id}``."""
+
+    @property
+    def retry_after(self) -> Optional[float]:
+        return float(self.retry_after_s) if self.retry_after_s is not None else None
+
+
+def _error_class(status: int, code: str) -> type:
+    if code == "PAYMENT_REQUIRED" or status == 402:
+        return PaymentRequired
+    if code == "RATE_LIMITED" or status == 429:
+        return RateLimited
+    return BoxmesError
+
+
 def _error_from(status: int, body: bytes) -> BoxmesError:
     try:
         env = _json.loads(body.decode() or "{}").get("error") or {}
     except Exception:
         env = {}
     if not env.get("code"):
-        return BoxmesError(status, str(status), body.decode(errors="replace").strip()[:500])
-    return BoxmesError(status, env.get("code", ""), env.get("message", ""), env.get("hint", ""),
-                     env.get("retry_after_s"), env.get("docs_url"), env)
+        return _error_class(status, "")(status, str(status), body.decode(errors="replace").strip()[:500])
+    return _error_class(status, env.get("code", ""))(status, env.get("code", ""), env.get("message", ""), env.get("hint", ""),
+                                                     env.get("retry_after_s"), env.get("docs_url"), env)
 
 
 def _clean(d: Mapping[str, Any]) -> Dict[str, Any]:
@@ -175,7 +210,10 @@ class _Base:
                    cpu: Optional[float] = None, ram_mb: Optional[int] = None, disk_gb: Optional[int] = None,
                    idempotency_key: Optional[str] = None, wait: bool = True, **extra: Any) -> Box:
         """Create a box (``yaml=...`` also accepted). Extra fields: slug, ttl_seconds, idle_minutes,
-        budget_usd, ports, secrets, setup, region, agent_id, subdomain (v1.9 gateway name → https://<subdomain>.<domain>/). Returns :class:`Box` (with ``next`` hints)."""
+        budget_usd, ports, secrets, setup, region, agent_id, subdomain (v1.9 gateway name → https://<subdomain>.<domain>/),
+        public (v2.1: ``public=True`` = public ports without URL token; needs ``public_url`` in the workspace quota,
+        else 403 QUOTA_EXCEEDED). Returns :class:`Box` (with ``next`` hints). An empty credit wallet raises
+        :class:`PaymentRequired` (402)."""
         h = {"Idempotency-Key": idempotency_key} if idempotency_key else None
         return self._call("POST", "/boxes", _box_body(template, lifecycle, cpu, ram_mb, disk_gb, extra),
                           params=None if wait else {"wait": False}, headers=h)
@@ -625,6 +663,53 @@ class _Base:
         return self._call("PATCH", f"/admin/workspaces/{_q(workspace_id)}",
                           _clean({"plan": plan, "quota_overrides": quota_overrides, "status": status, "name": name}))
 
+    # -- v2.1 billing: prepaid credit wallet (1 credit = $0.01) -------------
+    def billing(self) -> BillingView:
+        """Wallet of the current workspace: balance, free credit, runway, auto top-up, top-up tier, packs, plan prices.
+        ``enabled`` is False when the instance runs without billing (self-host); ``billable`` False on the unlimited plan."""
+        return self._call("GET", "/billing")
+
+    def checkout(self, pack: Union[str, int, None] = None, *, plan: Optional[str] = None,
+                 success_url: Optional[str] = None, return_url: Optional[str] = None) -> Checkout:
+        """Start a payment: a credit ``pack`` (5 | 20 | 50 | 100 | 500 USD) **or** a monthly ``plan`` (pro | team).
+        Send the user to ``url``; the credit arrives with the provider's webhook (``status`` "succeeded" = already
+        credited, fake provider). Needs ``billing:write``."""
+        if (pack is None) == (plan is None):
+            raise ValueError("checkout: pass exactly one of pack= or plan=")
+        return self._call("POST", "/billing/checkout", _clean({"pack": None if pack is None else str(pack), "plan": plan,
+                                                                "success_url": success_url, "return_url": return_url}))
+
+    def set_auto_topup(self, enabled: bool = True, *, threshold_usd: float = 0, amount_usd: float = 0,
+                       low_balance_usd: Optional[float] = None) -> BillingView:
+        """Charge the saved payment method ``amount_usd`` (5..1000) when the balance drops below ``threshold_usd``.
+        ``low_balance_usd`` sets the low-balance alert (0 = 20 % of the last top-up). Returns the wallet."""
+        return self._call("PUT", "/billing/auto-topup", _clean({"enabled": enabled, "threshold_usd": threshold_usd,
+                                                                 "amount_usd": amount_usd, "low_balance_usd": low_balance_usd}))
+
+    def transactions(self, *, type: Optional[str] = None, from_: Optional[str] = None, to: Optional[str] = None,
+                     limit: Optional[int] = None) -> Dict[str, List[CreditTx]]:
+        """Credit ledger, newest first: topup | usage | grant | refund | adjust | expire (limit ≤ 1000, default 100)."""
+        return self._call("GET", "/billing/transactions", params={"type": type, "from": from_, "to": to, "limit": limit})
+
+    def invoices(self) -> Dict[str, List[Invoice]]:
+        """Invoices issued by the payment provider (merchant of record), with a PDF ``url`` when available."""
+        return self._call("GET", "/billing/invoices")
+
+    def portal(self, return_url: Optional[str] = None) -> Portal:
+        """Customer-portal link (cards, receipts, subscription). 404 until the workspace paid once."""
+        return self._call("POST", "/billing/portal", _clean({"return_url": return_url}))
+
+    def grant_credits(self, workspace_id: str, amount_usd: float, reason: str, *, type: Optional[str] = None,
+                      expires_in_days: Optional[int] = None, idempotency_key: Optional[str] = None) -> CreditTx:
+        """Platform admin: add (``amount_usd`` > 0 → grant) or remove (< 0 → adjust) credit; ``type="topup"`` records an
+        offline payment that counts toward the top-up tier. ``idempotency_key`` makes retries safe."""
+        h = {"Idempotency-Key": idempotency_key} if idempotency_key else None
+        return self._call("POST", f"/admin/workspaces/{_q(workspace_id)}/credits",
+                          _clean({"amount_usd": amount_usd, "reason": reason, "type": type,
+                                  "expires_in_days": expires_in_days, "idempotency_key": idempotency_key}), headers=h)
+
+    admin_grant_credits = grant_credits
+
     # -- v2.2 infra: provider accounts (platform admin) ---------------------
     def admin_providers(self) -> Dict[str, Any]:
         """KPI summary + one row per provider (accounts, balance, spend, runway, alerts)."""
@@ -724,7 +809,7 @@ class _Base:
                 out = text
         if res.get("isError") and isinstance(out, dict) and "error" in out:
             e = out["error"]
-            raise BoxmesError(400, e.get("code", "INVALID"), e.get("message", ""), e.get("hint", ""),
+            raise _error_class(0, e.get("code", ""))(400, e.get("code", "INVALID"), e.get("message", ""), e.get("hint", ""),
                             e.get("retry_after_s"), e.get("docs_url"), out)
         return out
 
@@ -936,10 +1021,18 @@ class AsyncBoxmes(_Base):
         async def sync_account_templates(self, provider: str, account_id: str) -> Dict[str, Any]: ...
         async def account_balance_history(self, provider: str, account_id: str, days: int = 7) -> Dict[str, Any]: ...
         async def provider_balance_history(self, provider: str, days: int = 7) -> Dict[str, Any]: ...
+        async def billing(self) -> BillingView: ...
+        async def checkout(self, pack: Union[str, int, None] = None, *, plan: Optional[str] = None, success_url: Optional[str] = None, return_url: Optional[str] = None) -> Checkout: ...
+        async def set_auto_topup(self, enabled: bool = True, *, threshold_usd: float = 0, amount_usd: float = 0, low_balance_usd: Optional[float] = None) -> BillingView: ...
+        async def transactions(self, *, type: Optional[str] = None, from_: Optional[str] = None, to: Optional[str] = None, limit: Optional[int] = None) -> Dict[str, List[CreditTx]]: ...
+        async def invoices(self) -> Dict[str, List[Invoice]]: ...
+        async def portal(self, return_url: Optional[str] = None) -> Portal: ...
+        async def grant_credits(self, workspace_id: str, amount_usd: float, reason: str, *, type: Optional[str] = None, expires_in_days: Optional[int] = None, idempotency_key: Optional[str] = None) -> CreditTx: ...
+        async def admin_grant_credits(self, workspace_id: str, amount_usd: float, reason: str, *, type: Optional[str] = None, expires_in_days: Optional[int] = None, idempotency_key: Optional[str] = None) -> CreditTx: ...
         up = create_box
         down = delete_box
 
 
 # Typed aliases for readers (methods return these shapes).
 _ = (Agent, AgentKind, ApiKey, BatchResult, Box, Event, ExecResult, JobRef, Quote, Snapshot, Snippet, Template,
-     InvitePreview, LocationsView, Me, Member, Usage, Workspace, WorkspaceInvite)
+     InvitePreview, LocationsView, Me, Member, Usage, Workspace, WorkspaceInvite, BillingView, Checkout, CreditTx, Invoice, Portal)
