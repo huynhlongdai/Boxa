@@ -204,7 +204,21 @@
   "Templates and snapshots belong to one provider account: build or publish it in this account, or list it on the account that has it; Boxmes tries the next account.": "テンプレートとスナップショットは 1 つのプロバイダーアカウントに属します。このアカウントでビルドまたは公開するか、それを持つアカウントに登録してください。Boxmes は次のアカウントを試します。",
   "Use a sandbox provider id (GET /v1/sandbox/providers).": "サンドボックスプロバイダーの id を使ってください（GET /v1/sandbox/providers）。",
   "Runpod accounts track balance and runway only; pods are not created by Boxmes yet.": "Runpod アカウントは現在、残高と残り日数の追跡のみです。Boxmes はまだ pod を作成しません。",
-  "Create a Runpod API key with read access to GraphQL (Settings → API Keys) and paste it again.": "GraphQL の読み取り権限を持つ Runpod API キーを作成し（Settings → API Keys）、もう一度貼り付けてください。"
+  "Create a Runpod API key with read access to GraphQL (Settings → API Keys) and paste it again.": "GraphQL の読み取り権限を持つ Runpod API キーを作成し（Settings → API Keys）、もう一度貼り付けてください。",
+  "Set BOXMES_BILLING=on (and a payment provider) to sell credit on this instance.": "このインスタンスでクレジットを販売するには BOXMES_BILLING=on（と決済プロバイダー）を設定してください。",
+  "Retry in a minute; if it persists check the payment provider configuration.": "1 分後に再試行してください。続く場合は決済プロバイダーの設定を確認してください。",
+  "Retry in a minute.": "1 分後に再試行してください。",
+  "Use one of 5, 20, 50, 100, 500 (USD).": "5、20、50、100、500（USD）のいずれかを指定してください。",
+  "Example: {\"pack\":\"20\"} or {\"plan\":\"pro\"}.": "例: {\"pack\":\"20\"} または {\"plan\":\"pro\"}。",
+  "Check BOXMES_POLAR_WEBHOOK_SECRET against the endpoint secret in the provider dashboard.": "BOXMES_POLAR_WEBHOOK_SECRET をプロバイダーのダッシュボードにあるエンドポイントのシークレットと照合してください。",
+  "Workspaces on the unlimited plan are never billed.": "unlimited プランのワークスペースは課金されません。",
+  "Use pro or team.": "pro または team を指定してください。",
+  "Top up credit (POST /v1/billing/checkout) or turn on auto top-up, then retry.": "クレジットをチャージする（POST /v1/billing/checkout）か自動チャージを有効にしてから再試行してください。",
+  "The workspace has no credit left; top up (POST /v1/billing/checkout) or turn on auto top-up, then retry.": "ワークスペースのクレジットがありません。チャージする（POST /v1/billing/checkout）か自動チャージを有効にしてから再試行してください。",
+  "Buy a credit pack first (POST /v1/billing/checkout).": "先にクレジットパックを購入してください（POST /v1/billing/checkout）。",
+  "Configure the payment provider (see core/README.md §25).": "決済プロバイダーを設定してください（core/README.md §25 参照）。",
+  "The smallest top-up is $5.": "最小チャージ額は $5 です。",
+  "Slow down; the limit is shared by every key and member of the workspace.": "ペースを落としてください。上限はワークスペースのすべてのキーとメンバーで共有されます。"
  },
  "msg": {
   "%s bootstrap exit %d: %s": "%s のブートストラップが終了コード %d で失敗: %s",
@@ -503,7 +517,29 @@
   "%s must be up to 64 characters without spaces, | or /": "%s は 64 文字以内で、空白・|・/ を含めないでください",
   "%s; last provider error: %v": "%s; 直近のプロバイダーエラー: %v",
   "Runpod GraphQL error: %s": "Runpod GraphQL エラー: %s",
-  "Runpod rejected the token: %s": "Runpod がキーを拒否しました: %s"
+  "Runpod rejected the token: %s": "Runpod がキーを拒否しました: %s",
+  "pass either pack or plan, not both": "pack と plan のどちらか一方だけを指定してください",
+  "billing is disabled on this instance": "このインスタンスでは課金が無効です",
+  "unknown credit pack %q": "不明なクレジットパック %q",
+  "pack or plan is required": "pack または plan が必要です",
+  "amount_usd must be at least %.0f": "amount_usd は %.0f 以上にしてください",
+  "amount_usd must be at most %.0f": "amount_usd は %.0f 以下にしてください",
+  "amounts must not be negative": "金額は負にできません",
+  "reason is required": "reason（理由）が必要です",
+  "webhook signature does not verify": "Webhook の署名を検証できません",
+  "type must be grant, adjust or topup": "type は grant、adjust、topup のいずれかです",
+  "too many %s requests in this workspace (limit %d/minute)": "このワークスペースの %s リクエストが多すぎます（上限 %d/分）",
+  "this workspace is not billed": "このワークスペースは課金対象外です",
+  "a %s must be positive; use type adjust to deduct": "%s は正の値にしてください。差し引くには type adjust を使います",
+  "amount_usd must not be zero": "amount_usd は 0 にできません",
+  "workspace credit balance is %s; top up to continue": "ワークスペースのクレジット残高は %s です。続けるにはチャージしてください",
+  "payment provider %q is not active on this instance": "このインスタンスでは決済プロバイダー %q は有効ではありません",
+  "bad webhook payload: %v": "Webhook のペイロードが不正です: %v",
+  "checkout failed: %v": "チェックアウトに失敗しました: %v",
+  "no %s customer for this workspace yet": "このワークスペースはまだ %s の顧客がありません",
+  "type must be one of %s": "type は次のいずれかです: %s",
+  "customer portal failed: %v": "カスタマーポータルを開けませんでした: %v",
+  "payment provider unavailable: %v": "決済プロバイダーを利用できません: %v"
  },
  "text": {
   "agentsmd.budget_box": "このボックスに $%.2f",
@@ -626,6 +662,10 @@
   "infra.alert.single_account": "%s: 新しいホストを受け付けられるアカウントが 1 つだけです",
   "infra.alert.orphan_host": "ホスト %s（%s）を所属アカウントで削除できません: %s — プロバイダーのコンソールで手動で片付けてください",
   "infra.alert.balance_stale": "%s %s: 手入力の残高が %s から更新されていません",
-  "infra.alert.balance_read_failed": "%s %s: %s 以降 API で残高を読み取れません（最後の値を保持）: %s"
+  "infra.alert.balance_read_failed": "%s %s: %s 以降 API で残高を読み取れません（最後の値を保持）: %s",
+  "billing.low_title": "%s のクレジット残高が少なくなっています",
+  "billing.low_body": "クレジット残高は %s で、アラートしきい値 %s を下回りました。box を止めないようチャージするか自動チャージを有効にしてください。",
+  "billing.empty_title": "%s のクレジットを使い切りました",
+  "billing.empty_body": "クレジット残高は %s です。session と task の box はスリープし、新しい box は作成できません。service の box は猶予期間 %s の間は動き続けます。続けるにはチャージしてください。"
  }
 }

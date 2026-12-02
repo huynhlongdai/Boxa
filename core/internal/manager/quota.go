@@ -11,6 +11,7 @@ import (
 	"sync"
 	"time"
 
+	"boxmes/core/internal/billing"
 	"boxmes/core/internal/egress"
 	"boxmes/core/internal/model"
 	"boxmes/core/internal/store"
@@ -45,6 +46,7 @@ func (m *Manager) WorkspaceQuota(ctx context.Context, ws string) (model.Quota, *
 		w = nil
 	}
 	q := model.Plans[m.planOf(w)]
+	q = m.applyTierUnlock(ctx, w, q) // v2.1: lifetime top-up ≥ BOXMES_BILLING_UNLOCK_USD
 	if w != nil {
 		q = w.Overrides.Apply(q)
 	}
@@ -204,6 +206,11 @@ func (m *Manager) checkBoxQuota(ctx context.Context, ws string, in BoxQuotaInput
 	if in.Public && !q.PublicURL {
 		return m.limitErr(q, "public_url", false)
 	}
+	if in.New { // v2.1: an empty wallet refuses new boxes (PAYMENT_REQUIRED)
+		if err := m.checkPayment(ctx, ws); err != nil {
+			return err
+		}
+	}
 	if q.MaxBoxes > 0 {
 		if n := m.runningBoxes(ctx, ws, ""); n >= q.MaxBoxes {
 			return m.quotaErr(ctx, q, "max_boxes", q.MaxBoxes, n)
@@ -225,6 +232,9 @@ func (m *Manager) checkWakeQuota(ctx context.Context, b *model.Box) error {
 	q, w := m.WorkspaceQuota(ctx, b.WorkspaceID)
 	if w != nil && w.Status == "suspended" {
 		return suspendedErr()
+	}
+	if err := m.checkPayment(ctx, b.WorkspaceID); err != nil { // v2.1
+		return err
 	}
 	if q.MaxBoxes > 0 {
 		if n := m.runningBoxes(ctx, b.WorkspaceID, b.ID); n >= q.MaxBoxes {
@@ -327,13 +337,20 @@ func (m *Manager) WorkspaceUsage(ctx context.Context, p *Principal) (*Usage, err
 type PlanView struct {
 	ID    string      `json:"id"`
 	Quota model.Quota `json:"quota"`
+	// v2.1: monthly price and included credit of the paid plans
+	PriceUSDMonth     float64 `json:"price_usd_month,omitempty"`
+	IncludedCreditUSD float64 `json:"included_credit_usd,omitempty"`
 }
 
-// ListPlans lists the built-in plans (quota only; prices land with v2.1 billing).
+// ListPlans lists the built-in plans with their prices (spec §5).
 func (m *Manager) ListPlans() []PlanView {
 	out := []PlanView{}
 	for _, id := range model.PlanIDs {
-		out = append(out, PlanView{ID: id, Quota: model.Plans[id]})
+		v := PlanView{ID: id, Quota: model.Plans[id]}
+		if pp, ok := billing.PlanPrices[id]; ok {
+			v.PriceUSDMonth, v.IncludedCreditUSD = pp.USDMonth, pp.CreditsUSD
+		}
+		out = append(out, v)
 	}
 	return out
 }

@@ -204,7 +204,21 @@
   "Templates and snapshots belong to one provider account: build or publish it in this account, or list it on the account that has it; Boxmes tries the next account.": "模板和快照属于单个提供商账号：请在此账号中构建或发布，或在拥有它的账号上登记；Boxmes 会尝试下一个账号。",
   "Use a sandbox provider id (GET /v1/sandbox/providers).": "请使用沙箱提供商的 id（GET /v1/sandbox/providers）。",
   "Runpod accounts track balance and runway only; pods are not created by Boxmes yet.": "Runpod 账户目前仅用于跟踪余额和可用天数；Boxmes 尚不创建 pod。",
-  "Create a Runpod API key with read access to GraphQL (Settings → API Keys) and paste it again.": "请创建具有 GraphQL 读取权限的 Runpod API 密钥（Settings → API Keys）并重新粘贴。"
+  "Create a Runpod API key with read access to GraphQL (Settings → API Keys) and paste it again.": "请创建具有 GraphQL 读取权限的 Runpod API 密钥（Settings → API Keys）并重新粘贴。",
+  "Set BOXMES_BILLING=on (and a payment provider) to sell credit on this instance.": "设置 BOXMES_BILLING=on（并配置支付服务商）后才能在此实例上出售额度。",
+  "Retry in a minute; if it persists check the payment provider configuration.": "一分钟后重试；若仍失败，请检查支付服务商配置。",
+  "Retry in a minute.": "一分钟后重试。",
+  "Use one of 5, 20, 50, 100, 500 (USD).": "请使用 5、20、50、100、500（美元）之一。",
+  "Example: {\"pack\":\"20\"} or {\"plan\":\"pro\"}.": "示例：{\"pack\":\"20\"} 或 {\"plan\":\"pro\"}。",
+  "Check BOXMES_POLAR_WEBHOOK_SECRET against the endpoint secret in the provider dashboard.": "请核对 BOXMES_POLAR_WEBHOOK_SECRET 与服务商后台中该端点的密钥。",
+  "Workspaces on the unlimited plan are never billed.": "unlimited 套餐的工作区从不计费。",
+  "Use pro or team.": "请使用 pro 或 team。",
+  "Top up credit (POST /v1/billing/checkout) or turn on auto top-up, then retry.": "请充值（POST /v1/billing/checkout）或开启自动充值后重试。",
+  "The workspace has no credit left; top up (POST /v1/billing/checkout) or turn on auto top-up, then retry.": "工作区额度已用完；请充值（POST /v1/billing/checkout）或开启自动充值后重试。",
+  "Buy a credit pack first (POST /v1/billing/checkout).": "请先购买充值包（POST /v1/billing/checkout）。",
+  "Configure the payment provider (see core/README.md §25).": "请配置支付服务商（见 core/README.md §25）。",
+  "The smallest top-up is $5.": "最低充值 $5。",
+  "Slow down; the limit is shared by every key and member of the workspace.": "请放慢速度；该限额由工作区所有密钥和成员共享。"
  },
  "msg": {
   "%s bootstrap exit %d: %s": "%s 引导命令退出码 %d：%s",
@@ -503,7 +517,29 @@
   "%s must be up to 64 characters without spaces, | or /": "%s 最多 64 个字符，且不能包含空格、| 或 /",
   "%s; last provider error: %v": "%s；最近一次提供商错误：%v",
   "Runpod GraphQL error: %s": "Runpod GraphQL 错误：%s",
-  "Runpod rejected the token: %s": "Runpod 拒绝了该密钥：%s"
+  "Runpod rejected the token: %s": "Runpod 拒绝了该密钥：%s",
+  "pass either pack or plan, not both": "只能传 pack 或 plan 其中之一",
+  "billing is disabled on this instance": "此实例未启用计费",
+  "unknown credit pack %q": "未知的充值包 %q",
+  "pack or plan is required": "需要 pack 或 plan",
+  "amount_usd must be at least %.0f": "amount_usd 至少为 %.0f",
+  "amount_usd must be at most %.0f": "amount_usd 最多为 %.0f",
+  "amounts must not be negative": "金额不能为负数",
+  "reason is required": "需要填写 reason（原因）",
+  "webhook signature does not verify": "webhook 签名校验失败",
+  "type must be grant, adjust or topup": "type 必须是 grant、adjust 或 topup",
+  "too many %s requests in this workspace (limit %d/minute)": "此工作区的 %s 请求过多（上限 %d/分钟）",
+  "this workspace is not billed": "此工作区不计费",
+  "a %s must be positive; use type adjust to deduct": "%s 必须为正数；扣减请用 type adjust",
+  "amount_usd must not be zero": "amount_usd 不能为 0",
+  "workspace credit balance is %s; top up to continue": "工作区余额为 %s；请充值后继续",
+  "payment provider %q is not active on this instance": "此实例未启用支付服务商 %q",
+  "bad webhook payload: %v": "webhook 内容无效：%v",
+  "checkout failed: %v": "创建结账失败：%v",
+  "no %s customer for this workspace yet": "此工作区在 %s 上还没有客户记录",
+  "type must be one of %s": "type 必须是以下之一：%s",
+  "customer portal failed: %v": "打开客户门户失败：%v",
+  "payment provider unavailable: %v": "支付服务商不可用：%v"
  },
  "text": {
   "agentsmd.budget_box": "本盒子 $%.2f",
@@ -626,6 +662,10 @@
   "infra.alert.single_account": "%s：只剩一个账户可以接收新主机",
   "infra.alert.orphan_host": "主机 %s（%s）无法用其账户删除：%s —— 请在提供商控制台手动清理",
   "infra.alert.balance_stale": "%s %s：手动录入的余额自 %s 起未更新",
-  "infra.alert.balance_read_failed": "%s %s：自 %s 起无法通过 API 读取余额（保留最近一次读数）：%s"
+  "infra.alert.balance_read_failed": "%s %s：自 %s 起无法通过 API 读取余额（保留最近一次读数）：%s",
+  "billing.low_title": "%s 的额度余额偏低",
+  "billing.low_body": "额度余额为 %s，低于提醒阈值 %s。请充值或开启自动充值，以免 box 被停止。",
+  "billing.empty_title": "%s 的额度已用完",
+  "billing.empty_body": "额度余额为 %s。session 和 task 类型的 box 已休眠，无法创建新 box；service 类型的 box 在 %s 宽限期内继续运行。请充值后继续。"
  }
 }

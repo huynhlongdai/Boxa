@@ -220,7 +220,7 @@ func (m *Manager) sessionPrincipal(ctx context.Context, se *model.Session, u *mo
 	}
 	p.Key = &model.APIKey{ID: se.ID, WorkspaceID: p.WorkspaceID, Name: "session " + u.Email, Prefix: SessionPrefix, Scopes: scopes, CreatedAt: se.CreatedAt, Kind: "session"}
 	if !p.Platform {
-		if err := m.allow(ctx, "user:"+u.ID); err != nil {
+		if err := m.rateLimit(ctx, p, "user:"+u.ID); err != nil {
 			return nil, err
 		}
 	}

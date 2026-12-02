@@ -2,6 +2,7 @@
 package main
 
 import (
+	"boxmes/core/internal/billing"
 	"boxmes/core/internal/envcompat"
 	"context"
 	"errors"
@@ -129,6 +130,7 @@ func main() {
 		PublicURL:          os.Getenv("BOXMES_PUBLIC_URL"),
 		SignupMode:         os.Getenv("BOXMES_SIGNUP_MODE"),
 		DefaultPlan:        os.Getenv("BOXMES_DEFAULT_PLAN"),
+		Billing:            billing.FromEnv(), // v2.1: BOXMES_BILLING=on, BOXMES_BILLING_PROVIDER, BOXMES_POLAR_*
 		SessionTTL:         envDur("BOXMES_SESSION_TTL", 0),
 		DisableTunnel:      envBool("BOXMES_DISABLE_TUNNEL"),
 		AssumePublicURL:    envBool("BOXMES_INGRESS_ASSUME_PUBLIC"),
@@ -196,6 +198,15 @@ func main() {
 		cfg.WakeHold = d
 	}
 	m := manager.New(st, sandbox.DefaultRegistry(nil), crypt, cfg)
+	if cfg.Billing.Enabled {
+		if prov, err := m.BillingProvider(); err != nil {
+			log.Printf("warning: billing: %v", err)
+		} else if err := prov.Configured(); err != nil {
+			log.Printf("warning: billing on with provider %s: %v", prov.Name(), err)
+		} else {
+			log.Printf("billing on: provider %s", prov.Name())
+		}
+	}
 	ctx, cancel := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer cancel()
 	adminKey, err := m.Init(ctx, os.Getenv("BOXMES_ADMIN_KEY"))

@@ -51,7 +51,8 @@ func (m *Manager) ledgerTick(ctx context.Context) error {
 		}
 		amt := model.Round6(b.CostPerHour * dt.Hours())
 		e := &model.LedgerEntry{ID: secret.ID("led"), TS: now, AgentID: b.AgentID, BoxID: b.ID, Provider: b.Provider, Kind: "compute", AmountUSD: amt, Billing: b.Billing, WorkspaceID: b.WorkspaceID, AccountID: acctOf[b.HostID],
-			Note: fmt.Sprintf("%s %.0fs × %s/h (%s)", b.Status, dt.Seconds(), fmtUSD(b.CostPerHour), b.Billing)}
+			Note:     fmt.Sprintf("%s %.0fs × %s/h (%s)", b.Status, dt.Seconds(), fmtUSD(b.CostPerHour), b.Billing),
+			PriceUSD: m.salePrice(b, dt.Hours(), amt)} // v2.1 sale price (billing meters this column)
 		if err := m.Store.AddLedger(ctx, e); err != nil {
 			return err
 		}
@@ -79,6 +80,7 @@ func (m *Manager) ledgerTick(ctx context.Context) error {
 		}
 	}
 	m.enforceBudgets(ctx)
+	m.billingTick(ctx, now) // v2.1: debit wallets, thresholds (no-op unless BOXMES_BILLING=on)
 	m.Broker.Publish(events.Msg{Type: "overview.updated", Data: map[string]any{"ts": now}, Public: true})
 	return nil
 }
@@ -254,6 +256,10 @@ func (m *Manager) Decide(ctx context.Context, p *Principal, id string, approve b
 		case "service_stop":
 			if b, err := m.Store.GetBox(ctx, a.BoxID); err == nil && b.Status == model.StatusRunning {
 				m.sleepBox(ctx, b, p.Actor(), "service stop approved")
+			}
+		case "billing_grace": // v2.1: sleep the service now (only while the wallet is still empty)
+			if b, err := m.Store.GetBox(ctx, a.BoxID); err == nil && b.Status == model.StatusRunning && m.checkPayment(ctx, b.WorkspaceID) != nil {
+				m.sleepBox(ctx, b, p.Actor(), "billing grace ended by approval")
 			}
 		}
 	} else {

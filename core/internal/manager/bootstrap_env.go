@@ -76,8 +76,8 @@ func (m *Manager) ConfigureNotifyFromEnv(ctx context.Context, getenv func(string
 			if e == "" {
 				continue
 			}
-			if !contains(NotifyEvents, e) {
-				return applied, fmt.Errorf("BOXMES_NOTIFY_EVENTS: unknown event %q (known: %s)", e, strings.Join(NotifyEvents, ","))
+			if !contains(m.notifyEvents(), e) {
+				return applied, fmt.Errorf("BOXMES_NOTIFY_EVENTS: unknown event %q (known: %s)", e, strings.Join(m.notifyEvents(), ","))
 			}
 			if !contains(evs, e) {
 				evs = append(evs, e)

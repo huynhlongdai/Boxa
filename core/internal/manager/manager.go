@@ -14,6 +14,7 @@ import (
 	"sync"
 	"time"
 
+	"boxmes/core/internal/billing"
 	"boxmes/core/internal/boxyaml"
 	"boxmes/core/internal/events"
 	"boxmes/core/internal/hostlink"
@@ -99,9 +100,13 @@ type Config struct {
 	Mailer     Mailer        // tests; nil = SMTP from settings.notify
 	// v2.0
 	DefaultPlan string // BOXMES_DEFAULT_PLAN: plan of new workspaces (free | pro | team | unlimited; default free)
+	// v2.1 billing (BOXMES_BILLING=on; off keeps the self-host behaviour)
+	Billing         billing.Config
+	BillingProvider billing.Provider // overrides the provider built from Billing (tests)
 }
 
 func (c *Config) defaults() {
+	c.Billing.Defaults()
 	if c.SandboxEmptyAfter == 0 {
 		c.SandboxEmptyAfter = time.Minute
 	}
@@ -194,6 +199,7 @@ type Manager struct {
 	acc   accessState // v1.10 tickets, live sessions, terminals, ssh
 	accts acctState   // v2.2 provider accounts
 	sbx   sbxState    // M29-S sandbox account slots (in-flight creates, create rate)
+	bill  billState   // v2.1 payment provider
 }
 
 // SetObjectStoreHTTP overrides the HTTP client used for object storage (tests).

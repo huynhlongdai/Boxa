@@ -94,7 +94,7 @@ func (m *Manager) NotifyView(ctx context.Context, p *Principal) (*NotifyView, er
 		return nil, err
 	}
 	s := m.Settings(ctx).Notify
-	v := &NotifyView{NotifySettings: s, EventsAvailable: NotifyEvents, Recent: m.notif.list()}
+	v := &NotifyView{NotifySettings: s, EventsAvailable: m.notifyEvents(), Recent: m.notif.list()}
 	_, v.HasTelegramToken = m.systemSecret(ctx, sysSecretTelegram)
 	_, v.HasSMTPPassword = m.systemSecret(ctx, sysSecretSMTP)
 	v.TelegramConfigured = v.HasTelegramToken && s.TelegramChatID != ""
@@ -126,7 +126,7 @@ func (m *Manager) PutNotify(ctx context.Context, p *Principal, in NotifyInput) (
 	}
 	evs := []string{}
 	for _, e := range n.Events {
-		if !contains(NotifyEvents, e) {
+		if !contains(m.notifyEvents(), e) {
 			return nil, model.E(model.ErrInvalid, "unknown notify event %q", e)
 		}
 		if !contains(evs, e) {

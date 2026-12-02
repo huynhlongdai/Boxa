@@ -204,7 +204,21 @@
   "Templates and snapshots belong to one provider account: build or publish it in this account, or list it on the account that has it; Boxmes tries the next account.": "Template và snapshot thuộc về một tài khoản provider: build hoặc publish nó trong tài khoản này, hoặc khai báo nó trên tài khoản đang có nó; Boxmes thử tài khoản kế tiếp.",
   "Use a sandbox provider id (GET /v1/sandbox/providers).": "Dùng id của một provider sandbox (GET /v1/sandbox/providers).",
   "Runpod accounts track balance and runway only; pods are not created by Boxmes yet.": "Tài khoản Runpod hiện chỉ dùng để theo dõi số dư và runway; Boxmes chưa tạo pod.",
-  "Create a Runpod API key with read access to GraphQL (Settings → API Keys) and paste it again.": "Tạo API key Runpod có quyền đọc GraphQL (Settings → API Keys) rồi dán lại."
+  "Create a Runpod API key with read access to GraphQL (Settings → API Keys) and paste it again.": "Tạo API key Runpod có quyền đọc GraphQL (Settings → API Keys) rồi dán lại.",
+  "Set BOXMES_BILLING=on (and a payment provider) to sell credit on this instance.": "Đặt BOXMES_BILLING=on (và một cổng thanh toán) để bán credit trên máy chủ này.",
+  "Retry in a minute; if it persists check the payment provider configuration.": "Thử lại sau một phút; nếu vẫn lỗi hãy kiểm tra cấu hình cổng thanh toán.",
+  "Retry in a minute.": "Thử lại sau một phút.",
+  "Use one of 5, 20, 50, 100, 500 (USD).": "Dùng một trong 5, 20, 50, 100, 500 (USD).",
+  "Example: {\"pack\":\"20\"} or {\"plan\":\"pro\"}.": "Ví dụ: {\"pack\":\"20\"} hoặc {\"plan\":\"pro\"}.",
+  "Check BOXMES_POLAR_WEBHOOK_SECRET against the endpoint secret in the provider dashboard.": "Đối chiếu BOXMES_POLAR_WEBHOOK_SECRET với secret của endpoint trong dashboard nhà cung cấp.",
+  "Workspaces on the unlimited plan are never billed.": "Workspace gói unlimited không bao giờ bị tính phí.",
+  "Use pro or team.": "Dùng pro hoặc team.",
+  "Top up credit (POST /v1/billing/checkout) or turn on auto top-up, then retry.": "Nạp credit (POST /v1/billing/checkout) hoặc bật tự nạp rồi thử lại.",
+  "The workspace has no credit left; top up (POST /v1/billing/checkout) or turn on auto top-up, then retry.": "Workspace đã hết credit; nạp thêm (POST /v1/billing/checkout) hoặc bật tự nạp rồi thử lại.",
+  "Buy a credit pack first (POST /v1/billing/checkout).": "Mua một gói credit trước (POST /v1/billing/checkout).",
+  "Configure the payment provider (see core/README.md §25).": "Cấu hình cổng thanh toán (xem core/README.md §25).",
+  "The smallest top-up is $5.": "Lần nạp nhỏ nhất là $5.",
+  "Slow down; the limit is shared by every key and member of the workspace.": "Giảm tốc độ; giới hạn dùng chung cho mọi key và thành viên của workspace."
  },
  "msg": {
   "%s bootstrap exit %d: %s": "%s: lệnh khởi động thoát với mã %d: %s",
@@ -503,7 +517,29 @@
   "%s must be up to 64 characters without spaces, | or /": "%s tối đa 64 ký tự, không có dấu cách, | hoặc /",
   "%s; last provider error: %v": "%s; lỗi provider gần nhất: %v",
   "Runpod GraphQL error: %s": "Lỗi GraphQL của Runpod: %s",
-  "Runpod rejected the token: %s": "Runpod từ chối khoá: %s"
+  "Runpod rejected the token: %s": "Runpod từ chối khoá: %s",
+  "pass either pack or plan, not both": "chỉ truyền pack hoặc plan, không truyền cả hai",
+  "billing is disabled on this instance": "thanh toán đang tắt trên máy chủ này",
+  "unknown credit pack %q": "không có gói credit %q",
+  "pack or plan is required": "cần pack hoặc plan",
+  "amount_usd must be at least %.0f": "amount_usd phải tối thiểu %.0f",
+  "amount_usd must be at most %.0f": "amount_usd tối đa %.0f",
+  "amounts must not be negative": "số tiền không được âm",
+  "reason is required": "cần lý do (reason)",
+  "webhook signature does not verify": "chữ ký webhook không hợp lệ",
+  "type must be grant, adjust or topup": "type phải là grant, adjust hoặc topup",
+  "too many %s requests in this workspace (limit %d/minute)": "workspace gửi quá nhiều yêu cầu nhóm %s (giới hạn %d/phút)",
+  "this workspace is not billed": "workspace này không bị tính phí",
+  "a %s must be positive; use type adjust to deduct": "%s phải là số dương; dùng type adjust để trừ",
+  "amount_usd must not be zero": "amount_usd không được bằng 0",
+  "workspace credit balance is %s; top up to continue": "số dư credit của workspace là %s; nạp thêm để tiếp tục",
+  "payment provider %q is not active on this instance": "cổng thanh toán %q không bật trên máy chủ này",
+  "bad webhook payload: %v": "nội dung webhook không hợp lệ: %v",
+  "checkout failed: %v": "tạo thanh toán thất bại: %v",
+  "no %s customer for this workspace yet": "workspace chưa có khách hàng trên %s",
+  "type must be one of %s": "type phải là một trong %s",
+  "customer portal failed: %v": "mở cổng khách hàng thất bại: %v",
+  "payment provider unavailable: %v": "cổng thanh toán không dùng được: %v"
  },
  "text": {
   "agentsmd.budget_box": "$%.2f cho box này",
@@ -626,6 +662,10 @@
   "infra.alert.single_account": "%s: chỉ còn một tài khoản nhận được host mới",
   "infra.alert.orphan_host": "host %s (%s) không xoá được bằng tài khoản của nó: %s — hãy dọn tay trong console của provider",
   "infra.alert.balance_stale": "%s %s: số dư nhập tay chưa cập nhật từ %s",
-  "infra.alert.balance_read_failed": "%s %s: không đọc được số dư qua API từ %s (giữ số đọc gần nhất): %s"
+  "infra.alert.balance_read_failed": "%s %s: không đọc được số dư qua API từ %s (giữ số đọc gần nhất): %s",
+  "billing.low_title": "Số dư credit thấp ở %s",
+  "billing.low_body": "Số dư credit còn %s, dưới ngưỡng cảnh báo %s. Nạp thêm hoặc bật tự nạp để box không bị dừng.",
+  "billing.empty_title": "Đã hết credit ở %s",
+  "billing.empty_body": "Số dư credit là %s. Box session và task đã ngủ, không tạo được box mới; box service chạy tiếp thêm %s ân hạn. Nạp credit để tiếp tục."
  }
 }

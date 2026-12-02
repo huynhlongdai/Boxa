@@ -46,6 +46,10 @@ type Request struct {
 	// v1.9: the box's readable gateway name (https://<subdomain>.<domain>/);
 	// default: name, else slug (a taken derived name gets a word suffix).
 	Subdomain string `json:"subdomain,omitempty"`
+	// v2.1: public=true asks for the ports to be public (no URL token);
+	// refused with QUOTA_EXCEEDED on plans without public URLs (Free until
+	// the workspace topped up BOXMES_BILLING_UNLOCK_USD).
+	Public bool `json:"public,omitempty"`
 }
 
 type Spec struct {

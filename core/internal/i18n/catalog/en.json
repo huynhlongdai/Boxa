@@ -122,6 +122,10 @@
   "infra.alert.single_account": "%s: only one account can take new hosts",
   "infra.alert.orphan_host": "host %s (%s) cannot be deleted with its account: %s — clean it up in the provider console",
   "infra.alert.balance_stale": "%s %s: manual balance not updated since %s",
-  "infra.alert.balance_read_failed": "%s %s: balance read through the API failing since %s (last reading kept): %s"
+  "infra.alert.balance_read_failed": "%s %s: balance read through the API failing since %s (last reading kept): %s",
+  "billing.low_title": "Low credit balance in %s",
+  "billing.low_body": "The credit balance is %s, below the alert threshold of %s. Top up or turn on auto top-up to keep boxes running.",
+  "billing.empty_title": "Credit used up in %s",
+  "billing.empty_body": "The credit balance is %s. Session and task boxes are sleeping and new boxes are refused; service boxes keep running for a grace period of %s. Top up to continue."
  }
 }

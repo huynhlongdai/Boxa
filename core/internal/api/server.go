@@ -79,9 +79,11 @@ func (s *Server) routes() http.Handler {
 		r.Get("/ingress/connect", s.M.ServeIngressAgent) // in-box public-URL agent (own token auth)
 		s.routesAccessWS(r)                              // v1.10 terminal / tcp / ssh WebSockets (ticket or Authorization header)
 		s.routesTenancyPublic(r)                         // v2: sign-up, login, verify, reset, waitlist
+		s.routesBillingPublic(r)                         // v2.1: payment-provider webhooks (signature verified)
 		r.Group(func(r chi.Router) {
 			r.Use(s.authMW, s.sessionGuard)
 			s.routesTenancy(r)
+			s.routesBilling(r) // v2.1 wallet, checkout, auto top-up, transactions, invoices, portal
 			r.Get("/overview", s.overview)
 			r.Get("/stream", s.stream)
 
@@ -176,6 +178,7 @@ func (s *Server) routes() http.Handler {
 				r.Put("/quotas", s.putQuotas)
 				s.routesTenancyAdmin(r)
 				s.routesInfraAdmin(r) // v2.2 provider accounts, strategy, infra alerts
+				s.routesBillingAdmin(r) // v2.1 credit grants
 				r.Post("/price-feed/refresh", s.refreshPrices)
 			})
 		})
@@ -258,6 +261,7 @@ func bearer(r *http.Request) string {
 func (s *Server) authMW(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		ctx := manager.WithClientIP(r.Context(), clientInfo(r).IP)
+		ctx = manager.WithRateGroup(ctx, rateGroup(r)) // v2.1: per-workspace rate limit groups
 		p, err := s.M.Authenticate(ctx, bearer(r))
 		if err != nil {
 			writeErr(w, r, err)

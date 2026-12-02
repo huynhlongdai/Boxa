@@ -64,6 +64,8 @@ func nextForError(code string) []string {
 		return []string{"wait retry_after_s, then retry", "box_exec_batch(...)  # fewer round-trips"}
 	case model.ErrQuotaExceeded:
 		return []string{"GET /v1/workspaces/current/usage", "box_list(status=\"running\")  # then box_sleep / box_down unused boxes", "GET /v1/plans"}
+	case model.ErrPaymentRequired:
+		return []string{"GET /v1/billing", "POST /v1/billing/checkout {\"pack\":\"20\"}"}
 	}
 	return nil
 }

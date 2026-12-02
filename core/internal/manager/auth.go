@@ -109,7 +109,7 @@ func (m *Manager) Authenticate(ctx context.Context, token string) (*Principal, e
 		if bucket == "" {
 			bucket = "key:" + k.ID
 		}
-		if err := m.allow(ctx, bucket); err != nil {
+		if err := m.rateLimit(ctx, p, bucket); err != nil {
 			return nil, err
 		}
 		m.touchAgent(ctx, p.AgentID)
@@ -125,6 +125,18 @@ type bucket struct {
 }
 
 func (m *Manager) allow(ctx context.Context, agentID string) error {
+	_, err := m.take(ctx, agentID)
+	if err != nil {
+		return model.E(model.ErrRateLimited, "too many requests (limit %d/minute)", m.Quotas(ctx).RateLimitPerMinute).WithRetry(err.wait)
+	}
+	return nil
+}
+
+type rateWait struct{ wait int }
+
+// take removes one token from bucket key (limit: settings rate_limit_per_minute).
+func (m *Manager) take(ctx context.Context, key string) (float64, *rateWait) {
+	agentID := key
 	limit := float64(m.Quotas(ctx).RateLimitPerMinute)
 	m.mu.Lock()
 	defer m.mu.Unlock()
@@ -140,11 +152,50 @@ func (m *Manager) allow(ctx context.Context, agentID string) error {
 	}
 	b.last = now
 	if b.tokens < 1 {
-		wait := int((1-b.tokens)/limit*60) + 1
-		return model.E(model.ErrRateLimited, "too many requests (limit %d/minute)", int(limit)).WithRetry(wait)
+		return limit, &rateWait{wait: int((1-b.tokens)/limit*60) + 1}
 	}
 	b.tokens--
-	return nil
+	return limit, nil
+}
+
+// ---- v2.1 (M16): rate limit per workspace × endpoint group ----
+
+type ctxRateGroupKey struct{}
+
+// WithRateGroup tags a request with its endpoint group (read, write,
+// boxes:create, exec, billing, mcp) for the per-workspace rate limit.
+func WithRateGroup(ctx context.Context, group string) context.Context {
+	return context.WithValue(ctx, ctxRateGroupKey{}, group)
+}
+
+func rateGroupOf(ctx context.Context) string {
+	if g, _ := ctx.Value(ctxRateGroupKey{}).(string); g != "" {
+		return g
+	}
+	return "api"
+}
+
+// rateLimit applies the request rate limit. Callers in a workspace on a
+// metered plan (free / pro / team) share one bucket per workspace and
+// endpoint group, whatever key or session they use; the unlimited plan
+// (self-hosted operator) keeps the pre-v2.1 bucket per agent / key / user.
+func (m *Manager) rateLimit(ctx context.Context, p *Principal, legacy string) error {
+	if p == nil || p.Platform {
+		return nil
+	}
+	if p.WorkspaceID != "" {
+		if w, err := m.Store.GetWorkspace(ctx, p.WorkspaceID); err == nil && m.planOf(w) != model.PlanUnlimited {
+			g := rateGroupOf(ctx)
+			limit, wait := m.take(ctx, "ws:"+p.WorkspaceID+":"+g)
+			if wait != nil {
+				e := model.EH(model.ErrRateLimited, "Slow down; the limit is shared by every key and member of the workspace.", "too many %s requests in this workspace (limit %d/minute)", g, int(limit))
+				e.Details = map[string]any{"group": g, "limit_per_minute": int(limit), "workspace_id": p.WorkspaceID}
+				return e.WithRetry(wait.wait)
+			}
+			return nil
+		}
+	}
+	return m.allow(ctx, legacy)
 }
 
 var agentLastTouch = map[string]time.Time{}

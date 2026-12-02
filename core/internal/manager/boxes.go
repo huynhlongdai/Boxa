@@ -111,7 +111,14 @@ func (m *Manager) CreateBox(ctx context.Context, p *Principal, req boxyaml.Reque
 	if needs != nil {
 		b.Profile = needs.Profile
 	}
-	if !m.publicAllowed(ctx, b.WorkspaceID) { // v2.0: plans without public URLs keep ports behind URL tokens
+	if req.Public { // v2.1: explicit public ports (the quota check above refused it when not allowed)
+		for _, port := range b.Ports {
+			if b.PortAccess == nil {
+				b.PortAccess = map[int]string{}
+			}
+			b.PortAccess[port] = model.AccessPublic
+		}
+	} else if !m.publicAllowed(ctx, b.WorkspaceID) { // v2.0: plans without public URLs keep ports behind URL tokens
 		for _, port := range b.Ports {
 			if b.PortAccess == nil {
 				b.PortAccess = map[int]string{}
@@ -271,7 +278,7 @@ func (m *Manager) normalizeRequest(ctx context.Context, p *Principal, reqp *boxy
 		req.TTLSeconds = settings.Reaper.DefaultTTLSeconds
 	}
 	// v2.0 workspace plan quota (per-box size, TTL cap, concurrency, create rate)
-	if err := m.checkBoxQuota(ctx, agent.WorkspaceID, BoxQuotaInput{CPU: req.Spec.CPU, RAMMB: req.Spec.RAMMB, TTLSeconds: &req.TTLSeconds, Ports: req.Ports, New: !quoteOnly(ctx)}); err != nil {
+	if err := m.checkBoxQuota(ctx, agent.WorkspaceID, BoxQuotaInput{CPU: req.Spec.CPU, RAMMB: req.Spec.RAMMB, TTLSeconds: &req.TTLSeconds, Ports: req.Ports, Public: req.Public, New: !quoteOnly(ctx)}); err != nil {
 		return "", nil, err
 	}
 	*reqp = req
