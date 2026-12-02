@@ -28,7 +28,7 @@ try:  # optional dependency
 except Exception:  # pragma: no cover - exercised when httpx is absent
     httpx = None  # type: ignore
 
-__all__ = ["Boxmes", "AsyncBoxmes", "BoxmesError", "PaymentRequired", "RateLimited"]
+__all__ = ["Boxmes", "AsyncBoxmes", "BoxmesError", "PaymentRequired", "RateLimited", "EmailUnverified"]
 
 def _env(name: str) -> "str | None":
     """BOXMES_<name>, falling back to the pre-rename BOXAZ_<name>, then BOXA_<name> (both deprecated)."""
@@ -89,6 +89,11 @@ class PaymentRequired(BoxmesError):
         return v if isinstance(v, str) else None
 
 
+class EmailUnverified(BoxmesError):
+    """v2.2: HTTP 403 ``EMAIL_UNVERIFIED`` — the workspace owner has not verified the email address yet, so
+    new boxes are refused (instances with ``BOXMES_TRUST=on``). ``details``: ``{reason, email}``. Never retried."""
+
+
 class RateLimited(BoxmesError):
     """HTTP 429 ``RATE_LIMITED`` (v2.1: one bucket per workspace × endpoint group). Retried automatically
     up to ``max_retries`` after ``retry_after`` seconds; raised when the retries run out.
@@ -104,6 +109,8 @@ def _error_class(status: int, code: str) -> type:
         return PaymentRequired
     if code == "RATE_LIMITED" or status == 429:
         return RateLimited
+    if code == "EMAIL_UNVERIFIED":
+        return EmailUnverified
     return BoxmesError
 
 
@@ -710,6 +717,35 @@ class _Base:
 
     admin_grant_credits = grant_credits
 
+    # -- v2.2 trust & safety (M18) -------------------------------------------
+    def report_abuse(self, kind: str, detail: str, *, url: Optional[str] = None, box_id: Optional[str] = None,
+                     email: Optional[str] = None) -> Dict[str, Any]:
+        """Public abuse form (no auth needed): kind mining | port_scan | smtp | phishing | malware | other.
+        Returns ``{id, status: "received"}``."""
+        return self._call("POST", "/abuse/reports", _clean({"kind": kind, "detail": detail, "url": url, "box_id": box_id, "email": email}))
+
+    def suspend_workspace(self, workspace_id: str, reason: str, *, keep_boxes: bool = False,
+                          report_id: Optional[str] = None, notify_owner: Optional[bool] = None) -> Dict[str, Any]:
+        """Platform admin kill switch: suspend the workspace and sleep its running boxes → ``{workspace, boxes_slept}``."""
+        return self._call("POST", f"/admin/workspaces/{_q(workspace_id)}/suspend",
+                          _clean({"reason": reason, "keep_boxes": keep_boxes or None, "report_id": report_id, "notify_owner": notify_owner}))
+
+    def unsuspend_workspace(self, workspace_id: str, note: Optional[str] = None) -> Dict[str, Any]:
+        """Platform admin: lift the kill switch (boxes stay asleep until woken)."""
+        return self._call("POST", f"/admin/workspaces/{_q(workspace_id)}/unsuspend", _clean({"note": note}))
+
+    def abuse_reports(self, *, status: Optional[str] = None, workspace_id: Optional[str] = None,
+                      limit: Optional[int] = None) -> Dict[str, List[Dict[str, Any]]]:
+        """Platform admin: abuse report queue, newest first (status open | actioned | dismissed)."""
+        return self._call("GET", "/admin/abuse/reports", params={"status": status, "workspace_id": workspace_id, "limit": limit})
+
+    def abuse_report(self, report_id: str) -> Dict[str, Any]:
+        return self._call("GET", f"/admin/abuse/reports/{_q(report_id)}")
+
+    def resolve_abuse_report(self, report_id: str, action: str, note: Optional[str] = None) -> Dict[str, Any]:
+        """Platform admin: action dismiss | noted | sleep_box | terminate_box | suspend_workspace."""
+        return self._call("POST", f"/admin/abuse/reports/{_q(report_id)}/resolve", _clean({"action": action, "note": note}))
+
     # -- v2.2 infra: provider accounts (platform admin) ---------------------
     def admin_providers(self) -> Dict[str, Any]:
         """KPI summary + one row per provider (accounts, balance, spend, runway, alerts)."""
@@ -1029,6 +1065,12 @@ class AsyncBoxmes(_Base):
         async def portal(self, return_url: Optional[str] = None) -> Portal: ...
         async def grant_credits(self, workspace_id: str, amount_usd: float, reason: str, *, type: Optional[str] = None, expires_in_days: Optional[int] = None, idempotency_key: Optional[str] = None) -> CreditTx: ...
         async def admin_grant_credits(self, workspace_id: str, amount_usd: float, reason: str, *, type: Optional[str] = None, expires_in_days: Optional[int] = None, idempotency_key: Optional[str] = None) -> CreditTx: ...
+        async def report_abuse(self, kind: str, detail: str, *, url: Optional[str] = None, box_id: Optional[str] = None, email: Optional[str] = None) -> Dict[str, Any]: ...
+        async def suspend_workspace(self, workspace_id: str, reason: str, *, keep_boxes: bool = False, report_id: Optional[str] = None, notify_owner: Optional[bool] = None) -> Dict[str, Any]: ...
+        async def unsuspend_workspace(self, workspace_id: str, note: Optional[str] = None) -> Dict[str, Any]: ...
+        async def abuse_reports(self, *, status: Optional[str] = None, workspace_id: Optional[str] = None, limit: Optional[int] = None) -> Dict[str, List[Dict[str, Any]]]: ...
+        async def abuse_report(self, report_id: str) -> Dict[str, Any]: ...
+        async def resolve_abuse_report(self, report_id: str, action: str, note: Optional[str] = None) -> Dict[str, Any]: ...
         up = create_box
         down = delete_box
 

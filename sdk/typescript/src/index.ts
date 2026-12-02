@@ -303,6 +303,15 @@ export class PaymentRequired extends BoxmesError {
   get billingUrl(): string | undefined { return typeof this.details.billing_url === "string" ? this.details.billing_url : undefined; }
 }
 
+/** v2.2: HTTP 403 `EMAIL_UNVERIFIED` — the workspace owner has not verified the email address yet, so new boxes
+ * are refused (instances with `BOXMES_TRUST=on`). `details`: `{reason, email}`. Never retried. */
+export class EmailUnverified extends BoxmesError {
+  constructor(status: number, e: Partial<ApiErrorBody>, body?: unknown) {
+    super(status, e, body);
+    this.name = "EmailUnverified";
+  }
+}
+
 /** HTTP 429 `RATE_LIMITED` (v2.1: one bucket per workspace × endpoint group). Retried up to `maxRetries` after
  * `retryAfter` seconds, thrown when retries run out. `details`: `{group, limit_per_minute, workspace_id}`. */
 export class RateLimited extends BoxmesError {
@@ -315,10 +324,21 @@ export class RateLimited extends BoxmesError {
   }
 }
 
+/** v2.2 trust & safety (M18). */
+export type AbuseKind = "mining" | "port_scan" | "smtp" | "phishing" | "malware" | "other";
+export interface AbuseReport {
+  id: string; workspace_id?: string; box_id?: string; box_slug?: string; kind: AbuseKind;
+  source: "detector" | "public" | "admin"; status: "open" | "actioned" | "dismissed";
+  summary: string; detail?: string; url?: string; reporter_email?: string; reporter_ip_hash?: string;
+  evidence?: Record<string, unknown>; auto_actions?: string[]; created_at: string;
+  resolved_at?: string; resolved_by?: string; resolution?: string; note?: string;
+}
+
 /** Builds the right error class for an API error envelope. */
 export function apiError(status: number, e: Partial<ApiErrorBody>, body?: unknown, retryAfterHeader?: number): BoxmesError {
   if (e.code === "PAYMENT_REQUIRED" || status === 402) return new PaymentRequired(status, e, body);
   if (e.code === "RATE_LIMITED" || status === 429) return new RateLimited(status, e, body, retryAfterHeader);
+  if (e.code === "EMAIL_UNVERIFIED") return new EmailUnverified(status, e, body);
   return new BoxmesError(status, e, body);
 }
 
@@ -686,6 +706,29 @@ export class Boxmes {
   /** alias of grantCredits */
   adminGrantCredits(workspaceId: string, input: { amount_usd: number; reason: string; type?: "grant" | "adjust" | "topup"; expires_in_days?: number; idempotency_key?: string }) {
     return this.grantCredits(workspaceId, input);
+  }
+
+  // ---- v2.2 trust & safety (M18) ----
+  /** Public abuse form (no auth needed) → `{id, status: "received"}`. */
+  reportAbuse(input: { kind: AbuseKind; detail: string; url?: string; box_id?: string; email?: string }) {
+    return this.request<{ id: string; status: "received" }>("POST", "/abuse/reports", { body: input });
+  }
+  /** Platform admin kill switch: suspend the workspace and sleep its running boxes. */
+  suspendWorkspace(workspaceId: string, input: { reason: string; keep_boxes?: boolean; report_id?: string; notify_owner?: boolean }) {
+    return this.request<{ workspace: Record<string, unknown>; boxes_slept: string[] }>("POST", `/admin/workspaces/${enc(workspaceId)}/suspend`, { body: input });
+  }
+  /** Platform admin: lift the kill switch (boxes stay asleep until woken). */
+  unsuspendWorkspace(workspaceId: string, note?: string) {
+    return this.request<Record<string, unknown>>("POST", `/admin/workspaces/${enc(workspaceId)}/unsuspend`, { body: note ? { note } : {} });
+  }
+  /** Platform admin: abuse report queue, newest first. */
+  abuseReports(f: { status?: "open" | "actioned" | "dismissed"; workspace_id?: string; limit?: number } = {}) {
+    return this.request<List<AbuseReport>>("GET", "/admin/abuse/reports", { query: f });
+  }
+  abuseReport(id: string) { return this.request<AbuseReport>("GET", `/admin/abuse/reports/${enc(id)}`); }
+  /** Platform admin: close an open report, optionally acting on its box or workspace. */
+  resolveAbuseReport(id: string, input: { action: "dismiss" | "noted" | "sleep_box" | "terminate_box" | "suspend_workspace"; note?: string }) {
+    return this.request<AbuseReport>("POST", `/admin/abuse/reports/${enc(id)}/resolve`, { body: input });
   }
 
   // ---- v2.2 infra: provider accounts (platform admin) ----
