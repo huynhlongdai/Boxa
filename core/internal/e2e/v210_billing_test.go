@@ -136,6 +136,14 @@ func TestV210Billing(t *testing.T) {
 	if st, v := call(t, u, "POST", "/v1/billing/checkout", ro, map[string]any{"pack": "5"}); st != 401 || !strings.Contains(fmt.Sprint(v), "billing:write") {
 		t.Fatalf("ro checkout %d %v", st, v)
 	}
+	// a workspace key may carry billing:write (scope form in the web, SDK create_key)
+	st, k = call(t, u, "POST", "/v1/keys", tok, map[string]any{"name": "bw", "scopes": []string{"billing:write"}})
+	if st != 201 {
+		t.Fatalf("billing:write key %d %v", st, k)
+	}
+	if st, v := call(t, u, "PUT", "/v1/billing/auto-topup", k["key"].(string), map[string]any{"enabled": false}); st != 200 {
+		t.Fatalf("billing:write key auto-topup %d %v", st, v)
+	}
 	if st, v := call(t, u, "POST", "/v1/billing/checkout", tok, map[string]any{"pack": "7"}); st != 400 || errCode(v) != "INVALID" {
 		t.Fatalf("bad pack %d %v", st, v)
 	}

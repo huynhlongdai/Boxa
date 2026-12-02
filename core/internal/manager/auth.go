@@ -495,7 +495,7 @@ type KeyInput struct {
 }
 
 var validScopes = map[string]bool{model.ScopeAdmin: true, model.ScopeBoxCreate: true, model.ScopeBoxExec: true, model.ScopeBoxFile: true, model.ScopeSnapshot: true, model.ScopeSecretUse: true,
-	KeyScopeBoxesRead: true, KeyScopeBoxesWrite: true, KeyScopeExec: true, KeyScopeSecretsRead: true, KeyScopeSecretsWrite: true, KeyScopeBillingRead: true}
+	KeyScopeBoxesRead: true, KeyScopeBoxesWrite: true, KeyScopeExec: true, KeyScopeSecretsRead: true, KeyScopeSecretsWrite: true, KeyScopeBillingRead: true, KeyScopeBillingWrite: true}
 
 func (m *Manager) CreateKey(ctx context.Context, p *Principal, in KeyInput) (*model.APIKey, error) {
 	if err := p.Can(PermAgents); err != nil {
