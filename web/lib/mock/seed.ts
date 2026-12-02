@@ -359,6 +359,8 @@ export function makeSeed(): MockState {
     { id: "apr_001", type: "budget", title: "shopee-crawler đã dùng 85% ngân sách ngày", detail: "Đợt crawl ngành Điện thoại & Phụ kiện còn ~40 trang. Cho thêm $0.50 hôm nay để chạy xong?", amount_usd: 0.5, created_at: ago(9 * MIN), status: "pending" },
     { id: "apr_002", type: "pool_expand", title: "Đề xuất thêm host pool Hetzner CX42 (fsn1)", detail: "Burst Vultr sgp đã chạy 31 giờ tuần này ($1.86). Thêm 1 host tháng $19.40 giúp tiết kiệm dự kiến ~$14/tháng khi tải giữ như hiện tại.", amount_usd: 19.4, created_at: ago(55 * MIN), status: "pending" },
     { id: "apr_003", type: "service_stop", title: "replingo-api sắp bị dừng", detail: "Service đã dùng 92% ngân sách tháng của replingo-bot. Reaper sẽ cho ngủ sau 6 giờ nữa nếu không duyệt thêm.", amount_usd: 2, created_at: ago(2 * HOUR), status: "pending" },
+    // v2.1: box service chạy nhờ ân hạn khi ví hết credit (workspace acme-labs ở mock thanh toán)
+    { id: "apr_bg01", type: "billing_grace", title: "Hết credit: service replingo-api sẽ ngủ lúc 2026-12-03 06:00 UTC", detail: "Workspace hết credit. Box service replingo-api (box_5e2b70) được chạy tiếp tới hết ân hạn 24h0m0s. Nạp credit để giữ box chạy; duyệt = cho box ngủ ngay.", amount_usd: null, created_at: ago(3 * HOUR), status: "pending" },
     { id: "apr_000", type: "host_down", title: "Host hst_vlt_sgp_00 mất kết nối", detail: "Đã tự chuyển 2 box sang hst_vlt_sgp_01.", amount_usd: null, created_at: ago(2 * DAY), status: "approved" },
   ];
 

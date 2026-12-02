@@ -1,4 +1,5 @@
-import { overview, store, tickSpend } from "./handler";
+import { billingCtx, overview, store, tickSpend } from "./handler";
+import { meterTick } from "./v21";
 import { appLogsFrom } from "./v17";
 
 /** SSE giả lập cho MOCK MODE: đẩy overview.updated / box.updated / event.created định kỳ. */
@@ -22,6 +23,9 @@ export function mockStream(signal: AbortSignal): ReadableStream<Uint8Array> {
         n += 1;
         const running = tickSpend(s, 60); // tua nhanh: mỗi 5s = 1 phút chi phí
         send("overview.updated", overview(s));
+        // v2.1: trừ ví theo phút (mô phỏng) → billing.balance cho chip số dư top bar
+        const bal = meterTick(billingCtx(s));
+        if (bal) send("billing.balance", bal);
         if (running.length) {
           const b = running[n % running.length];
           b.last_active_at = new Date().toISOString();

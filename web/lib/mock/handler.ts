@@ -15,6 +15,8 @@ import { accessP1, handleV111 } from "./v111";
 import { handleV17, hydrateV17 } from "./v17";
 import { boxLocation, handleV20 } from "./v20";
 import { handleV22 } from "./v22";
+import { handleV21, type Ctx21 } from "./v21";
+import { mockQuota, mockSetPlan, mockWorkspaceInfo } from "./v20";
 
 type G = typeof globalThis & { __boxmesMock?: MockState };
 
@@ -433,12 +435,29 @@ function filterLedger(s: MockState, q: URLSearchParams) {
     .sort((a, b) => Date.parse(b.ts) - Date.parse(a.ts));
 }
 
+/** v2.1: ngữ cảnh cho lib/mock/v21.ts (thanh toán) — workspace từ v20, tốc độ tiêu từ box đang chạy. */
+export function billingCtx(s: MockState): Ctx21 {
+  return {
+    ok, list,
+    err: (st, code, key, params) => err(st, code, key, params),
+    msg: (key, params) => mt(L, key, params),
+    workspaces: mockWorkspaceInfo,
+    setPlan: mockSetPlan,
+    publicUrl: (id) => mockQuota(id).public_url,
+    burnPerHourUsd: () => r4(s.boxes.filter((b) => b.status === "running").reduce((a, b) => a + (b.cost_per_hour || 0), 0)),
+  };
+}
+
 export function handleMock(method: string, segs: string[], q: URLSearchParams, body: Record<string, unknown>, apiBase: string, locale: Locale = "vi"): MockResponse {
   L = locale;
   const s = store();
   advance(s);
   const [r0, r1, r2] = segs;
   const M = method.toUpperCase();
+
+  // ---- v2.1: thanh toán (ví, checkout, tự nạp, giao dịch, hoá đơn, cổng, admin credit) + cổng 402 / public / 429 trước handler box ----
+  const v21 = handleV21(billingCtx(s), M, segs, q, body);
+  if (v21) return v21;
 
   // ---- health / overview ----
   if (r0 === "health") return ok({ ok: true, version: "0.1.0-mock", components: { db: "ok", scheduler: "ok", reaper: "ok", price_feed: "ok", gateway: "ok" } });

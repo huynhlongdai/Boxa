@@ -47,7 +47,7 @@ check_page() {
   ok "[$l] 200 $path"
 }
 
-ROUTES="/ /boxes /boxes/box_7f3a91 /boxes/box_7f3a91?tab=logs /boxes/box_a9d054?tab=ports /boxes/box_5e2b70?tab=ports /boxes/box_a9d054?tab=access /boxes/box_a9d054?tab=terminal /boxes/box_51be07?tab=terminal /recommend /infra?s=health /infra?s=catalog /infra?s=speed /infra?s=mesh /infra?s=sandbox /infra?s=providers /infra/providers/hetzner /infra/providers/e2b?tab=sandbox /infra/providers/runpod /infra/adapters /boxes/box_5e2b70 /agents /agents/agt_kecon /costs /infra /templates /secrets /settings /admin /developers /onboarding /login /forgot-password /reset-password?token=t /verify-email?token=t"
+ROUTES="/ /boxes /boxes/box_7f3a91 /boxes/box_7f3a91?tab=logs /boxes/box_a9d054?tab=ports /boxes/box_5e2b70?tab=ports /boxes/box_a9d054?tab=access /boxes/box_a9d054?tab=terminal /boxes/box_51be07?tab=terminal /recommend /infra?s=health /infra?s=catalog /infra?s=speed /infra?s=mesh /infra?s=sandbox /infra?s=providers /infra/providers/hetzner /infra/providers/e2b?tab=sandbox /infra/providers/runpod /infra/adapters /boxes/box_5e2b70 /agents /agents/agt_kecon /costs /infra /templates /secrets /settings /settings/billing /approvals /admin?s=workspaces /developers /onboarding /login /forgot-password /reset-password?token=t /verify-email?token=t"
 
 echo "== Trang × ngôn ngữ (cookie boxmes_locale)"
 for l in $LOCALES; do
@@ -380,6 +380,42 @@ for l in $LOCALES; do
   node -e 'const m=require("./messages/'$l'.json");process.exit(m.pa.bal.title&&m.pa.bal.stale&&m.pa.bal.staleHint.includes("{error}")&&m.pa.bal.runwayTrend7d&&m.pa.alerts.type.balance_read_failed&&m.pa.caps.apiHint.includes("{min}")?0:1)' && ok "[$l] chuỗi pa.bal.* v2.3" || bad "[$l] thiếu chuỗi v2.3"
 done
 grep -rqs "data-balance-chart" .next/static/chunks && grep -rqs "data-runway-trend" .next/static/chunks && grep -rqs "data-balance-stale" .next/static/chunks && ok "bundle có biểu đồ số dư + xu hướng runway + badge cũ" || bad "bundle thiếu UI v2.3"
+
+echo "== v2.1: thanh toán — ví credit, checkout (fake), tự nạp, giao dịch, hoá đơn, cổng, admin tặng credit, 402 / public / 429"
+B="$BASE/api/boxmes/billing"
+expect "GET /billing (ws_default unlimited → không tính phí)" "$(jx GET billing - 'j.enabled+"|"+j.billable+"|"+j.plan')" "true|false|unlimited"
+expect "GET /billing kecon (pro, đã nạp)" "$(jx GET 'billing?workspace=ws_kecon' - 'j.billable+"|"+j.balance_credits+"|"+j.packs.map(p=>p.id).join(",")+"|"+j.tier.unlocked+"|"+j.auto_topup.enabled+"|"+(j.runway_days>0)+"|"+(j.free_credit_credits>0)')" "true|1437|5,20,50,100,500|true|true|true|true"
+expect "GET /billing acme (free, hết tiền)" "$(jx GET 'billing?workspace=ws_acme' - 'j.payment_required+"|"+j.tier.unlocked+"|"+!!j.service_grace_until+"|"+j.plans.map(p=>p.plan+":"+p.usd_month).join(",")')" "true|false|true|pro:20,team:99"
+expect "transactions?type=topup" "$(jx GET 'billing/transactions?workspace=ws_kecon&type=topup' - 'j.items.length+"|"+j.items.every(x=>x.type==="topup"&&x.amount_credits>0)')" "2|true"
+expect "invoices (PDF url)" "$(jx GET 'billing/invoices?workspace=ws_kecon' - 'j.items.length+"|"+j.items.every(i=>i.url&&i.amount_cents>0)')" "2|true"
+r=$(curl -s -D - -o /tmp/smoke-402.json -X POST -H "$J" "$BASE/api/boxmes/boxes?workspace=ws_acme" -d '{"agent_id":"agt_hark","template":"base"}')
+grep -q "^HTTP/1.1 402" <<<"$r" && grep -q '"PAYMENT_REQUIRED"' /tmp/smoke-402.json && grep -q '"billing_url"' /tmp/smoke-402.json && grep -q '"packs"' /tmp/smoke-402.json && ok "POST /boxes ví rỗng → 402 PAYMENT_REQUIRED (details + packs)" || bad "402: $(head -c 200 /tmp/smoke-402.json)"
+expect "wake khi ví rỗng → 402" "$(jx POST 'boxes/box_7f3a91/wake?workspace=ws_acme' - 'j.error.code')" "PAYMENT_REQUIRED"
+expect "checkout cả pack lẫn plan → 400" "$(jx POST 'billing/checkout?workspace=ws_acme' '{"pack":"5","plan":"pro"}' 'j.error.code')" "INVALID"
+expect "checkout gói lạ → 400" "$(jx POST 'billing/checkout?workspace=ws_acme' '{"pack":"7"}' 'j.error.code')" "INVALID"
+expect "checkout ws unlimited → 400" "$(jx POST billing/checkout '{"pack":"5"}' 'j.error.code')" "INVALID"
+expect "checkout pack 5 (fake → succeeded)" "$(jx POST 'billing/checkout?workspace=ws_acme' '{"pack":"5"}' 'j.status+"|"+j.kind+"|"+j.credits+"|"+j.billing.payment_required+"|"+j.billing.tier.unlocked')" "succeeded|pack|500|false|false"
+expect "public=true khi chưa đủ \$10 → 403 public_url" "$(jx POST 'boxes?workspace=ws_acme' '{"agent_id":"agt_hark","template":"base","public":true}' 'j.error.code+"|"+j.error.details.quota')" "QUOTA_EXCEEDED|public_url"
+expect "nạp thêm \$5 → mở bậc (URL công khai)" "$(jx POST 'billing/checkout?workspace=ws_acme' '{"pack":"5"}' 'j.billing.tier.unlocked+"|"+j.billing.tier.public_url+"|"+j.billing.lifetime_topup_usd')" "true|true|10"
+expect "PUT auto-topup amount 2 → 400" "$(jx PUT 'billing/auto-topup?workspace=ws_acme' '{"enabled":true,"threshold_usd":2,"amount_usd":2}' 'j.error.code')" "INVALID"
+expect "PUT auto-topup" "$(jx PUT 'billing/auto-topup?workspace=ws_acme' '{"enabled":true,"threshold_usd":3,"amount_usd":20,"low_balance_usd":4}' 'j.auto_topup.enabled+"|"+j.auto_topup.amount_credits+"|"+j.low_balance_threshold_credits')" "true|2000|400"
+expect "POST /billing/portal" "$(jx POST 'billing/portal?workspace=ws_acme' '{"return_url":"/settings/billing"}' '!!j.url+"|"+!!j.expires_at')" "true|true"
+expect "GET /admin/workspaces" "$(jx GET admin/workspaces - 'j.items.length+"|"+j.items.some(w=>w.id==="ws_acme"&&w.plan==="free")')" "3|true"
+expect "admin tặng credit (grant, hạn 7 ngày)" "$(jx POST admin/workspaces/ws_acme/credits '{"amount_usd":2,"reason":"smoke","expires_in_days":7}' 'j.type+"|"+j.amount_credits+"|"+!!j.expires_at')" "grant|200|true"
+expect "admin credit thiếu lý do → 400" "$(jx POST admin/workspaces/ws_acme/credits '{"amount_usd":2}' 'j.error.code')" "INVALID"
+r=$(curl -s -D - -o /tmp/smoke-429.json "$BASE/api/boxmes/overview?_mock_rate_limit=1")
+grep -q "^HTTP/1.1 429" <<<"$r" && grep -qi "^retry-after: 7" <<<"$r" && grep -q '"retry_after_s":7' /tmp/smoke-429.json && grep -q '"group":"read"' /tmp/smoke-429.json && ok "429 RATE_LIMITED + Retry-After + details.group" || bad "429: $(head -c 200 /tmp/smoke-429.json)"
+expect "approvals có billing_grace" "$(jx GET approvals - 'j.items.some(a=>a.type==="billing_grace"&&a.status==="pending")')" "true"
+expect "notify: GET /notify vẫn chạy" "$(jx GET notify - 'Array.isArray(j.events_available)')" "true"
+for l in $LOCALES; do
+  node -e 'const m=require("./messages/'$l'.json");const b=m.billing;process.exit(b.prTitle&&b.disabledTitle&&b.runway.includes("{days}")&&b.rateLimited.includes("{s}")&&b.tx.expire&&b.invoiceStatus.partially_refunded&&m.notify.event.billing&&m.approvals.type.billing_grace&&m.createBox.publicLockedTier.includes("{need}")&&m.admin.grantCredits&&m.admin.tabs.workspaces&&m.settings.tabBilling?0:1)' && ok "[$l] chuỗi billing.* v2.1" || bad "[$l] thiếu chuỗi v2.1"
+done
+grep -rqs "data-billing-tab" .next/static/chunks && grep -rqs "data-payment-required-dialog" .next/static/chunks && grep -rqs "data-balance-chip" .next/static/chunks && grep -rqs "data-billing-disabled" .next/static/chunks && grep -rqs "data-public-url" .next/static/chunks && grep -rqs "data-grant-credits" .next/static/chunks && grep -rqs "data-key-scopes" .next/static/chunks && grep -rqs "data-billing-grace" .next/static/chunks && grep -rqs "billing.balance" .next/static/chunks && ok "bundle có UI Thanh toán + hộp thoại 402 + chip số dư + khoá public + tặng credit + scope key + SSE billing.balance" || bad "bundle thiếu UI v2.1"
+# SSE billing.balance: chuyển sang workspace bị tính phí (kecon) rồi chờ một nhịp (5 s), sau đó trả về ws_default
+curl -s -o /dev/null -X POST -H "$J" "$BASE/api/boxmes/auth/workspace" -d '{"workspace_id":"ws_kecon"}'
+sse=$(timeout 7 curl -sN "$BASE/api/boxmes/stream")
+curl -s -o /dev/null -X POST -H "$J" "$BASE/api/boxmes/auth/workspace" -d '{"workspace_id":"ws_default"}'
+grep -q "^event: billing.balance" <<<"$sse" && grep -q '"workspace_id":"ws_kecon"' <<<"$sse" && ok "SSE billing.balance (ws_kecon)" || bad "SSE billing.balance: $(grep -m1 billing <<<"$sse")"
 
 echo "== Lỗi được dịch theo ngôn ngữ (code không đổi)"
 declare -A NF=([vi]="Không tìm thấy" [en]="not found" [zh]="未找到" [ja]="見つかりません")

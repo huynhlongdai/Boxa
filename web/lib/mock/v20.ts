@@ -2,6 +2,7 @@
 // Bám core/internal/manager/{tenancy,workspaces,quota,location}.go. Trạng thái giữ trong bộ nhớ (globalThis).
 import type { Box, BoxLocation, ErrorCode, LocationRow, LocationsView, Me, Member, PlanInfo, Quota, RegionRow, Workspace, WorkspaceInvite, WorkspaceRole } from "../types";
 import type { MockState } from "./seed";
+import { tierUnlocked } from "./v21";
 
 type Res = { status: number; body: unknown };
 interface Ctx {
@@ -20,12 +21,13 @@ const PLANS: Record<string, Quota> = {
   team: Q("team", { max_boxes: 50, max_cpu_per_box: 16, max_ram_mb_per_box: 32768, max_ttl_hours: 168, max_boxes_per_minute: 120 }),
   unlimited: Q("unlimited", {}),
 };
-const ALL_PERMS = ["view", "boxes:write", "exec", "agents:write", "secrets:read", "secrets:write", "secrets:use", "templates:write", "billing:read", "members:write", "audit:read", "emergency_stop", "workspace:write", "approvals:decide"];
+const ALL_PERMS = ["view", "boxes:write", "exec", "agents:write", "secrets:read", "secrets:write", "secrets:use", "templates:write", "billing:read", "members:write", "audit:read", "emergency_stop", "workspace:write", "approvals:decide", "billing:write"];
 const ROLE_PERMS: Record<string, string[]> = {
   owner: ALL_PERMS,
-  admin: ALL_PERMS.filter((p) => p !== "billing:read"),
+  // v2.1: admin có thêm billing:read + billing:write (core/internal/manager/scope.go)
+  admin: ALL_PERMS,
   developer: ["view", "boxes:write", "exec", "agents:write", "secrets:read", "secrets:use", "templates:write"],
-  billing: ["view", "billing:read"],
+  billing: ["view", "billing:read", "billing:write"],
   viewer: ["view", "secrets:read"],
   auditor: ["view", "secrets:read", "audit:read"],
 };
@@ -82,6 +84,30 @@ function st(): T20 {
     };
   }
   return g.__boxmesMock20;
+}
+
+/** v2.1: bậc nạp ≥ $10 mở URL công khai + egress mở trên nền gói (giống core WorkspaceQuota). */
+function effectiveQuota(w: WS): Quota {
+  const q = PLANS[w.plan] ?? PLANS.free;
+  return tierUnlocked(w.id) ? { ...q, public_url: true, egress: "open" } : q;
+}
+
+/** v2.1 (mock thanh toán): workspace hiện tại + danh sách, đổi gói sau checkout thuê bao. */
+export function mockWorkspaceInfo() {
+  const t = st();
+  return {
+    current: t.current,
+    list: t.workspaces.map((w) => ({ ...w, members: t.members.filter((m) => m.ws === w.id).length })),
+  };
+}
+export function mockSetPlan(id: string, plan: string) {
+  const w = st().workspaces.find((x) => x.id === id);
+  if (w && PLANS[plan]) w.plan = plan;
+}
+/** Hạn mức hiệu lực của workspace (gói + bậc nạp). */
+export function mockQuota(id: string): Quota {
+  const w = st().workspaces.find((x) => x.id === id);
+  return w ? effectiveQuota(w) : PLANS.free;
 }
 
 const inviteStatus = (i: Inv) => (i.accepted_at ? "accepted" : Date.parse(i.expires_at) <= Date.now() ? "expired" : "pending");
@@ -166,7 +192,7 @@ export function handleV20(s: MockState, c: Ctx, M: string, segs: string[], q: UR
   const cur = () => t.workspaces.find((w) => w.id === t.current)!;
   const curView = () => {
     const w = cur();
-    const quota = PLANS[w.plan] ?? PLANS.free;
+    const quota = effectiveQuota(w);
     return { ...wsView(t, w), plan: w.plan, quota, permissions: ALL_PERMS, member_count: t.members.filter((m) => m.ws === w.id).length };
   };
   const owners = () => t.members.filter((m) => m.ws === t.current && m.role === "owner").length;
@@ -193,7 +219,10 @@ export function handleV20(s: MockState, c: Ctx, M: string, segs: string[], q: UR
     if (!tok || /bad|expired/.test(tok)) return c.err(400, "INVALID", "v20_invalid", { what: "token" });
     return c.ok({ ok: true, email: t.users[ME]?.email ?? "root@boxmes.local" });
   }
-  if (r0 === "plans" && M === "GET") return c.list<PlanInfo>(Object.entries(PLANS).map(([id, quota]) => ({ id, quota })));
+  if (r0 === "plans" && M === "GET") {
+    const price: Record<string, [number, number]> = { pro: [20, 20], team: [99, 100] };
+    return c.list<PlanInfo>(Object.entries(PLANS).map(([id, quota]) => ({ id, quota, ...(price[id] ? { price_usd_month: price[id][0], included_credit_usd: price[id][1] } : {}) })));
+  }
   if (r0 === "waitlist" && M === "POST") {
     const e = String(body.email ?? "").toLowerCase();
     if (e && !t.waitlist.includes(e)) t.waitlist.push(e);
@@ -218,7 +247,7 @@ export function handleV20(s: MockState, c: Ctx, M: string, segs: string[], q: UR
     }
     if (r2 === "usage" && M === "GET") {
       const w = cur();
-      const quota = PLANS[w.plan] ?? PLANS.free;
+      const quota = effectiveQuota(w);
       const active = s.boxes.filter((b) => !["terminated", "failed"].includes(b.status));
       const today = s.boxes.reduce((a, b) => a + spentToday(b.id), 0);
       return c.ok({

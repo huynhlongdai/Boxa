@@ -4,6 +4,16 @@ import type { Locale } from "@/i18n/config";
 type Dict = Record<string, string>;
 
 const vi: Dict = {
+  v21_payment_required: "Số dư credit của workspace là {balance}; nạp thêm để tiếp tục",
+  v21_payment_required_hint: "Nạp credit (POST /v1/billing/checkout) hoặc bật tự nạp rồi thử lại.",
+  v21_billing_off: "Thanh toán đang tắt trên máy chủ này",
+  v21_billing_off_hint: "Đặt BOXMES_BILLING=on (và một cổng thanh toán) để bán credit.",
+  v21_not_billable: "Workspace này không bị tính phí",
+  v21_not_billable_hint: "Workspace gói unlimited không bao giờ bị tính phí.",
+  v21_no_customer: "Workspace chưa thanh toán lần nào",
+  v21_no_customer_hint: "Nạp một lần qua checkout rồi mới mở được cổng thanh toán.",
+  v21_rate_limited: "Vượt giới hạn {limit} yêu cầu/phút của nhóm {group}",
+  v21_rate_limited_hint: "Chờ retry_after_s rồi thử lại.",
   v111_box_required: "Thiếu box",
   v111_box_required_hint: "Truyền id hoặc tên box: {\"box\":\"my-box\",\"public_key\":\"ssh-ed25519 …\"}.",
   v111_cert_ttl: "ttl_s của chứng chỉ ngoài khoảng cho phép",
@@ -137,6 +147,16 @@ const vi: Dict = {
 };
 
 const en: Dict = {
+  v21_payment_required: "workspace credit balance is {balance}; top up to continue",
+  v21_payment_required_hint: "Top up credit (POST /v1/billing/checkout) or turn on auto top-up, then retry.",
+  v21_billing_off: "billing is disabled on this instance",
+  v21_billing_off_hint: "Set BOXMES_BILLING=on (and a payment provider) to sell credit on this instance.",
+  v21_not_billable: "this workspace is not billed",
+  v21_not_billable_hint: "Workspaces on the unlimited plan are never billed.",
+  v21_no_customer: "this workspace has not paid yet",
+  v21_no_customer_hint: "Complete one checkout first; the customer portal opens after that.",
+  v21_rate_limited: "rate limit of {limit} requests/minute exceeded for group {group}",
+  v21_rate_limited_hint: "Wait retry_after_s, then retry.",
   v111_box_required: "box is required",
   v111_box_required_hint: "Pass the box id or name: {\"box\":\"my-box\",\"public_key\":\"ssh-ed25519 …\"}.",
   v111_cert_ttl: "certificate ttl_s out of range",
@@ -267,6 +287,16 @@ const en: Dict = {
 };
 
 const zh: Dict = {
+  v21_payment_required: "工作区点数余额为 {balance}；请充值后继续",
+  v21_payment_required_hint: "充值点数（POST /v1/billing/checkout）或开启自动充值后重试。",
+  v21_billing_off: "此实例未启用计费",
+  v21_billing_off_hint: "设置 BOXMES_BILLING=on（及支付服务）以出售点数。",
+  v21_not_billable: "此工作区不计费",
+  v21_not_billable_hint: "unlimited 套餐的工作区永不计费。",
+  v21_no_customer: "此工作区尚未付款",
+  v21_no_customer_hint: "先完成一次结账，之后才能打开账单门户。",
+  v21_rate_limited: "{group} 组超出每分钟 {limit} 次请求的限制",
+  v21_rate_limited_hint: "等待 retry_after_s 后重试。",
   v111_box_required: "缺少 box",
   v111_box_required_hint: "传入 box 的 id 或名称：{\"box\":\"my-box\",\"public_key\":\"ssh-ed25519 …\"}。",
   v111_cert_ttl: "证书 ttl_s 超出范围",
@@ -393,6 +423,16 @@ const zh: Dict = {
 };
 
 const ja: Dict = {
+  v21_payment_required: "ワークスペースのクレジット残高は {balance} です。続けるにはチャージしてください",
+  v21_payment_required_hint: "クレジットをチャージ（POST /v1/billing/checkout）するか自動チャージを有効にしてから再試行してください。",
+  v21_billing_off: "このインスタンスでは課金が無効です",
+  v21_billing_off_hint: "クレジットを販売するには BOXMES_BILLING=on（と決済プロバイダー）を設定してください。",
+  v21_not_billable: "このワークスペースは課金対象外です",
+  v21_not_billable_hint: "unlimited プランのワークスペースには課金されません。",
+  v21_no_customer: "このワークスペースはまだ支払いをしていません",
+  v21_no_customer_hint: "先に一度チェックアウトを完了すると支払いポータルが開けます。",
+  v21_rate_limited: "グループ {group} の毎分 {limit} リクエストの上限を超えました",
+  v21_rate_limited_hint: "retry_after_s 待ってから再試行してください。",
   v111_box_required: "box が指定されていません",
   v111_box_required_hint: "box の id または名前を渡してください：{\"box\":\"my-box\",\"public_key\":\"ssh-ed25519 …\"}。",
   v111_cert_ttl: "証明書の ttl_s が範囲外です",
@@ -838,6 +878,11 @@ export function mt(locale: Locale, key: string, params: Record<string, string | 
 
 /** Dữ liệu seed hiển thị cho người dùng (yêu cầu duyệt, gợi ý tiết kiệm) theo ngôn ngữ. Chuỗi tiếng Việt gốc nằm trong seed. */
 export const SEED_TEXT: Record<string, Partial<Record<Exclude<Locale, "vi">, { title: string; detail: string }>>> = {
+  apr_bg01: {
+    en: { title: "Out of credit: service replingo-api sleeps at 2026-12-03 06:00 UTC", detail: "The workspace ran out of credit. Service box replingo-api (box_5e2b70) keeps running until the 24h0m0s grace period ends. Top up to keep it running; approve = sleep the box now." },
+    zh: { title: "点数用完：服务 replingo-api 将于 2026-12-03 06:00 UTC 休眠", detail: "工作区点数已用完。服务型 box replingo-api（box_5e2b70）将在 24h0m0s 宽限期内继续运行。充值可保持运行；批准 = 立即休眠。" },
+    ja: { title: "クレジット切れ: サービス replingo-api は 2026-12-03 06:00 UTC にスリープします", detail: "ワークスペースのクレジットがなくなりました。サービス box replingo-api（box_5e2b70）は猶予期間 24h0m0s の終了まで動作します。チャージすると動作を続けます。承認 = 今すぐスリープ。" },
+  },
   apr_001: {
     en: { title: "shopee-crawler has used 85% of its daily budget", detail: "The Phones & Accessories crawl has ~40 pages left. Allow another $0.50 today to finish it?" },
     zh: { title: "shopee-crawler 已用掉每日预算的 85%", detail: "“手机及配件”类目还剩约 40 页。今天再追加 $0.50 以完成抓取？" },
