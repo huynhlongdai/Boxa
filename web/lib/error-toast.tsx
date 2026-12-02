@@ -65,7 +65,7 @@ function QuotaDetails({ e }: { e: ApiError }) {
           </ul>
         </div>
       )}
-      <a href="/settings/billing" className="mt-0.5 self-start rounded border border-current/30 px-2 py-0.5 text-[12px] font-medium underline-offset-2 hover:underline">
+      <a href="/settings?tab=plan" className="mt-0.5 self-start rounded border border-current/30 px-2 py-0.5 text-[12px] font-medium underline-offset-2 hover:underline">
         {t("seePlan")}
       </a>
     </div>
@@ -74,6 +74,8 @@ function QuotaDetails({ e }: { e: ApiError }) {
 
 /** Hiện toast lỗi; ApiError có hint/next thì hiện thêm phần gợi ý. QUOTA_EXCEEDED có toast riêng. */
 export function toastError(e: unknown) {
+  // v2.1: 402 / 429 đã được API client đưa ra hộp thoại / toast toàn cục (components/boxmes/billing-dialogs.tsx).
+  if (e instanceof ApiError && e.notified) return;
   if (e instanceof ApiError && e.code === "QUOTA_EXCEEDED") {
     toast.error(<QuotaTitle />, { description: <QuotaDetails e={e} />, duration: 15000 });
     return;

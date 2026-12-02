@@ -16,6 +16,7 @@ import { paths } from "@/lib/api";
 import type { LocationsView, Overview, Settings } from "@/lib/types";
 import { useSession } from "@/lib/session";
 import { regionRank, useLocationFmt } from "@/lib/location";
+import { BalanceChip } from "./boxmes/billing";
 import { PlanCard, UserMenu, WorkspaceBanners, WorkspaceSwitcher, useLogout } from "./boxmes/workspace";
 import { cn } from "@/lib/utils";
 import { useFmt } from "@/lib/format";
@@ -227,6 +228,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
           <span className="md:hidden"><Logo compact /></span>
           <WorkspaceSwitcher className="max-w-[11rem] sm:max-w-[15rem]" />
           <div className="ml-auto flex items-center gap-2">
+            <BalanceChip />
             <SpendPill />
             <span className="md:hidden"><LiveIndicator compact /></span>
             <button

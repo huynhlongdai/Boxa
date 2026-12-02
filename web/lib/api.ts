@@ -100,6 +100,14 @@ import type {
   ProviderStrategyView,
   SandboxAccountsView,
   TemplateSyncResult,
+  AdminCreditInput,
+  AdminWorkspaceRow,
+  AutoTopupInput,
+  BillingView,
+  CheckoutView,
+  CreditTx,
+  Invoice,
+  PortalView,
 } from "./types";
 
 export const PROXY_BASE = "/api/boxmes";
@@ -114,6 +122,8 @@ export class ApiError extends Error {
   next: string[];
   /** v2.0: ngữ cảnh máy đọc được, vd QUOTA_EXCEEDED {quota, limit, used, plan, upgrade_url}. */
   details?: Record<string, unknown>;
+  /** v2.1: client đã phát sự kiện toàn cục (hộp thoại PAYMENT_REQUIRED / toast RATE_LIMITED) → toastError bỏ qua. */
+  notified = false;
   constructor(status: number, body: Partial<ApiErrorBody> | null, fallback: string) {
     super(body?.error?.message ?? fallback);
     this.status = status;
@@ -201,9 +211,33 @@ async function request<T>(method: string, path: string, body?: unknown, headers?
     }
   }
   if (!res.ok) {
-    throw new ApiError(res.status, (data as ApiErrorBody) ?? null, `HTTP ${res.status}`);
+    const e = new ApiError(res.status, (data as ApiErrorBody) ?? null, `HTTP ${res.status}`);
+    if (e.retryAfter === undefined) {
+      const ra = Number(res.headers.get("Retry-After"));
+      if (Number.isFinite(ra) && ra > 0) e.retryAfter = ra;
+    }
+    notifyApiError(e);
+    throw e;
   }
   return data as T;
+}
+
+/**
+ * v2.1: lỗi cần phản hồi toàn cục, phát từ API client để mọi nơi gọi API (kể cả SWR) đều thấy:
+ * 402 PAYMENT_REQUIRED → hộp thoại nạp credit; 429 RATE_LIMITED → toast có thời gian thử lại.
+ * Bộ nghe: components/boxmes/billing-dialogs.tsx (BillingErrorListener).
+ */
+export const API_ERROR_EVENT = "boxmes:api-error";
+export function isPaymentRequired(e: unknown): boolean {
+  return e instanceof ApiError && (e.code === "PAYMENT_REQUIRED" || e.status === 402);
+}
+export function isRateLimited(e: unknown): boolean {
+  return e instanceof ApiError && (e.code === "RATE_LIMITED" || e.status === 429);
+}
+function notifyApiError(e: ApiError) {
+  if (typeof window === "undefined" || !(isPaymentRequired(e) || isRateLimited(e))) return;
+  e.notified = true;
+  window.dispatchEvent(new CustomEvent<ApiError>(API_ERROR_EVENT, { detail: e }));
 }
 
 /** v2.0: gọi route xác thực của Next (/api/auth/*) — cùng cách báo lỗi như proxy. */
@@ -216,7 +250,11 @@ export async function authPost<T>(path: string, body?: unknown): Promise<T> {
     credentials: "same-origin",
   });
   const data = (await res.json().catch(() => null)) as unknown;
-  if (!res.ok) throw new ApiError(res.status, (data as ApiErrorBody) ?? null, `HTTP ${res.status}`);
+  if (!res.ok) {
+    const e = new ApiError(res.status, (data as ApiErrorBody) ?? null, `HTTP ${res.status}`);
+    notifyApiError(e);
+    throw e;
+  }
   return data as T;
 }
 
@@ -261,6 +299,11 @@ export const paths = {
   invites: "/workspaces/current/invites",
   invitePreview: (token: string) => `/workspace-invites/${encodeURIComponent(token)}`,
   boxLocations: "/boxes/locations",
+  // v2.1 thanh toán
+  billing: "/billing",
+  billingTransactions: (f?: { type?: string; from?: string; to?: string; limit?: number }) => `/billing/transactions${qs(f)}`,
+  billingInvoices: "/billing/invoices",
+  adminWorkspaces: "/admin/workspaces",
   overview: "/overview",
   boxes: (f?: BoxFilters) => `/boxes${qs(f as Query)}`,
   box: (id: string) => `/boxes/${id}`,
@@ -364,6 +407,18 @@ export const api = {
   revokeInvite: (id: string) => http.del<{ ok: boolean }>(`${paths.invites}/${encodeURIComponent(id)}`),
   invitePreview: (token: string) => http.get<InvitePreview>(paths.invitePreview(token)),
   acceptInvite: (token: string) => http.post<Me>(`${paths.invitePreview(token)}/accept`),
+
+  // ---- v2.1 thanh toán (M15) ----
+  billing: () => http.get<BillingView>(paths.billing),
+  /** Trang thanh toán của cổng (Polar): mở `url`; credit vào khi webhook order.paid tới (provider fake: `status: "succeeded"` ngay). */
+  checkout: (sel: { pack: string } | { plan: string }, urls?: { success_url?: string; return_url?: string }) => http.post<CheckoutView>("/billing/checkout", { ...sel, ...urls }),
+  setAutoTopup: (body: AutoTopupInput) => http.put<BillingView>("/billing/auto-topup", body),
+  billingTransactions: (f?: { type?: string; from?: string; to?: string; limit?: number }) => http.get<List<CreditTx>>(paths.billingTransactions(f)),
+  billingInvoices: () => http.get<List<Invoice>>(paths.billingInvoices),
+  billingPortal: (returnUrl?: string) => http.post<PortalView>("/billing/portal", returnUrl ? { return_url: returnUrl } : {}),
+  adminWorkspaces: () => http.get<List<AdminWorkspaceRow>>(paths.adminWorkspaces),
+  adminGrantCredits: (workspaceId: string, body: AdminCreditInput) =>
+    http.post<CreditTx>(`/admin/workspaces/${encodeURIComponent(workspaceId)}/credits`, body, body.idempotency_key ? { "Idempotency-Key": body.idempotency_key } : undefined),
 
   health: () => http.get<Health>(paths.health),
   overview: () => http.get<Overview>(paths.overview),

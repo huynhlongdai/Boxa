@@ -3,7 +3,7 @@
 import * as React from "react";
 import { SWRConfig, useSWRConfig } from "swr";
 import { fetcher, PROXY_BASE } from "@/lib/api";
-import type { Overview, SessionInfo } from "@/lib/types";
+import type { BillingBalanceEvent, BillingView, Overview, SessionInfo } from "@/lib/types";
 import { useSession } from "@/lib/session";
 
 type Session = SessionInfo;
@@ -58,6 +58,32 @@ function StreamBridge({ onState }: { onState: (c: boolean, t?: number) => void }
         }
         onState(true, Date.now());
       });
+      // v2.1: số dư ví sau mỗi nhịp trừ tiền → chip số dư top bar + trang Thanh toán, không cần tải lại.
+      es.addEventListener("billing.balance", (e) => {
+        try {
+          const d = JSON.parse((e as MessageEvent).data) as BillingBalanceEvent;
+          mutate(
+            "/billing",
+            (cur: BillingView | undefined) => {
+              if (!cur || (d.workspace_id && cur.workspace_id && d.workspace_id !== cur.workspace_id)) return cur;
+              const low = d.balance_credits > 0 && d.balance_credits < cur.low_balance_threshold_credits;
+              return { ...cur, balance_credits: d.balance_credits, balance_usd: d.balance_usd, low_balance: low, payment_required: d.balance_credits <= 0 };
+            },
+            { revalidate: false },
+          );
+          mutate((k) => typeof k === "string" && k.startsWith("/billing/transactions"));
+        } catch {
+          /* noop */
+        }
+        onState(true, Date.now());
+      });
+      for (const ev of ["billing.payment_required", "billing.restored", "billing.low_balance"]) {
+        es.addEventListener(ev, () => {
+          mutate("/billing");
+          mutate("/approvals");
+          onState(true, Date.now());
+        });
+      }
       es.addEventListener("approval.created", () => {
         mutate("/approvals");
         mutate("/overview");

@@ -12,9 +12,10 @@ export type ErrorCode =
   | "INVALID"
   | "RATE_LIMITED"
   | "INTERNAL"
-  | "QUOTA_EXCEEDED";
+  | "QUOTA_EXCEEDED"
+  | "PAYMENT_REQUIRED";
 
-export const ERROR_CODES: ErrorCode[] = ["BUDGET_EXCEEDED", "NO_CAPACITY", "PROVIDER_FAILED", "BOX_SLEEPING", "TIMEOUT", "POLICY_DENIED", "NOT_FOUND", "UNAUTHORIZED", "INVALID", "RATE_LIMITED", "INTERNAL", "QUOTA_EXCEEDED"];
+export const ERROR_CODES: ErrorCode[] = ["BUDGET_EXCEEDED", "NO_CAPACITY", "PROVIDER_FAILED", "BOX_SLEEPING", "TIMEOUT", "POLICY_DENIED", "NOT_FOUND", "UNAUTHORIZED", "INVALID", "RATE_LIMITED", "INTERNAL", "QUOTA_EXCEEDED", "PAYMENT_REQUIRED"];
 
 /** v1.1: message/hint đã được Core dịch theo Accept-Language; code không đổi. */
 export interface ApiErrorBody {
@@ -101,6 +102,8 @@ export interface CreateBoxBody {
   setup?: string[];
   yaml?: string;
   egress?: { allow: string[]; deny_by_default?: boolean };
+  /** v2.1: cổng công khai, không token URL — cần `public_url` trong hạn mức (gói hoặc bậc nạp ≥ $10), không thì 403 QUOTA_EXCEEDED. */
+  public?: boolean;
 }
 
 /** v1.1: 22 kind (GET /agent-kinds). Giữ kiểu string để không vỡ khi Core thêm kind mới. */
@@ -319,12 +322,14 @@ export interface Snapshot {
 
 export interface Approval {
   id: string;
-  type: "budget" | "service_stop" | "pool_expand" | "host_down";
+  /** v2.1: billing_grace = box service đang chạy nhờ ân hạn khi ví hết tiền (duyệt = cho ngủ ngay). */
+  type: "budget" | "service_stop" | "pool_expand" | "host_down" | "billing_grace";
   title: string;
   detail: string;
   amount_usd: number | null;
   created_at: string;
-  status: "pending" | "approved" | "rejected";
+  /** v2.1: expired = billing_grace đóng vì ví đã được nạp lại. */
+  status: "pending" | "approved" | "rejected" | "expired";
 }
 
 export interface Health {
@@ -516,6 +521,8 @@ export type StreamEventName = "box.updated" | "event.created" | "approval.create
 
 // ---- v1.2: thông báo, lưu trữ snapshot ----
 export const NOTIFY_EVENTS = ["daily_report", "budget", "approval", "emergency_stop", "box_failed", "host_down"] as const;
+/** v2.1: loại thông báo chỉ có khi core bật (GET /notify `events_available`) — `billing` khi BOXMES_BILLING=on. */
+export const NOTIFY_EVENTS_OPTIONAL = ["billing"] as const;
 export type NotifyEvent = (typeof NOTIFY_EVENTS)[number];
 
 export interface Delivery {
@@ -1431,6 +1438,8 @@ export const PERMS = {
   emergency: "emergency_stop",
   workspaceWrite: "workspace:write",
   approvals: "approvals:decide",
+  /** v2.1: mua credit, tự nạp, cổng thanh toán (owner, admin, billing; key scope billing:write). */
+  billingWrite: "billing:write",
 } as const;
 export type Perm = (typeof PERMS)[keyof typeof PERMS];
 
@@ -1525,6 +1534,9 @@ export interface WorkspaceUsage {
 export interface PlanInfo {
   id: string;
   quota: Quota;
+  /** v2.1: giá tháng + credit kèm theo (pro $20 + $20, team $99 + $100). */
+  price_usd_month?: number;
+  included_credit_usd?: number;
 }
 
 export interface Member {
@@ -1715,3 +1727,50 @@ export interface SandboxAccountRow {
 }
 export interface SandboxAccountsView { provider: string; strategy: AccountStrategy; templates: string[]; accounts: SandboxAccountRow[] }
 export interface TemplateSyncResult { templates: string[]; added: string[]; removed: string[]; account: ProviderAccount }
+
+// ---- v2.1: thanh toán (M15) — ví credit trả trước, Polar, PAYMENT_REQUIRED (docs/api-contract-v1.md "v2.1 additions") ----
+/** Gói nạp: id "5" | "20" | "50" | "100" | "500" (USD). 1 credit = $0.01. */
+export interface CreditPack { id: string; usd: number; credits: number }
+export interface PlanPrice { plan: string; usd_month: number; included_credit_usd: number; included_credits: number }
+export interface AutoTopupView {
+  enabled: boolean; threshold_usd: number; amount_usd: number; threshold_credits: number; amount_credits: number;
+  pending_since?: string; last_error?: string;
+}
+export interface BillingTier { unlock_at_usd: number; topped_up_usd: number; unlocked: boolean; public_url: boolean; egress: string }
+/** GET /billing. `enabled=false` = instance tự host không bật thanh toán; `billable=false` = gói unlimited (không bao giờ tính phí). */
+export interface BillingView {
+  enabled: boolean; billable: boolean; provider?: string; provider_ready: boolean; provider_note?: string;
+  workspace_id: string; plan: string;
+  balance_credits: number; balance_usd: number; free_credit_credits: number; next_grant_expiry?: string; lifetime_topup_usd: number;
+  low_balance_threshold_credits: number; low_balance: boolean; payment_required: boolean; empty_since?: string; service_grace_until?: string;
+  burn_usd_per_day: number; runway_days?: number; metered_through?: string;
+  auto_topup: AutoTopupView; tier: BillingTier;
+  packs: CreditPack[] | null; plans: PlanPrice[] | null;
+  prices: { vcpu_hour_usd: number; gb_ram_hour_usd: number; markup: number };
+}
+export type CreditTxType = "topup" | "usage" | "grant" | "refund" | "adjust" | "expire";
+export const CREDIT_TX_TYPES: CreditTxType[] = ["topup", "usage", "grant", "refund", "adjust", "expire"];
+export interface CreditTx {
+  id: string; workspace_id: string; ts: string; type: CreditTxType | string; amount_credits: number; balance_after: number;
+  remaining_credits?: number; expires_at?: string; ref?: string; note?: string; actor?: string;
+}
+export interface Invoice {
+  id: string; workspace_id: string; provider: string; provider_ref: string; number?: string; description?: string;
+  amount_cents: number; currency: string; status: string; url?: string; created_at: string;
+}
+export interface CheckoutView {
+  provider: string; checkout_id: string; url: string; status: "open" | "succeeded" | string; expires_at?: string;
+  kind: "pack" | "plan"; pack?: string; plan?: string; credits: number; amount_usd: number; billing?: BillingView;
+}
+export interface AutoTopupInput { enabled: boolean; threshold_usd: number; amount_usd: number; low_balance_usd?: number }
+export interface PortalView { url: string; expires_at?: string }
+export interface AdminCreditInput { amount_usd: number; reason: string; type?: "grant" | "adjust" | "topup"; expires_in_days?: number; idempotency_key?: string }
+/** SSE `billing.balance` sau mỗi nhịp trừ tiền. */
+export interface BillingBalanceEvent { workspace_id: string; balance_credits: number; balance_usd: number }
+/** GET /admin/workspaces (v2.0). */
+export interface AdminWorkspaceRow {
+  id: string; name: string; owner_user_id?: string; plan: string; status?: string; created_at?: string;
+  members: number; boxes: number; spent_month_usd: number;
+}
+/** Phạm vi key workspace (core/internal/manager/scope.go WorkspaceKeyScopes). */
+export const WORKSPACE_KEY_SCOPES = ["boxes:read", "boxes:write", "exec", "secrets:read", "secrets:write", "billing:read", "billing:write", "admin"] as const;

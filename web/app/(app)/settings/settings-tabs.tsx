@@ -1,7 +1,7 @@
 "use client";
-// Cài đặt (v2.0, spec §14): tab Chung (workspace) · Thành viên · Gói & hạn mức · Hệ thống (cấu hình toàn instance, chỉ quản trị nền tảng).
+// Cài đặt (v2.0, spec §14): tab Chung (workspace) · Thành viên · Thanh toán (v2.1) · Gói & hạn mức · Hệ thống (cấu hình toàn instance, chỉ quản trị nền tảng).
 import * as React from "react";
-import { Building2, Gauge, Globe, Languages, Network, PiggyBank, Recycle, Save, Server, Users } from "lucide-react";
+import { Building2, CreditCard, Gauge, Globe, Languages, Network, PiggyBank, Recycle, Save, Server, Users } from "lucide-react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { api, paths } from "@/lib/api";
@@ -12,6 +12,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Badge } from "@/components/ui/badge";
 import { MembersTab } from "@/components/boxmes/members";
 import { PlanUsageTab } from "@/components/boxmes/plan-usage";
+import { BillingTab } from "@/components/boxmes/billing";
 import { usePlanLabel, useRoleLabel } from "@/components/boxmes/workspace";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -183,7 +184,7 @@ function GeneralTab() {
   );
 }
 
-const TABS = ["general", "members", "plan", "instance"] as const;
+const TABS = ["general", "members", "billing", "plan", "instance"] as const;
 type Tab = (typeof TABS)[number];
 
 export function SettingsTabs({ fixedTab }: { fixedTab?: Tab }) {
@@ -193,8 +194,9 @@ export function SettingsTabs({ fixedTab }: { fixedTab?: Tab }) {
   const sp = useSearchParams();
   const { platformAdmin, session } = useSession();
   const q = sp.get("tab");
-  const tab: Tab = fixedTab && pathname !== "/settings" ? fixedTab : TABS.includes(q as Tab) ? (q as Tab) : "general";
-  const go = (v: string) => router.replace(v === "general" ? "/settings" : `/settings?tab=${v}`, { scroll: false });
+  const tab: Tab = fixedTab && pathname !== "/settings" && !q ? fixedTab : TABS.includes(q as Tab) ? (q as Tab) : "general";
+  // v2.1: tab Thanh toán có URL riêng /settings/billing (đích của billing_url trong PAYMENT_REQUIRED và mục sidebar).
+  const go = (v: string) => router.replace(v === "general" ? "/settings" : v === "billing" ? "/settings/billing" : `/settings?tab=${v}`, { scroll: false });
   return (
     <>
       <PageHeader title={t("title")} desc={t("descV2")} />
@@ -202,11 +204,13 @@ export function SettingsTabs({ fixedTab }: { fixedTab?: Tab }) {
         <TabsList>
           <TabsTrigger value="general"><Building2 /> {t("tabGeneral")}</TabsTrigger>
           <TabsTrigger value="members"><Users /> {t("tabMembers")}</TabsTrigger>
+          <TabsTrigger value="billing"><CreditCard /> {t("tabBilling")}</TabsTrigger>
           <TabsTrigger value="plan"><Gauge /> {t("tabPlan")}</TabsTrigger>
           {session && platformAdmin && <TabsTrigger value="instance"><Server /> {t("tabInstance")}</TabsTrigger>}
         </TabsList>
         <TabsContent value="general"><GeneralTab /></TabsContent>
         <TabsContent value="members"><MembersTab /></TabsContent>
+        <TabsContent value="billing"><BillingTab /></TabsContent>
         <TabsContent value="plan"><PlanUsageTab /></TabsContent>
         <TabsContent value="instance">{platformAdmin ? <InstanceSettings /> : null}</TabsContent>
       </Tabs>
