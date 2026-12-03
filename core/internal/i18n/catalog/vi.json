@@ -1,5 +1,6 @@
 {
  "hint": {
+  "Give the DigitalOcean token the billing:read scope (or add a read-only billing key to this account) and retry.": "Cấp cho token DigitalOcean quyền billing:read (hoặc thêm key thanh toán chỉ đọc cho tài khoản này) rồi thử lại.",
   "Set BOXMES_PUBLIC_URL (reachable from the internet) or switch the provider to sandbox_mode=shim.": "Đặt BOXMES_PUBLIC_URL (truy cập được từ Internet) hoặc chuyển provider sang sandbox_mode=shim.",
   "This provider cannot pause sandboxes.": "Provider này không tạm dừng được sandbox.",
   "The provider is rate limiting or a quota is full; Boxmes backs off and fails over.": "Provider đang giới hạn tốc độ hoặc đã hết hạn mức; Boxmes sẽ lùi lại và chuyển sang provider khác.",

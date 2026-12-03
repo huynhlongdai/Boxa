@@ -1,5 +1,6 @@
 {
  "hint": {
+  "Give the DigitalOcean token the billing:read scope (or add a read-only billing key to this account) and retry.": "请为 DigitalOcean 令牌授予 billing:read 权限（或为此账户添加只读计费密钥）后重试。",
   "Set BOXMES_PUBLIC_URL (reachable from the internet) or switch the provider to sandbox_mode=shim.": "设置 BOXMES_PUBLIC_URL（需可从互联网访问），或将该提供商切换为 sandbox_mode=shim。",
   "This provider cannot pause sandboxes.": "该提供商无法暂停沙箱。",
   "The provider is rate limiting or a quota is full; Boxmes backs off and fails over.": "提供商正在限流或配额已满；Boxmes 会退避并切换到其他提供商。",

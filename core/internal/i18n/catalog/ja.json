@@ -1,5 +1,6 @@
 {
  "hint": {
+  "Give the DigitalOcean token the billing:read scope (or add a read-only billing key to this account) and retry.": "DigitalOcean トークンに billing:read スコープを付与する（またはこのアカウントに読み取り専用の課金キーを追加する）してから再試行してください。",
   "Set BOXMES_PUBLIC_URL (reachable from the internet) or switch the provider to sandbox_mode=shim.": "BOXMES_PUBLIC_URL（インターネットから到達可能）を設定するか、プロバイダーを sandbox_mode=shim に切り替えてください。",
   "This provider cannot pause sandboxes.": "このプロバイダーはサンドボックスを一時停止できません。",
   "The provider is rate limiting or a quota is full; Boxmes backs off and fails over.": "プロバイダーがレート制限中かクォータ上限です。Boxmes は待機して別のプロバイダーに切り替えます。",

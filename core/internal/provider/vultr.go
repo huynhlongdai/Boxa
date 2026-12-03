@@ -252,3 +252,43 @@ func (v *Vultr) List(ctx context.Context, token string) ([]Server, error) {
 	}
 	return ss, nil
 }
+
+// ---- v2.3 (M29 phase B): balance reader ----
+//
+// GET /v2/account (read 2026-12-03, vultr.com/api "Get Account Info",
+// govultr account.go): {"account":{"balance":-100.55,"pending_charges":60.25,
+// "last_payment_date":…,"last_payment_amount":-1.25,…}}. balance is the
+// account balance in USD where a NEGATIVE value is credit on the account
+// (the API sample and govultr's test both show negative balances next to
+// negative payments); pending_charges is this month's unbilled charges.
+// A key restricted to billing (ACL "billing") can read it. Vultr bills a
+// card after use, so the reading is marked Postpaid: credit left =
+// max(0, −balance); a positive balance (money owed) reads as 0 credit.
+// UNVERIFIED with a live key: the sign convention.
+
+// ReadBalance implements BalanceReader.
+func (v *Vultr) ReadBalance(ctx context.Context, token string) (Balance, error) {
+	var out struct {
+		Account *struct {
+			Email          string   `json:"email"`
+			Balance        *float64 `json:"balance"`
+			PendingCharges *float64 `json:"pending_charges"`
+		} `json:"account"`
+	}
+	if err := doJSON(ctx, v.c, "GET", v.BaseURL+"/account", token, nil, &out); err != nil {
+		return Balance{}, authErr(err, "Vultr")
+	}
+	if out.Account == nil || out.Account.Balance == nil {
+		return Balance{}, model.E(model.ErrProviderFailed, "%s API error: %v", "Vultr", "account.balance missing from GET /account")
+	}
+	credit := 0.0
+	if *out.Account.Balance < 0 {
+		credit = -*out.Account.Balance
+	}
+	b := Balance{Currency: "USD", Balance: f64(credit), Postpaid: true, At: time.Now().UTC()}
+	if out.Account.PendingCharges != nil {
+		b.PendingCharges = f64(*out.Account.PendingCharges)
+		b.MonthToDate = f64(*out.Account.PendingCharges)
+	}
+	return b, nil
+}

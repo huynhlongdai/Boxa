@@ -6,6 +6,7 @@ import (
 	"net/http"
 	"net/url"
 	"strconv"
+	"strings"
 	"time"
 
 	"boxmes/core/internal/model"
@@ -218,4 +219,73 @@ func (d *DigitalOcean) Snapshot(ctx context.Context, token, ref, name string) (s
 		return "", err
 	}
 	return "digitalocean-snapshot:" + name, nil
+}
+
+// ---- v2.3 (M29 phase B): balance reader ----
+//
+// GET /v2/customers/my/balance (read 2026-12-03,
+// docs.digitalocean.com/reference/api/reference/billing): scope
+// billing:read; decimal-dollar STRINGS account_balance ("balance of the
+// most recent billing activity, does not reflect month_to_date_usage"),
+// month_to_date_usage, month_to_date_balance (= account_balance + usage),
+// generated_at. A negative account_balance is credit (DigitalOcean shows
+// promo credit and overpayments as negative balances; UNVERIFIED with a
+// live key). DigitalOcean bills a card monthly → Postpaid; credit left =
+// max(0, −month_to_date_balance), i.e. credit after this month's usage.
+// The prepayment endpoints (/v2/customers/my/prepayment_status) are only
+// for accounts in the prepayment-gate experience and are not read.
+
+// ReadBalance implements BalanceReader.
+func (d *DigitalOcean) ReadBalance(ctx context.Context, token string) (Balance, error) {
+	var out struct {
+		AccountBalance     string `json:"account_balance"`
+		MonthToDateUsage   string `json:"month_to_date_usage"`
+		MonthToDateBalance string `json:"month_to_date_balance"`
+		GeneratedAt        string `json:"generated_at"`
+	}
+	if err := doJSON(ctx, d.c, "GET", d.BaseURL+"/customers/my/balance", token, nil, &out); err != nil {
+		if ae, ok := err.(*apiErr); ok && ae.Status == 403 {
+			return Balance{}, model.EH(model.ErrUnauthorized, "Give the DigitalOcean token the billing:read scope (or add a read-only billing key to this account) and retry.", "%s rejected the token (%d)", "DigitalOcean", ae.Status)
+		}
+		return Balance{}, authErr(err, "DigitalOcean")
+	}
+	num := func(s string) (*float64, error) {
+		s = strings.TrimSpace(s)
+		if s == "" {
+			return nil, nil
+		}
+		v, err := strconv.ParseFloat(s, 64)
+		if err != nil {
+			return nil, err
+		}
+		return &v, nil
+	}
+	bal, e1 := num(out.MonthToDateBalance)
+	acct, e2 := num(out.AccountBalance)
+	usage, e3 := num(out.MonthToDateUsage)
+	if e1 != nil || e2 != nil || e3 != nil || (bal == nil && acct == nil) {
+		return Balance{}, model.E(model.ErrProviderFailed, "%s API error: %v", "DigitalOcean", "unreadable /customers/my/balance answer")
+	}
+	if bal == nil { // older answers: account balance + usage
+		v := *acct
+		if usage != nil {
+			v += *usage
+		}
+		bal = &v
+	}
+	credit := 0.0
+	if *bal < 0 {
+		credit = -*bal
+	}
+	b := Balance{Currency: "USD", Balance: f64(credit), Postpaid: true, At: time.Now().UTC()}
+	if usage != nil {
+		b.MonthToDate = f64(*usage)
+	}
+	if *bal > 0 {
+		b.PendingCharges = f64(*bal) // owed at the next invoice, usage included
+	}
+	if t, err := time.Parse(time.RFC3339, out.GeneratedAt); err == nil {
+		b.At = t.UTC()
+	}
+	return b, nil
 }

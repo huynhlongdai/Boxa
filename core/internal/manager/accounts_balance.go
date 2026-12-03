@@ -171,7 +171,19 @@ func (m *Manager) readBalance(ctx context.Context, br provider.BalanceReader, a 
 		cur.BalanceStale, cur.BalanceError, cur.BalanceErrorAt = true, msg, &now
 	} else {
 		at := now
-		cur.Balance, cur.BalanceSource, cur.BalanceAt = b.Balance, "api", &at
+		if b.Postpaid && cur.BillingModel != "prepaid" {
+			// card / invoice billing: the credit left is not the money
+			// left (0 credit is normal), so keep Balance as the admin set
+			// it and track pending charges / month to date only.
+			if cur.BillingModel == "" {
+				cur.BillingModel = "postpaid"
+			}
+			if cur.Balance == nil { // a manual balance keeps its source and baseline
+				cur.BalanceSource = "api"
+			}
+		} else {
+			cur.Balance, cur.BalanceSource, cur.BalanceAt = b.Balance, "api", &at
+		}
 		if b.Currency != "" {
 			cur.Currency = strings.ToUpper(b.Currency)
 		}

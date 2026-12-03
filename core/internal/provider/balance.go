@@ -24,8 +24,14 @@ type Balance struct {
 	MonthToDate       *float64 `json:"month_to_date,omitempty"`
 	// ExternalID is the provider-side account id when the reading carries
 	// it (Runpod myself.id), so rotation checks can use it.
-	ExternalID string    `json:"external_id,omitempty"`
-	At         time.Time `json:"at"`
+	ExternalID string `json:"external_id,omitempty"`
+	// Postpaid: the provider bills a card / invoice after use (Vultr,
+	// DigitalOcean). Balance is then only the prepaid / promo credit left,
+	// which may be 0 on a healthy account, so core does not treat it as
+	// the money left unless the admin set the account's billing model to
+	// prepaid (v2.3 phase B).
+	Postpaid bool      `json:"postpaid,omitempty"`
+	At       time.Time `json:"at"`
 }
 
 // BalanceReader is implemented by providers whose API reports an account's
