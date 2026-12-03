@@ -188,3 +188,11 @@ Phần 1 là các mốc và quyết định quan trọng, có giải thích lý 
 - `f85d0d8` infra: SDK Python + TypeScript — v2.2 customer webhooks (M19) and workspace audit (M20)
 - `c3ff068` Boxmes v2.2 web: Settings › Webhooks, Audit page (M19/M20) — smoke 531/531
 - docs: handoff — STATUS / PLAN / HISTORY / IDEAS / AGENTS after v2.2 M19/M20 (commit này)
+
+### 2026-12-03
+
+- `2dfbbc5` Boxmes v2.2 core: trusted proxies for the real client IP (M18 gap) — `BOXMES_TRUSTED_PROXIES` (CIDR/IP, `private`, `cloudflare`)
+- `dc88011` Boxmes v2.3 core: Vultr + DigitalOcean balance readers, postpaid-safe (M29 phase B)
+- `5f8e56f` docs: trusted proxies (README §26.3) and Vultr/DigitalOcean balance readers (README §23.2, API contract), .env.example
+- `3b28192` Boxmes v2.2 web: public /abuse report page (M18), SaaS onboarding without a cloud token — smoke 537/537
+- docs: handoff — STATUS / PLAN / HISTORY sau lượt 2026-12-03 (commit này)

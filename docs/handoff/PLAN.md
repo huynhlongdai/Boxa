@@ -1,4 +1,4 @@
-# Kế hoạch tiếp theo — Boxmes (2026-12-02)
+# Kế hoạch tiếp theo — Boxmes (2026-12-03)
 
 Thứ tự ưu tiên do lộ trình spec v1.0 §7 + quyết định §9 quyết định. Mỗi việc có **tiêu chí xong**. Việc chưa có chủ dự án duyệt thì ghi "(cần duyệt)". Khi nhận một việc: ghi tên agent + ngày bên cạnh, xong thì đánh ✅ và thêm dòng vào `HISTORY.md`.
 
@@ -18,7 +18,7 @@ Thứ tự ưu tiên do lộ trình spec v1.0 §7 + quyết định §9 quyết 
    - Xong khi: ✅ e2e nạp → dùng → hết tiền → box ngủ → nạp lại chạy tiếp (`v210_billing_test.go`, provider fake); ❌ webhook Polar sandbox test pass (cần token + secret sandbox của anh, README §25.3).
 2. **M18 Chống lạm dụng P0** — 🟡 **core + SDK + web ✅ Hark (web agent) 2026-12-02** (`eaa88ed`…, README §26, bật bằng `BOXMES_TRUST=on`)
    - ✅ xác thực email trước tạo box (`EMAIL_UNVERIFIED`); ✅ chặn email dùng một lần; ✅ giới hạn đăng ký theo IP; ✅ giới hạn Free (có sẵn từ gói + bậc nạp); ✅ chặn cổng 25 (`BOXMES_EGRESS_BLOCK_PORTS`); ✅ phát hiện CPU đầy kéo dài → ngủ box + khoá workspace chưa tin cậy + báo cáo; ✅ kill switch + hàng chờ báo cáo + form abuse công khai (API); ✅ web Admin › Lạm dụng, nút Khoá/Gỡ khoá, toast EMAIL_UNVERIFIED.
-   - Còn: ❌ phát hiện quét cổng (boxd gửi số kết nối/SYN), ❌ khớp kết nối pool đào coin, ❌ trang công khai `/abuse` (form web không cần đăng nhập — hiện chỉ có API), ❌ lấy IP thật an toàn sau proxy (`X-Forwarded-For` giả được), ❌ bộ đếm bền / nhiều core, ❌ test trên host thật (incus ACL / nft chặn cổng 25 với boxd mới).
+   - Còn: ❌ phát hiện quét cổng (boxd gửi số kết nối/SYN), ❌ khớp kết nối pool đào coin, ✅ trang công khai `/abuse` (2026-12-03, `3b28192`), ✅ IP thật sau proxy `BOXMES_TRUSTED_PROXIES` (2026-12-03, `2dfbbc5`; cần đặt env trên Render khi deploy), ❌ bộ đếm bền / nhiều core, ❌ test trên host thật (incus ACL / nft chặn cổng 25 với boxd mới).
 3. **M19 webhook khách + email giao dịch** — ✅ **core + docs + SDK + web, 2026-12-02** (`0852217`, `94d36bf`, `f85d0d8`, `c3ff068`; README §27)
    - ✅ endpoint HTTPS + chọn sự kiện (17 loại), ký `X-Boxmes-Signature` (HMAC, xoay secret chồng 24 h), thử lại ~24 h, tự tắt sau 10 lỗi / 410, lịch sử 30 ngày, gửi thử, gửi lại; hạn mức `max_webhooks`; email giao dịch một chỗ (smtp / resend / hook, 4 ngôn ngữ, locale người dùng); web Cài đặt › Webhooks; SDK `verify_webhook` / `verifyWebhook`.
    - Còn: ❌ thử Resend + mail hook bằng tài khoản thật; ❌ khoá gửi dùng chung khi chạy nhiều core (hiện trong bộ nhớ → có thể gửi trùng); ❌ Slack/Discord (P1); ❌ email HTML; ❌ web xem với core thật.
@@ -30,7 +30,7 @@ Thứ tự ưu tiên do lộ trình spec v1.0 §7 + quyết định §9 quyết 
 
 ## P1 — hạ tầng (M29 pha B còn lại)
 
-6. Reader số dư/hạn mức: Vultr, DigitalOcean, Novita, Daytona (`GET /orgs/{id}/limits`, `api-keys/current`), Linode. Mỗi reader: unit test mock + ghi docs chưa kiểm chứng.
+6. Reader số dư/hạn mức: ✅ Vultr, ✅ DigitalOcean (2026-12-03, `dc88011`, trả sau — không ghi `balance` trừ khi `billing_model=prepaid`); còn Novita, Daytona (`GET /orgs/{id}/limits`, `api-keys/current`), Linode (chưa có adapter Linode). Mỗi reader: unit test mock + ghi docs chưa kiểm chứng.
 7. Runpod: chuyển khỏi GraphQL trước đầu 2027 (theo dõi REST v2); nhóm GPU; quyết định có adapter tạo pod không (cần duyệt).
 8. Đối soát hoá đơn cuối tháng, cảnh báo `invoice_due`, `cost_mismatch`, `rotation_due`.
 9. Chuyển key không mặc định từ hàng `provider_accounts` sang vault/secret store mã hoá chung.
@@ -40,7 +40,7 @@ Thứ tự ưu tiên do lộ trình spec v1.0 §7 + quyết định §9 quyết 
 
 ## P1 — web còn thiếu
 
-13. Onboarding bỏ bước hỏi token Hetzner (người dùng SaaS không cần); ~~trang "Thanh toán" thật sau v2.1~~ (✅ 2026-12-02); Volumes bỏ "sắp có" khi core có.
+13. ~~Onboarding bỏ bước hỏi token Hetzner~~ (✅ 2026-12-03: người dùng SaaS bắt đầu từ bước agent; chưa smoke nhánh này vì mock là admin); ~~trang "Thanh toán" thật sau v2.1~~ (✅ 2026-12-02); Volumes bỏ "sắp có" khi core có.
 14. Màn admin mã mời/waitlist; xác nhận/làm `POST /v1/invites/redeem`, `GET /v1/waitlist/me`, referral, CLI/MCP lệnh invite/trial, `llms.txt`.
 15. Sửa mockup: runway `e2b-promo` thống nhất, ô chiến lược đủ 5 nhãn.
 

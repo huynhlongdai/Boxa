@@ -1,4 +1,6 @@
-# Trạng thái Boxmes — 2026-12-02
+# Trạng thái Boxmes — 2026-12-03
+
+Cập nhật 2026-12-03: **IP thật sau proxy** (`BOXMES_TRUSTED_PROXIES`, `2dfbbc5`), **reader số dư Vultr + DigitalOcean** (trả sau, `dc88011`), docs `5f8e56f`, web **trang /abuse công khai + onboarding SaaS bỏ bước token** (`3b28192`, smoke 537/537).
 
 Cập nhật 2026-12-02 tối: v2.1 billing đã push (`a8a73d4`); **M18 chống lạm dụng P0 (v2.2) xong core + SDK + web** (`eaa88ed`…); **M19 webhook khách + email giao dịch và M20 audit workspace (P0) xong core + docs + SDK + web** (`0852217`, `94d36bf`, `f85d0d8`, `c3ff068`). Mọi thứ đã qua test (core `go vet ./...` + `go test ./...`; web i18n/tsc/eslint/build + smoke **531/531** ở mốc 2026-12-02 (sau M19/M20); SDK Python + TS), trừ khi ghi "chưa kiểm chứng". `scripts/e2e.sh` chưa chạy lại sau v2.1.
 
@@ -35,12 +37,12 @@ Lõi điều phối (v1.x) **đã chín**; tenancy v2.0 **xong**; hạ tầng nh
 | M15 Thanh toán | Core ✅ (ví, meter, ngưỡng, PAYMENT_REQUIRED, tự nạp, Polar/fake, webhook, hoá đơn, portal, admin credit). Web ✅ (Cài đặt › Thanh toán, chip số dư SSE, hộp thoại 402, toast 429, tặng credit admin, scope `billing:write`). SDK ✅. Polar chưa thử token thật. |
 | M16 Gói/hạn mức | Hạn mức gói ✅; rate limit theo workspace × nhóm endpoint ✅ (vẫn trong bộ nhớ); bậc nạp ≥ $10 ✅; `public` trên POST /boxes ✅; bảng `plans` cấu hình được ❌. |
 | M17 Growth | Mã mời + waitlist ✅; referral, `GET /v1/waitlist/me`, trial grants chưa xác nhận/chưa làm. |
-| M18 Chống lạm dụng | P0 ✅ core/SDK/web (`BOXMES_TRUST=on`): xác thực email, email dùng một lần, giới hạn đăng ký/IP, chặn cổng 25, phát hiện CPU đầy, kill switch, hàng chờ báo cáo. ❌ quét cổng, pool đào coin, trang /abuse, điểm rủi ro P1. |
+| M18 Chống lạm dụng | P0 ✅ core/SDK/web (`BOXMES_TRUST=on`): xác thực email, email dùng một lần, giới hạn đăng ký/IP, chặn cổng 25, phát hiện CPU đầy, kill switch, hàng chờ báo cáo. ✅ IP thật sau proxy (`BOXMES_TRUSTED_PROXIES`), ✅ trang /abuse công khai (2026-12-03). ❌ quét cổng, pool đào coin, điểm rủi ro P1. |
 | M19 Thông báo | Telegram + email ✅, `infra_alert`/`infra_digest` ✅. **Webhook khách ✅** (17 sự kiện, ký HMAC, thử lại ~24 h, tự tắt sau 10 lỗi, lịch sử 30 ngày, gửi thử/gửi lại; web Cài đặt › Webhooks). **Email giao dịch ✅** (một chỗ gửi, catalog 4 ngôn ngữ, smtp/resend/hook). ❌ Slack/Discord, ❌ email HTML, ❌ thông báo theo từng thành viên. |
 | M20 Audit | P0 ✅: bảng events chỉ ghi thêm + IP, `GET /v1/workspaces/current/audit` (lọc, phân trang), xuất CSV/NDJSON, giữ theo gói 90/90/365 ngày; web trang /audit. ❌ chuỗi hash kiểm chứng (P2), ❌ xuất toàn bộ dữ liệu / xoá tài khoản GDPR (P1). |
-| M25 Web | Đủ màn chính + Hạ tầng v2.2/v2.3 + Thanh toán v2.1 + Webhooks/Audit v2.2. Onboarding vẫn hỏi token Hetzner. |
+| M25 Web | Đủ màn chính + Hạ tầng v2.2/v2.3 + Thanh toán v2.1 + Webhooks/Audit v2.2. Onboarding: người dùng SaaS bỏ bước token/host (2026-12-03; chỉ admin nền tảng còn thấy). |
 | M26 Ops console | Một phần (Users, Hạ tầng, Workspace + tặng credit). |
-| M29 Tài khoản provider | Pha A ✅, M29-S ✅, pha B một phần (chỉ Runpod). |
+| M29 Tài khoản provider | Pha A ✅, M29-S ✅, pha B một phần (Runpod; Vultr + DigitalOcean trả sau 2026-12-03). |
 
 ## Lỗ hổng đã biết (ưu tiên đọc trước khi sửa vùng đó)
 
@@ -50,7 +52,7 @@ Lõi điều phối (v1.x) **đã chín**; tenancy v2.0 **xong**; hạ tầng nh
 
 **Billing v2.1 (web/SDK):** web mới kiểm bằng mock + smoke (chưa xem bằng trình duyệt thật, chưa chạy với core bật billing); hộp thoại 402 chỉ nạp nhanh theo gói (không nhập số tuỳ ý); bảng Admin › Workspace chưa có cột số dư (core `GET /admin/workspaces` không trả); tab Thanh toán hiện cho mọi thành viên (đọc được theo core), chỉ nút ghi bị khoá; chip số dư không hiện ở workspace unlimited.
 
-**Trust v2.2 (M18):** mọi thứ tắt khi `BOXMES_TRUST` trống; IP đăng ký lấy từ phần tử đầu `X-Forwarded-For` (giả được nếu lớp biên không ghi đè); bộ đếm IP + bộ phát hiện trong bộ nhớ một core; boxd cũ bỏ qua `block_ports`; chặn cổng 25 chưa thử trên host Incus thật; form abuse chỉ có API (chưa có trang công khai); bộ phát hiện chỉ dựa vào CPU (chưa có dữ liệu kết nối).
+**Trust v2.2 (M18):** mọi thứ tắt khi `BOXMES_TRUST` trống; IP đăng ký: đặt `BOXMES_TRUSTED_PROXIES` (vd `private` trên Render/compose) thì không giả được; để trống vẫn lấy phần tử đầu `X-Forwarded-For` (giả được — chưa đặt trên Render); bộ đếm IP + bộ phát hiện trong bộ nhớ một core; boxd cũ bỏ qua `block_ports`; chặn cổng 25 chưa thử trên host Incus thật; form abuse chỉ có API (chưa có trang công khai); bộ phát hiện chỉ dựa vào CPU (chưa có dữ liệu kết nối).
 
 **Webhook / email / audit v2.2 (M19/M20):** cờ "đang gửi" của hàng đợi webhook nằm trong bộ nhớ một core → chạy nhiều core có thể gửi trùng (bên nhận khử trùng theo `id`); chưa có Slack/Discord; email chỉ dạng text (chưa HTML template); Resend và mail hook chưa thử với tài khoản/endpoint thật; audit chưa có chuỗi hash kiểm chứng, chưa xuất toàn bộ dữ liệu / xoá tài khoản GDPR. Web Webhooks/Audit mới kiểm bằng mock + smoke (chưa xem với core thật); UI audit chưa có ô lọc theo actor/box/agent (API có).
 
