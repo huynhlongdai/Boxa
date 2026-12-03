@@ -851,7 +851,9 @@ curl "$BOXMES_URL/v1/admin/providers/runpod/accounts/pa_xxxx/balance/history?day
 
 SDK: Python `account_balance_history(provider, account_id, days=7)`, `provider_balance_history(provider, days=7)`; TypeScript `accountBalanceHistory`, `providerBalanceHistory`. Web: biểu đồ số dư & burn trong ngăn kéo tài khoản (Tổng quan), xu hướng runway 7 ngày trên `/infra/providers/{p}`, badge "cũ".
 
-**Hạn chế.** Mới có reader cho Runpod (Vultr, DigitalOcean, Novita, Daytona, Linode vẫn nhập tay; Hetzner/Contabo/netcup không có API số dư); giá trị Runpod mới kiểm theo schema + docs công khai, chưa có khoá thật; mốc thăm dò/snapshot của tài khoản không có reader nằm trong bộ nhớ; chưa đối soát hoá đơn cuối tháng.
+**Vultr + DigitalOcean (2026-12-03).** Hai provider trả sau (thẻ / hoá đơn) giờ cũng có reader. Vultr: `GET /v2/account` → `balance` (âm = credit còn trên tài khoản), `pending_charges` (phí tháng này chưa xuất hoá đơn) → `pending_charges` + `month_to_date`; key chỉ cần ACL `billing`. DigitalOcean: `GET /v2/customers/my/balance` (scope `billing:read`, số dạng chuỗi) → `month_to_date_usage` → `month_to_date`, `month_to_date_balance` > 0 → `pending_charges` (nợ tới kỳ hoá đơn), < 0 → credit; 403 = token thiếu scope (gợi ý thêm `billing:read` hoặc khoá billing chỉ-đọc). Vì là **trả sau**, credit 0 là bình thường: lần đọc đầu đặt `billing_model: postpaid` (nếu trống) và **không** ghi `balance` (tránh chặn đặt host vì "hết tiền"); số dư nhập tay giữ nguyên nguồn `manual`. Admin muốn theo dõi credit khuyến mãi như ví trả trước thì đặt `billing_model: prepaid` → credit còn lại thành `balance` và runway tính như Runpod. Dấu âm/dương theo docs + SDK chính chủ (govultr, pydo), **chưa kiểm bằng khoá thật**. Test: `internal/provider/balance_readers_test.go`, `internal/e2e/v230_postpaid_balance_test.go`.
+
+**Hạn chế.** Có reader cho Runpod, Vultr, DigitalOcean (Novita, Daytona, Linode vẫn nhập tay; Hetzner/Contabo/netcup không có API số dư); giá trị Runpod mới kiểm theo schema + docs công khai, chưa có khoá thật; mốc thăm dò/snapshot của tài khoản không có reader nằm trong bộ nhớ; chưa đối soát hoá đơn cuối tháng.
 
 ## 24. Chạy thực tế & test nhà cung cấp sandbox (v2.3)
 
@@ -1112,7 +1114,7 @@ Kind: `mining`, `port_scan`, `smtp`, `phishing`, `malware`, `other`. Nguồn: `d
 ### 26.3 Chưa làm / lưu ý
 
 - Chưa phát hiện **quét cổng** (cần conntrack / đếm SYN trên host) và **kết nối tới pool đào coin** đã biết — boxd chưa gửi dữ liệu kết nối.
-- IP người đăng ký lấy từ phần tử đầu `X-Forwarded-For` → giả mạo được nếu lớp biên (Caddy/Cloudflare) không ghi đè header; khi chạy sau Cloudflare nên để Caddy đặt lại `X-Forwarded-For` từ `Cf-Connecting-Ip`.
+- **IP thật sau proxy (2026-12-03)**: đặt `BOXMES_TRUSTED_PROXIES` = danh sách CIDR / IP của proxy đứng trước core, hoặc lối tắt `private` (loopback + mạng nội bộ: compose, Render, k8s) và `cloudflare` (dải IP edge Cloudflare, khi đó mới tin `Cf-Connecting-Ip`). Core đi `X-Forwarded-For` **từ phải sang trái**, bỏ qua hop tin cậy, lấy địa chỉ đầu tiên không tin cậy làm IP khách; request đến thẳng từ IP không tin cậy thì dùng `RemoteAddr`, mặc kệ header → không giả được. Để trống = hành vi cũ (phần tử đầu `X-Forwarded-For`, giả được) và core in cảnh báo khi `BOXMES_TRUST=on`. Áp dụng cho IP đăng ký/đăng nhập, giới hạn đăng ký theo IP, form abuse, `last_used_ip` của key và IP trong audit. Lưu ý web: proxy Next chuyển tiếp `X-Forwarded-For` của trình duyệt, nên IP đi ra của máy chạy web cũng phải nằm trong danh sách (cùng mạng nội bộ thì `private` là đủ). Test: `internal/api/clientip_test.go`.
 - boxd cũ bỏ qua `block_ports` (cần cập nhật boxd trên host để chặn cổng 25).
 - Bộ đếm IP và bộ phát hiện chạy trong bộ nhớ một core.
 - Web: chưa có màn Admin › Lạm dụng, nút khoá/gỡ khoá ở Admin › Workspace, thông báo `EMAIL_UNVERIFIED` thân thiện; SDK chưa có hàm cho các route mới.
