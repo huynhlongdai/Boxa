@@ -227,7 +227,10 @@
   "Use an https:// URL that is reachable from the internet.": "インターネットから到達できる https:// の URL を使ってください。",
   "See GET /v1/webhooks/event-types.": "GET /v1/webhooks/event-types を参照してください。",
   "Use user, key, agent, admin, system or other.": "user、key、agent、admin、system、other のいずれかを使ってください。",
-  "Use format=csv or format=json.": "format=csv または format=json を使ってください。"
+  "Use format=csv or format=json.": "format=csv または format=json を使ってください。",
+  "Send at most 3 compressed images (JPEG or WebP).": "圧縮した画像（JPEG または WebP）を最大 3 枚まで送信してください。",
+  "The operator enables it with BOXMES_FEEDBACK=all (default: platform admins only).": "運用者が BOXMES_FEEDBACK=all で全員に有効化できます（既定: プラットフォーム管理者のみ）。",
+  "Compress the image (JPEG or WebP) and retry.": "画像を圧縮（JPEG または WebP）して再試行してください。"
  },
  "msg": {
   "%s bootstrap exit %d: %s": "%s のブートストラップが終了コード %d で失敗: %s",
@@ -565,7 +568,22 @@
   "pick at least one webhook event type": "webhook のイベント種別を 1 つ以上選んでください",
   "unknown webhook event type %q": "不明な webhook イベント種別 %q",
   "unknown actor_kind %q": "不明な actor_kind %q",
-  "unknown export format %q": "不明なエクスポート形式 %q"
+  "unknown export format %q": "不明なエクスポート形式 %q",
+  "feedback is not enabled for this account": "このアカウントではフィードバックが有効になっていません",
+  "too many feedback reports (limit %d an hour)": "フィードバックの送信が多すぎます（1 時間あたり最大 %d 件）",
+  "image %d is empty": "画像 %d が空です",
+  "images must be JPEG, PNG, WebP or GIF (got %s)": "画像は JPEG、PNG、WebP、GIF のいずれかである必要があります（受信: %s）",
+  "status must be one of %s": "status は次のいずれかである必要があります: %s",
+  "at most %d images per report": "1 件のレポートにつき画像は最大 %d 枚です",
+  "image %d is larger than %d MB": "画像 %d が %d MB を超えています",
+  "give status and/or note": "status と note のいずれか（または両方）を指定してください",
+  "feedback request is larger than %d MB": "フィードバックのリクエストが %d MB を超えています",
+  "context must be a JSON object": "context は JSON オブジェクトである必要があります",
+  "context is larger than %d KB": "context が %d KB を超えています",
+  "image %d is not valid base64": "画像 %d は有効な base64 ではありません",
+  "feedback %s has no image %d": "フィードバック %s に画像 %d はありません",
+  "title is required": "タイトル (title) は必須です",
+  "image number must be 1, 2 or 3": "画像番号は 1、2、3 のいずれかです"
  },
  "text": {
   "agentsmd.budget_box": "このボックスに $%.2f",

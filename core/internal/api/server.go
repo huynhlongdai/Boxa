@@ -115,6 +115,7 @@ func (s *Server) routes() http.Handler {
 			r.Get("/boxes/{id}/snapshots", s.boxSnapshots)
 			s.routesAccess(r)
 			s.routesWebhooks(r) // v2.2 customer webhooks (M19), audit export (M20)
+			s.routesFeedback(r) // v2.4 in-app feedback widget
 
 			r.Get("/jobs/{id}", s.getJob)
 			r.Post("/jobs/{id}/cancel", s.cancelJob)
@@ -182,6 +183,7 @@ func (s *Server) routes() http.Handler {
 				s.routesInfraAdmin(r) // v2.2 provider accounts, strategy, infra alerts
 				s.routesBillingAdmin(r) // v2.1 credit grants
 				s.routesTrustAdmin(r)   // v2.2 kill switch, abuse queue
+				s.routesFeedbackAdmin(r) // v2.4 feedback inbox + export
 				r.Post("/price-feed/refresh", s.refreshPrices)
 			})
 		})

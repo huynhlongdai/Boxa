@@ -757,6 +757,30 @@ class _Base:
         """Platform admin: action dismiss | noted | sleep_box | terminate_box | suspend_workspace."""
         return self._call("POST", f"/admin/abuse/reports/{_q(report_id)}/resolve", _clean({"action": action, "note": note}))
 
+    # -- v2.4 in-app feedback inbox (temporary developer tool) --------------
+    def send_feedback(self, title: str, *, kind: str = "bug", body: Optional[str] = None,
+                      context: Optional[Dict[str, Any]] = None, images: Optional[List[Dict[str, str]]] = None) -> Dict[str, Any]:
+        """Send a report (kind bug | idea | request; images ``[{"mime", "data": base64}]``, at most 3).
+        Enabled per BOXMES_FEEDBACK (default: platform admins only). Returns ``{id, status, images}``."""
+        return self._call("POST", "/feedback", _clean({"kind": kind, "title": title, "body": body, "context": context, "images": images}))
+
+    def feedback_list(self, *, status: Optional[str] = None, since: Optional[str] = None,
+                      limit: Optional[int] = None, offset: Optional[int] = None) -> Dict[str, List[Dict[str, Any]]]:
+        """Platform admin: feedback inbox, newest first (status new | in_progress | done; no image bytes)."""
+        return self._call("GET", "/admin/feedback", params={"status": status, "since": since, "limit": limit, "offset": offset})
+
+    def feedback(self, feedback_id: str) -> Dict[str, Any]:
+        return self._call("GET", f"/admin/feedback/{_q(feedback_id)}")
+
+    def update_feedback(self, feedback_id: str, *, status: Optional[str] = None, note: Optional[str] = None) -> Dict[str, Any]:
+        """Platform admin: set status and/or the reply note."""
+        return self._call("PATCH", f"/admin/feedback/{_q(feedback_id)}", _clean({"status": status, "note": note}))
+
+    def export_feedback(self, *, status: Optional[str] = None, since: Optional[str] = None,
+                        limit: Optional[int] = None, offset: Optional[int] = None) -> Dict[str, Any]:
+        """Platform admin: reports with images as base64 → ``{exported_at, count, items}`` (back up before a redeploy)."""
+        return self._call("GET", "/admin/feedback/export", params={"status": status, "since": since, "limit": limit, "offset": offset})
+
     # -- v2.2 customer webhooks (M19) ---------------------------------------
     def webhook_event_types(self) -> Dict[str, List[Dict[str, Any]]]:
         """Event types an endpoint can subscribe to (exact, ``"<group>.*"`` or ``"*"``)."""

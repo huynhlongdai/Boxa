@@ -227,7 +227,10 @@
   "Use an https:// URL that is reachable from the internet.": "Dùng URL https:// truy cập được từ internet.",
   "See GET /v1/webhooks/event-types.": "Xem GET /v1/webhooks/event-types.",
   "Use user, key, agent, admin, system or other.": "Dùng user, key, agent, admin, system hoặc other.",
-  "Use format=csv or format=json.": "Dùng format=csv hoặc format=json."
+  "Use format=csv or format=json.": "Dùng format=csv hoặc format=json.",
+  "Send at most 3 compressed images (JPEG or WebP).": "Gửi tối đa 3 ảnh đã nén (JPEG hoặc WebP).",
+  "The operator enables it with BOXMES_FEEDBACK=all (default: platform admins only).": "Người vận hành bật cho mọi người bằng BOXMES_FEEDBACK=all (mặc định: chỉ quản trị nền tảng).",
+  "Compress the image (JPEG or WebP) and retry.": "Nén ảnh (JPEG hoặc WebP) rồi thử lại."
  },
  "msg": {
   "%s bootstrap exit %d: %s": "%s: lệnh khởi động thoát với mã %d: %s",
@@ -565,7 +568,22 @@
   "pick at least one webhook event type": "hãy chọn ít nhất một loại sự kiện webhook",
   "unknown webhook event type %q": "không có loại sự kiện webhook %q",
   "unknown actor_kind %q": "actor_kind %q không hợp lệ",
-  "unknown export format %q": "không hỗ trợ định dạng xuất %q"
+  "unknown export format %q": "không hỗ trợ định dạng xuất %q",
+  "feedback is not enabled for this account": "tài khoản này chưa bật góp ý",
+  "too many feedback reports (limit %d an hour)": "gửi góp ý quá nhiều (tối đa %d mỗi giờ)",
+  "image %d is empty": "ảnh %d trống",
+  "images must be JPEG, PNG, WebP or GIF (got %s)": "ảnh phải là JPEG, PNG, WebP hoặc GIF (nhận được %s)",
+  "status must be one of %s": "status phải là một trong %s",
+  "at most %d images per report": "mỗi báo cáo tối đa %d ảnh",
+  "image %d is larger than %d MB": "ảnh %d lớn hơn %d MB",
+  "give status and/or note": "hãy gửi status và/hoặc note",
+  "feedback request is larger than %d MB": "yêu cầu góp ý lớn hơn %d MB",
+  "context must be a JSON object": "context phải là một đối tượng JSON",
+  "context is larger than %d KB": "context lớn hơn %d KB",
+  "image %d is not valid base64": "ảnh %d không phải base64 hợp lệ",
+  "feedback %s has no image %d": "góp ý %s không có ảnh %d",
+  "title is required": "cần có tiêu đề (title)",
+  "image number must be 1, 2 or 3": "số thứ tự ảnh phải là 1, 2 hoặc 3"
  },
  "text": {
   "agentsmd.budget_box": "$%.2f cho box này",

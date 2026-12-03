@@ -334,6 +334,15 @@ export interface AbuseReport {
   resolved_at?: string; resolved_by?: string; resolution?: string; note?: string;
 }
 
+/** v2.4 in-app feedback inbox (temporary developer tool). */
+export type FeedbackKind = "bug" | "idea" | "request";
+export type FeedbackStatus = "new" | "in_progress" | "done";
+export interface Feedback {
+  id: string; workspace_id?: string; user_id?: string; user_email?: string; kind: FeedbackKind; title: string; body?: string;
+  context?: Record<string, unknown>; status: FeedbackStatus; note?: string;
+  images: { n: number; mime: string; size: number; data?: string }[]; created_at: string; updated_at: string;
+}
+
 /** Builds the right error class for an API error envelope. */
 export function apiError(status: number, e: Partial<ApiErrorBody>, body?: unknown, retryAfterHeader?: number): BoxmesError {
   if (e.code === "PAYMENT_REQUIRED" || status === 402) return new PaymentRequired(status, e, body);
@@ -734,6 +743,25 @@ export class Boxmes {
   /** Platform admin: close an open report, optionally acting on its box or workspace. */
   resolveAbuseReport(id: string, input: { action: "dismiss" | "noted" | "sleep_box" | "terminate_box" | "suspend_workspace"; note?: string }) {
     return this.request<AbuseReport>("POST", `/admin/abuse/reports/${enc(id)}/resolve`, { body: input });
+  }
+
+  // ---- v2.4 in-app feedback inbox (temporary developer tool) ----
+  /** Send a report (enabled per BOXMES_FEEDBACK; GET /auth/me says `feedback: true`). images: base64 (data: URL accepted), ≤ 3. */
+  sendFeedback(input: { kind?: FeedbackKind; title: string; body?: string; context?: Record<string, unknown>; images?: { mime?: string; data: string }[] }) {
+    return this.request<{ id: string; status: FeedbackStatus; images: number }>("POST", "/feedback", { body: input });
+  }
+  /** Platform admin: feedback inbox, newest first (no image bytes). */
+  feedbackList(f: { status?: FeedbackStatus; since?: string; limit?: number; offset?: number } = {}) {
+    return this.request<List<Feedback>>("GET", "/admin/feedback", { query: f });
+  }
+  feedback(id: string) { return this.request<Feedback>("GET", `/admin/feedback/${enc(id)}`); }
+  /** Platform admin: set status and/or reply note. */
+  updateFeedback(id: string, patch: { status?: FeedbackStatus; note?: string }) {
+    return this.request<Feedback>("PATCH", `/admin/feedback/${enc(id)}`, { body: patch });
+  }
+  /** Platform admin: every matching report with images as base64 (back up before a redeploy). */
+  exportFeedback(f: { status?: FeedbackStatus; since?: string; limit?: number; offset?: number } = {}) {
+    return this.request<{ exported_at: string; count: number; items: Feedback[] }>("GET", "/admin/feedback/export", { query: f });
   }
 
   // ---- v2.2 customer webhooks (M19) — webhooks:write (owner, admin) ----

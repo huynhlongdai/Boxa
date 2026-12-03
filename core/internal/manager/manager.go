@@ -108,6 +108,9 @@ type Config struct {
 	// v2.2 customer webhooks + transactional email (M19), audit retention (M20)
 	Webhooks WebhookConfig
 	Mail     MailConfig
+	// v2.4 in-app feedback widget (BOXMES_FEEDBACK): "" / admin = platform
+	// admins only (default), all = every signed-in user, off = disabled.
+	Feedback string
 }
 
 func (c *Config) defaults() {

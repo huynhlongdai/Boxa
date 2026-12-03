@@ -363,6 +363,8 @@ type MeView struct {
 	Role          string   `json:"role"`
 	Permissions   []string `json:"permissions"`
 	PlatformAdmin bool     `json:"platform_admin"`
+	// v2.4: the in-app feedback widget is on for this user (BOXMES_FEEDBACK).
+	Feedback bool `json:"feedback"`
 }
 
 func (m *Manager) userWorkspaces(ctx context.Context, userID string) ([]*WorkspaceView, error) {
@@ -387,7 +389,7 @@ func (m *Manager) Me(ctx context.Context, p *Principal) (*MeView, error) {
 	if err != nil {
 		return nil, err
 	}
-	v := &MeView{User: p.User, Workspaces: wss, PlatformAdmin: p.Platform, Permissions: []string{}}
+	v := &MeView{User: p.User, Workspaces: wss, PlatformAdmin: p.Platform, Permissions: []string{}, Feedback: m.FeedbackEnabled(p)}
 	for _, w := range wss {
 		if w.ID == p.WorkspaceID {
 			v.Workspace = w

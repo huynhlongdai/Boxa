@@ -32,9 +32,10 @@ func FmtTime(t time.Time) string { return t.UTC().Format(TimeFormat) }
 type Store interface {
 	Tenancy
 	Accounts
-	Billing  // v2.1
-	Trust    // v2.2 (M18)
-	Webhooks // v2.2 (M19 webhooks, M20 audit retention)
+	Billing       // v2.1
+	Trust         // v2.2 (M18)
+	Webhooks      // v2.2 (M19 webhooks, M20 audit retention)
+	FeedbackStore // v2.4 in-app feedback inbox
 
 	Close() error
 	Dialect() string

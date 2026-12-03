@@ -3,3 +3,6 @@
 core/.env
 web/.env
 .dev/
+
+# v2.4: góp ý tải về bằng scripts/feedback-pull.sh (có ảnh chụp màn hình, ngữ cảnh) — không commit
+feedback-inbox/

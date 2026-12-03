@@ -136,10 +136,11 @@ func main() {
 		PublicURL:          os.Getenv("BOXMES_PUBLIC_URL"),
 		SignupMode:         os.Getenv("BOXMES_SIGNUP_MODE"),
 		DefaultPlan:        os.Getenv("BOXMES_DEFAULT_PLAN"),
-		Billing:            billing.FromEnv(),         // v2.1: BOXMES_BILLING=on, BOXMES_BILLING_PROVIDER, BOXMES_POLAR_*
-		Trust:              manager.TrustFromEnv(),    // v2.2: BOXMES_TRUST=on, BOXMES_TRUST_*, BOXMES_EGRESS_BLOCK_PORTS
-		Webhooks:           manager.WebhooksFromEnv(), // v2.2 (M19): BOXMES_WEBHOOK_*
-		Mail:               manager.MailFromEnv(),     // v2.2 (M19): BOXMES_MAIL_*, BOXMES_RESEND_API_KEY
+		Billing:            billing.FromEnv(),            // v2.1: BOXMES_BILLING=on, BOXMES_BILLING_PROVIDER, BOXMES_POLAR_*
+		Trust:              manager.TrustFromEnv(),       // v2.2: BOXMES_TRUST=on, BOXMES_TRUST_*, BOXMES_EGRESS_BLOCK_PORTS
+		Webhooks:           manager.WebhooksFromEnv(),    // v2.2 (M19): BOXMES_WEBHOOK_*
+		Mail:               manager.MailFromEnv(),        // v2.2 (M19): BOXMES_MAIL_*, BOXMES_RESEND_API_KEY
+		Feedback:           os.Getenv("BOXMES_FEEDBACK"), // v2.4: admin (default) | all | off
 		SessionTTL:         envDur("BOXMES_SESSION_TTL", 0),
 		DisableTunnel:      envBool("BOXMES_DISABLE_TUNNEL"),
 		AssumePublicURL:    envBool("BOXMES_INGRESS_ASSUME_PUBLIC"),
