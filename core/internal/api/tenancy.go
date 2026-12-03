@@ -86,11 +86,8 @@ func tenancyPath(p string) bool {
 }
 
 func clientInfo(r *http.Request) manager.ClientInfo {
-	ip := clientIP(r)
-	if i := strings.Index(ip, ","); i >= 0 {
-		ip = strings.TrimSpace(ip[:i])
-	}
-	return manager.ClientInfo{UserAgent: r.UserAgent(), IP: ip}
+	tp, _ := EnvTrustedProxies()
+	return manager.ClientInfo{UserAgent: r.UserAgent(), IP: tp.ClientIP(r)}
 }
 
 func (s *Server) signup(w http.ResponseWriter, r *http.Request) {

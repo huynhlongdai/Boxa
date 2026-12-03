@@ -126,6 +126,12 @@ func main() {
 			objCfg = nil
 		}
 	}
+	// v2.2 (M18): which proxies may set X-Forwarded-For / Cf-Connecting-Ip.
+	if tp, bad := api.EnvTrustedProxies(); len(bad) > 0 {
+		log.Printf("warning: BOXMES_TRUSTED_PROXIES: ignoring %v (want CIDR, IP, private or cloudflare)", bad)
+	} else if !tp.Set() && strings.EqualFold(strings.TrimSpace(os.Getenv("BOXMES_TRUST")), "on") {
+		log.Printf("warning: BOXMES_TRUST=on but BOXMES_TRUSTED_PROXIES is empty: client IPs come from X-Forwarded-For, which callers can spoof (set it to private, cloudflare or your proxy CIDRs)")
+	}
 	cfg := manager.Config{
 		PublicURL:          os.Getenv("BOXMES_PUBLIC_URL"),
 		SignupMode:         os.Getenv("BOXMES_SIGNUP_MODE"),
