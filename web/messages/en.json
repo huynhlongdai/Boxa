@@ -831,7 +831,8 @@
       "integrations": "Integrations",
       "platform": "Platform"
     },
-    "audit": "Audit log"
+    "audit": "Audit log",
+    "feedback": "Feedback"
   },
   "notFound": {
     "title": "Page not found",
@@ -2976,6 +2977,76 @@
       "port_scan": "Port scanning / network attacks",
       "mining": "Crypto mining",
       "other": "Other"
+    }
+  },
+  "feedback": {
+    "button": "Feedback / report a bug",
+    "title": "Send feedback",
+    "desc": "A screenshot of the current page is attached. Mark the spot that matters, then describe it briefly.",
+    "captureFailed": "Could not capture the screen — paste an image (Ctrl+V) or upload one.",
+    "kind": "Type",
+    "kinds": {
+      "bug": "Bug",
+      "idea": "Suggestion",
+      "request": "Request"
+    },
+    "titleLabel": "Title",
+    "titlePh": "One-line summary",
+    "body": "Description",
+    "bodyPh": "What you did, what you expected, what you saw…",
+    "pen": "Pen",
+    "rect": "Box",
+    "undo": "Undo",
+    "clear": "Clear marks",
+    "remove": "Remove image",
+    "addImage": "Add image",
+    "pasteHint": "{n}/{max} images · paste with Ctrl+V or upload a file",
+    "noImages": "No images yet",
+    "tooMany": "At most {max} images",
+    "notImage": "That file is not an image",
+    "context": "Attached automatically",
+    "contextSummary": "{route} · {viewport} · {errors} console errors · {fetches} failed requests",
+    "cancel": "Cancel",
+    "send": "Send",
+    "sending": "Sending…",
+    "sent": "Feedback {id} sent",
+    "titleRequired": "Enter a title or a description",
+    "imageTooLarge": "Image too large: could not compress it below 1.5 MB",
+    "status": {
+      "new": "New",
+      "in_progress": "In progress",
+      "done": "Done"
+    },
+    "admin": {
+      "pageTitle": "Feedback & bug reports",
+      "pageDesc": "Reports sent from the in-app widget. Export JSON (or run scripts/feedback-pull.sh) before every redeploy — the Render database is wiped on deploy.",
+      "export": "Export JSON",
+      "all": "All",
+      "empty": "No feedback yet",
+      "emptyDesc": "Use the feedback button at the bottom right (or Alt+Shift+F) on any page.",
+      "colTime": "Time",
+      "colKind": "Type",
+      "colTitle": "Title",
+      "colStatus": "Status",
+      "colImages": "Images",
+      "user": "From",
+      "workspace": "Workspace",
+      "url": "Page",
+      "viewport": "Viewport",
+      "locale": "Language",
+      "commit": "Commit",
+      "userAgent": "Browser",
+      "openImage": "Open original",
+      "noBody": "(no description)",
+      "consoleErrors": "Console errors ({n})",
+      "failedFetches": "Failed requests ({n})",
+      "raw": "Full JSON",
+      "note": "Reply note",
+      "notePh": "Fixed in commit …",
+      "save": "Save",
+      "saved": "Feedback updated",
+      "prev": "Previous",
+      "next": "Next"
     }
   }
 }

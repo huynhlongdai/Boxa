@@ -47,7 +47,7 @@ check_page() {
   ok "[$l] 200 $path"
 }
 
-ROUTES="/ /boxes /boxes/box_7f3a91 /boxes/box_7f3a91?tab=logs /boxes/box_a9d054?tab=ports /boxes/box_5e2b70?tab=ports /boxes/box_a9d054?tab=access /boxes/box_a9d054?tab=terminal /boxes/box_51be07?tab=terminal /recommend /infra?s=health /infra?s=catalog /infra?s=speed /infra?s=mesh /infra?s=sandbox /infra?s=providers /infra/providers/hetzner /infra/providers/e2b?tab=sandbox /infra/providers/runpod /infra/adapters /boxes/box_5e2b70 /agents /agents/agt_kecon /costs /infra /templates /secrets /settings /settings/billing /settings/webhooks /audit /approvals /admin?s=workspaces /developers /onboarding /login /forgot-password /reset-password?token=t /verify-email?token=t /abuse"
+ROUTES="/ /boxes /boxes/box_7f3a91 /boxes/box_7f3a91?tab=logs /boxes/box_a9d054?tab=ports /boxes/box_5e2b70?tab=ports /boxes/box_a9d054?tab=access /boxes/box_a9d054?tab=terminal /boxes/box_51be07?tab=terminal /recommend /infra?s=health /infra?s=catalog /infra?s=speed /infra?s=mesh /infra?s=sandbox /infra?s=providers /infra/providers/hetzner /infra/providers/e2b?tab=sandbox /infra/providers/runpod /infra/adapters /boxes/box_5e2b70 /agents /agents/agt_kecon /costs /infra /templates /secrets /settings /settings/billing /settings/webhooks /audit /approvals /admin?s=workspaces /admin/feedback /developers /onboarding /login /forgot-password /reset-password?token=t /verify-email?token=t /abuse"
 
 echo "== Trang × ngôn ngữ (cookie boxmes_locale)"
 for l in $LOCALES; do
@@ -474,6 +474,33 @@ for l in $LOCALES; do
   node -e 'const m=require("./messages/'$l'.json");const w=m.webhooks,a=m.audit;process.exit(m.nav.audit&&m.settings.tabWebhooks&&w.quota.includes("{used}")&&w.quota.includes("{max}")&&w.verifyHint.includes("<mono>")&&w.urlErr.https&&w.state.auto_disabled&&w.status.retrying&&w.autoDisabledHint.includes("{n}")&&a.kind.agent&&a.outcome.failure&&a.retention.includes("{days}")&&a.shown.includes("{n")&&m.quota.names.max_webhooks?0:1)' && ok "[$l] chuỗi v2.2 webhooks + audit" || bad "[$l] thiếu chuỗi webhooks/audit"
 done
 grep -rqs "data-webhooks-tab" .next/static/chunks && grep -rqs "data-webhook-secret" .next/static/chunks && grep -rqs "data-webhook-deliveries" .next/static/chunks && grep -rqs "data-webhook-redeliver" .next/static/chunks && grep -rqs "data-audit-table" .next/static/chunks && grep -rqs "data-audit-export" .next/static/chunks && grep -rqs "data-audit-more" .next/static/chunks && ok "bundle có Cài đặt › Webhooks + trang Audit" || bad "bundle thiếu UI webhooks/audit"
+
+echo "== v2.4: hộp thư góp ý trong app (widget + /admin/feedback)"
+expect "auth/me feedback=true (mock: admin nền tảng)" "$(curl -s "$BASE/api/session" | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{console.log(JSON.parse(s).me.feedback)})')" "true"
+PNG64="iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg=="
+expect "POST /feedback (JSON + ảnh base64)" "$(jx POST feedback '{"kind":"bug","title":"Smoke góp ý","body":"mô tả","context":{"route":"/boxes","viewport":"1280x720","console_errors":[{"t":"x","msg":"TypeError"}],"failed_fetches":[]},"images":[{"mime":"image/png","data":"'$PNG64'"}]}' 'j.status+"|"+j.images+"|"+j.id.startsWith("fb_")')" "new|1|true"
+expect "POST /feedback kind sai → 400" "$(jx POST feedback '{"kind":"rant","title":"x"}' 'j.error.code')" "INVALID"
+expect "POST /feedback thiếu tiêu đề → 400" "$(jx POST feedback '{"kind":"idea"}' 'j.error.code')" "INVALID"
+expect "POST /feedback 4 ảnh → 400" "$(jx POST feedback '{"title":"x","images":[{"data":"a"},{"data":"a"},{"data":"a"},{"data":"a"}]}' 'j.error.code')" "INVALID"
+expect "GET /admin/feedback (mới nhất trước)" "$(jx GET admin/feedback - 'j.items[0].title+"|"+j.items[0].images.length+"|"+(j.items[0].images[0].data===undefined)+"|"+(j.items.length>=3)')" "Smoke góp ý|1|true|true"
+expect "GET /admin/feedback?status=done" "$(jx GET 'admin/feedback?status=done' - 'j.items.every(x=>x.status==="done")+"|"+j.items.length')" "true|1"
+expect "status lọc sai → 400" "$(jx GET 'admin/feedback?status=closed' - 'j.error.code')" "INVALID"
+expect "GET /admin/feedback/fb_m1 (ngữ cảnh)" "$(jx GET admin/feedback/fb_m1 - 'j.context.console_errors.length+"|"+j.context.failed_fetches[0].status')" "1|502"
+expect "PATCH status + note" "$(jx PATCH admin/feedback/fb_m1 '{"status":"in_progress","note":"đang sửa"}' 'j.status+"|"+j.note')" "in_progress|đang sửa"
+expect "PATCH status sai → 400" "$(jx PATCH admin/feedback/fb_m1 '{"status":"closed"}' 'j.error.code')" "INVALID"
+expect "PATCH rỗng → 400" "$(jx PATCH admin/feedback/fb_m1 '{}' 'j.error.code')" "INVALID"
+expect "góp ý không có → 404" "$(jx GET admin/feedback/fb_nope - 'j.error.code')" "NOT_FOUND"
+expect "export kèm ảnh base64" "$(jx GET admin/feedback/export - '(j.count>=3)+"|"+j.items.filter(x=>x.images.length).every(x=>x.images.every(i=>i.data&&i.data.length>10))')" "true|true"
+code=$(curl -s -o /dev/null -w '%{http_code}|%{content_type}' "$BASE/api/boxmes/admin/feedback/fb_m1/images/1"); [[ "$code" == 200\|image/* ]] && ok "ảnh góp ý qua proxy ($code)" || bad "ảnh góp ý $code"
+for l in $LOCALES; do
+  node -e 'const m=require("./messages/'$l'.json");const f=m.feedback;process.exit(m.nav.feedback&&f.kinds.bug&&f.kinds.idea&&f.kinds.request&&f.status.in_progress&&f.sent.includes("{id}")&&f.tooMany.includes("{max}")&&f.pasteHint.includes("{n}")&&f.contextSummary.includes("{fetches}")&&f.admin.consoleErrors.includes("{n}")&&f.admin.export?0:1)' && ok "[$l] chuỗi feedback.* v2.4" || bad "[$l] thiếu chuỗi feedback"
+done
+grep -rqs "data-feedback-button" .next/static/chunks && grep -rqs "data-feedback-canvas" .next/static/chunks && grep -rqs "data-feedback-inbox" .next/static/chunks && ok "bundle có widget góp ý + bảng chú thích + /admin/feedback" || bad "bundle thiếu UI góp ý"
+# html-to-image chỉ nạp lười: không nằm trong chunk dùng chung của layout
+hti=$(grep -rls "skipAutoScale" .next/static/chunks | xargs -r -n1 basename | head -5)
+shared=$(node -e 'const fs=require("fs");const a=[];for(const f of ["./.next/build-manifest.json","./.next/app-build-manifest.json"]){if(!fs.existsSync(f))continue;const m=JSON.parse(fs.readFileSync(f,"utf8"));a.push(...(m.rootMainFiles||[]));for(const v of Object.values(m.pages||{}))a.push(...v)}console.log([...new Set(a)].join(" "))')
+leak=0; for f in $hti; do grep -qF "$f" <<<"$shared" && leak=1; done
+[ -n "$hti" ] && [ $leak = 0 ] && ok "html-to-image tách chunk riêng, không nằm trong entry nào (nạp lười)" || bad "html-to-image: chunk=[$hti] leak=$leak"
 
 echo "== Lỗi được dịch theo ngôn ngữ (code không đổi)"
 declare -A NF=([vi]="Không tìm thấy" [en]="not found" [zh]="未找到" [ja]="見つかりません")

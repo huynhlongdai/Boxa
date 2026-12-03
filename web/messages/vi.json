@@ -831,7 +831,8 @@
       "integrations": "Tích hợp",
       "platform": "Nền tảng"
     },
-    "audit": "Nhật ký audit"
+    "audit": "Nhật ký audit",
+    "feedback": "Góp ý"
   },
   "notFound": {
     "title": "Không tìm thấy trang này",
@@ -2976,6 +2977,76 @@
       "port_scan": "Quét cổng / tấn công mạng",
       "mining": "Đào coin",
       "other": "Khác"
+    }
+  },
+  "feedback": {
+    "button": "Góp ý / báo lỗi",
+    "title": "Gửi góp ý",
+    "desc": "Ảnh chụp màn hình hiện tại đã được đính kèm. Khoanh vùng chỗ cần chú ý rồi mô tả ngắn gọn.",
+    "captureFailed": "Không chụp được màn hình — dán ảnh (Ctrl+V) hoặc tải ảnh lên.",
+    "kind": "Loại",
+    "kinds": {
+      "bug": "Lỗi",
+      "idea": "Góp ý",
+      "request": "Bổ sung"
+    },
+    "titleLabel": "Tiêu đề",
+    "titlePh": "Tóm tắt trong một dòng",
+    "body": "Mô tả",
+    "bodyPh": "Anh đã làm gì, mong đợi gì, thực tế thấy gì…",
+    "pen": "Bút",
+    "rect": "Khung",
+    "undo": "Hoàn tác",
+    "clear": "Xoá nét",
+    "remove": "Bỏ ảnh",
+    "addImage": "Thêm ảnh",
+    "pasteHint": "{n}/{max} ảnh · dán bằng Ctrl+V hoặc tải tệp lên",
+    "noImages": "Chưa có ảnh",
+    "tooMany": "Tối đa {max} ảnh",
+    "notImage": "Tệp không phải ảnh",
+    "context": "Thông tin tự đính kèm",
+    "contextSummary": "{route} · {viewport} · {errors} lỗi console · {fetches} request lỗi",
+    "cancel": "Huỷ",
+    "send": "Gửi",
+    "sending": "Đang gửi…",
+    "sent": "Đã gửi góp ý {id}",
+    "titleRequired": "Nhập tiêu đề hoặc mô tả",
+    "imageTooLarge": "Ảnh quá lớn, không nén được xuống dưới 1,5 MB",
+    "status": {
+      "new": "Mới",
+      "in_progress": "Đang xử lý",
+      "done": "Xong"
+    },
+    "admin": {
+      "pageTitle": "Góp ý & báo lỗi",
+      "pageDesc": "Báo cáo gửi từ widget trong app. Bấm Xuất JSON (hoặc chạy scripts/feedback-pull.sh) trước mỗi lần redeploy — dữ liệu trên Render bị xoá khi deploy.",
+      "export": "Xuất JSON",
+      "all": "Tất cả",
+      "empty": "Chưa có góp ý nào",
+      "emptyDesc": "Bấm nút góp ý ở góc phải dưới (hoặc Alt+Shift+F) trên bất kỳ trang nào.",
+      "colTime": "Thời gian",
+      "colKind": "Loại",
+      "colTitle": "Tiêu đề",
+      "colStatus": "Trạng thái",
+      "colImages": "Ảnh",
+      "user": "Người gửi",
+      "workspace": "Workspace",
+      "url": "Trang",
+      "viewport": "Viewport",
+      "locale": "Ngôn ngữ",
+      "commit": "Commit",
+      "userAgent": "Trình duyệt",
+      "openImage": "Mở ảnh gốc",
+      "noBody": "(không có mô tả)",
+      "consoleErrors": "Lỗi console ({n})",
+      "failedFetches": "Request lỗi ({n})",
+      "raw": "JSON đầy đủ",
+      "note": "Ghi chú phản hồi",
+      "notePh": "Đã sửa ở commit …",
+      "save": "Lưu",
+      "saved": "Đã cập nhật góp ý",
+      "prev": "Trang trước",
+      "next": "Trang sau"
     }
   }
 }

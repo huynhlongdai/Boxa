@@ -831,7 +831,8 @@
       "integrations": "連携",
       "platform": "プラットフォーム"
     },
-    "audit": "監査ログ"
+    "audit": "監査ログ",
+    "feedback": "フィードバック"
   },
   "notFound": {
     "title": "ページが見つかりません",
@@ -2976,6 +2977,76 @@
       "port_scan": "ポートスキャン / ネットワーク攻撃",
       "mining": "暗号通貨マイニング",
       "other": "その他"
+    }
+  },
+  "feedback": {
+    "button": "フィードバック / 不具合報告",
+    "title": "フィードバックを送信",
+    "desc": "現在のページのスクリーンショットを添付しました。気になる箇所を囲んで、簡潔に説明してください。",
+    "captureFailed": "画面をキャプチャできませんでした — 画像を貼り付ける（Ctrl+V）かアップロードしてください。",
+    "kind": "種類",
+    "kinds": {
+      "bug": "不具合",
+      "idea": "提案",
+      "request": "追加要望"
+    },
+    "titleLabel": "タイトル",
+    "titlePh": "1 行の要約",
+    "body": "説明",
+    "bodyPh": "何をしたか、何を期待したか、実際に何が起きたか…",
+    "pen": "ペン",
+    "rect": "枠",
+    "undo": "元に戻す",
+    "clear": "描画を消去",
+    "remove": "画像を外す",
+    "addImage": "画像を追加",
+    "pasteHint": "{n}/{max} 枚 · Ctrl+V で貼り付けるかファイルをアップロード",
+    "noImages": "画像はまだありません",
+    "tooMany": "画像は最大 {max} 枚です",
+    "notImage": "画像ファイルではありません",
+    "context": "自動で添付される情報",
+    "contextSummary": "{route} · {viewport} · コンソールエラー {errors} 件 · 失敗したリクエスト {fetches} 件",
+    "cancel": "キャンセル",
+    "send": "送信",
+    "sending": "送信中…",
+    "sent": "フィードバック {id} を送信しました",
+    "titleRequired": "タイトルか説明を入力してください",
+    "imageTooLarge": "画像が大きすぎて 1.5 MB 未満に圧縮できません",
+    "status": {
+      "new": "新規",
+      "in_progress": "対応中",
+      "done": "完了"
+    },
+    "admin": {
+      "pageTitle": "フィードバックと不具合報告",
+      "pageDesc": "アプリ内ウィジェットから届いた報告です。再デプロイの前に毎回 JSON をエクスポート（または scripts/feedback-pull.sh を実行）してください — Render のデータベースはデプロイ時に消去されます。",
+      "export": "JSON をエクスポート",
+      "all": "すべて",
+      "empty": "フィードバックはまだありません",
+      "emptyDesc": "どのページでも右下のフィードバックボタン（または Alt+Shift+F）を使えます。",
+      "colTime": "日時",
+      "colKind": "種類",
+      "colTitle": "タイトル",
+      "colStatus": "状態",
+      "colImages": "画像",
+      "user": "送信者",
+      "workspace": "ワークスペース",
+      "url": "ページ",
+      "viewport": "ビューポート",
+      "locale": "言語",
+      "commit": "コミット",
+      "userAgent": "ブラウザ",
+      "openImage": "元画像を開く",
+      "noBody": "（説明なし）",
+      "consoleErrors": "コンソールエラー（{n}）",
+      "failedFetches": "失敗したリクエスト（{n}）",
+      "raw": "JSON 全体",
+      "note": "返信メモ",
+      "notePh": "コミット … で修正済み",
+      "save": "保存",
+      "saved": "フィードバックを更新しました",
+      "prev": "前へ",
+      "next": "次へ"
     }
   }
 }

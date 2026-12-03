@@ -44,6 +44,8 @@ export async function loadMe(token: string, lang: string): Promise<MeResult> {
       role: ws?.role || "",
       permissions: platform ? ALL_PERMS : ws?.permissions ?? [],
       platform_admin: platform,
+      // v2.4: admin key được gửi góp ý ở mọi chế độ trừ BOXMES_FEEDBACK=off (khi đó core trả 403)
+      feedback: platform,
     },
   };
 }

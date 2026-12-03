@@ -138,6 +138,7 @@ export function mockMe(): Me {
     role: cur?.role ?? "",
     permissions: ALL_PERMS,
     platform_admin: true,
+    feedback: true, // v2.4: widget góp ý (core: BOXMES_FEEDBACK, mặc định admin nền tảng)
   };
 }
 

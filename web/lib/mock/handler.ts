@@ -18,6 +18,7 @@ import { handleV22 } from "./v22";
 import { handleV21, type Ctx21 } from "./v21";
 import { handleTrust } from "./v22trust";
 import { handleHooks } from "./v22hooks";
+import { handleFeedback } from "./v24feedback";
 import { mockQuota, mockSetPlan, mockWorkspaceInfo } from "./v20";
 
 type G = typeof globalThis & { __boxmesMock?: MockState };
@@ -464,6 +465,9 @@ export function handleMock(method: string, segs: string[], q: URLSearchParams, b
   // ---- v2.2 (M19/M20): webhook khách + audit workspace ----
   const vh = handleHooks({ ok, list, err: (st, code, key, params) => err(st, code, key, params), events: s.events }, M, segs, q, body);
   if (vh) return vh;
+  // ---- v2.4: hộp thư góp ý trong app ----
+  const vf = handleFeedback({ ok, list, err: (st, code, key, params) => err(st, code, key, params) }, M, segs, q, body);
+  if (vf) return vf;
   const v21 = handleV21(billingCtx(s), M, segs, q, body);
   if (v21) return v21;
 

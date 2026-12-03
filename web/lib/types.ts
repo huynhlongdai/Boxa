@@ -1474,6 +1474,8 @@ export interface Me {
   role: WorkspaceRole | "";
   permissions: string[];
   platform_admin: boolean;
+  /** v2.4: widget góp ý đang bật cho người này (core BOXMES_FEEDBACK). */
+  feedback?: boolean;
 }
 
 /** GET /api/session (route Next, không bao giờ chứa token). */
@@ -1856,4 +1858,61 @@ export interface AuditFilters {
   to?: string;
   before?: string;
   limit?: number;
+}
+
+// ---- v2.4 hộp thư góp ý trong app (công cụ tạm cho dev) ----
+export type FeedbackKind = "bug" | "idea" | "request";
+export type FeedbackStatus = "new" | "in_progress" | "done";
+export const FEEDBACK_KINDS: FeedbackKind[] = ["bug", "idea", "request"];
+export const FEEDBACK_STATUSES: FeedbackStatus[] = ["new", "in_progress", "done"];
+export interface FeedbackImage {
+  n: number;
+  mime: string;
+  size: number;
+  /** base64, chỉ có trong GET /admin/feedback/export. */
+  data?: string;
+}
+/** Ngữ cảnh tự đính kèm (widget gom phía client). */
+export interface FeedbackContext {
+  url?: string;
+  route?: string;
+  title?: string;
+  viewport?: string;
+  screen?: string;
+  dpr?: number;
+  user_agent?: string;
+  locale?: string;
+  workspace_id?: string;
+  commit?: string;
+  captured_at?: string;
+  console_errors?: { t: string; msg: string }[];
+  failed_fetches?: { t: string; method: string; url: string; status: number; error?: string }[];
+  [k: string]: unknown;
+}
+export interface Feedback {
+  id: string;
+  workspace_id?: string;
+  user_id?: string;
+  user_email?: string;
+  kind: FeedbackKind;
+  title: string;
+  body?: string;
+  context?: FeedbackContext;
+  status: FeedbackStatus;
+  note?: string;
+  images: FeedbackImage[];
+  created_at: string;
+  updated_at: string;
+}
+export interface FeedbackInput {
+  kind: FeedbackKind;
+  title: string;
+  body?: string;
+  context?: FeedbackContext;
+  images?: { mime: string; data: string }[];
+}
+export interface FeedbackReceipt {
+  id: string;
+  status: FeedbackStatus;
+  images: number;
 }

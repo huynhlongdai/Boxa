@@ -831,7 +831,8 @@
       "integrations": "集成",
       "platform": "平台"
     },
-    "audit": "审计日志"
+    "audit": "审计日志",
+    "feedback": "反馈"
   },
   "notFound": {
     "title": "找不到该页面",
@@ -2976,6 +2977,76 @@
       "port_scan": "端口扫描 / 网络攻击",
       "mining": "挖矿",
       "other": "其他"
+    }
+  },
+  "feedback": {
+    "button": "反馈 / 报告问题",
+    "title": "发送反馈",
+    "desc": "已附上当前页面的截图。圈出需要注意的地方，再简要描述。",
+    "captureFailed": "无法截取屏幕 — 请粘贴图片（Ctrl+V）或上传图片。",
+    "kind": "类型",
+    "kinds": {
+      "bug": "错误",
+      "idea": "建议",
+      "request": "需求"
+    },
+    "titleLabel": "标题",
+    "titlePh": "一句话概括",
+    "body": "描述",
+    "bodyPh": "做了什么、期望什么、实际看到什么…",
+    "pen": "画笔",
+    "rect": "方框",
+    "undo": "撤销",
+    "clear": "清除标注",
+    "remove": "移除图片",
+    "addImage": "添加图片",
+    "pasteHint": "{n}/{max} 张图片 · 用 Ctrl+V 粘贴或上传文件",
+    "noImages": "还没有图片",
+    "tooMany": "最多 {max} 张图片",
+    "notImage": "该文件不是图片",
+    "context": "自动附加的信息",
+    "contextSummary": "{route} · {viewport} · {errors} 条控制台错误 · {fetches} 个失败请求",
+    "cancel": "取消",
+    "send": "发送",
+    "sending": "发送中…",
+    "sent": "反馈 {id} 已发送",
+    "titleRequired": "请输入标题或描述",
+    "imageTooLarge": "图片太大，无法压缩到 1.5 MB 以下",
+    "status": {
+      "new": "新",
+      "in_progress": "处理中",
+      "done": "已完成"
+    },
+    "admin": {
+      "pageTitle": "反馈与问题报告",
+      "pageDesc": "来自应用内小部件的报告。每次重新部署前请先导出 JSON（或运行 scripts/feedback-pull.sh）— Render 上的数据库会在部署时清空。",
+      "export": "导出 JSON",
+      "all": "全部",
+      "empty": "暂无反馈",
+      "emptyDesc": "在任意页面使用右下角的反馈按钮（或 Alt+Shift+F）。",
+      "colTime": "时间",
+      "colKind": "类型",
+      "colTitle": "标题",
+      "colStatus": "状态",
+      "colImages": "图片",
+      "user": "提交人",
+      "workspace": "工作区",
+      "url": "页面",
+      "viewport": "视口",
+      "locale": "语言",
+      "commit": "提交",
+      "userAgent": "浏览器",
+      "openImage": "打开原图",
+      "noBody": "（无描述）",
+      "consoleErrors": "控制台错误（{n}）",
+      "failedFetches": "失败的请求（{n}）",
+      "raw": "完整 JSON",
+      "note": "回复备注",
+      "notePh": "已在提交 … 中修复",
+      "save": "保存",
+      "saved": "反馈已更新",
+      "prev": "上一页",
+      "next": "下一页"
     }
   }
 }

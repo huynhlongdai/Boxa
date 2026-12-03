@@ -4,6 +4,18 @@ import type { Locale } from "@/i18n/config";
 type Dict = Record<string, string>;
 
 const vi: Dict = {
+  v24_fb_kind: "kind phải là một trong {kinds}",
+  v24_fb_kind_hint: "bug | idea | request.",
+  v24_fb_title: "cần có tiêu đề (title)",
+  v24_fb_title_hint: "Nhập tiêu đề hoặc mô tả.",
+  v24_fb_images: "mỗi báo cáo tối đa {max} ảnh",
+  v24_fb_images_hint: "Bỏ bớt ảnh rồi gửi lại.",
+  v24_fb_not_found: "Không tìm thấy góp ý {id}",
+  v24_fb_not_found_hint: "Kiểm tra id.",
+  v24_fb_status: "status phải là một trong {statuses}",
+  v24_fb_status_hint: "new | in_progress | done.",
+  v24_fb_patch: "hãy gửi status và/hoặc note",
+  v24_fb_patch_hint: "Sửa các trường trong thông báo rồi thử lại.",
   v22_wh_url: "url phải là https:// và không chứa user:pass",
   v22_wh_url_hint: "Dùng URL HTTPS công khai, ví dụ https://example.com/boxmes-hook.",
   v22_wh_private: "url trỏ tới địa chỉ nội bộ ({host})",
@@ -181,6 +193,18 @@ const vi: Dict = {
 };
 
 const en: Dict = {
+  v24_fb_kind: "kind must be one of {kinds}",
+  v24_fb_kind_hint: "bug | idea | request.",
+  v24_fb_title: "title is required",
+  v24_fb_title_hint: "Enter a title or a description.",
+  v24_fb_images: "at most {max} images per report",
+  v24_fb_images_hint: "Remove some images and retry.",
+  v24_fb_not_found: "feedback {id} not found",
+  v24_fb_not_found_hint: "Check the id.",
+  v24_fb_status: "status must be one of {statuses}",
+  v24_fb_status_hint: "new | in_progress | done.",
+  v24_fb_patch: "give status and/or note",
+  v24_fb_patch_hint: "Fix the request fields described in the message and retry.",
   v22_wh_url: "url must be https:// without user:pass",
   v22_wh_url_hint: "Use a public HTTPS URL, e.g. https://example.com/boxmes-hook.",
   v22_wh_private: "url points to a private address ({host})",
@@ -355,6 +379,18 @@ const en: Dict = {
 };
 
 const zh: Dict = {
+  v24_fb_kind: "kind 必须是以下之一：{kinds}",
+  v24_fb_kind_hint: "bug | idea | request。",
+  v24_fb_title: "必须填写标题 (title)",
+  v24_fb_title_hint: "请输入标题或描述。",
+  v24_fb_images: "每份报告最多 {max} 张图片",
+  v24_fb_images_hint: "删除部分图片后重试。",
+  v24_fb_not_found: "未找到反馈 {id}",
+  v24_fb_not_found_hint: "请检查 id。",
+  v24_fb_status: "status 必须是以下之一：{statuses}",
+  v24_fb_status_hint: "new | in_progress | done。",
+  v24_fb_patch: "请提供 status 和/或 note",
+  v24_fb_patch_hint: "按提示修正字段后重试。",
   v22_wh_url: "url 必须是 https:// 且不含 user:pass",
   v22_wh_url_hint: "使用公开的 HTTPS URL，例如 https://example.com/boxmes-hook。",
   v22_wh_private: "url 指向内网地址（{host}）",
@@ -525,6 +561,18 @@ const zh: Dict = {
 };
 
 const ja: Dict = {
+  v24_fb_kind: "kind は次のいずれかである必要があります：{kinds}",
+  v24_fb_kind_hint: "bug | idea | request。",
+  v24_fb_title: "タイトル (title) は必須です",
+  v24_fb_title_hint: "タイトルか説明を入力してください。",
+  v24_fb_images: "1 件のレポートにつき画像は最大 {max} 枚です",
+  v24_fb_images_hint: "画像を減らして再試行してください。",
+  v24_fb_not_found: "フィードバック {id} が見つかりません",
+  v24_fb_not_found_hint: "id を確認してください。",
+  v24_fb_status: "status は次のいずれかである必要があります：{statuses}",
+  v24_fb_status_hint: "new | in_progress | done。",
+  v24_fb_patch: "status と note のいずれか（または両方）を指定してください",
+  v24_fb_patch_hint: "メッセージの項目を直して再試行してください。",
   v22_wh_url: "url は https:// で user:pass を含まないこと",
   v22_wh_url_hint: "公開 HTTPS URL を使ってください（例: https://example.com/boxmes-hook）。",
   v22_wh_private: "url がプライベートアドレス（{host}）を指しています",

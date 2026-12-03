@@ -23,8 +23,13 @@ for (const [nk, { key, value }] of legacyEnv) {
   console.warn(`[boxmes] ${key} is deprecated; rename it to ${nk}`);
 }
 
+// v2.4: commit của bản build → widget góp ý đính kèm vào ngữ cảnh. Nguồn: BOXMES_COMMIT (tự đặt),
+// RENDER_GIT_COMMIT (Render truyền vào Docker build qua ARG), SOURCE_COMMIT / GIT_COMMIT; trống thì widget bỏ qua.
+const buildCommit = (process.env.BOXMES_COMMIT || process.env.RENDER_GIT_COMMIT || process.env.SOURCE_COMMIT || process.env.GIT_COMMIT || "").trim().slice(0, 40);
+
 const nextConfig: NextConfig = {
   output: "standalone",
+  env: { NEXT_PUBLIC_BOXMES_COMMIT: buildCommit },
   reactStrictMode: true,
   poweredByHeader: false,
   experimental: {

@@ -115,6 +115,10 @@ import type {
   WebhookCreated,
   WebhookDelivery,
   WebhookEndpoint,
+  Feedback,
+  FeedbackInput,
+  FeedbackReceipt,
+  FeedbackStatus,
 } from "./types";
 
 export const PROXY_BASE = "/api/boxmes";
@@ -316,6 +320,11 @@ export const paths = {
   billingInvoices: "/billing/invoices",
   adminWorkspaces: "/admin/workspaces",
   adminAbuse: "/admin/abuse/reports",
+  // v2.4 hộp thư góp ý (admin nền tảng)
+  adminFeedback: (f?: { status?: string; limit?: number; offset?: number }) => `/admin/feedback${qs(f)}`,
+  adminFeedbackOne: (id: string) => `/admin/feedback/${encodeURIComponent(id)}`,
+  adminFeedbackImage: (id: string, n: number) => `${PROXY_BASE}/admin/feedback/${encodeURIComponent(id)}/images/${n}`,
+  adminFeedbackExport: `${PROXY_BASE}/admin/feedback/export`,
   // v2.2 webhook khách (M19) + audit workspace (M20)
   webhooks: "/webhooks",
   webhookEventTypes: "/webhooks/event-types",
@@ -448,6 +457,9 @@ export const api = {
   rotateWebhookSecret: (id: string) => http.post<WebhookCreated>(`${paths.webhook(id)}/rotate-secret`),
   testWebhook: (id: string, event?: string) => http.post<WebhookDelivery>(`${paths.webhook(id)}/test`, event ? { event } : {}),
   redeliverWebhook: (deliveryId: string) => http.post<WebhookDelivery>(`/webhooks/deliveries/${encodeURIComponent(deliveryId)}/redeliver`),
+  // ---- v2.4 góp ý trong app ----
+  submitFeedback: (body: FeedbackInput) => http.post<FeedbackReceipt>("/feedback", body),
+  adminPatchFeedback: (id: string, patch: { status?: FeedbackStatus; note?: string }) => http.patch<Feedback>(paths.adminFeedbackOne(id), patch),
   adminAbuseReports: (status?: AbuseStatus) => http.get<List<AbuseReport>>(status ? `${paths.adminAbuse}?status=${status}` : paths.adminAbuse),
   adminResolveAbuse: (id: string, action: AbuseAction, note?: string) =>
     http.post<AbuseReport>(`${paths.adminAbuse}/${encodeURIComponent(id)}/resolve`, { action, ...(note ? { note } : {}) }),
