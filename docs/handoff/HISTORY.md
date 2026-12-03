@@ -196,3 +196,8 @@ Phần 1 là các mốc và quyết định quan trọng, có giải thích lý 
 - `5f8e56f` docs: trusted proxies (README §26.3) and Vultr/DigitalOcean balance readers (README §23.2, API contract), .env.example
 - `3b28192` Boxmes v2.2 web: public /abuse report page (M18), SaaS onboarding without a cloud token — smoke 537/537
 - docs: handoff — STATUS / PLAN / HISTORY sau lượt 2026-12-03 (commit này)
+- `f340c9b` Boxmes core: feedback inbox (v2.4, temporary dev tool) — `POST /v1/feedback`, admin list/detail/images/status/export, migration `009_feedback.sql`, `BOXMES_FEEDBACK` (admin mặc định | all | off), `/auth/me.feedback`, SDK Python + TS, `scripts/feedback-pull.sh`
+- `3bbb258` web: widget góp ý (Alt+Shift+F, chụp màn hình html-to-image nạp lười, khung/bút đỏ, dán/tải ảnh ≤ 3 nén ≤ 1,5 MB, ngữ cảnh + 20 lỗi console + 20 request lỗi, commit build qua `RENDER_GIT_COMMIT`) và `/admin/feedback` — smoke 562/562
+- Render: `mgr-gw` + `mgr-web` deploy `3bbb258` (dữ liệu bị xoá; core 0 user trước và sau deploy). Kiểm live bằng phiên admin key + headless Chrome: widget gửi `fb_eebuxm847347` kèm ảnh 1280×800 và commit; API admin key gửi `fb_x2b4u8dzamf4`; cả hai đã `done`. Không tạo tài khoản (core 0 user → không đăng ký để khỏi thành tài khoản đầu tiên).
+- Quyết định của agent (chưa cần duyệt): widget mặc định chỉ cho quản trị nền tảng; ảnh lưu BYTEA trong SQLite (bảng riêng), nén phía client WebP; core nhận ảnh theo nội dung (sniff), 2 MB/ảnh, 30 báo cáo/giờ/người; phiên admin key được coi là quản trị nền tảng cho widget; trang chi tiết là hộp thoại trong `/admin/feedback` (không route riêng).
+- docs: README §28, API contract "v2.4 in-app feedback inbox", AGENTS.md §6b (kéo góp ý trước mọi lần redeploy), handoff (commit này)

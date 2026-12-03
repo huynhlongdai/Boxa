@@ -1,10 +1,12 @@
 # Trạng thái Boxmes — 2026-12-03
 
+Cập nhật 2026-12-03 tối: **v2.4 hộp thư góp ý trong app** (công cụ tạm cho dev) — widget báo lỗi (nút góc phải dưới / Alt+Shift+F: chụp màn hình phía client, khung/bút đỏ, dán/tải ảnh, ngữ cảnh + lỗi console + request lỗi) và `/admin/feedback`, core `POST /v1/feedback` + `/v1/admin/feedback*` + export, `scripts/feedback-pull.sh` (`f340c9b` core + SDK + script, `3bbb258` web; README §28). **Render đã deploy `3bbb258`** (cả `mgr-gw` lẫn `mgr-web`, dữ liệu bị xoá như mọi lần deploy; core đang có **0 user** — chủ dự án chưa đăng ký lại). Đã kiểm trên https://boxs.tech bằng phiên admin key (không tạo tài khoản): widget chụp + gửi ✅, commit build có trong ngữ cảnh ✅, ảnh/chi tiết/đổi trạng thái ở /admin/feedback ✅, script kéo về ✅; 2 báo cáo test đã đánh dấu `done`.
+
 Cập nhật 2026-12-03: **IP thật sau proxy** (`BOXMES_TRUSTED_PROXIES`, `2dfbbc5`), **reader số dư Vultr + DigitalOcean** (trả sau, `dc88011`), docs `5f8e56f`, web **trang /abuse công khai + onboarding SaaS bỏ bước token** (`3b28192`, smoke 537/537).
 
 Cập nhật 2026-12-02 tối: v2.1 billing đã push (`a8a73d4`); **M18 chống lạm dụng P0 (v2.2) xong core + SDK + web** (`eaa88ed`…); **M19 webhook khách + email giao dịch và M20 audit workspace (P0) xong core + docs + SDK + web** (`0852217`, `94d36bf`, `f85d0d8`, `c3ff068`). Mọi thứ đã qua test (core `go vet ./...` + `go test ./...`; web i18n/tsc/eslint/build + smoke **531/531** ở mốc 2026-12-02 (sau M19/M20); SDK Python + TS), trừ khi ghi "chưa kiểm chứng". `scripts/e2e.sh` chưa chạy lại sau v2.1.
 
-**Triển khai Render (2026-12-02):** `mgr-gw` (core) + `mgr-web` đã deploy commit `2140bf5` với bản sao env `BOXMES_*` (gói free, **dữ liệu đã bị xoá** khi deploy lại). Bản trên Render **chưa có** M19/M20 (`0852217` trở đi) — chưa deploy lại.
+**Triển khai Render (2026-12-03):** `mgr-gw` (core) + `mgr-web` đang chạy commit `3bbb258` (gói free, SQLite `/tmp/data` — **dữ liệu bị xoá mỗi lần deploy**; trước khi deploy lại phải kéo góp ý về bằng `FEEDBACK_STATUS=all scripts/feedback-pull.sh`). `BOXMES_FEEDBACK` chưa đặt → widget chỉ hiện cho quản trị nền tảng / phiên admin key.
 
 ## Tóm tắt một dòng
 
@@ -41,7 +43,8 @@ Lõi điều phối (v1.x) **đã chín**; tenancy v2.0 **xong**; hạ tầng nh
 | M19 Thông báo | Telegram + email ✅, `infra_alert`/`infra_digest` ✅. **Webhook khách ✅** (17 sự kiện, ký HMAC, thử lại ~24 h, tự tắt sau 10 lỗi, lịch sử 30 ngày, gửi thử/gửi lại; web Cài đặt › Webhooks). **Email giao dịch ✅** (một chỗ gửi, catalog 4 ngôn ngữ, smtp/resend/hook). ❌ Slack/Discord, ❌ email HTML, ❌ thông báo theo từng thành viên. |
 | M20 Audit | P0 ✅: bảng events chỉ ghi thêm + IP, `GET /v1/workspaces/current/audit` (lọc, phân trang), xuất CSV/NDJSON, giữ theo gói 90/90/365 ngày; web trang /audit. ❌ chuỗi hash kiểm chứng (P2), ❌ xuất toàn bộ dữ liệu / xoá tài khoản GDPR (P1). |
 | M25 Web | Đủ màn chính + Hạ tầng v2.2/v2.3 + Thanh toán v2.1 + Webhooks/Audit v2.2. Onboarding: người dùng SaaS bỏ bước token/host (2026-12-03; chỉ admin nền tảng còn thấy). |
-| M26 Ops console | Một phần (Users, Hạ tầng, Workspace + tặng credit). |
+| M26 Ops console | Một phần (Users, Hạ tầng, Workspace + tặng credit, Lạm dụng). |
+| (v2.4 tạm) Hộp thư góp ý | ✅ widget + /admin/feedback + API + export + `scripts/feedback-pull.sh` (README §28). Công cụ cho giai đoạn dev, không phải tính năng bán. |
 | M29 Tài khoản provider | Pha A ✅, M29-S ✅, pha B một phần (Runpod; Vultr + DigitalOcean trả sau 2026-12-03). |
 
 ## Lỗ hổng đã biết (ưu tiên đọc trước khi sửa vùng đó)
@@ -59,6 +62,8 @@ Lõi điều phối (v1.x) **đã chín**; tenancy v2.0 **xong**; hạ tầng nh
 **Chờ chủ dự án duyệt (M19/M20, agent tự chọn mặc định):** (1) ngôn ngữ email: người nhận → `Accept-Language` của request → `BOXMES_MAIL_LOCALE` → `en` (trước đây owner billing nhận theo `settings.locale`, mặc định **vi**) — muốn giữ tiếng Việt cho người chưa đặt locale thì đặt `BOXMES_MAIL_LOCALE=vi`; (2) **không** phát `abuse.reported` (báo cáo từ form công khai) qua webhook để không báo động người bị báo cáo; (3) mặc định: tự tắt endpoint sau **10** lần gửi thất bại liên tiếp, giữ lịch sử gửi **30 ngày**, hạn mức webhook **2 / 10 / 25** (Free / Pro / Team, unlimited không giới hạn), giữ audit **90 / 90 / 365 ngày** (Free / Pro / Team, unlimited giữ mãi).
 
 **Billing v2.1 (core):** chưa gọi Polar bằng token thật (checkout, portal, order off-session, invoice URL, payload webhook theo docs 2026-10); Paddle chỉ stub; chưa tính tiền lưu trữ/egress/box pool đang ngủ; rate limit trong bộ nhớ; thuê bao: không proration, không xử lý `past_due`; webhook route chỉ `/v1/billing/webhooks/polar`; dữ liệu thông báo billing cho owner là email (tiếng theo `settings.locale`).
+
+**Hộp thư góp ý v2.4 (tạm):** dữ liệu mất mỗi lần deploy Render (chưa có lệnh nhập lại bản export); ảnh chụp dựng lại từ DOM (canvas/iframe/video, ảnh khác origin có thể trống; chụp mất ~2–5 s vì nhúng font); bộ đệm lỗi chỉ từ lúc nạp trang; phiên admin key luôn thấy widget kể cả khi `BOXMES_FEEDBACK=off` (khi đó core trả 403); báo cáo gửi bằng admin key không có `workspace_id` ở cột (có trong `context`); chưa có thông báo khi có báo cáo mới; luồng "người dùng thường gửi góp ý" (`BOXMES_FEEDBACK=all`) chỉ kiểm bằng e2e, chưa kiểm trên Render.
 
 **Web Hạ tầng:** chưa kéo thả ưu tiên, chưa cột "Tài khoản" ở trang box/host, chưa nút "Clone sang tài khoản khác", chưa form ngưỡng cảnh báo theo tài khoản; chi tiết cảnh báo là tiếng Anh từ core; số dư sandbox chỉ hiện USD.
 

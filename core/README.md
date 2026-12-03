@@ -1193,3 +1193,56 @@ Mọi email gửi khách đi qua một chỗ (`internal/manager/mailtx.go`), n�
 - Email chỉ dạng text (chưa HTML template); Resend/hook chưa thử với tài khoản thật.
 - Audit chưa có chuỗi hash kiểm chứng (P2), chưa xuất toàn bộ dữ liệu workspace / xoá tài khoản GDPR (P1).
 - Đường dẫn audit giữ quy ước `/v1/workspaces/current/audit` (không thêm bí danh `/v1/workspace/audit`).
+
+## 28. v2.4 Hộp thư góp ý trong app (công cụ tạm cho dev)
+
+Widget nhỏ ở dashboard để chủ dự án chụp màn hình, khoanh lỗi, ghi chú rồi gửi; agent dev kéo báo cáo về và xử lý. Đây là **công cụ tạm** cho giai đoạn phát triển, không phải tính năng bán cho khách. Hợp đồng API: `docs/api-contract-v1.md` mục "v2.4 in-app feedback inbox"; test `internal/e2e/v240_feedback_test.go`, `internal/manager/feedback_test.go`.
+
+### 28.1 Bật cho ai
+
+`BOXMES_FEEDBACK`:
+
+| Giá trị | Ai thấy widget / gửi được |
+|---|---|
+| (trống) hoặc `admin` | Chỉ quản trị nền tảng (mặc định) và admin key |
+| `all` | Mọi người đã đăng nhập |
+| `off` | Không ai (route trả 403 `POLICY_DENIED`) |
+
+`GET /v1/auth/me` có thêm `feedback: true|false` — web dựa vào đó để hiện nút.
+
+### 28.2 Dùng trên web
+
+- Nút tròn nhỏ góc phải dưới (trên mobile nằm trên thanh tab) hoặc **Alt+Shift+F** ở bất kỳ trang nào.
+- Bấm → chụp phần đang thấy của trang ngay trên trình duyệt (`html-to-image`, nạp lười; nút tự ẩn khi chụp) → mở bảng: vẽ **khung** / **bút** màu đỏ, hoàn tác, xoá nét; dán thêm ảnh (**Ctrl+V**) hoặc tải tệp (tối đa 3 ảnh, tự nén WebP/JPEG ≤ ~1,5 MB); chọn loại **Lỗi / Góp ý / Bổ sung**, tiêu đề, mô tả → Gửi → toast "Đã gửi góp ý fb_…".
+- Tự đính kèm (`context`): URL + route, tiêu đề trang, viewport/màn hình/DPR, user agent, ngôn ngữ, workspace, commit của bản build web (`NEXT_PUBLIC_BOXMES_COMMIT`, lấy từ `BOXMES_COMMIT` / `RENDER_GIT_COMMIT` lúc build; trống thì bỏ), ~20 lỗi console gần nhất và ~20 request thất bại gần nhất (status ≥ 400 hoặc lỗi mạng; giá trị query nhạy cảm như `token`, `key` bị che, không ghi body).
+- Quản trị nền tảng xem ở **Nền tảng › Góp ý** (`/admin/feedback`): lọc Mới / Đang xử lý / Xong, mở chi tiết (ảnh, mô tả, ngữ cảnh, lỗi console, request lỗi, JSON đầy đủ), đổi trạng thái, ghi chú phản hồi, nút **Xuất JSON**.
+
+### 28.3 API
+
+| Route | Việc |
+|---|---|
+| `POST /v1/feedback` | Gửi báo cáo (cần đăng nhập + được bật). JSON `{kind, title, body?, context?, images?: [{mime?, data(base64, nhận cả data: URL)}]}` hoặc `multipart/form-data` (`kind, title, body, context` dạng chuỗi JSON, tệp `images`). → 201 `{id: "fb_…", status: "new", images}` |
+| `GET /v1/admin/feedback?status=&since=&limit=&offset=` | Hộp thư, mới nhất trước (không kèm byte ảnh; `images: [{n, mime, size}]`) |
+| `GET /v1/admin/feedback/{id}` | Một báo cáo (kèm `user_email`) |
+| `GET /v1/admin/feedback/{id}/images/{n}` | Byte ảnh thứ n (1-3) |
+| `PATCH /v1/admin/feedback/{id}` `{status?, note?}` | `status`: `new` · `in_progress` · `done`; `note` = ghi chú phản hồi |
+| `GET /v1/admin/feedback/export?status=&since=` | Toàn bộ báo cáo khớp lọc **kèm ảnh base64** (tối đa 500 / lần, `offset` để lấy tiếp) |
+
+Giới hạn: tối đa 3 ảnh (JPEG/PNG/WebP/GIF, nhận theo nội dung chứ không theo tên), 2 MB / ảnh, 10 MB / request, `context` ≤ 64 KB và phải là object JSON, tiêu đề ≤ 200 byte, mô tả ≤ 10 000 byte (không có tiêu đề thì lấy dòng đầu mô tả); **30 báo cáo / giờ / người** (admin key tính là một người gửi). Route admin cần quản trị nền tảng hoặc admin key. Bảng mới `feedback`, `feedback_images` (migration `009_feedback.sql`); sự kiện `feedback.created`, `feedback.updated`. SDK: `send_feedback`, `feedback_list`, `feedback`, `update_feedback`, `export_feedback` (TS: `sendFeedback`, `feedbackList`, `feedback`, `updateFeedback`, `exportFeedback`).
+
+### 28.4 Agent dev kéo báo cáo về
+
+```bash
+BOXMES_GW_URL=https://gw.boxs.tech BOXMES_ADMIN_KEY=… scripts/feedback-pull.sh            # báo cáo "new" → ./feedback-inbox
+FEEDBACK_STATUS=all scripts/feedback-pull.sh /tmp/fb                                       # mọi trạng thái
+FEEDBACK_MARK=in_progress scripts/feedback-pull.sh                                         # tải xong đánh dấu "đang xử lý"
+```
+
+Mỗi báo cáo thành `feedback-inbox/<fb_id>/report.json` + `report.md` + `image-<n>.<ext>`, kèm `INDEX.md` và bản export nguyên vẹn `export-<thời điểm>.json`. `feedback-inbox/` đã gitignore. Key gửi qua header từ stdin (`curl -H @-`), không hiện trên dòng lệnh. Sửa xong: `PATCH /v1/admin/feedback/{id} {"status":"done","note":"commit …"}`.
+
+### 28.5 Lưu ý
+
+- **Bản hosted (Render free) dùng SQLite trong `/tmp/data`, bị xoá mỗi lần deploy** → trước mỗi lần redeploy phải chạy `scripts/feedback-pull.sh` với `FEEDBACK_STATUS=all` (hoặc bấm Xuất JSON) để giữ báo cáo. Chưa có lệnh nhập lại bản export.
+- Ảnh chụp do trình duyệt dựng lại từ DOM: canvas/iframe/video và ảnh khác origin có thể trống; chụp hỏng thì bảng vẫn mở để dán/tải ảnh.
+- Bộ đệm lỗi console / request chỉ ghi từ lúc trang được nạp; không ghi body.
+- Công cụ tạm: chưa có thông báo (email/webhook) khi có báo cáo mới, chưa gắn với hệ thống ticket.

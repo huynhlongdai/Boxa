@@ -25,7 +25,8 @@ Thứ tự ưu tiên do lộ trình spec v1.0 §7 + quyết định §9 quyết 
    - **Cần chủ dự án duyệt**: thứ tự ngôn ngữ email (giờ fallback `en`, trước là `vi`), không phát `abuse.reported`, mặc định 10 lỗi tự tắt / 30 ngày lịch sử / 2-10-25 webhook (xem STATUS).
 4. **M20 audit workspace + xuất** — ✅ **P0 core + docs + SDK + web, 2026-12-02** (cùng các commit trên): chỉ ghi thêm + IP, lọc + phân trang, xuất CSV/NDJSON, giữ 90/90/365 ngày (**cần duyệt**), trang /audit. Còn: ❌ chuỗi hash kiểm chứng (P2), ❌ xuất toàn bộ dữ liệu workspace + xoá tài khoản GDPR (P1), ❌ ô lọc actor/box/agent trên web.
 4b. **M26 ops console P0**, điều khoản/AUP/privacy, sao lưu DB, status page.
-4c. **Deploy lại Render** (`mgr-gw` + `mgr-web` đang ở `2140bf5`, chưa có M19/M20) khi chủ dự án đồng ý — gói free, dữ liệu mất mỗi lần deploy.
+4c. ~~Deploy lại Render~~ ✅ 2026-12-03: `mgr-gw` + `mgr-web` ở `3bbb258` (có M19/M20 + hộp thư góp ý). **Trước mỗi lần deploy sau:** `FEEDBACK_STATUS=all scripts/feedback-pull.sh` (dữ liệu mất mỗi lần deploy). Còn: chủ dự án đăng ký lại tài khoản đầu tiên; cân nhắc DB bền (Render Postgres/Disk) nếu muốn giữ dữ liệu.
+4d. **Hộp thư góp ý (v2.4, công cụ tạm)** — ✅ Hark (web agent) 2026-12-03 (`f340c9b`, `3bbb258`; README §28). Vòng làm việc: chủ dự án gửi bằng widget → agent chạy `scripts/feedback-pull.sh` → sửa → `PATCH /v1/admin/feedback/{id} {"status":"done","note":"<commit>"}`. Có thể làm thêm (cần duyệt): lệnh nhập lại bản export sau deploy, thông báo Telegram khi có báo cáo mới, gỡ widget khi hết giai đoạn dev.
 5. Vá lỗ hổng tenancy v2.0: ~~quota `Public` trên POST /boxes~~ (✅ v2.1); limiter bền; egress kiểm ở mọi đường đổi; admin nền tảng mặc định không thấy chéo workspace nếu không `?workspace=`.
 
 ## P1 — hạ tầng (M29 pha B còn lại)
@@ -52,7 +53,7 @@ Thứ tự ưu tiên do lộ trình spec v1.0 §7 + quyết định §9 quyết 
 ## Cách làm một việc (quy trình chuẩn)
 
 1. Đọc mục spec liên quan + `STATUS.md` lỗ hổng vùng đó.
-2. Core + migration (số tiếp theo `009_…`) + OpenAPI + catalog i18n + e2e.
+2. Core + migration (số tiếp theo `010_…`) + OpenAPI + catalog i18n + e2e.
 3. Docs: `api-contract-v1.md` (en) + mục README mới (vi) + spec đánh dấu đã làm.
 4. SDK Python + TS, web + 4 ngôn ngữ, smoke.
 5. Chạy toàn bộ check (AGENTS.md §3), commit nhiều commit logic, push.

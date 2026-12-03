@@ -600,3 +600,31 @@ Kinds: `verify`, `reset`, `welcome` (new, after verification), `workspace_invite
 
 ### Known gaps
 In-flight delivery tracking is per core (several cores may double-send; receivers dedupe on `id`); no Slack/Discord; text-only email; Resend / hook not tried against real accounts; no audit hash chain, full data export or account deletion yet.
+
+## v2.4 in-app feedback inbox (2026-12-03) — temporary developer tool
+
+A dashboard widget captures a screenshot, annotations, notes and client context; platform admins triage the reports and the developer agent pulls them (`scripts/feedback-pull.sh`). Not a customer feature.
+
+### Enablement
+`BOXMES_FEEDBACK`: unset / `admin` = platform admins (and the admin key) only (default), `all` = every signed-in caller, `off` = nobody (`POST /v1/feedback` → 403 `POLICY_DENIED`). `GET /v1/auth/me` gains `feedback: boolean` (whether the widget is on for this user).
+
+### Objects
+`Feedback`: `{id: "fb_…", workspace_id?, user_id?, user_email?, kind: bug|idea|request, title, body?, context?: object, status: new|in_progress|done, note?, images: [{n, mime, size, data?}], created_at, updated_at}`. `images[].data` (base64) is only present in the export. `context` is free-form JSON from the client; the web widget sends `url, route, title, viewport, screen, dpr, user_agent, locale, workspace_id, commit?, captured_at, screenshot: auto|failed|none, console_errors: [{t, msg}], failed_fetches: [{t, method, url, status, error?}]` (≤ 20 each; sensitive query values masked).
+
+### Endpoints
+| Method | Path | Body → Response |
+|---|---|---|
+| POST | `/v1/feedback` | JSON `{kind?, title, body?, context?, images?: [{mime?, data}]}` (base64, `data:` URLs accepted) or `multipart/form-data` (fields `kind, title, body, context` as a JSON string; files `images`) → 201 `{id, status: "new", images}` |
+| GET | `/v1/admin/feedback` | `?status=&since=&limit=&offset=` (limit default 50, max 500; `since` RFC 3339 or `YYYY-MM-DD`) → `{items: [Feedback]}` newest first, no image bytes |
+| GET | `/v1/admin/feedback/{id}` | → Feedback |
+| GET | `/v1/admin/feedback/{id}/images/{n}` | → image bytes (`Content-Type` = sniffed type), n is 1-based |
+| PATCH | `/v1/admin/feedback/{id}` | `{status?, note?}` (at least one) → Feedback |
+| GET | `/v1/admin/feedback/export` | same filters (limit default and max 500) → `{exported_at, count, items: [Feedback with images[].data]}` |
+
+`POST` needs a session or key; admin routes need a platform admin or the admin key (others: 401 `UNAUTHORIZED`). Limits: `kind` defaults to `bug`; `title` falls back to the first line of `body` and is required (400 `INVALID`); ≤ 3 images, each ≤ 2 MB and JPEG, PNG, WebP or GIF by content; request ≤ 10 MB; `context` ≤ 64 KB and a JSON object; title clipped to 200 bytes, body to 10 000, note to 4 000. 30 reports per user (or key) per hour → 429 `RATE_LIMITED` with `retry_after_s: 3600`. Events: `feedback.created`, `feedback.updated`. Storage: tables `feedback`, `feedback_images` (migration `009_feedback.sql`).
+
+### Operations
+The hosted demo (Render free plan) keeps SQLite in `/tmp/data`, wiped on deploy: export (`scripts/feedback-pull.sh` with `FEEDBACK_STATUS=all`) before every redeploy. No import endpoint yet.
+
+### SDKs (v2.4)
+Python: `send_feedback`, `feedback_list`, `feedback`, `update_feedback`, `export_feedback`. TypeScript: `sendFeedback`, `feedbackList`, `feedback`, `updateFeedback`, `exportFeedback`.
