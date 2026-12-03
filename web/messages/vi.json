@@ -800,7 +800,8 @@
     "invite": "Lời mời workspace",
     "forgotPassword": "Quên mật khẩu",
     "resetPassword": "Đặt lại mật khẩu",
-    "verifyEmail": "Xác thực email"
+    "verifyEmail": "Xác thực email",
+    "abuse": "Báo cáo lạm dụng"
   },
   "nav": {
     "overview": "Tổng quan",
@@ -876,7 +877,8 @@
     "toOverview": "Về Tổng quan",
     "viewAgent": "Xem agent",
     "waiting": "Đợi agent gọi lệnh đầu tiên…",
-    "waitingDesc": "Dán đoạn cấu hình vào <mono>{name}</mono> rồi yêu cầu nó chạy <mono>box_list</mono> hoặc tạo một box. Màn hình sẽ tự chuyển khi Boxmes nhận được lệnh."
+    "waitingDesc": "Dán đoạn cấu hình vào <mono>{name}</mono> rồi yêu cầu nó chạy <mono>box_list</mono> hoặc tạo một box. Màn hình sẽ tự chuyển khi Boxmes nhận được lệnh.",
+    "managedInfra": "Hạ tầng do Boxmes quản lý — bạn không cần token nhà cung cấp cloud hay tự tạo host. Chỉ cần kết nối agent, box được tính vào credit của workspace."
   },
   "overview": {
     "title": "Tổng quan",
@@ -2948,5 +2950,32 @@
     "loadMore": "Tải thêm",
     "noPermission": "Anh không có quyền xem nhật ký audit",
     "noPermissionDesc": "Nhật ký audit cần quyền audit:read (owner, admin hoặc auditor)."
+  },
+  "abuse": {
+    "title": "Báo cáo lạm dụng",
+    "subtitle": "Thấy một box trên Boxmes lừa đảo, phát tán mã độc, gửi spam hay tấn công? Báo cho chúng tôi — không cần tài khoản.",
+    "kind": "Loại vi phạm",
+    "url": "Địa chỉ (URL) của box",
+    "urlHint": "Link công khai bạn thấy, ví dụ https://ten-box.box.boxs.tech/…",
+    "detail": "Mô tả",
+    "detailHint": "Bạn thấy gì, lúc nào, bằng chứng (header email, log…). Tối đa 4000 ký tự.",
+    "email": "Email của bạn (không bắt buộc)",
+    "emailHint": "Chỉ dùng để hỏi thêm hoặc báo kết quả.",
+    "send": "Gửi báo cáo",
+    "sending": "Đang gửi…",
+    "failed": "Không gửi được báo cáo. Thử lại sau ít phút.",
+    "received": "Đã nhận báo cáo. Đội vận hành sẽ xem xét và xử lý box nếu vi phạm — vì lý do riêng tư, chúng tôi không xác nhận box nào khớp.",
+    "reference": "Mã báo cáo:",
+    "another": "Gửi báo cáo khác",
+    "privacy": "Chúng tôi chỉ lưu dấu băm IP của bạn để chống spam.",
+    "toLogin": "Đăng nhập",
+    "kinds": {
+      "phishing": "Lừa đảo / giả mạo",
+      "malware": "Mã độc",
+      "smtp": "Spam / gửi mail hàng loạt",
+      "port_scan": "Quét cổng / tấn công mạng",
+      "mining": "Đào coin",
+      "other": "Khác"
+    }
   }
 }

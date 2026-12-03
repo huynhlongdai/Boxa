@@ -800,7 +800,8 @@
     "invite": "ワークスペースへの招待",
     "forgotPassword": "パスワードをお忘れの方",
     "resetPassword": "パスワードの再設定",
-    "verifyEmail": "メールアドレスの確認"
+    "verifyEmail": "メールアドレスの確認",
+    "abuse": "不正利用の報告"
   },
   "nav": {
     "overview": "概要",
@@ -876,7 +877,8 @@
     "toOverview": "概要へ",
     "viewAgent": "エージェントを見る",
     "waiting": "エージェントの最初の呼び出しを待っています…",
-    "waitingDesc": "<mono>{name}</mono> に設定を貼り付け、<mono>box_list</mono> の実行か box の作成を依頼してください。Boxmes が呼び出しを受け取ると画面が自動で進みます。"
+    "waitingDesc": "<mono>{name}</mono> に設定を貼り付け、<mono>box_list</mono> の実行か box の作成を依頼してください。Boxmes が呼び出しを受け取ると画面が自動で進みます。",
+    "managedInfra": "インフラは Boxmes が管理します。クラウドのトークンや自前のホストは不要です。agent を接続するだけで、box はワークスペースのクレジットから課金されます。"
   },
   "overview": {
     "title": "概要",
@@ -2948,5 +2950,32 @@
     "loadMore": "さらに読み込む",
     "noPermission": "監査ログを閲覧する権限がありません",
     "noPermissionDesc": "監査ログには audit:read 権限（owner、admin、auditor）が必要です。"
+  },
+  "abuse": {
+    "title": "不正利用の報告",
+    "subtitle": "Boxmes の box がフィッシング、マルウェア配布、スパム送信、攻撃をしていませんか？アカウント不要でお知らせください。",
+    "kind": "種類",
+    "url": "box のアドレス（URL）",
+    "urlHint": "見かけた公開リンク（例: https://name.box.boxs.tech/…）",
+    "detail": "説明",
+    "detailHint": "見た内容、日時、証拠（メールヘッダー、ログなど）。最大 4000 文字。",
+    "email": "メールアドレス（任意）",
+    "emailHint": "追加の確認や結果の連絡にのみ使います。",
+    "send": "報告を送信",
+    "sending": "送信中…",
+    "failed": "報告を送信できませんでした。数分後に再試行してください。",
+    "received": "報告を受け付けました。運営チームが確認し、規約違反なら box に対応します。プライバシー保護のため、どの box が該当したかはお知らせしません。",
+    "reference": "報告番号:",
+    "another": "別の報告を送る",
+    "privacy": "スパム対策のため IP のハッシュのみを保存します。",
+    "toLogin": "ログイン",
+    "kinds": {
+      "phishing": "フィッシング / なりすまし",
+      "malware": "マルウェア",
+      "smtp": "スパム / 大量メール",
+      "port_scan": "ポートスキャン / ネットワーク攻撃",
+      "mining": "暗号通貨マイニング",
+      "other": "その他"
+    }
   }
 }

@@ -43,11 +43,11 @@ check_page() {
   code="${body##*__CODE__}"
   if [ "$code" != "200" ]; then bad "[$l] $code $path"; return; fi
   if ! grep -q "<html lang=\"$l\"" <<<"$body"; then bad "[$l] thiếu <html lang=\"$l\"> $path"; return; fi
-  if [[ "$path" != /login && "$path" != /onboarding && "$path" != /forgot-password* && "$path" != /reset-password* && "$path" != /verify-email* ]] && ! grep -qF "${NAVWORD[$l]}" <<<"$body"; then bad "[$l] không thấy nhãn '${NAVWORD[$l]}' $path"; return; fi
+  if [[ "$path" != /login && "$path" != /onboarding && "$path" != /forgot-password* && "$path" != /reset-password* && "$path" != /verify-email* && "$path" != /abuse* ]] && ! grep -qF "${NAVWORD[$l]}" <<<"$body"; then bad "[$l] không thấy nhãn '${NAVWORD[$l]}' $path"; return; fi
   ok "[$l] 200 $path"
 }
 
-ROUTES="/ /boxes /boxes/box_7f3a91 /boxes/box_7f3a91?tab=logs /boxes/box_a9d054?tab=ports /boxes/box_5e2b70?tab=ports /boxes/box_a9d054?tab=access /boxes/box_a9d054?tab=terminal /boxes/box_51be07?tab=terminal /recommend /infra?s=health /infra?s=catalog /infra?s=speed /infra?s=mesh /infra?s=sandbox /infra?s=providers /infra/providers/hetzner /infra/providers/e2b?tab=sandbox /infra/providers/runpod /infra/adapters /boxes/box_5e2b70 /agents /agents/agt_kecon /costs /infra /templates /secrets /settings /settings/billing /settings/webhooks /audit /approvals /admin?s=workspaces /developers /onboarding /login /forgot-password /reset-password?token=t /verify-email?token=t"
+ROUTES="/ /boxes /boxes/box_7f3a91 /boxes/box_7f3a91?tab=logs /boxes/box_a9d054?tab=ports /boxes/box_5e2b70?tab=ports /boxes/box_a9d054?tab=access /boxes/box_a9d054?tab=terminal /boxes/box_51be07?tab=terminal /recommend /infra?s=health /infra?s=catalog /infra?s=speed /infra?s=mesh /infra?s=sandbox /infra?s=providers /infra/providers/hetzner /infra/providers/e2b?tab=sandbox /infra/providers/runpod /infra/adapters /boxes/box_5e2b70 /agents /agents/agt_kecon /costs /infra /templates /secrets /settings /settings/billing /settings/webhooks /audit /approvals /admin?s=workspaces /developers /onboarding /login /forgot-password /reset-password?token=t /verify-email?token=t /abuse"
 
 echo "== Trang × ngôn ngữ (cookie boxmes_locale)"
 for l in $LOCALES; do
@@ -368,6 +368,7 @@ code=$(curl -s -o /dev/null -w '%{http_code}' -X POST -H "$J" "$BASE/api/boxmes/
 for l in $LOCALES; do
   node -e 'const m=require("./messages/'$l'.json");const s=["priority","weighted","round_robin","least_used","drain_first"];process.exit(s.every(k=>m.pa.strategy[k]&&m.pa.strategyDesc[k])&&m.pa.sbx.syncAll&&m.pa.add.stepName3&&m.authFlow.resetTitle&&m.login.forgot?0:1)' && ok "[$l] chuỗi pa.* (5 chiến lược) + authFlow.*" || bad "[$l] thiếu chuỗi v2.2"
 done
+grep -rqs "data-abuse-form" .next/static/chunks && grep -rqs "data-managed-infra" .next/static/chunks && ok "bundle có form /abuse + onboarding SaaS" || bad "bundle thiếu form /abuse / onboarding SaaS"
 grep -rqs "data-template-matrix" .next/static/chunks && grep -rqs "data-add-account-dialog" .next/static/chunks && grep -rqs "data-forgot-password" .next/static/chunks && ok "bundle có UI tài khoản provider + ma trận template + quên mật khẩu" || bad "bundle thiếu UI v2.2"
 
 echo "== v2.3: đọc số dư qua API (Runpod) + lịch sử số dư (M29 pha B)"
@@ -421,6 +422,7 @@ echo "== v2.2: an toàn & chống lạm dụng (M18) — báo cáo lạm dụng,
 expect "GET /admin/abuse/reports?status=open" "$(jx GET 'admin/abuse/reports?status=open' - 'j.items.length+"|"+j.items.some(r=>r.kind==="mining"&&r.source==="detector")')" "2|true"
 expect "POST /abuse/reports (form công khai)" "$(jx POST abuse/reports '{"kind":"phishing","url":"https://x.boxs.tech/login","detail":"smoke"}' 'j.status+"|"+j.id.startsWith("abr_")')" "received|true"
 expect "báo cáo kind sai → 400" "$(jx POST abuse/reports '{"kind":"nope","detail":"x"}' 'j.error.code')" "INVALID"
+code=$(curl -s -o /dev/null -w '%{http_code}' -X POST -H "$J" "$BASE/api/boxmes/abuse/reports" -d '{"kind":"phishing","url":"https://x.box.boxs.tech/"}'); [ "$code" = 202 ] && ok "abuse (không cookie phiên) report công khai → 202" || bad "abuse report $code"
 expect "resolve noted" "$(jx POST admin/abuse/reports/abr_m1/resolve '{"action":"noted","note":"smoke"}' 'j.status+"|"+j.resolution')" "actioned|noted"
 expect "resolve lần 2 → 400" "$(jx POST admin/abuse/reports/abr_m1/resolve '{"action":"dismiss"}' 'j.error.code')" "INVALID"
 expect "suspend thiếu lý do → 400" "$(jx POST admin/workspaces/ws_acme/suspend '{}' 'j.error.code')" "INVALID"

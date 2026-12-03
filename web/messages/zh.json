@@ -800,7 +800,8 @@
     "invite": "工作区邀请",
     "forgotPassword": "忘记密码",
     "resetPassword": "重置密码",
-    "verifyEmail": "验证邮箱"
+    "verifyEmail": "验证邮箱",
+    "abuse": "举报滥用"
   },
   "nav": {
     "overview": "总览",
@@ -876,7 +877,8 @@
     "toOverview": "前往总览",
     "viewAgent": "查看智能体",
     "waiting": "等待智能体第一次调用…",
-    "waitingDesc": "将配置粘贴到 <mono>{name}</mono>，然后让它运行 <mono>box_list</mono> 或创建一个 box。Boxmes 收到调用后页面会自动跳转。"
+    "waitingDesc": "将配置粘贴到 <mono>{name}</mono>，然后让它运行 <mono>box_list</mono> 或创建一个 box。Boxmes 收到调用后页面会自动跳转。",
+    "managedInfra": "基础设施由 Boxmes 管理——无需云服务商令牌，也无需自建主机。只需连接 agent，box 费用从工作区额度中扣除。"
   },
   "overview": {
     "title": "总览",
@@ -2948,5 +2950,32 @@
     "loadMore": "加载更多",
     "noPermission": "你无权查看审计日志",
     "noPermissionDesc": "审计日志需要 audit:read 权限（owner、admin 或 auditor）。"
+  },
+  "abuse": {
+    "title": "举报滥用",
+    "subtitle": "发现 Boxmes 上的 box 在钓鱼、传播恶意软件、发送垃圾邮件或攻击他人？告诉我们——无需账户。",
+    "kind": "滥用类型",
+    "url": "Box 地址（URL）",
+    "urlHint": "你看到的公开链接，例如 https://name.box.boxs.tech/…",
+    "detail": "描述",
+    "detailHint": "你看到了什么、何时看到，以及任何证据（邮件头、日志等）。最多 4000 字符。",
+    "email": "你的邮箱（可选）",
+    "emailHint": "仅用于跟进或告知处理结果。",
+    "send": "提交举报",
+    "sending": "正在提交…",
+    "failed": "举报提交失败，请几分钟后重试。",
+    "received": "已收到举报。运营团队将审核，如违规会处理该 box——出于隐私考虑，我们不会确认匹配到哪个 box。",
+    "reference": "举报编号：",
+    "another": "再提交一份举报",
+    "privacy": "我们只保存你 IP 的哈希值用于防垃圾。",
+    "toLogin": "登录",
+    "kinds": {
+      "phishing": "钓鱼 / 冒充",
+      "malware": "恶意软件",
+      "smtp": "垃圾邮件 / 群发邮件",
+      "port_scan": "端口扫描 / 网络攻击",
+      "mining": "挖矿",
+      "other": "其他"
+    }
   }
 }

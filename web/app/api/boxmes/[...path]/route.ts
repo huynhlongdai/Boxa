@@ -31,6 +31,7 @@ function isPublic(segs: string[], method: string) {
   if (["health", "_root", "openapi.json", "tools", "agent-kinds", "profiles", "errors", "plans", "waitlist"].includes(segs[0])) return true;
   if (segs[0] === "workspace-invites" && segs.length === 2 && method === "GET") return true;
   const p = segs.join("/");
+  if (p === "abuse/reports" && method === "POST") return true; // v2.2 (M18): form /abuse công khai
   return ["auth/config", "auth/verify-email", "auth/password/forgot", "auth/password/reset"].includes(p);
 }
 

@@ -800,7 +800,8 @@
     "invite": "Workspace invite",
     "forgotPassword": "Forgot password",
     "resetPassword": "Reset password",
-    "verifyEmail": "Verify email"
+    "verifyEmail": "Verify email",
+    "abuse": "Report abuse"
   },
   "nav": {
     "overview": "Overview",
@@ -876,7 +877,8 @@
     "toOverview": "Go to Overview",
     "viewAgent": "View agent",
     "waiting": "Waiting for the agent's first call…",
-    "waitingDesc": "Paste the config into <mono>{name}</mono>, then ask it to run <mono>box_list</mono> or create a box. This screen moves on when Boxmes receives the call."
+    "waitingDesc": "Paste the config into <mono>{name}</mono>, then ask it to run <mono>box_list</mono> or create a box. This screen moves on when Boxmes receives the call.",
+    "managedInfra": "Infrastructure is managed by Boxmes — no cloud provider token or host of your own needed. Just connect an agent; boxes are billed to your workspace credit."
   },
   "overview": {
     "title": "Overview",
@@ -2948,5 +2950,32 @@
     "loadMore": "Load more",
     "noPermission": "You can't view the audit log",
     "noPermissionDesc": "The audit log needs the audit:read permission (owner, admin or auditor)."
+  },
+  "abuse": {
+    "title": "Report abuse",
+    "subtitle": "Seen a Boxmes box doing phishing, spreading malware, sending spam or attacking others? Tell us — no account needed.",
+    "kind": "Type of abuse",
+    "url": "Box address (URL)",
+    "urlHint": "The public link you saw, e.g. https://name.box.boxs.tech/…",
+    "detail": "Description",
+    "detailHint": "What you saw, when, and any evidence (mail headers, logs…). Up to 4000 characters.",
+    "email": "Your email (optional)",
+    "emailHint": "Only used to follow up or tell you the outcome.",
+    "send": "Send report",
+    "sending": "Sending…",
+    "failed": "Could not send the report. Try again in a few minutes.",
+    "received": "Report received. Our team will review it and act on the box if it breaks the rules — for privacy we do not confirm which box matched.",
+    "reference": "Reference:",
+    "another": "Send another report",
+    "privacy": "We only keep a hash of your IP to fight spam.",
+    "toLogin": "Sign in",
+    "kinds": {
+      "phishing": "Phishing / impersonation",
+      "malware": "Malware",
+      "smtp": "Spam / bulk mail",
+      "port_scan": "Port scanning / network attacks",
+      "mining": "Crypto mining",
+      "other": "Other"
+    }
   }
 }

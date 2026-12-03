@@ -1,5 +1,7 @@
 "use client";
 // Khởi động lần đầu: token Hetzner → host pool đầu tiên (có tiến trình) → agent đầu tiên → copy cấu hình → chờ lệnh đầu tiên.
+// v2.x SaaS (2026-12-03): chỉ admin nền tảng (tự host) mới thấy bước token + host; người dùng workspace thường
+// dùng hạ tầng do Boxmes quản lý nên bắt đầu thẳng từ bước agent.
 import * as React from "react";
 import Link from "next/link";
 import { ArrowRight, Box as BoxIcon, Check, CheckCircle2, ExternalLink, KeyRound, Loader2, PartyPopper, Server } from "lucide-react";
@@ -8,6 +10,7 @@ import { useTranslations } from "next-intl";
 import { api, errMsg, paths } from "@/lib/api";
 import { useApi } from "@/lib/hooks";
 import type { Agent, Host, List, Offer, Provider } from "@/lib/types";
+import { useSession } from "@/lib/session";
 import { cn } from "@/lib/utils";
 import { useFmt } from "@/lib/format";
 import { Button } from "@/components/ui/button";
@@ -21,11 +24,11 @@ import { toastError } from "@/lib/error-toast";
 const STEPS = ["token", "host", "agent", "call"] as const;
 const mono = (c: React.ReactNode) => <span className="font-mono">{c}</span>;
 
-function Stepper({ step }: { step: number }) {
+function Stepper({ step, steps }: { step: number; steps: readonly (typeof STEPS)[number][] }) {
   const t = useTranslations("onboarding.steps");
   return (
-    <ol className="mb-6 grid grid-cols-4 gap-2">
-      {STEPS.map((s, i) => (
+    <ol className={cn("mb-6 grid gap-2", steps.length === 4 ? "grid-cols-4" : "grid-cols-2")} data-onboarding-steps={steps.length}>
+      {steps.map((s, i) => (
         <li key={s} className="flex flex-col gap-1.5">
           <span className={cn("h-1 rounded-full", i < step ? "bg-st-running" : i === step ? "bg-primary" : "bg-surface-2")} />
           <span className={cn("text-[11.5px] leading-tight sm:text-xs", i === step ? "text-foreground" : "text-muted-foreground")}>{t(s)}</span>
@@ -179,7 +182,12 @@ function WaitStep({ agent }: { agent: Agent }) {
 }
 
 export default function OnboardingPage() {
-  const [step, setStep] = React.useState(0);
+  const { session, platformAdmin } = useSession();
+  // admin nền tảng: 4 bước (token, host, agent, call); người dùng SaaS: 2 bước (agent, call)
+  const managed = Boolean(session) && !platformAdmin;
+  const steps = managed ? STEPS.slice(2) : STEPS;
+  const [rawStep, setStep] = React.useState(0);
+  const step = managed ? Math.max(rawStep, 2) : rawStep;
   const [res, setRes] = React.useState<WizardResult | null>(null);
   const t = useTranslations("onboarding");
   return (
@@ -190,7 +198,7 @@ export default function OnboardingPage() {
       </div>
       <h1 className="mb-1 text-2xl font-semibold tracking-tight">{t("title")}</h1>
       <p className="mb-6 text-sm text-muted-foreground">{t("desc")}</p>
-      <Stepper step={step} />
+      <Stepper step={managed ? step - 2 : step} steps={steps} />
       <Card className="p-5">
         {step === 0 && <TokenStep onNext={() => setStep(1)} />}
         {step === 1 && <HostStep onNext={() => setStep(2)} />}
@@ -199,6 +207,7 @@ export default function OnboardingPage() {
             <div>
               <h2 className="text-lg font-semibold">{t("agentTitle")}</h2>
               <p className="mt-1 text-sm text-muted-foreground">{t("agentDesc")}</p>
+              {managed && <p className="mt-2 rounded-md border border-primary/25 bg-primary/5 px-3 py-2 text-[13px]" data-managed-infra>{t("managedInfra")}</p>}
             </div>
             <AgentWizard compact onDone={setRes} />
             {res && <div className="flex justify-end"><Button onClick={() => setStep(3)}>{t("pasted")} <ArrowRight /></Button></div>}

@@ -205,7 +205,7 @@ async function request<T>(method: string, path: string, body?: unknown, headers?
     cache: "no-store",
     credentials: "same-origin",
   });
-  if (res.status === 401 && typeof window !== "undefined" && !/^\/(login|signup|invite|forgot-password|reset-password|verify-email)/.test(window.location.pathname) && !(await sessionStillValid())) {
+  if (res.status === 401 && typeof window !== "undefined" && !/^\/(login|signup|invite|forgot-password|reset-password|verify-email|abuse)/.test(window.location.pathname) && !(await sessionStillValid())) {
     window.location.href = `/login?next=${encodeURIComponent(window.location.pathname + window.location.search)}`;
   }
   const text = await res.text();
