@@ -32,8 +32,12 @@ function StreamBridge({ onState }: { onState: (c: boolean, t?: number) => void }
       };
       es.addEventListener("overview.updated", (e) => {
         try {
-          const data = JSON.parse((e as MessageEvent).data) as Overview;
-          mutate("/overview", data, { revalidate: false });
+          // Core sends only a signal ({ts} / {reason}), not a full Overview: writing it into the
+          // cache wiped cost_7d/… and crashed every page reading /overview once a minute.
+          // Use the payload only when it really is a full Overview (mock), otherwise refetch.
+          const data = JSON.parse((e as MessageEvent).data) as Partial<Overview> | null;
+          if (data && Array.isArray(data.cost_7d) && Array.isArray(data.top_tasks)) mutate("/overview", data as Overview, { revalidate: false });
+          else mutate("/overview");
         } catch {
           /* noop */
         }

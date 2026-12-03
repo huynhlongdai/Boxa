@@ -31,7 +31,8 @@ function TipBox({ active, payload, label, title }: { active?: boolean; payload?:
 }
 
 /** Biểu đồ cột xếp chồng chi phí theo agent. */
-export function StackedCostChart({ data, height = 240 }: { data: { date: string; by_agent: Record<string, number> }[]; height?: number }) {
+export function StackedCostChart({ data: raw, height = 240 }: { data: { date: string; by_agent: Record<string, number> }[] | undefined; height?: number }) {
+  const data = raw ?? [];
   const t = useTranslations("charts");
   const { usd, shortDate } = useFmt();
   const agents = Array.from(new Set(data.flatMap((d) => Object.keys(d.by_agent)))).sort();
