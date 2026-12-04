@@ -120,3 +120,10 @@ func TestRateLimitAndPercentiles(t *testing.T) {
 		t.Fatal("edge percentiles")
 	}
 }
+
+func TestClassifyRegionUnavailable(t *testing.T) {
+	err := errors.New(`PROVIDER_FAILED: Daytona: region not available for this account (403): {"error":"Forbidden","message":"Region eu is not available to the organization"}`)
+	if c := Classify(err); c != ClassInvalid {
+		t.Fatalf("class %s", c)
+	}
+}

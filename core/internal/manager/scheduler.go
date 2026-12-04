@@ -201,7 +201,7 @@ func (m *Manager) candidates(ctx context.Context, b *model.Box, agent *model.Age
 			continue
 		}
 		prov, ok := m.Providers.Get(o.Provider)
-		if !ok || !prov.Implemented() || o.Provider == "local" || exclude["provider:"+o.Provider] {
+		if !ok || !prov.Implemented() || o.Provider == "local" || exclude["provider:"+o.Provider] || exclude["region:"+o.Provider+"|"+o.Region] {
 			continue
 		}
 		if why := m.offerBlocked(ctx, o); why != "" {

@@ -12,6 +12,7 @@ import (
 	"boxmes/core/internal/model"
 	"boxmes/core/internal/sandbox"
 	"boxmes/core/internal/selector"
+	"boxmes/core/internal/store"
 )
 
 // v2.4: requirements.provider pins the sandbox provider the user picked in
@@ -66,6 +67,17 @@ func TestV24ProviderPin(t *testing.T) {
 	if !sawWhy {
 		t.Fatalf("rejected %+v", rec.Rejected)
 	}
+
+	// the create response's preview estimate follows the pin too
+	var pre model.Box
+	st0, raw0, _ := ag.Do(e.ctx, "POST", "/boxes?wait=false", map[string]any{"template": "base", "slug": "pin-pre", "lifecycle": "task", "requirements": reqs("dearsbx")})
+	json.Unmarshal(raw0, &pre)
+	if st0 >= 300 || pre.Estimate == nil || pre.Estimate.Kind != "sandbox" || rec.Pick == nil || pre.Estimate.CostPerHour != rec.Pick.CostPerHour {
+		t.Fatalf("preview estimate %d %+v (pick %+v)", st0, pre.Estimate, rec.Pick)
+	}
+	gp := waitStatus(t, e.m, pre.ID, model.StatusRunning, 20*time.Second)
+	e.must(ag, "DELETE", "/boxes/"+pre.ID, nil, nil)
+	waitHostStatus(t, e, gp.HostID, "deleted")
 
 	// create: same region id "global" as the cheaper provider, still placed on the pinned one
 	st, raw, err := ag.Do(e.ctx, "POST", "/boxes", map[string]any{"template": "base", "slug": "pin-dear", "lifecycle": "task", "requirements": reqs("dearsbx")})
@@ -174,6 +186,60 @@ func TestV24BadEnvTokenKeepsHealthyAccounts(t *testing.T) {
 	got := waitStatus(t, e.m, b.ID, model.StatusRunning, 20*time.Second)
 	if got.Provider != "envsbx" {
 		t.Fatalf("placed on %q", got.Provider)
+	}
+	e.must(ag, "DELETE", "/boxes/"+b.ID, nil, nil)
+	waitHostStatus(t, e, got.HostID, "deleted")
+}
+
+// v2.4 fix (live 2026-12-04, Daytona): "Region eu is not available to the
+// organization" came back as 403, was read as a rejected key (account
+// marked auth_failed) and the whole provider was dropped, so a box pinned
+// to Daytona failed although region "us" works. Now only that region is
+// skipped and the account stays active.
+func TestV24RegionUnavailableIsNotAuth(t *testing.T) {
+	if _, err := exec.LookPath("bash"); err != nil {
+		t.Skip("bash required")
+	}
+	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
+	dir := t.TempDir()
+	sb := &fakeSandbox{id: "regsbx", tier: "T3", price: 0.000002, dir: dir, ctx: ctx, regions: []string{"aa-bad", "zz-ok"}, badRegion: "aa-bad"}
+	reg := sandbox.DefaultRegistry(nil)
+	reg.Add(sandbox.AsProvider(sb))
+	e := setupReg(t, reg, func(c *manager.Config) {
+		c.AutoSandbox = true
+		c.ProviderChain = []string{"regsbx"}
+		c.HealthInterval = time.Hour
+		c.SandboxEmptyAfter = 300 * time.Millisecond
+	}, 0)
+	ag, _ := e.agentClient("reg-agent", 0)
+	e.must(e.admin, "PUT", "/providers/regsbx/token", map[string]any{"token": "good"}, nil)
+	// both regions cost the same: make the bad one win the ranking so the create hits it first
+	st, raw, _ := ag.Do(e.ctx, "POST", "/boxes", map[string]any{"template": "base", "slug": "reg-ok", "lifecycle": "task",
+		"requirements": map[string]any{"cpu": 1, "ram_mb": 1024, "disk_gb": 5, "isolation": "sandbox", "provider": "regsbx", "location": "aa-bad"}})
+	if st >= 300 {
+		t.Fatalf("create %d %s", st, raw)
+	}
+	var b model.Box
+	json.Unmarshal(raw, &b)
+	got := waitStatus(t, e.m, b.ID, model.StatusRunning, 20*time.Second)
+	if got.Provider != "regsbx" || got.Region != "zz-ok" {
+		t.Fatalf("placed on %s/%s, want regsbx/zz-ok", got.Provider, got.Region)
+	}
+	evs, _ := e.m.Store.ListEvents(e.ctx, store.EventFilter{BoxID: b.ID, Limit: 50})
+	hit := false
+	for _, ev := range evs {
+		hit = hit || ev.Type == "box.burst_failed" && strings.Contains(ev.Message, "region not available")
+	}
+	if !hit {
+		t.Fatal("the create never tried the closed region first (test setup)")
+	}
+	var accts model.List[manager.AccountView]
+	e.must(e.admin, "GET", "/admin/providers/regsbx/accounts", nil, &accts)
+	for _, a := range accts.Items {
+		if a.Status == model.AccountAuthFailed {
+			t.Fatalf("a region refusal marked the account auth_failed: %+v", a.ProviderAccount)
+		}
 	}
 	e.must(ag, "DELETE", "/boxes/"+b.ID, nil, nil)
 	waitHostStatus(t, e, got.HostID, "deleted")

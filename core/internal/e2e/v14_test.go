@@ -39,6 +39,10 @@ type fakeSandbox struct {
 	created  []string
 	deleted  []string
 	boots    int
+	// v2.4: optional regions; a create in badRegion answers like Daytona's
+	// 403 "Region … is not available to the organization".
+	regions   []string
+	badRegion string
 }
 
 var tokRe = regexp.MustCompile(`BOXD_TOKEN='([^']+)'`)
@@ -47,8 +51,18 @@ func (f *fakeSandbox) Info() sandbox.Info {
 	return sandbox.Info{ID: f.id, Name: "Fake " + f.id, Tier: f.tier, Adapter: "native", Verification: sandbox.VerifiedDocs, Docs: "https://example.test/" + f.id,
 		Initials: "FK", Caps: sandbox.Capabilities{Background: f.tier == "T2", Pause: true, Fork: true, Ports: true, Files: false, BootMS: 200, Isolation: "microvm"},
 		Pricing: sandbox.Pricing{CPUSecond: f.price, GBSecond: f.price / 4, Source: "https://example.test/pricing", Confidence: "docs"},
-		Sizes:   []sandbox.Size{{SKU: "small", CPU: 1, RAMMB: 2048, DiskGB: 10}}, Regions: []sandbox.Region{{ID: "global", Name: "Global"}},
+		Sizes:   []sandbox.Size{{SKU: "small", CPU: 1, RAMMB: 2048, DiskGB: 10}}, Regions: f.regionList(),
 		WorkDir: filepath.Join(f.dir, f.id), EnvVars: []string{strings.ToUpper(f.id) + "_KEY"}}
+}
+func (f *fakeSandbox) regionList() []sandbox.Region {
+	if len(f.regions) == 0 {
+		return []sandbox.Region{{ID: "global", Name: "Global"}}
+	}
+	var out []sandbox.Region
+	for _, r := range f.regions {
+		out = append(out, sandbox.Region{ID: r, Name: r})
+	}
+	return out
 }
 func (f *fakeSandbox) Validate(ctx context.Context, c sandbox.Cred) error {
 	if c.Token() != "good" {
@@ -59,6 +73,9 @@ func (f *fakeSandbox) Validate(ctx context.Context, c sandbox.Cred) error {
 func (f *fakeSandbox) Create(ctx context.Context, c sandbox.Cred, s sandbox.Spec) (*sandbox.Sandbox, error) {
 	if f.fail {
 		return nil, &sandbox.HTTPError{Status: 503, Body: "no capacity"}
+	}
+	if f.badRegion != "" && s.Region == f.badRegion {
+		return nil, &sandbox.HTTPError{Status: 403, Body: `{"statusCode":403,"error":"Forbidden","message":"Region ` + s.Region + ` is not available to the organization for class container"}`}
 	}
 	f.mu.Lock()
 	defer f.mu.Unlock()

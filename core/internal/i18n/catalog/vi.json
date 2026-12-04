@@ -231,7 +231,8 @@
   "Send at most 3 compressed images (JPEG or WebP).": "Gửi tối đa 3 ảnh đã nén (JPEG hoặc WebP).",
   "The operator enables it with BOXMES_FEEDBACK=all (default: platform admins only).": "Người vận hành bật cho mọi người bằng BOXMES_FEEDBACK=all (mặc định: chỉ quản trị nền tảng).",
   "Compress the image (JPEG or WebP) and retry.": "Nén ảnh (JPEG hoặc WebP) rồi thử lại.",
-  "Drop requirements.provider to let Boxmes pick, or check the provider's keys in Infrastructure (GET /v1/recommend shows why each option was rejected).": "Bỏ requirements.provider để Boxmes tự chọn, hoặc kiểm tra key của provider ở Hạ tầng (GET /v1/recommend cho biết vì sao từng phương án bị loại)."
+  "Drop requirements.provider to let Boxmes pick, or check the provider's keys in Infrastructure (GET /v1/recommend shows why each option was rejected).": "Bỏ requirements.provider để Boxmes tự chọn, hoặc kiểm tra key của provider ở Hạ tầng (GET /v1/recommend cho biết vì sao từng phương án bị loại).",
+  "Pick another region of this provider (or enable the region in the provider console); Boxmes tries the provider's other regions.": "Chọn vùng khác của provider này (hoặc bật vùng đó trong console của provider); Boxmes thử các vùng khác của provider."
  },
  "msg": {
   "%s bootstrap exit %d: %s": "%s: lệnh khởi động thoát với mã %d: %s",
@@ -585,7 +586,8 @@
   "feedback %s has no image %d": "góp ý %s không có ảnh %d",
   "title is required": "cần có tiêu đề (title)",
   "image number must be 1, 2 or 3": "số thứ tự ảnh phải là 1, 2 hoặc 3",
-  "no placement on provider %s for this request (no connected account, no size that fits, or every option rejected)": "không đặt được box trên provider %s cho yêu cầu này (không có tài khoản đã kết nối, không có size vừa, hoặc mọi phương án đều bị loại)"
+  "no placement on provider %s for this request (no connected account, no size that fits, or every option rejected)": "không đặt được box trên provider %s cho yêu cầu này (không có tài khoản đã kết nối, không có size vừa, hoặc mọi phương án đều bị loại)",
+  "%s: region not available for this account (%d): %s": "%s: tài khoản này không dùng được vùng đó (%d): %s"
  },
  "text": {
   "agentsmd.budget_box": "$%.2f cho box này",

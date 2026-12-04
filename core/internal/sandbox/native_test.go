@@ -671,3 +671,14 @@ func TestAllDriversMetadata(t *testing.T) {
 		t.Fatal("prized registered")
 	}
 }
+
+// v2.4: a region the account cannot use is not a rejected key.
+func TestWrapErrRegionUnavailable(t *testing.T) {
+	err := wrapErr("Daytona", &HTTPError{Status: 403, Body: `{"statusCode":403,"error":"Forbidden","message":"Region eu is not available to the organization for class container"}`})
+	if !IsRegionUnavailable(err) || strings.Contains(err.Error(), "rejected the key") {
+		t.Fatalf("got %v", err)
+	}
+	if err := wrapErr("Daytona", &HTTPError{Status: 403, Body: `{"message":"Forbidden resource"}`}); IsRegionUnavailable(err) || !strings.Contains(err.Error(), "rejected the key") {
+		t.Fatalf("plain 403 must stay a key error: %v", err)
+	}
+}

@@ -15,6 +15,7 @@ import (
 	"boxmes/core/internal/model"
 	"boxmes/core/internal/proto"
 	"boxmes/core/internal/provider"
+	"boxmes/core/internal/sandbox"
 	"boxmes/core/internal/secret"
 	"boxmes/core/internal/store"
 )
@@ -381,7 +382,12 @@ func (m *Manager) provisionWithTemplate(id, baseTemplate string) {
 			if err != nil {
 				lastErr, burstErr = err, err
 				// fall through to the next provider in the chain
-				exclude["provider:"+pl.Offer.Provider] = true
+				if sandbox.IsRegionUnavailable(err) {
+					// v2.4: only that region is closed to the account; its other regions stay in play
+					exclude["region:"+pl.Offer.Provider+"|"+pl.Offer.Region] = true
+				} else {
+					exclude["provider:"+pl.Offer.Provider] = true
+				}
 				if burstFallbacks < len(m.chain()) {
 					burstFallbacks++
 					attempt-- // a provider failure does not use up a host retry

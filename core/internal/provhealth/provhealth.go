@@ -62,6 +62,11 @@ func Classify(err error) string {
 	case has("http 402", "payment required", "insufficient balance", "insufficient_balance", "insufficient funds", "insufficient credit",
 		"out of credit", "credit exhausted", "credits exhausted", "no credits", "billing is blocked", "workspace is blocked", "payment method", "account suspended for non-payment"):
 		return ClassPayment
+	// v2.4: Daytona answers 403 Forbidden "Region eu is not available to the
+	// organization": the key is fine, only that region is closed to it
+	// (sandbox.IsRegionUnavailable) — not an auth failure of the account.
+	case has("region not available for this account"):
+		return ClassInvalid
 	case has("http 401", "http 403", "unauthorized", "rejected the token", "forbidden", "invalid token", "authentication"):
 		return ClassAuth
 	case has("quota", "limit exceeded", "limit reached", "resource_limit", "server_limit", "maximum number of"):

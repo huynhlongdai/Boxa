@@ -231,7 +231,8 @@
   "Send at most 3 compressed images (JPEG or WebP).": "最多发送 3 张压缩后的图片（JPEG 或 WebP）。",
   "The operator enables it with BOXMES_FEEDBACK=all (default: platform admins only).": "运营者可通过 BOXMES_FEEDBACK=all 为所有人启用（默认：仅平台管理员）。",
   "Compress the image (JPEG or WebP) and retry.": "压缩图片（JPEG 或 WebP）后重试。",
-  "Drop requirements.provider to let Boxmes pick, or check the provider's keys in Infrastructure (GET /v1/recommend shows why each option was rejected).": "去掉 requirements.provider 让 Boxmes 自动选择，或在基础设施中检查该提供商的密钥（GET /v1/recommend 会说明每个选项被排除的原因）。"
+  "Drop requirements.provider to let Boxmes pick, or check the provider's keys in Infrastructure (GET /v1/recommend shows why each option was rejected).": "去掉 requirements.provider 让 Boxmes 自动选择，或在基础设施中检查该提供商的密钥（GET /v1/recommend 会说明每个选项被排除的原因）。",
+  "Pick another region of this provider (or enable the region in the provider console); Boxmes tries the provider's other regions.": "请选择该提供商的其他区域（或在提供商控制台启用该区域）；Boxmes 会尝试该提供商的其他区域。"
  },
  "msg": {
   "%s bootstrap exit %d: %s": "%s 引导命令退出码 %d：%s",
@@ -585,7 +586,8 @@
   "feedback %s has no image %d": "反馈 %s 没有图片 %d",
   "title is required": "必须填写标题 (title)",
   "image number must be 1, 2 or 3": "图片编号必须是 1、2 或 3",
-  "no placement on provider %s for this request (no connected account, no size that fits, or every option rejected)": "此请求无法放置在提供商 %s 上（没有已连接的账户、没有合适的规格，或所有选项都被排除）"
+  "no placement on provider %s for this request (no connected account, no size that fits, or every option rejected)": "此请求无法放置在提供商 %s 上（没有已连接的账户、没有合适的规格，或所有选项都被排除）",
+  "%s: region not available for this account (%d): %s": "%s：此账户无法使用该区域（%d）：%s"
  },
  "text": {
   "agentsmd.budget_box": "本盒子 $%.2f",

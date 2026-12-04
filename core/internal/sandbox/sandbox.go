@@ -351,6 +351,20 @@ func IsTemplateMissing(err error) bool {
 
 const templateMissingMark = "template not found in this account"
 
+// regionUnavailableRe matches "this account cannot use that region" answers
+// (Daytona 403 "Region eu is not available to the organization for class
+// container"). They come as 403 but the key is fine: v2.4 fix — before,
+// they were classified as a rejected key and marked the account auth_failed.
+var regionUnavailableRe = regexp.MustCompile(`(?i)region[^\n]{0,80}(not available|not allowed|unavailable|not enabled|not supported|is disabled)`)
+
+const regionUnavailableMark = "region not available for this account"
+
+// IsRegionUnavailable reports whether a create failed only because the
+// account cannot use the requested region (another region may work).
+func IsRegionUnavailable(err error) bool {
+	return err != nil && strings.Contains(err.Error(), regionUnavailableMark)
+}
+
 // wrapErr turns provider errors into Boxmes API errors (classified by provhealth).
 func wrapErr(name string, err error) error {
 	if err == nil {
@@ -361,6 +375,8 @@ func wrapErr(name string, err error) error {
 	}
 	if he, ok := err.(*HTTPError); ok {
 		switch {
+		case (he.Status == 403 || he.Status == 400 || he.Status == 422) && regionUnavailableRe.MatchString(he.Body):
+			return model.EH(model.ErrProviderFailed, "Pick another region of this provider (or enable the region in the provider console); Boxmes tries the provider's other regions.", "%s: "+regionUnavailableMark+" (%d): %s", name, he.Status, trim(he.Body, 200))
 		case he.Status == 401 || he.Status == 403:
 			return model.EH(model.ErrUnauthorized, "Create an API key in the "+name+" console and paste it again.", "%s rejected the key (%d): %s", name, he.Status, trim(he.Body, 200))
 		case he.Status == 429 && concurrencyRe.MatchString(he.Body):

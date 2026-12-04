@@ -283,7 +283,7 @@ func (m *Manager) buildOptions(ctx context.Context, b *model.Box, agent *model.A
 		}
 	}
 	for _, o := range m.offerOptions(ctx, b, agent, req, true) {
-		if exclude["provider:"+o.Provider] {
+		if exclude["provider:"+o.Provider] || exclude["region:"+o.Provider+"|"+o.Region] {
 			rej = append(rej, selector.Rejection{Kind: o.Kind, Provider: o.Provider, Region: o.Region, SKU: o.SKU, Reason: "provider failed during this placement; failing over"})
 			continue
 		}
@@ -604,6 +604,24 @@ func (m *Manager) previewEstimate(ctx context.Context, b *model.Box, agent *mode
 		req = *b.Requirements
 	}
 	hours := hoursFor(b, req)
+	if b.Requirements != nil {
+		// v2.4: a box with requirements is placed by the smart path, so its
+		// preview comes from the same ranking (before: the Scheduler v1
+		// candidate list, e.g. "burst at Novita" for a box pinned to E2B).
+		prof, ok := selector.GetProfile(req.Profile)
+		if !ok {
+			prof, _ = selector.GetProfile("general")
+		}
+		opts, _ := m.buildOptions(ctx, b, agent, req, baseTemplate, nil)
+		ranked, _ := selector.Rank(req, prof, opts)
+		for _, s := range ranked {
+			if s.RequiresApproval && s.Kind != selector.KindPool && s.Kind != selector.KindVM && s.Kind != selector.KindWarm {
+				continue
+			}
+			return &model.BoxEstimate{Kind: s.Kind, CostPerHour: model.Round6(s.CostPerHour), ExpectedHours: hours, ExpectedTotalUSD: model.Round4(s.ExpectedTotalUSD),
+				ETASeconds: round1(s.ETASeconds), Score: s.Score, WarmHit: s.Kind == selector.KindWarm}
+		}
+	}
 	if len(m.warmReady(baseTemplate, func(e *WarmEntry) bool { return m.warmFits(e, b, agent, nil) })) > 0 {
 		if cands, _, _, err := m.candidates(ctx, b, agent, nil); err == nil && len(cands) > 0 {
 			cph := cands[0].costPerHour
