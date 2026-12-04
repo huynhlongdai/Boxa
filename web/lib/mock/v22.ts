@@ -100,6 +100,22 @@ function st(): T22 {
         balance: 38.1, balance_source: "api", balance_at: ago(3 * HOUR), balance_polled_at: ago(4 * 60_000), balance_stale: true, balance_error: "Runpod API error: HTTP 503: service unavailable",
         balance_error_at: ago(3 * HOUR - 15 * 60_000), spend_per_hour: 0.12, limits: { spend_per_hour: { limit: 80, used: 0.12, source: "api", at: ago(3 * HOUR) } },
         created_at: ago(12 * DAY), _burn: 0.12 }),
+      // v2.4 bảng Hạ tầng: nhiều key mỗi provider, có key hỏng (auth_failed / hết credit) và key tắt — giống dữ liệu thật trên bản demo.
+      acc({ id: "pa_e2b_old", provider: "e2b", label: "E2B old key", priority: 4, key_fingerprint: "sha256:9d02aa41c7e3", external_id: "prj-old",
+        billing_model: "free_tier", status: "auth_failed", status_reason: "401 Unauthorized", error_streak: 3, last_error_class: "auth",
+        last_error: "E2B API error: HTTP 401: Invalid API key", last_ok_at: ago(9 * DAY), last_check_at: ago(20 * 60_000), _templates_api: [] }),
+      acc({ id: "pa_novita_main", provider: "novita", label: "Novita main", key_fingerprint: "sha256:41be07c9d2a0", billing_model: "prepaid",
+        credit_total: 50, credit_remaining: 21.4, credit_at: ago(5 * HOUR), credit_expires_at: ahead(45 * DAY),
+        limits: { concurrent_sandboxes: { limit: 10, used: 3, source: "manual" } }, _burn: 0.09, _hosts: 3, _spend_today: 0.8, _spend_month: 11.2, _running: 3, _templates_api: ["base"] }),
+      acc({ id: "pa_novita_trial", provider: "novita", label: "Novita trial", priority: 2, key_fingerprint: "sha256:c0ffee12ab34", billing_model: "free_tier",
+        credit_total: 5, credit_remaining: 0, credit_at: ago(2 * DAY), status: "out_of_credit", status_reason: "promo credit used up",
+        last_error_class: "payment", last_error: "Novita API error: HTTP 402: insufficient balance", last_ok_at: ago(2 * DAY),
+        limits: { concurrent_sandboxes: { limit: 5, used: 0, source: "learned", at: ago(3 * DAY) } } }),
+      acc({ id: "pa_prized_default", provider: "prized", label: "Prized env key", is_default: true, credential_ref: "provider:prized", credential_source: "env",
+        key_fingerprint: "sha256:77aa0b3e5f12", billing_model: "free_tier", status: "auth_failed", status_reason: "403 Forbidden", error_streak: 5,
+        last_error_class: "auth", last_error: "Prized API error: HTTP 403: key revoked", last_ok_at: ago(4 * DAY) }),
+      acc({ id: "pa_hetzner_spare", provider: "hetzner", label: "Hetzner spare (off)", priority: 3, enabled: false, status: "disabled", key_fingerprint: "sha256:5a5a12f0e9d1",
+        currency: "EUR", billing_model: "postpaid", last_ok_at: ago(30 * DAY) }),
     ];
     const al = (id: string, type: string, level: InfraAlert["level"], provider: string, account_id: string, message: string, args: unknown[], openedAgo: number): InfraAlert => ({
       id, type, level, status: "open", provider, account_id, message, data: { args }, count: 1, opened_at: ago(openedAgo), updated_at: ago(openedAgo / 2),
@@ -209,14 +225,55 @@ function providerRow(t: T22, p: Provider): AdminProviderRow {
   return {
     id: p.id, name: p.name, tier: p.tier, group: isSandbox(p) ? "sandbox" : "vps", connected: p.connected || accs.length > 0, implemented: p.implemented !== false,
     health: accs.some((a) => a.status === "auth_failed") ? "degraded" : "ok", strategy: strategyView(t, p.id).effective_strategy,
-    accounts_total: accs.length, accounts_healthy: eligible.length, accounts_degraded: accs.length - eligible.length,
+    accounts_total: accs.length, accounts_healthy: eligible.length, accounts_degraded: accs.filter((a) => a.enabled).length - eligible.length,
     hosts_live: accs.reduce((n, a) => n + a._hosts, 0), boxes_live: accs.reduce((n, a) => n + a._hosts, 0),
     balance_usd: usd === undefined ? undefined : r2(usd), balance_by_currency: Object.keys(byCur).length ? byCur : undefined,
     spend_today_usd: r2(st.reduce((n, x) => n + x.s.spend_today_usd, 0)), spend_month_usd: r2(st.reduce((n, x) => n + x.s.spend_month_usd, 0)),
     forecast_month_usd: r2(st.reduce((n, x) => n + x.s.forecast_month_end, 0)),
     runway_days: burn > 0 && eligible.some((x) => x.s.balance_effective_usd !== undefined) ? Math.round((eligUsd / burn / 24) * 10) / 10 : undefined,
     max_limit_pct: limitPct, open_alerts: t.alerts.filter((x) => x.provider === p.id && x.status === "open").length,
+    ...v24Summary(t, accs, st),
   };
+}
+
+/** v2.4: các trường tóm tắt cho bảng Hạ tầng (giống core providerRow.summarize; trường rỗng bị bỏ như omitempty). */
+function v24Summary(t: T22, accs: Acc[], st: { a: Acc; s: AccountStats }[]): Partial<AdminProviderRow> {
+  const out: Partial<AdminProviderRow> = {
+    accounts_broken: st.filter(({ a, s }) => a.enabled && !s.eligible && ["auth_failed", "out_of_credit"].includes(a.status)).length,
+    accounts_disabled: accs.filter((a) => !a.enabled).length,
+  };
+  const prim = st.filter(({ a, s }) => a.enabled && s.eligible).sort((x, y) => x.a.priority - y.a.priority)[0];
+  if (prim) out.primary_account = { id: prim.a.id, label: prim.a.label, status: prim.a.status, priority: prim.a.priority };
+  const checks = accs.map((a) => a.last_check_at).filter(Boolean).sort();
+  if (checks.length) out.last_check_at = checks[checks.length - 1];
+  const exp = accs.flatMap((a) => [a.token_expires_at, a.credit_expires_at, a.trial_ends_at, a.contract_ends_at]).filter(Boolean).sort();
+  if (exp.length) out.next_expiry_at = exp[0];
+  const credit = accs.reduce((n, a) => n + (a.credit_remaining && a.credit_remaining > 0 ? a.credit_remaining * fx(a) : 0), 0);
+  if (credit > 0) out.credit_usd = r2(credit);
+  if (accs.length && SANDBOX.has(accs[0].provider)) {
+    const groups = new Map<string, { used: number; limit: number }>();
+    for (const { a, s } of st) {
+      const k = a.limit_group ? `g:${a.limit_group}` : a.id;
+      const g = groups.get(k) ?? { used: 0, limit: 0 };
+      g.used = Math.max(g.used, (s.group_running ?? 0) + (s.in_flight ?? 0));
+      const l = a.limits.concurrent_sandboxes?.limit ?? 0;
+      if (l > 0 && (g.limit === 0 || l < g.limit)) g.limit = l;
+      groups.set(k, g);
+    }
+    const used = [...groups.values()].reduce((n, g) => n + g.used, 0);
+    const limit = [...groups.values()].reduce((n, g) => n + g.limit, 0);
+    const running = st.reduce((n, x) => n + (x.s.sandboxes_running ?? 0), 0);
+    if (running) out.sandboxes_running = running;
+    if (used) out.slots_used = used;
+    if (limit) out.slots_limit = limit;
+    if ([...groups.values()].some((g) => !g.limit)) out.slots_partial = true;
+    const known = new Set(accs.flatMap((a) => a.templates ?? []));
+    const missing = new Set(accs.flatMap((a) => a.templates_missing ?? []).filter((x) => !known.has(x)));
+    if (known.size) out.templates_known = known.size;
+    if (missing.size) out.templates_missing = missing.size;
+  }
+  void t;
+  return out;
 }
 
 function summary(t: T22, rows: AdminProviderRow[]): InfraSummary {

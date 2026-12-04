@@ -15,6 +15,7 @@ import { ErrorBox, LoadingRows, PageHeader } from "@/components/boxmes/page";
 import { ProviderLogo } from "@/components/boxmes/sandbox";
 import { InfraAlertsList, ProviderAccountsPanel } from "@/components/boxmes/provider-accounts";
 import { SandboxAccountsPanel } from "@/components/boxmes/sandbox-accounts";
+import { AccountsSubTable } from "@/components/boxmes/provider-table";
 
 function Inner() {
   const t = useTranslations("pa");
@@ -43,7 +44,7 @@ function Inner() {
             <TabsList>
               {tabs.map((v) => <TabsTrigger key={v} value={v}>{t(`detailTab.${v}`)}{v === "alerts" && data.open_alerts ? <Badge variant="yellow" className="ml-1">{data.open_alerts}</Badge> : null}</TabsTrigger>)}
             </TabsList>
-            <TabsContent value="accounts"><ProviderAccountsPanel provider={provider} /></TabsContent>
+            <TabsContent value="accounts"><ProviderAccountsPanel provider={provider} table={<AccountsSubTable provider={provider} name={data.name} sandbox={sandbox} compact={false} />} /></TabsContent>
             {sandbox && <TabsContent value="sandbox"><SandboxAccountsPanel provider={provider} /></TabsContent>}
             <TabsContent value="alerts"><InfraAlertsList provider={provider} /></TabsContent>
           </Tabs>

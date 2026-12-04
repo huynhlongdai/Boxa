@@ -1716,6 +1716,12 @@ export interface AdminProviderRow {
   accounts_total: number; accounts_healthy: number; accounts_degraded: number; hosts_live: number; boxes_live: number;
   balance_usd?: number; balance_by_currency?: Record<string, number>; spend_today_usd: number; spend_month_usd: number; forecast_month_usd: number;
   runway_days?: number; max_limit_pct: number; open_alerts: number;
+  /** v2.4 tóm tắt cho bảng Hạ tầng (core cũ không có → normalize điền 0 / undefined). */
+  accounts_broken?: number; accounts_disabled?: number;
+  primary_account?: { id: string; label: string; status: AccountStatus; priority: number };
+  last_check_at?: string; next_expiry_at?: string;
+  sandboxes_running?: number; slots_used?: number; slots_limit?: number; slots_partial?: boolean;
+  templates_known?: number; templates_missing?: number; credit_usd?: number;
 }
 export interface InfraSummary {
   balance_usd: number; balance_by_currency: Record<string, number>; spend_today_usd: number; spend_month_usd: number; forecast_month_usd: number;

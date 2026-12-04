@@ -17,6 +17,13 @@ for (const r of routes) {
   page.on("pageerror", onErr);
   await page.goto(base + r, { waitUntil: "load", timeout: 30000 }).catch((e) => errs.push("goto: " + e.message));
   await page.waitForTimeout(wait);
+  // v2.4: mở tại chỗ vài hàng provider (bảng key lười tải) để bắt lỗi trong bảng con.
+  if (/^\/infra(\?s=(providers|sandbox))?$/.test(r)) {
+    const btns = await page.$$("[data-expand-provider]").catch(() => []);
+    for (const b of btns.slice(0, 4)) await b.click().catch((e) => errs.push("expand: " + e.message));
+    if (btns.length) await page.waitForTimeout(wait);
+    else errs.push("no provider rows");
+  }
   const body = await page.evaluate(() => document.body.innerText).catch(() => "");
   if (/Application error|client-side exception/i.test(body)) errs.push("Application error");
   page.off("pageerror", onErr);

@@ -91,7 +91,7 @@ export function AccountStatusChip({ status, reason, cooldownUntil }: { status: A
   );
 }
 
-function Runway({ days }: { days?: number | null }) {
+export function Runway({ days }: { days?: number | null }) {
   const t = useTranslations("pa");
   if (days === undefined || days === null) return <span className="text-muted-foreground">—</span>;
   const tone = days < 2 ? "text-st-error" : days < 7 ? "text-st-warning" : "text-foreground";
@@ -103,13 +103,13 @@ function Breaker({ state }: { state: "closed" | "open" | "half_open" }) {
   return <Badge variant={state === "closed" ? "outline" : state === "open" ? "red" : "yellow"}>{t(`breaker.${state}`)}</Badge>;
 }
 
-function StrategyBadge({ s }: { s: AccountStrategy }) {
+export function StrategyBadge({ s }: { s: AccountStrategy }) {
   const t = useTranslations("pa");
   return <Badge variant="outline" title={t(`strategyDesc.${s}`)}>{t(`strategy.${s}`)}</Badge>;
 }
 
 /** Ngày hết hạn: đỏ ≤ 3 ngày, vàng ≤ 14 ngày (ngưỡng mặc định §12.4). */
-function Expiry({ iso }: { iso?: string }) {
+export function Expiry({ iso }: { iso?: string }) {
   const { relTime, dateTime } = useFmt();
   if (!iso) return <span className="text-muted-foreground">—</span>;
   const d = (Date.parse(iso) - Date.now()) / 86_400_000;
@@ -127,7 +127,7 @@ function Kpi({ label, children, hint }: { label: string; children: React.ReactNo
   );
 }
 
-export function AccountsOverview() {
+export function AccountsOverview({ table }: { table?: React.ReactNode } = {}) {
   const t = useTranslations("pa");
   const { data, error, mutate } = useApi<AdminProvidersView>(paths.adminProviders, { refreshInterval: 30000 });
   const money = useMoney();
@@ -158,6 +158,8 @@ export function AccountsOverview() {
         <Kpi label={t("kpi.alerts")}><span className={cn("font-mono", s.open_alerts ? "text-st-warning" : "")}>{s.open_alerts}</span></Kpi>
       </div>
 
+      {table ? <><SectionTitle>{t("providersTitle")}</SectionTitle>{table}</> : (
+      <>
       <SectionTitle right={
         <div className="flex flex-wrap items-center gap-2 text-[13px]">
           <Select value={group} onChange={(e) => setGroup(e.target.value as typeof group)} aria-label={t("filterGroup")} className="h-8 w-auto">
@@ -184,6 +186,8 @@ export function AccountsOverview() {
         </Table>
       </Card>
 
+      </>
+      )}
       <InfraAlertsList />
     </div>
   );
@@ -321,7 +325,7 @@ export function StrategyEditor({ provider, cfg, sandbox }: { provider: string; c
 }
 
 // ---------------- chi tiết provider: bảng tài khoản ----------------
-export function ProviderAccountsPanel({ provider }: { provider: string }) {
+export function ProviderAccountsPanel({ provider, table }: { provider: string; table?: React.ReactNode }) {
   const t = useTranslations("pa");
   const money = useMoney();
   const { data, error, mutate } = useApi<AdminProviderDetail>(paths.adminProvider(provider), { refreshInterval: 20000 });
@@ -335,6 +339,7 @@ export function ProviderAccountsPanel({ provider }: { provider: string }) {
   const open = accounts.find((a) => a.id === openId) ?? null;
   return (
     <div data-provider-accounts={provider}>
+      {table && <div className="mb-6">{table}</div>}
       <div className="mb-5 grid gap-3 lg:grid-cols-[minmax(0,1fr)_22rem]">
         <div className="grid grid-cols-2 content-start gap-3 md:grid-cols-4">
           <Kpi label={t("col.accounts")}>{t("healthyOf", { ok: data.accounts_healthy, total: data.accounts_total })}</Kpi>
@@ -358,6 +363,18 @@ export function ProviderAccountsPanel({ provider }: { provider: string }) {
         <StrategyEditor provider={provider} cfg={data.strategy_config} sandbox={data.group === "sandbox"} />
       </div>
 
+      {table ? (
+        <label className="mb-6 inline-flex items-center gap-1.5 text-[13px]"><Switch checked={showArchived} onCheckedChange={setShowArchived} aria-label={t("showArchived")} /> {t("showArchived")}</label>
+      ) : null}
+      {table && showArchived && accounts.some((a) => a.status === "archived") && (
+        <Card className="relative mb-6 overflow-x-auto">
+          <Table>
+            <TBody>{accounts.filter((a) => a.status === "archived").map((a) => <AccountRow key={a.id} a={a} strategy={data.strategy_config.effective_strategy} onOpen={() => setOpenId(a.id)} />)}</TBody>
+          </Table>
+        </Card>
+      )}
+      {!table && (
+      <>
       <SectionTitle right={
         <div className="flex flex-wrap items-center gap-3">
           <label className="inline-flex items-center gap-1.5 text-[13px]"><Switch checked={showArchived} onCheckedChange={setShowArchived} aria-label={t("showArchived")} /> {t("showArchived")}</label>
@@ -383,6 +400,8 @@ export function ProviderAccountsPanel({ provider }: { provider: string }) {
         </Card>
       )}
 
+      </>
+      )}
       <InfraAlertsList provider={provider} />
       <AddAccountDialog provider={provider} providerName={data.name} sandbox={data.group === "sandbox"} open={adding} onOpenChange={setAdding} onCreated={(id) => setOpenId(id)} />
       <AccountDrawer provider={provider} account={open} sandbox={data.group === "sandbox"} onClose={() => setOpenId(null)} />
@@ -656,7 +675,7 @@ function AccountActions({ provider, a, onDeleted }: { provider: string; a: Provi
   );
 }
 
-function DeleteAccountButton({ provider, a, onDeleted }: { provider: string; a: ProviderAccount; onDeleted: () => void }) {
+export function DeleteAccountButton({ provider, a, onDeleted }: { provider: string; a: ProviderAccount; onDeleted: () => void }) {
   const t = useTranslations("pa");
   const tc = useTranslations("common");
   const [open, setOpen] = React.useState(false);

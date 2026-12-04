@@ -372,6 +372,14 @@ done
 grep -rqs "data-abuse-form" .next/static/chunks && grep -rqs "data-managed-infra" .next/static/chunks && ok "bundle có form /abuse + onboarding SaaS" || bad "bundle thiếu form /abuse / onboarding SaaS"
 grep -rqs "data-template-matrix" .next/static/chunks && grep -rqs "data-add-account-dialog" .next/static/chunks && grep -rqs "data-forgot-password" .next/static/chunks && ok "bundle có UI tài khoản provider + ma trận template + quên mật khẩu" || bad "bundle thiếu UI v2.2"
 
+echo "== v2.4: Hạ tầng dạng bảng (nhiều API key mỗi provider)"
+r=$(curl -s "$A/providers")
+node -e 'const d=JSON.parse(process.argv[1]);const g=id=>d.items.find(x=>x.id===id)||{};const e=g("e2b"),n=g("novita"),p=g("prized"),h=g("hetzner");process.exit(e.accounts_total>=4&&e.accounts_broken>=1&&e.primary_account&&e.primary_account.id&&e.slots_limit>0&&n.accounts_total>=2&&n.accounts_broken>=1&&p.accounts_broken>=1&&h.accounts_disabled>=1&&d.items.some(x=>x.accounts_total===0)?0:1)' "$r" && ok "GET /admin/providers: tóm tắt v2.4 (key lỗi, key chính, slot, provider chưa kết nối)" || bad "tóm tắt v2.4: ${r:0:300}"
+grep -rqs "data-provider-table" .next/static/chunks && grep -rqs "data-accounts-subtable" .next/static/chunks && grep -rqs "data-expand-provider" .next/static/chunks && grep -rqs "data-view-toggle" .next/static/chunks && grep -rqs "data-set-primary" .next/static/chunks && ok "bundle có bảng provider + bảng key mở tại chỗ + công tắc Bảng/Thẻ" || bad "bundle thiếu bảng Hạ tầng v2.4"
+for l in $LOCALES; do
+  node -e 'const m=require("./messages/'$l'.json").ptable;process.exit(m&&m.addKey&&m.connect&&m.col.keys&&m.state.unconfigured&&m.viewMode.table&&m.setPrimary?0:1)' && ok "[$l] chuỗi ptable.*" || bad "[$l] thiếu chuỗi ptable"
+done
+
 echo "== v2.3: đọc số dư qua API (Runpod) + lịch sử số dư (M29 pha B)"
 r=$(curl -s "$A/providers/runpod"); grep -q '"balance_api":true' <<<"$r" && grep -q '"balance_source":"api"' <<<"$r" && grep -q '"balance_stale":true' <<<"$r" && ok "GET /admin/providers/runpod (balance_api, api, stale)" || bad "runpod: ${r:0:200}"
 expect "lịch sử số dư tài khoản (7 ngày)" "$(curl -s "$A/providers/runpod/accounts/pa_runpod_default/balance/history?days=7" | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{const j=JSON.parse(s);console.log(j.days+"|"+j.balance_api+"|"+(j.points.length>100)+"|"+j.points.every(p=>p.source&&p.burn_per_hour_usd>=0)+"|"+(j.spent>0))})')" "7|true|true|true|true"

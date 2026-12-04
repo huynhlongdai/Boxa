@@ -26,6 +26,7 @@ import { MeshView } from "@/components/boxmes/mesh";
 import { ProviderLogo, SandboxProvidersView, TierBadge, VerificationBadge } from "@/components/boxmes/sandbox";
 import { AccountsOverview } from "@/components/boxmes/provider-accounts";
 import { SandboxAccountsSection } from "@/components/boxmes/sandbox-accounts";
+import { ProviderAccountsTable, useViewMode, ViewToggle } from "@/components/boxmes/provider-table";
 
 const TABS = ["accounts", "providers", "sandbox", "health", "catalog", "speed", "mesh"] as const;
 
@@ -156,16 +157,16 @@ function ProvidersTab() {
   const sortedOffers = [...(offers?.items ?? [])].sort((a, b) => (sortAsc ? 1 : -1) * (a.price_hour / a.cpu - b.price_hour / b.cpu));
   const poolMonth = (hosts?.items ?? []).filter((h) => h.billing === "pool").reduce((a, h) => a + h.price_month, 0);
   const [wizard, setWizard] = React.useState(false);
+  const [view, setView] = useViewMode("boxmes.infra.view.providers");
   const vps = providers?.items.filter((p) => p.group !== "sandbox") ?? [];
   const sbx = providers?.items.filter((p) => p.group === "sandbox") ?? [];
 
   return (
     <>
-      <SectionTitle>{t("expansion")}</SectionTitle>
-      <div className="mb-6"><ApprovalList filter={(a) => a.type === "pool_expand" || a.type === "host_down"} emptyText={t("noExpansion")} /></div>
-
-      <SectionTitle right={providers && <Button size="sm" data-open-wizard onClick={() => setWizard(true)}><PlugZap /> {t("connectWizard")}</Button>}>{t("providers")}</SectionTitle>
+      <SectionTitle right={<span className="flex items-center gap-2"><ViewToggle mode={view} onChange={setView} />{providers && <Button size="sm" variant="outline" data-open-wizard onClick={() => setWizard(true)}><PlugZap /> {t("connectWizard")}</Button>}</span>}>{t("providers")}</SectionTitle>
       {providers && <ConnectProviderWizard providers={providers.items} open={wizard} onOpenChange={setWizard} />}
+      {view === "table" ? <ProviderAccountsTable kind="all" /> : (
+      <>
       {pe ? <ErrorBox error={pe} /> : !providers ? <LoadingRows rows={2} /> : (
         <>
           <p className="mb-3 flex flex-wrap items-center gap-1.5 text-[13px] text-muted-foreground">
@@ -201,6 +202,12 @@ function ProvidersTab() {
           )}
         </>
       )}
+
+      </>
+      )}
+
+      <SectionTitle>{t("expansion")}</SectionTitle>
+      <div className="mb-6"><ApprovalList filter={(a) => a.type === "pool_expand" || a.type === "host_down"} emptyText={t("noExpansion")} /></div>
 
       <SectionTitle right={providers && offers && <AddHostDialog offers={offers.items} providers={providers.items} />}>
         {t("hosts")} <span className="ml-1 text-[13px] font-normal text-muted-foreground">{t("poolMonth", { price: usd(poolMonth, 2) })}</span>
@@ -278,10 +285,18 @@ function SandboxTab() {
   const { data: providers } = useApi<List<Provider>>(paths.providers);
   const [initial, setInitial] = React.useState<string | undefined>();
   const [open, setOpen] = React.useState(false);
+  const [view, setView] = useViewMode("boxmes.infra.view.sandbox");
+  const t = useTranslations("ptable");
   return (
     <>
-      <SandboxAccountsSection />
-      <SandboxProvidersView onConnect={(id) => { setInitial(id); setOpen(true); }} />
+      <SectionTitle right={<span className="flex items-center gap-2"><ViewToggle mode={view} onChange={setView} /><Link href="/infra/adapters" className="text-[13px] text-primary hover:underline">{t("customAdapter")}</Link></span>}>{t("sandboxTitle")}</SectionTitle>
+      <p className="mb-3 max-w-3xl text-[13px] text-muted-foreground">{t("sandboxDesc")}</p>
+      {view === "table" ? <ProviderAccountsTable kind="sandbox" lockKind /> : (
+        <>
+          <SandboxAccountsSection />
+          <SandboxProvidersView onConnect={(id) => { setInitial(id); setOpen(true); }} />
+        </>
+      )}
       {providers && <ConnectProviderWizard providers={providers.items} open={open} onOpenChange={setOpen} initial={initial} />}
     </>
   );
@@ -298,7 +313,7 @@ function Inner() {
       <PageHeader title={t("title")} desc={t("desc")} />
       <Tabs value={tab} onValueChange={(v) => router.replace(v === "accounts" ? "/infra" : `/infra?s=${v}`, { scroll: false })}>
         <TabsList>{TABS.map((v) => <TabsTrigger key={v} value={v}>{t(`tabs.${v}`)}</TabsTrigger>)}</TabsList>
-        <TabsContent value="accounts"><AccountsOverview /></TabsContent>
+        <TabsContent value="accounts"><AccountsOverview table={<ProviderAccountsTable kind="all" />} /></TabsContent>
         <TabsContent value="providers"><ProvidersTab /></TabsContent>
         <TabsContent value="sandbox"><SandboxTab /></TabsContent>
         <TabsContent value="health"><ProviderHealthView /></TabsContent>
