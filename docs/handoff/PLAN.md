@@ -1,4 +1,4 @@
-# Kế hoạch tiếp theo — Boxmes (2026-12-03)
+# Kế hoạch tiếp theo — Boxmes (2026-12-04)
 
 Thứ tự ưu tiên do lộ trình spec v1.0 §7 + quyết định §9 quyết định. Mỗi việc có **tiêu chí xong**. Việc chưa có chủ dự án duyệt thì ghi "(cần duyệt)". Khi nhận một việc: ghi tên agent + ngày bên cạnh, xong thì đánh ✅ và thêm dòng vào `HISTORY.md`.
 
@@ -37,7 +37,7 @@ Thứ tự ưu tiên do lộ trình spec v1.0 §7 + quyết định §9 quyết 
 9. Chuyển key không mặc định từ hàng `provider_accounts` sang vault/secret store mã hoá chung.
 10. Trạng thái chọn tài khoản (sticky, round-robin, slot, blocklist) ra kho chung để chạy nhiều core.
 11. Daytona: chọn snapshot theo box (`Spec.Template`), template `auto_build` + cảnh báo `template_drift`; volume sandbox gắn tài khoản.
-12. Web Hạ tầng: kéo thả ưu tiên, cột "Tài khoản" trang box/host, nút "Clone sang tài khoản khác", form ngưỡng theo tài khoản, dịch chi tiết cảnh báo, tiền tệ gốc cho sandbox.
+12. Web Hạ tầng: ✅ 2026-12-04 bảng provider + bảng key mở tại chỗ (ưu tiên ▲▼, đặt chính; `77dd986`). Còn: kéo thả ưu tiên, cột "Tài khoản" trang box/host, nút "Clone sang tài khoản khác", form ngưỡng theo tài khoản, dịch chi tiết cảnh báo, tiền tệ gốc cho sandbox.
 
 ## P1 — web còn thiếu
 

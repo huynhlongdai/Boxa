@@ -78,9 +78,9 @@ Web có chế độ mock (`BOXMES_MOCK=1`) để xem màn hình không cần cor
 
 ## 6b. Bản demo trên Render và hộp thư góp ý
 
-- `mgr-gw` (core, https://gw.boxs.tech) + `mgr-web` (https://boxs.tech), gói free, SQLite ở `/tmp/data` → **mọi dữ liệu bị xoá mỗi lần deploy** (tài khoản, workspace, góp ý). Deploy: `POST /v1/services/{id}/deploys {"commitId": "<sha đầy đủ>"}` (Render API).
+- Core: `mgr-gw-pro` (`srv-dc90ekojo6nc73dbq220`, https://gw.boxs.tech, gói trả phí + **đĩa bền** — dữ liệu giữ qua deploy, deploy có downtime ngắn). `mgr-gw` cũ (`srv-dbvgcpu0tbcc73elbiug`) **đã suspend, không đụng tới**. Web: `mgr-web` (`srv-dbvgehutlv9c738pqtv0`, https://boxs.tech, stateless). Trên bản live chỉ đọc — không tạo/sửa/xoá tài khoản hay key của chủ dự án. Deploy: `POST /v1/services/{id}/deploys {"commitId": "<sha đầy đủ>"}` (Render API).
 - Chủ dự án báo lỗi bằng widget trong dashboard (nút góc phải dưới / **Alt+Shift+F**; mặc định chỉ quản trị nền tảng thấy, `BOXMES_FEEDBACK`). Agent dev kéo báo cáo: `BOXMES_GW_URL=https://gw.boxs.tech BOXMES_ADMIN_KEY=… scripts/feedback-pull.sh` (key đọc từ env Render trong script, **không in ra**) → `./feedback-inbox/` (gitignore); xử lý xong `PATCH /v1/admin/feedback/{id} {"status":"done","note":"…"}` (README §28).
-- **Trước MỌI lần redeploy:** kéo toàn bộ góp ý về bằng endpoint export (`FEEDBACK_STATUS=all scripts/feedback-pull.sh`, hoặc `GET /v1/admin/feedback/export`) — deploy xoá sạch hộp thư.
+- **Trước MỌI lần redeploy:** kéo toàn bộ góp ý về bằng endpoint export (`FEEDBACK_STATUS=all scripts/feedback-pull.sh`, hoặc `GET /v1/admin/feedback/export`) — để xử lý và làm bản sao lưu.
 - Không tự đăng ký tài khoản đầu tiên trên bản demo (người đăng ký đầu tiên thành quản trị nền tảng — để chủ dự án làm).
 
 ## 7. Cách cập nhật bộ handoff này
