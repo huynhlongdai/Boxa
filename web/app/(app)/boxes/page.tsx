@@ -18,7 +18,7 @@ import { Table, TBody, TD, TH, THead, TR } from "@/components/ui/table";
 import { BoxStatusChip, BOX_STATUSES, LifecycleBadge, Mono, useBoxStatusLabel } from "@/components/boxmes/status";
 import { MoneyBudget, BudgetBar } from "@/components/boxmes/budget";
 import { BoxActions } from "@/components/boxmes/box-actions";
-import { CreateBoxDialog } from "@/components/boxmes/create-box";
+import { CreateBoxDialog } from "@/components/boxmes/create-flow";
 import { Empty, ErrorBox, LoadingRows, PageHeader } from "@/components/boxmes/page";
 
 const PROVIDERS = ["hetzner", "vultr", "contabo", "digitalocean", "netcup", "local"];

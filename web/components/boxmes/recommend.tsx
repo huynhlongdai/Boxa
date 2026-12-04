@@ -109,7 +109,7 @@ export function RecommendResults({ res, agentId, onCreated }: { res: RecommendRe
   const router = useRouter();
   const create = async (o: RecommendOption) => {
     if (!agentId) return;
-    const requirements: Requirements = { ...res.requirements, region: o.region, ...(o.isolation === "vm" ? { isolation: "vm" } : o.kind === "sandbox" ? { isolation: "sandbox" } : {}) };
+    const requirements: Requirements = { ...res.requirements, region: o.region, provider: o.provider, ...(o.isolation === "vm" ? { isolation: "vm" } : o.kind === "sandbox" ? { isolation: "sandbox" } : {}) };
     const b = await run(`c${o.rank}`, () => api.createBox({ agent_id: agentId, profile: res.profile.id, template: res.template, lifecycle: res.lifecycle, requirements }), { revalidate: [startsWith("/boxes"), "/overview"] });
     if (b) {
       const e = b.estimate;

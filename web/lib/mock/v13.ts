@@ -255,6 +255,7 @@ export function recommend(s: MockState, L: Locale, body: { requirements?: Requir
     if ((req.gpu ?? 0) > 0) rej.push({ ...r, reason: mt(L, "j_gpu") });
     else if (o.cpu < cpu || o.ram_mb < ram) rej.push({ ...r, reason: mt(L, "j_small", { cpu: o.cpu, ram: o.ram_mb }) });
     else if (req.arch && req.arch !== "any" && o.arch && o.arch !== req.arch) rej.push({ ...r, reason: mt(L, "j_arch", { arch: o.arch, want: req.arch }) });
+    else if (req.provider && o.provider !== req.provider) rej.push({ ...r, reason: mt(L, "j_provider", { provider: o.provider, want: req.provider }) });
     else if (req.region && o.region !== req.region) rej.push({ ...r, reason: mt(L, "j_region", { region: o.region, want: req.region }) });
     else if (req.max_price_hour && o.cost_per_hour > req.max_price_hour) rej.push({ ...r, reason: mt(L, "j_price", { price: o.cost_per_hour, max: req.max_price_hour }) });
     else if (req.max_latency_ms && o.latency_ms > req.max_latency_ms) rej.push({ ...r, reason: mt(L, "j_latency", { ms: o.latency_ms, max: req.max_latency_ms }) });

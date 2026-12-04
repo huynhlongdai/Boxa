@@ -615,6 +615,8 @@ export interface Requirements {
   untrusted?: boolean;
   /** v1.4: workload fork/clone box (chạy nhiều nhánh song song). */
   fork?: boolean;
+  /** v2.4: ghim một provider (vd. "e2b"); không rơi sang provider khác. Bỏ trống = Boxmes tự chọn. */
+  provider?: string;
 }
 
 /** Ước tính giá/ETA đi kèm mọi response tạo box. */
