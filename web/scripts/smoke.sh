@@ -55,6 +55,16 @@ for l in $LOCALES; do
 done
 check /khong-ton-tai 404
 
+echo "== Landing marketing (/welcome = trang chủ cho khách chưa đăng nhập, /pricing)"
+declare -A MKWORD=([vi]="Bắt đầu miễn phí" [en]="Start free" [zh]="免费开始" [ja]="無料で始める")
+for l in $LOCALES; do
+  for r in /welcome /pricing; do
+    body=$(curl -s -w '\n__CODE__%{http_code}' -b "boxmes_locale=$l" "$BASE$r")
+    code="${body##*__CODE__}"
+    if [ "$code" = "200" ] && grep -q "<html lang=\"$l\"" <<<"$body" && grep -qF "${MKWORD[$l]}" <<<"$body"; then ok "[$l] 200 $r"; else bad "[$l] $code $r (thiếu lang/CTA)"; fi
+  done
+done
+
 echo "== Chọn ngôn ngữ theo Accept-Language khi không có cookie"
 for pair in "en-US,en;q=0.9:en" "zh-CN,zh;q=0.9:zh" "ja-JP:ja" "fr-FR,fr;q=0.9:vi" "de;q=1,ja;q=0.5:ja"; do
   al="${pair%:*}"; want="${pair##*:}"
