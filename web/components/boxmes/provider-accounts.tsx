@@ -28,6 +28,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Empty, ErrorBox, LoadingRows, SectionTitle } from "@/components/boxmes/page";
 import { Mono } from "@/components/boxmes/status";
 import { ProviderLogo } from "@/components/boxmes/sandbox";
+import { TypeToConfirm } from "@/components/boxmes/confirm";
 import { cn } from "@/lib/utils";
 import { AccountBalanceChart, BalanceStaleBadge, ProviderRunwayTrend } from "@/components/boxmes/balance-chart";
 
@@ -702,7 +703,7 @@ export function DeleteAccountButton({ provider, a, onDeleted }: { provider: stri
               <span>{t("delete.purge")}<span className="block text-xs text-muted-foreground">{t("delete.purgeHint")}</span></span>
             </label>
           )}
-          <Field label={t("delete.typeLabel", { label: a.label })}><Input value={typed} onChange={(e) => setTyped(e.target.value)} autoFocus /></Field>
+          <TypeToConfirm text={a.label} value={typed} onChange={setTyped} />
           <DialogFooter>
             <Button variant="ghost" onClick={() => setOpen(false)}>{tc("cancel")}</Button>
             <Button variant="destructive" disabled={!ok || !!pending} onClick={async () => {

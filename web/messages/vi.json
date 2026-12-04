@@ -454,6 +454,8 @@
     "clearFilters": "Bỏ lọc",
     "showMore": "Xem thêm ({n})",
     "typeToConfirm": "Gõ <mono>{text}</mono> để xác nhận",
+    "copyConfirmWord": "Chép từ khoá xác nhận “{text}”",
+    "copiedShort": "Đã chép",
     "loadError": "Không tải được dữ liệu",
     "reload": "Tải lại",
     "none": "—",
@@ -642,7 +644,7 @@
   "emergency": {
     "title": "Dừng khẩn cấp",
     "step1": "Toàn bộ box đang chạy hoặc đang tạo sẽ được cho ngủ ngay (có snapshot). Agent sẽ nhận lỗi BOX_SLEEPING cho tới khi anh đánh thức lại.",
-    "step2": "Bước 2/2 — gõ {word} để xác nhận. Thao tác này áp dụng cho mọi agent.",
+    "step2": "Bước 2/2 — thao tác này áp dụng cho mọi agent.",
     "sleepAll": "Cho ngủ toàn bộ box",
     "stopping": "Đang dừng…",
     "done": "Đã cho ngủ {n} box. Không còn box nào tốn tiền compute."
@@ -2586,7 +2588,6 @@
       "reasonHint": "Ghi vào audit",
       "purge": "Xoá hẳn (purge)",
       "purgeHint": "Chỉ khi không host nào tham chiếu tài khoản; không khôi phục được",
-      "typeLabel": "Gõ \"{label}\" để xác nhận",
       "confirm": "Lưu trữ tài khoản",
       "purgeConfirm": "Xoá hẳn"
     },

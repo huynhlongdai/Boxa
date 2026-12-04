@@ -8,7 +8,7 @@ import { useSWRConfig } from "swr";
 import { api } from "@/lib/api";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { Input } from "@/components/ui/input";
+import { TypeToConfirm } from "@/components/boxmes/confirm";
 import { cn } from "@/lib/utils";
 import { toastError } from "@/lib/error-toast";
 
@@ -50,17 +50,16 @@ export function EmergencyProvider({ children }: { children: React.ReactNode }) {
               <OctagonX className="size-5" /> {t("title")}
             </DialogTitle>
             <DialogDescription>
-              {step === 1 ? t("step1") : t("step2", { word: "DUNG" })}
+              {step === 1 ? t("step1") : t("step2")}
             </DialogDescription>
           </DialogHeader>
           {step === 2 && (
-            <Input
-              autoFocus
+            <TypeToConfirm
+              text="DUNG"
               value={typed}
-              onChange={(e) => setTyped(e.target.value)}
-              placeholder="DUNG"
-              className="font-mono text-base tracking-widest"
-              onKeyDown={(e) => { if (e.key === "Enter" && typed.trim() === "DUNG") doStop(); }}
+              onChange={setTyped}
+              inputClassName="text-base tracking-widest"
+              onEnter={() => { if (!busy) void doStop(); }}
             />
           )}
           <DialogFooter>

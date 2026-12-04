@@ -454,6 +454,8 @@
     "clearFilters": "絞り込みを解除",
     "showMore": "さらに表示（{n}）",
     "typeToConfirm": "確認のため <mono>{text}</mono> と入力",
+    "copyConfirmWord": "確認ワード「{text}」をコピー",
+    "copiedShort": "コピーしました",
     "loadError": "データを読み込めませんでした",
     "reload": "再読み込み",
     "none": "—",
@@ -642,7 +644,7 @@
   "emergency": {
     "title": "緊急停止",
     "step1": "実行中・作成中のすべての box を直ちにスリープします（スナップショットあり）。再び起こすまで、エージェントには BOX_SLEEPING エラーが返ります。",
-    "step2": "ステップ 2/2 — 確認のため {word} と入力してください。すべてのエージェントに適用されます。",
+    "step2": "ステップ 2/2 — すべてのエージェントに適用されます。",
     "sleepAll": "すべての box をスリープ",
     "stopping": "停止中…",
     "done": "{n} 台の box をスリープしました。計算コストは発生していません。"
@@ -2586,7 +2588,6 @@
       "reasonHint": "監査ログに記録されます",
       "purge": "完全に削除（purge）",
       "purgeHint": "どのホストも参照していない場合のみ。元に戻せません",
-      "typeLabel": "確認のため \"{label}\" と入力",
       "confirm": "アカウントをアーカイブ",
       "purgeConfirm": "完全に削除"
     },

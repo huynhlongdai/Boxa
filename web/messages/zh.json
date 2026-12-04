@@ -454,6 +454,8 @@
     "clearFilters": "清除筛选",
     "showMore": "显示更多（{n}）",
     "typeToConfirm": "输入 <mono>{text}</mono> 以确认",
+    "copyConfirmWord": "复制确认词“{text}”",
+    "copiedShort": "已复制",
     "loadError": "无法加载数据",
     "reload": "重新加载",
     "none": "—",
@@ -642,7 +644,7 @@
   "emergency": {
     "title": "紧急停止",
     "step1": "所有运行中或创建中的 box 将立即休眠（含快照）。在你重新唤醒之前，智能体会收到 BOX_SLEEPING 错误。",
-    "step2": "第 2/2 步 — 输入 {word} 以确认。此操作作用于所有智能体。",
+    "step2": "第 2/2 步 — 此操作作用于所有智能体。",
     "sleepAll": "让全部 box 休眠",
     "stopping": "正在停止…",
     "done": "已让 {n} 个 box 休眠，不再产生计算费用。"
@@ -2586,7 +2588,6 @@
       "reasonHint": "写入审计日志",
       "purge": "永久删除（purge）",
       "purgeHint": "仅当没有主机引用此账户时可用；不可恢复",
-      "typeLabel": "输入 \"{label}\" 以确认",
       "confirm": "归档账户",
       "purgeConfirm": "永久删除"
     },

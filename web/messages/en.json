@@ -454,6 +454,8 @@
     "clearFilters": "Clear filters",
     "showMore": "Show more ({n})",
     "typeToConfirm": "Type <mono>{text}</mono> to confirm",
+    "copyConfirmWord": "Copy the confirmation word “{text}”",
+    "copiedShort": "Copied",
     "loadError": "Couldn't load data",
     "reload": "Reload",
     "none": "—",
@@ -642,7 +644,7 @@
   "emergency": {
     "title": "Emergency stop",
     "step1": "Every running or provisioning box goes to sleep right away (with a snapshot). Agents get BOX_SLEEPING errors until you wake them again.",
-    "step2": "Step 2/2 — type {word} to confirm. This applies to every agent.",
+    "step2": "Step 2/2 — this applies to every agent.",
     "sleepAll": "Sleep all boxes",
     "stopping": "Stopping…",
     "done": "Put {n, plural, one {# box} other {# boxes}} to sleep. Nothing is burning compute now."
@@ -2586,7 +2588,6 @@
       "reasonHint": "Written to the audit log",
       "purge": "Delete permanently (purge)",
       "purgeHint": "Only when no host references the account; cannot be undone",
-      "typeLabel": "Type \"{label}\" to confirm",
       "confirm": "Archive account",
       "purgeConfirm": "Delete permanently"
     },
