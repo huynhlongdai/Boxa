@@ -143,6 +143,7 @@ func (s *Server) routes() http.Handler {
 			r.Get("/providers/{id}/servers", s.providerServers)
 			r.Get("/hosts", s.hosts)
 			r.Post("/hosts", s.createHost)
+			r.Get("/hosts/{id}", s.getHost)
 			r.Post("/hosts/{id}/drain", s.drainHost)
 			r.Delete("/hosts/{id}", s.deleteHost)
 			r.Get("/offers", s.offers)
@@ -891,6 +892,15 @@ func (s *Server) createHost(w http.ResponseWriter, r *http.Request) {
 
 func (s *Server) drainHost(w http.ResponseWriter, r *http.Request) {
 	h, err := s.M.DrainHost(r.Context(), pr(r), chi.URLParam(r, "id"))
+	if err != nil {
+		writeErr(w, r, err)
+		return
+	}
+	writeJSON(w, 200, h)
+}
+
+func (s *Server) getHost(w http.ResponseWriter, r *http.Request) {
+	h, err := s.M.GetHost(r.Context(), pr(r), chi.URLParam(r, "id"))
 	if err != nil {
 		writeErr(w, r, err)
 		return

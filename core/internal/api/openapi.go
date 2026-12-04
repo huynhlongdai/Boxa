@@ -199,6 +199,7 @@ var ops = []op{
 	{Method: "PUT", Path: "/v1/providers/{id}/token", Summary: "Set provider API token (validated)", Tag: "infra", Req: tokenReq{}, Resp: model.Provider{}, Params: []param{{"id", "path", "string", "provider id", true}}},
 	{Method: "GET", Path: "/v1/hosts", Summary: "Hosts (admin)", Tag: "infra", Resp: model.Host{}, List: true},
 	{Method: "POST", Path: "/v1/hosts", Summary: "Rent a host (costs money)", Tag: "infra", Req: hostReq{}, Resp: model.Host{}, Status: 201},
+	{Method: "GET", Path: "/v1/hosts/{id}", Summary: "One host (admin); a destroyed host still answers with status=deleted", Tag: "infra", Resp: model.Host{}, Params: []param{{"id", "path", "string", "host id", true}}},
 	{Method: "POST", Path: "/v1/hosts/{id}/drain", Summary: "Drain host", Tag: "infra", Resp: model.Host{}, Params: []param{{"id", "path", "string", "host id", true}}},
 	{Method: "DELETE", Path: "/v1/hosts/{id}", Summary: "Destroy host", Tag: "infra", Resp: ok{}, Params: []param{{"id", "path", "string", "host id", true}, qp("force", "boolean", "")}},
 	{Method: "GET", Path: "/v1/offers", Summary: "Price offers", Tag: "infra", Resp: model.Offer{}, List: true,

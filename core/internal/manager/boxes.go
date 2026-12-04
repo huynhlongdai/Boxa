@@ -1238,8 +1238,14 @@ func (m *Manager) terminateBox(ctx context.Context, b *model.Box, actor, why str
 		go func() {
 			lock.Lock()
 			defer lock.Unlock()
-			if b.HostID != "" {
-				m.Hub.Call(context.Background(), b.HostID, proto.MDelete, proto.BoxRef{BoxID: b.ID}, nil)
+			cur, err := m.Store.GetBox(context.Background(), b.ID)
+			if err != nil || cur.HostID == "" {
+				return
+			}
+			m.Hub.Call(context.Background(), cur.HostID, proto.MDelete, proto.BoxRef{BoxID: cur.ID}, nil)
+			// v2.4: a sandbox host placed while the delete waited is torn down with its box too
+			if h, err := m.Store.GetHost(context.Background(), cur.HostID); err == nil && h.Billing == "sandbox" && h.Status != "deleted" {
+				m.destroyHost(context.Background(), h, actor, "its box was deleted during provisioning")
 			}
 		}()
 		return m.decorateBox(ctx, b), nil

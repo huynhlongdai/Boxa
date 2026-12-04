@@ -660,3 +660,12 @@ Additive, optional field of `requirements` (`POST /v1/recommend`, `POST /v1/boxe
 Why: several sandbox providers share the region id `global` (E2B, Prized, boxd.sh), so `region` alone could not say which one the caller picked; the dashboard's "create with this option" could land on another provider.
 
 Behaviour: a pinned box never falls back to Scheduler v1 or to the next provider of the chain. When no option of the pinned provider can be placed (no connected/eligible account, no size that fits, every option rejected, or its create failed), the box ends `failed` with `NO_CAPACITY` "no placement on provider <p> for this request …". Account rotation inside the provider (M29-S) still applies.
+
+## v2.4 sandbox host lifecycle fixes (2026-12-04) — `GET /v1/hosts/{id}`
+
+New admin endpoint `GET /v1/hosts/{id}` → `Host` (same object as one item of `GET /v1/hosts`, with `box_count` and `connected`). Unlike the list it also answers for a destroyed host, with `status: "deleted"`, so a caller can confirm a host is gone after deleting its box. `401/403` for a non-admin key, `404 NOT_FOUND` for an unknown id. (Before: `405 method not allowed`.)
+
+Behaviour changes, no field changes:
+- A sandbox create that fails at the provider (every account/region refused) now closes its host row as `deleted` instead of leaving a `down` row in `GET /v1/hosts` forever (nothing exists at the provider: no `provider_ref`). The `host.create_failed` event is unchanged.
+- Deleting a sandbox box tears its single-box host down even when the provider answers `409` "state change in progress" (Daytona, right after the sandbox was used): the delete is retried with backoff for up to 90 s. A box deleted while it was still provisioning also tears down the sandbox host it got.
+

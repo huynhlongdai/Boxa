@@ -213,6 +213,29 @@ func (m *Manager) ListHosts(ctx context.Context) ([]*model.Host, error) {
 	return out, nil
 }
 
+// GetHost returns one host (admin only). Unlike ListHosts it also answers
+// for a destroyed host (status "deleted"), so a caller can confirm that a
+// host is gone.
+func (m *Manager) GetHost(ctx context.Context, p *Principal, id string) (*model.Host, error) {
+	if err := p.Require(model.ScopeAdmin); err != nil {
+		return nil, err
+	}
+	h, err := m.Store.GetHost(ctx, id)
+	if err != nil || h == nil {
+		return nil, notFound("host", id)
+	}
+	if h.Status != "deleted" {
+		boxes, _ := m.Store.ListBoxes(ctx, store.BoxFilter{HostID: id})
+		for _, b := range boxes {
+			if b.Active() {
+				h.BoxCount++
+			}
+		}
+		h.Connected = m.Hub.Connected(h.ID)
+	}
+	return h, nil
+}
+
 // CreateHost rents a new T1 host from a provider (spends money; admin only).
 func (m *Manager) CreateHost(ctx context.Context, p *Principal, provID, sku, region, billing string) (*model.Host, error) {
 	if err := p.Require(model.ScopeAdmin); err != nil {

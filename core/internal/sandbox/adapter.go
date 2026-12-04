@@ -164,8 +164,29 @@ func (a *adapter) Create(ctx context.Context, token string, req provider.CreateR
 	return hd, nil
 }
 
+// destroyConflictWait bounds how long Destroy retries a 409 "state change in
+// progress" (Daytona answers that while a just-used sandbox settles; the
+// delete succeeds a few seconds later). A var so tests can shorten it.
+var destroyConflictWait = 90 * time.Second
+
 func (a *adapter) Destroy(ctx context.Context, token, ref string) error {
 	err := a.d.Delete(ctx, ParseCred(token), ref)
+	deadline, delay := time.Now().Add(destroyConflictWait), destroyConflictWait/45
+	for err != nil && time.Now().Before(deadline) {
+		he, ok := err.(*HTTPError)
+		if !ok || he.Status != 409 {
+			break
+		}
+		select {
+		case <-ctx.Done():
+			return wrapErr(a.info.Name, err)
+		case <-time.After(delay):
+		}
+		if delay < destroyConflictWait/9 {
+			delay *= 2
+		}
+		err = a.d.Delete(ctx, ParseCred(token), ref)
+	}
 	if he, ok := err.(*HTTPError); ok && (he.Status == 404 || he.Status == 410) {
 		return nil // already gone
 	}

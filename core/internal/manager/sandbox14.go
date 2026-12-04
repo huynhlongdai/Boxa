@@ -160,7 +160,10 @@ func (m *Manager) createSandboxHost(ctx context.Context, p *Principal, sp sandbo
 		return e
 	})
 	if err != nil {
-		h.Status = "down"
+		// v2.4: a sandbox that was never created leaves nothing at the
+		// provider (no ref); a "down" row would only clutter the host list
+		// forever, so the record is closed as deleted.
+		h.Status, h.Connected = "deleted", false
 		m.Store.PutHost(ctx, h)
 		m.Emit(ctx, p.Actor(), "", "", "host.create_failed", fmt.Sprintf("%s %s %s: %v", info.ID, sku, region, err), nil)
 		return nil, err

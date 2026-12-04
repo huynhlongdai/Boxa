@@ -116,6 +116,26 @@ func TestV24ProviderPin(t *testing.T) {
 	if got.Provider == "cheapsbx" || got.Provider == "dearsbx" || !strings.Contains(got.Error, "brokensbx") {
 		t.Fatalf("pinned failure: provider %q error %q", got.Provider, got.Error)
 	}
+	// v2.4 fix: failed sandbox creates leave no "down" host rows behind
+	var hl model.List[model.Host]
+	e.must(e.admin, "GET", "/hosts", nil, &hl)
+	for _, h := range hl.Items {
+		if h.Provider == "brokensbx" {
+			t.Fatalf("failed create left host %s (%s) in the list", h.ID, h.Status)
+		}
+	}
+	// v2.4: GET /hosts/{id} answers (a destroyed host as status=deleted)
+	var one model.Host
+	e.must(e.admin, "GET", "/hosts/"+gp.HostID, nil, &one)
+	if one.ID != gp.HostID || one.Status != "deleted" {
+		t.Fatalf("GET /hosts/{id}: %+v", one)
+	}
+	if st, _, _ := ag.Do(e.ctx, "GET", "/hosts/"+gp.HostID, nil); st != 401 && st != 403 {
+		t.Fatalf("agent key read a host: %d", st)
+	}
+	if st, _, _ := e.admin.Do(e.ctx, "GET", "/hosts/host_nope", nil); st != 404 {
+		t.Fatalf("missing host: %d", st)
+	}
 	if c, _ := cheap.counts(); c != 1 {
 		t.Fatalf("cheapsbx created %d sandboxes, want 1 (the unpinned box only)", c)
 	}
