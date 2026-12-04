@@ -182,6 +182,8 @@ export interface Requirements {
   optimize?: "balanced" | "cost" | "speed" | "reliability" | "latency"; public_url?: boolean; untrusted?: boolean;
   /** v1.4: the workload forks/clones the box (keeps only fork-capable options). */
   fork?: boolean;
+  /** v2.4: pin one provider id (e.g. "e2b"); no fallback to another provider. */
+  provider?: string;
 }
 
 /** v1.4 sandbox API provider (GET /sandbox/providers). */

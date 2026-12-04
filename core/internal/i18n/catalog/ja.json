@@ -230,7 +230,8 @@
   "Use format=csv or format=json.": "format=csv または format=json を使ってください。",
   "Send at most 3 compressed images (JPEG or WebP).": "圧縮した画像（JPEG または WebP）を最大 3 枚まで送信してください。",
   "The operator enables it with BOXMES_FEEDBACK=all (default: platform admins only).": "運用者が BOXMES_FEEDBACK=all で全員に有効化できます（既定: プラットフォーム管理者のみ）。",
-  "Compress the image (JPEG or WebP) and retry.": "画像を圧縮（JPEG または WebP）して再試行してください。"
+  "Compress the image (JPEG or WebP) and retry.": "画像を圧縮（JPEG または WebP）して再試行してください。",
+  "Drop requirements.provider to let Boxmes pick, or check the provider's keys in Infrastructure (GET /v1/recommend shows why each option was rejected).": "requirements.provider を外して Boxmes に選ばせるか、インフラでプロバイダーのキーを確認してください（GET /v1/recommend で各候補が除外された理由がわかります）。"
  },
  "msg": {
   "%s bootstrap exit %d: %s": "%s のブートストラップが終了コード %d で失敗: %s",
@@ -583,7 +584,8 @@
   "image %d is not valid base64": "画像 %d は有効な base64 ではありません",
   "feedback %s has no image %d": "フィードバック %s に画像 %d はありません",
   "title is required": "タイトル (title) は必須です",
-  "image number must be 1, 2 or 3": "画像番号は 1、2、3 のいずれかです"
+  "image number must be 1, 2 or 3": "画像番号は 1、2、3 のいずれかです",
+  "no placement on provider %s for this request (no connected account, no size that fits, or every option rejected)": "このリクエストはプロバイダー %s に配置できません（接続済みアカウントがない、合うサイズがない、またはすべての候補が除外されました）"
  },
  "text": {
   "agentsmd.budget_box": "このボックスに $%.2f",

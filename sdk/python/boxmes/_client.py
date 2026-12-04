@@ -325,7 +325,7 @@ class _Base:
         """Rank placement options (warm pool / pool container / VM / new server / v1.4 sandbox API)
         with price, ETA, score and reasons. ``requirements``: cpu, ram_mb, disk_gb, max_price_hour,
         location, max_latency_ms, optimize, isolation (any|container|vm|sandbox), arch, region,
-        lifetime, duration_hours, public_url. ``untrusted=True`` keeps only own-kernel options
+        provider (v2.4: pin one provider id such as "e2b"; no fallback), lifetime, duration_hours, public_url. ``untrusted=True`` keeps only own-kernel options
         (VM, microVM/gVisor sandboxes); ``fork=True`` keeps only options that can fork/clone.
         Sandbox options carry ``tier`` (T2/T3), ``fork``, ``pause``, ``ports``, ``max_lifetime_h``,
         ``verification`` and ``strong_isolation``. Creates nothing."""

@@ -230,7 +230,8 @@
   "Use format=csv or format=json.": "Dùng format=csv hoặc format=json.",
   "Send at most 3 compressed images (JPEG or WebP).": "Gửi tối đa 3 ảnh đã nén (JPEG hoặc WebP).",
   "The operator enables it with BOXMES_FEEDBACK=all (default: platform admins only).": "Người vận hành bật cho mọi người bằng BOXMES_FEEDBACK=all (mặc định: chỉ quản trị nền tảng).",
-  "Compress the image (JPEG or WebP) and retry.": "Nén ảnh (JPEG hoặc WebP) rồi thử lại."
+  "Compress the image (JPEG or WebP) and retry.": "Nén ảnh (JPEG hoặc WebP) rồi thử lại.",
+  "Drop requirements.provider to let Boxmes pick, or check the provider's keys in Infrastructure (GET /v1/recommend shows why each option was rejected).": "Bỏ requirements.provider để Boxmes tự chọn, hoặc kiểm tra key của provider ở Hạ tầng (GET /v1/recommend cho biết vì sao từng phương án bị loại)."
  },
  "msg": {
   "%s bootstrap exit %d: %s": "%s: lệnh khởi động thoát với mã %d: %s",
@@ -583,7 +584,8 @@
   "image %d is not valid base64": "ảnh %d không phải base64 hợp lệ",
   "feedback %s has no image %d": "góp ý %s không có ảnh %d",
   "title is required": "cần có tiêu đề (title)",
-  "image number must be 1, 2 or 3": "số thứ tự ảnh phải là 1, 2 hoặc 3"
+  "image number must be 1, 2 or 3": "số thứ tự ảnh phải là 1, 2 hoặc 3",
+  "no placement on provider %s for this request (no connected account, no size that fits, or every option rejected)": "không đặt được box trên provider %s cho yêu cầu này (không có tài khoản đã kết nối, không có size vừa, hoặc mọi phương án đều bị loại)"
  },
  "text": {
   "agentsmd.budget_box": "$%.2f cho box này",

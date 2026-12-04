@@ -443,6 +443,12 @@ func (m *Manager) place(ctx context.Context, b *model.Box, agent *model.Agent, e
 		if pl, e, ok := m.scheduleSmart(ctx, b, agent, exclude, baseTemplate); ok {
 			return pl, e, nil
 		}
+		if pin := b.Requirements.Provider; pin != "" {
+			// v2.4: a pinned provider never falls back to Scheduler v1 (which
+			// would place the box on another provider than the one picked).
+			return nil, nil, model.EH(model.ErrNoCapacity, "Drop requirements.provider to let Boxmes pick, or check the provider's keys in Infrastructure (GET /v1/recommend shows why each option was rejected).",
+				"no placement on provider %s for this request (no connected account, no size that fits, or every option rejected)", pin)
+		}
 	} else if e := m.takeWarm(ctx, baseTemplate, "", func(e *WarmEntry) bool { return m.warmFits(e, b, agent, exclude) }); e != nil {
 		h, err := m.Store.GetHost(ctx, e.HostID)
 		if err == nil {

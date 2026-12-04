@@ -1251,3 +1251,13 @@ Mỗi báo cáo thành `feedback-inbox/<fb_id>/report.json` + `report.md` + `ima
 
 `GET /v1/admin/providers` có thêm trường cho bảng Hạ tầng (một hàng mỗi provider, mở ra thấy từng API key): `accounts_broken`, `accounts_disabled`, `primary_account` (tài khoản đủ điều kiện có ưu tiên nhỏ nhất), `last_check_at`, `next_expiry_at`, `credit_usd`, và với provider sandbox `sandboxes_running`, `slots_used` / `slots_limit` (mỗi `limit_group` tính một lần, giới hạn chặt nhất của nhóm), `slots_partial`, `templates_known` / `templates_missing`. Toàn bộ là trường thêm, không đổi trường cũ; chi tiết ở `docs/api-contract-v1.md` "v2.4 infra table summary". `sandbox.Info.notes` nay luôn là mảng (bỏ `omitempty`). Web: tab Tài khoản / Provider & host / Sandbox API dùng chung bảng này (công tắc Bảng/Thẻ), xem `docs/boxmes-ui-spec-v2.md` §16.
 
+
+## 30. v2.4 Chọn đúng provider khi tạo box (`requirements.provider`)
+
+Trường mới (tuỳ chọn) trong `requirements` của `POST /v1/recommend`, `POST /v1/boxes`, `POST /v1/quote`: `"provider": "e2b"` ghim box vào một provider. Phương án của provider khác nằm ở `rejected` với lý do `provider <x> ≠ <ghim>`.
+
+- Lý do: E2B, Prized và boxd.sh cùng dùng region `global`, nên chỉ truyền `region` không phân biệt được provider; nút "Tạo với phương án này" của dashboard có thể tạo box ở provider khác (đã gặp khi test sandbox thật 2026-12-04).
+- Box đã ghim **không** rơi về Scheduler v1 hay provider kế tiếp trong chuỗi: tạo lỗi thì box `failed` với `NO_CAPACITY` ("no placement on provider …"). Xoay vòng giữa các key/tài khoản **trong** provider đó (M29-S) vẫn giữ nguyên.
+- Không ghim (mặc định) thì hành vi như cũ: chọn phương án tốt nhất, lỗi thì chuyển provider kế tiếp.
+- Test: `selector.TestRankProviderPin`, `e2e.TestV24ProviderPin` (ba sandbox giả cùng region `global`: ghim provider đắt vẫn đặt đúng chỗ; không ghim chọn rẻ nhất; ghim provider hỏng → `failed`, không tạo sandbox ở provider khác).
+- Web: luồng Tạo box mới (bước "Ở đâu") gửi `requirements.provider` khi người dùng chọn một provider cụ thể; "Tự chọn tốt nhất" không gửi.

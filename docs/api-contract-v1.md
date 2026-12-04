@@ -648,3 +648,15 @@ Each item of `GET /v1/admin/providers` (platform admin) gains fields so a dashbo
 
 Also: `sandbox.Info.notes` (in `GET /v1/sandbox/providers`, adapter lint) is now always an array (was `omitempty`, so providers without notes had no `notes` key).
 
+
+## v2.4 provider pin (2026-12-04) — `requirements.provider`
+
+Additive, optional field of `requirements` (`POST /v1/recommend`, `POST /v1/boxes`, `POST /v1/quote`, box.yaml `requirements:`):
+
+| Field | Type | Meaning |
+|---|---|---|
+| `provider` | string, optional | Pin one provider id (`e2b`, `daytona`, `hetzner`…). Options of other providers are listed in `rejected` with reason `provider <x> ≠ <pin>`. Empty = best of all (unchanged). |
+
+Why: several sandbox providers share the region id `global` (E2B, Prized, boxd.sh), so `region` alone could not say which one the caller picked; the dashboard's "create with this option" could land on another provider.
+
+Behaviour: a pinned box never falls back to Scheduler v1 or to the next provider of the chain. When no option of the pinned provider can be placed (no connected/eligible account, no size that fits, every option rejected, or its create failed), the box ends `failed` with `NO_CAPACITY` "no placement on provider <p> for this request …". Account rotation inside the provider (M29-S) still applies.

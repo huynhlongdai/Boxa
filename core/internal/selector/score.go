@@ -106,6 +106,9 @@ func Rank(req model.Requirements, prof Profile, opts []Option) ([]Scored, []Reje
 		case req.Arch != "" && req.Arch != "any" && o.Arch != "" && o.Arch != req.Arch:
 			reject(o, "arch "+o.Arch+" ≠ "+req.Arch)
 			continue
+		case req.Provider != "" && o.Provider != req.Provider:
+			reject(o, "provider "+o.Provider+" ≠ "+req.Provider)
+			continue
 		case req.Region != "" && o.Region != "" && o.Region != req.Region:
 			reject(o, "region "+o.Region+" ≠ "+req.Region)
 			continue

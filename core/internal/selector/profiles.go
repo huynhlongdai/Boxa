@@ -173,7 +173,7 @@ func Resolve(req model.Requirements, kind string) (model.Requirements, Profile) 
 		dst *string
 		v   string
 	}{
-		{&out.Arch, req.Arch}, {&out.Region, req.Region}, {&out.Location, req.Location},
+		{&out.Arch, req.Arch}, {&out.Region, req.Region}, {&out.Provider, req.Provider}, {&out.Location, req.Location},
 		{&out.Lifetime, req.Lifetime}, {&out.Isolation, req.Isolation}, {&out.Optimize, req.Optimize},
 	} {
 		if kv.v != "" {

@@ -17,7 +17,11 @@ type Requirements struct {
 	Arch string `json:"arch,omitempty" yaml:"arch,omitempty"` // amd64 | arm64 | any (default any)
 	// Region pins a region; Location is where the agent/user runs (region id,
 	// ISO country code such as "VN", or "lat,lon") for latency estimates.
-	Region       string  `json:"region,omitempty" yaml:"region,omitempty"`
+	Region string `json:"region,omitempty" yaml:"region,omitempty"`
+	// Provider pins one provider id (e.g. "e2b", "daytona"); empty = best of all.
+	// v2.4: several sandbox providers share the region id "global", so a
+	// region alone cannot say which one the user picked.
+	Provider     string  `json:"provider,omitempty" yaml:"provider,omitempty"`
 	Location     string  `json:"location,omitempty" yaml:"location,omitempty"`
 	MaxLatencyMS float64 `json:"max_latency_ms,omitempty" yaml:"max_latency_ms,omitempty"`
 	MaxPriceHour float64 `json:"max_price_hour,omitempty" yaml:"max_price_hour,omitempty"`
