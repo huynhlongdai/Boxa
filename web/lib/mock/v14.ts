@@ -43,13 +43,23 @@ export function sandboxProviderRows(): Provider[] {
 type PrefsOf = (id: string) => ProviderPrefs | undefined;
 type HealthOf = (id: string) => string;
 
+/** Giống JSON của core: sandbox.Info có `notes,omitempty`, `dial_only,omitempty`, `ephemeral_restart,omitempty` → trường rỗng/false
+ *  bị bỏ hẳn. Mock bỏ giống vậy để UI được thử với đúng hình dạng dữ liệu thật (lỗi 2026-12-04: `p.notes.length` văng trang). */
+function goOmitEmpty(v: SandboxProvider): SandboxProvider {
+  const o = { ...v } as Partial<SandboxProvider>;
+  if (!o.notes?.length) delete o.notes;
+  if (!o.dial_only) delete o.dial_only;
+  if (!o.ephemeral_restart) delete o.ephemeral_restart;
+  return o as SandboxProvider;
+}
+
 export function sandboxViews(s: MockState, prefsOf: PrefsOf, healthOf: HealthOf, L: Locale): SandboxProvider[] {
   const out = SANDBOX_INFO.map((info) => {
     const p = s.providers.find((x) => x.id === info.id);
     const pp = prefsOf(info.id);
     const connected = !!p?.connected;
     const blocked = !connected ? mt(L, "b_notconn") : pp && !pp.enabled ? mt(L, "j_disabled", { provider: info.id }) : healthOf(info.id) === "down" ? mt(L, "j_breaker", { provider: info.id, reason: "server" }) : "";
-    return { ...info, mode: sandboxMode(info, pp), connected, usable: !blocked, blocked: blocked || undefined, health: healthOf(info.id), chain_rank: p?.chain_rank } as SandboxProvider;
+    return goOmitEmpty({ ...info, mode: sandboxMode(info, pp), connected, usable: !blocked, blocked: blocked || undefined, health: healthOf(info.id), chain_rank: p?.chain_rank } as SandboxProvider);
   });
   return out.sort((a, b) => (a.adapter !== b.adapter ? (a.adapter === "native" ? -1 : 1) : a.from_usd_h - b.from_usd_h));
 }

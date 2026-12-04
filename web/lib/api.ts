@@ -1,6 +1,7 @@
 // API client có kiểu, bám theo docs/api-contract-v1.md.
 // Trình duyệt luôn gọi qua proxy Next (/api/boxmes/...), proxy gắn API key từ cookie httpOnly,
 // nên key không bao giờ nằm trong JS phía client.
+import { normalizeResponse, normLint } from "./normalize";
 import type {
   CurrentWorkspace,
   InvitePreview,
@@ -274,7 +275,7 @@ export async function authPost<T>(path: string, body?: unknown): Promise<T> {
 }
 
 export const http = {
-  get: <T>(path: string) => request<T>("GET", path),
+  get: <T>(path: string) => request<T>("GET", path).then((d) => normalizeResponse(path, d)),
   post: <T>(path: string, body?: unknown, headers?: Record<string, string>) => request<T>("POST", path, body ?? {}, headers),
   put: <T>(path: string, body?: unknown) => request<T>("PUT", path, body ?? {}),
   patch: <T>(path: string, body?: unknown) => request<T>("PATCH", path, body ?? {}),
@@ -549,7 +550,7 @@ export const api = {
   recommend: (body: RecommendBody) => http.post<RecommendResult>("/recommend", body),
   // v1.4
   sandboxProviders: () => http.get<List<SandboxProvider>>(paths.sandboxProviders),
-  lintAdapter: (yaml: string) => http.post<AdapterLintResult>("/sandbox/adapters/lint", { yaml }),
+  lintAdapter: (yaml: string) => http.post<AdapterLintResult>("/sandbox/adapters/lint", { yaml }).then(normLint),
   // v1.3: tốc độ + agent
   rightsizeAll: () => http.get<List<RightSize>>(paths.rightsize),
   rightsizeBox: (id: string) => http.get<RightSize>(paths.boxRightsize(id)),

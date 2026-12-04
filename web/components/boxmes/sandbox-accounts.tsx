@@ -20,23 +20,25 @@ import { Table, TBody, TD, TH, THead, TR } from "@/components/ui/table";
 import { Empty, ErrorBox, LoadingRows, SectionTitle } from "@/components/boxmes/page";
 import { Mono } from "@/components/boxmes/status";
 import { AccountDrawer, AccountStatusChip, useMoney } from "@/components/boxmes/provider-accounts";
+import { normSandboxAccounts } from "@/lib/normalize";
 import { cn } from "@/lib/utils";
 
 const TEMPLATE_API = new Set(["e2b", "daytona", "novita"]);
 
 export function SandboxAccountsPanel({ provider }: { provider: string }) {
   const t = useTranslations("pa");
-  const { data, error, mutate } = useApi<SandboxAccountsView>(paths.providerSandbox(provider), { refreshInterval: 10000 });
+  const { data: raw, error, mutate } = useApi<SandboxAccountsView>(paths.providerSandbox(provider), { refreshInterval: 10000 });
+  const data = raw ? normSandboxAccounts(raw) : raw;
   const { data: detail } = useApi<AdminProviderDetail>(paths.adminProvider(provider), { refreshInterval: 20000 });
   const [openId, setOpenId] = React.useState<string | null>(null);
   if (error) return <ErrorBox error={error} retry={() => mutate()} />;
   if (!data) return <LoadingRows rows={3} />;
-  const open = detail?.accounts.find((a) => a.id === openId) ?? null;
+  const open = detail?.accounts?.find((a) => a.id === openId) ?? null;
   const templateApi = detail?.capabilities ? !!detail.capabilities.template_api : TEMPLATE_API.has(provider);
   return (
     <div data-sandbox-accounts={provider}>
       <p className="mb-3 max-w-3xl text-[13px] text-muted-foreground">{t("sbx.desc")}</p>
-      <SectionTitle right={<span className="text-xs text-muted-foreground">{t("sbx.strategy", { s: t(`strategy.${data.strategy}`) })}</span>}>{t("sbx.accountsTitle")}</SectionTitle>
+      <SectionTitle right={<span className="text-xs text-muted-foreground">{t("sbx.strategy", { s: t(`strategy.${data.strategy || "drain_first"}`) })}</span>}>{t("sbx.accountsTitle")}</SectionTitle>
       {data.accounts.length === 0 ? <Empty title={t("noAccounts")} desc={t("noAccountsDesc")} /> : (
         <Card className="relative mb-6 overflow-x-auto">
           <Table>

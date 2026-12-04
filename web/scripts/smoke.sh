@@ -175,6 +175,7 @@ expect "sandbox mode: E2B ép dial, T2 auto → dial" "$(jx GET sandbox/provider
 expect "Render: chỉ dial-in, gói giá cố định, free \$0" "$(jx GET sandbox/providers - '(r=>r.mode+"|"+r.dial_only+"|"+r.from_usd_h+"|"+r.sizes.find(z=>z.sku==="1c-2g").price_hour+"|"+r.capabilities.pause)(j.items.find(p=>p.id==="render"))')" "dial|true|0|0.034247|false"
 expect "Render: prefs shim vẫn là dial" "$(jx PUT providers/render/prefs '{"sandbox_mode":"shim"}' 'j.sandbox_mode')|$(jx GET sandbox/providers - 'j.items.find(p=>p.id==="render").mode')" "shim|dial"
 jx PUT providers/render/prefs '{"sandbox_mode":"auto"}' 'j.sandbox_mode' >/dev/null
+expect "sandbox/providers giống core: notes rỗng bị bỏ (omitempty)" "$(jx GET sandbox/providers - 'j.items.some(p=>!("notes" in p))+"|"+j.items.every(p=>p.dial_only!==false)')" "true|true"
 expect "GET /providers có group sandbox" "$(jx GET providers - 'j.items.filter(p=>p.group==="sandbox").length+"|"+j.items.filter(p=>p.group==="vps").length+"|"+j.items.find(p=>p.id==="novita").verification')" "12|6|live-verified"
 expect "GET /catalog có tier T2/T3 theo giây" "$(jx GET catalog - 'j.items.some(i=>i.tier==="T2"&&i.group==="sandbox"&&i.min_billing_minutes===0)+"|"+j.items.some(i=>i.tier==="T3")+"|"+j.items.filter(i=>i.tier==="T1").every(i=>i.group==="vps")')" "true|true|true"
 expect "GET /catalog?tier=T3" "$(jx GET 'catalog?tier=T3' - 'j.items.length>0&&j.items.every(i=>i.tier==="T3")')" "true"
@@ -520,6 +521,11 @@ code=$(curl -s -o /dev/null -w '%{http_code}' -X POST "$BASE/api/boxmes/template
 [ "$code" = "200" ] && ok "200 templates/validate" || bad "validate $code"
 sse=$(timeout 4 curl -sN "$BASE/api/boxmes/stream" | head -c 200)
 echo "$sse" | grep -q "overview.updated" && ok "SSE /stream" || bad "SSE"
+
+echo "== Lỗi phía client (tuỳ chọn: đặt CHROMIUM_PATH, cần playwright-core)"
+if [ -n "${CHROMIUM_PATH:-}" ]; then
+  if out=$(BASE="$BASE" node scripts/client-errors.mjs 2>&1); then ok "không có client exception ($(grep -c '  ok ' <<<"$out") route)"; else bad "client exception:"; grep FAIL <<<"$out"; fi
+else echo "  (bỏ qua: chưa đặt CHROMIUM_PATH)"; fi
 
 echo "== Log server: không có MISSING_MESSAGE / lỗi i18n"
 if grep -q "MISSING_MESSAGE\|INVALID_MESSAGE\|FORMATTING_ERROR\|\[i18n\]" smoke-server.log; then bad "server log có lỗi i18n:"; grep -m5 "i18n\|MESSAGE" smoke-server.log; else ok "không có lỗi i18n trong log"; fi

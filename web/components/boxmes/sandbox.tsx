@@ -10,6 +10,7 @@ import { useApi } from "@/lib/hooks";
 import { useFmt } from "@/lib/format";
 import { toastError } from "@/lib/error-toast";
 import type { AdapterLintResult, Box, Host, List, Provider, SandboxCapabilities, SandboxInfo, SandboxProvider } from "@/lib/types";
+import { normSandboxInfo } from "@/lib/normalize";
 import { cn } from "@/lib/utils";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -31,7 +32,7 @@ const T1_LOGO: Record<string, { initials: string; color: string }> = {
 export function ProviderLogo({ id, info, className }: { id: string; info?: Pick<SandboxInfo, "initials" | "color"> | null; className?: string }) {
   // Provider sandbox: lấy chữ tắt + màu từ adapter (SWR gộp chung một request /sandbox/providers)
   const { data } = useApi<List<SandboxProvider>>(!info && !T1_LOGO[id] ? paths.sandboxProviders : null, { refreshInterval: 0 });
-  const l = info ?? T1_LOGO[id] ?? data?.items.find((p) => p.id === id) ?? { initials: id.slice(0, 2).toUpperCase(), color: "#64748b" };
+  const l = info ?? T1_LOGO[id] ?? data?.items?.find((p) => p.id === id) ?? { initials: id.slice(0, 2).toUpperCase(), color: "#64748b" };
   return (
     <span aria-hidden className={cn("grid size-8 shrink-0 place-items-center rounded-md font-mono text-[11px] font-semibold text-white ring-1 ring-inset ring-white/15", className)} style={{ backgroundColor: l.color }}>
       {l.initials.slice(0, 3)}
@@ -131,7 +132,8 @@ export function ModeBadge({ mode }: { mode: string }) {
 }
 
 // ---------------- Provider sandbox list ----------------
-function SandboxCard({ p, onConnect }: { p: SandboxProvider; onConnect: (id: string) => void }) {
+function SandboxCard({ p: raw, onConnect }: { p: SandboxProvider; onConnect: (id: string) => void }) {
+  const p = normSandboxInfo(raw);
   const t = useTranslations("sbx");
   const { usd } = useFmt();
   const perSec = usePerSecond();
@@ -188,14 +190,15 @@ export function SandboxProvidersView({ onConnect }: { onConnect: (id: string) =>
   const { data, error, mutate } = useApi<List<SandboxProvider>>(paths.sandboxProviders, { refreshInterval: 30000 });
   if (error) return <ErrorBox error={error} retry={() => mutate()} />;
   if (!data) return <LoadingRows rows={3} />;
-  const conn = data.items.filter((p) => p.connected).length;
+  const items = (data.items ?? []).map(normSandboxInfo);
+  const conn = items.filter((p) => p.connected).length;
   return (
     <>
       <SectionTitle right={<Link href="/infra/adapters" className="inline-flex items-center gap-1 text-[13px] text-primary hover:underline" data-open-adapters><FileCode2 className="size-4" />{t("customAdapter")}</Link>}>
-        {t("title")} <span className="ml-1 text-[13px] font-normal text-muted-foreground">{t("count", { n: conn, total: data.items.length })}</span>
+        {t("title")} <span className="ml-1 text-[13px] font-normal text-muted-foreground">{t("count", { n: conn, total: items.length })}</span>
       </SectionTitle>
       <p className="mb-3 max-w-3xl text-[13px] text-muted-foreground">{t("desc")}</p>
-      <div className="mb-6 grid gap-3 md:grid-cols-2 xl:grid-cols-3">{data.items.map((p) => <SandboxCard key={p.id} p={p} onConnect={onConnect} />)}</div>
+      <div className="mb-6 grid gap-3 md:grid-cols-2 xl:grid-cols-3">{items.map((p) => <SandboxCard key={p.id} p={p} onConnect={onConnect} />)}</div>
       <SectionTitle>{t("skipped.title")}</SectionTitle>
       <Card className="mb-6 divide-y divide-border/60">
         {SKIPPED.map((k) => (
