@@ -11,7 +11,7 @@ import { boxToTemplateYaml, boxToYaml } from "@/lib/box-yaml";
 import type { Box, BoxmesEvent, FilesResponse, List, Observe, Snapshot } from "@/lib/types";
 import { parseExecEvent } from "@/lib/exec-event";
 import { cn } from "@/lib/utils";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
@@ -21,7 +21,7 @@ import { Table, TBody, TD, TH, THead, TR } from "@/components/ui/table";
 import { BudgetBar, MoneyBudget } from "@/components/boxmes/budget";
 import { CodeBlock } from "@/components/boxmes/code-block";
 import { ConfirmButton } from "@/components/boxmes/confirm";
-import { Empty, ErrorBox, LoadingRows } from "@/components/boxmes/page";
+import { Empty, ErrorBox, LoadingRows, Section } from "@/components/boxmes/page";
 import { Mono } from "@/components/boxmes/status";
 import { EgressCard } from "@/components/boxmes/egress";
 import { EstimateCard, ResumeCard } from "@/components/boxmes/box-v13";
@@ -29,7 +29,7 @@ import { RightsizeCard } from "@/components/boxmes/speed";
 
 function Row({ k, children }: { k: string; children: React.ReactNode }) {
   return (
-    <div className="flex items-start justify-between gap-4 border-b border-border/60 py-2 text-ui last:border-0">
+    <div className="flex items-start justify-between gap-4 border-b border-border py-2 text-ui last:border-0">
       <span className="shrink-0 text-muted-foreground">{k}</span>
       <span className="min-w-0 break-words text-right">{children}</span>
     </div>
@@ -55,15 +55,14 @@ export function OverviewTab({ box }: { box: Box }) {
   const { data: obs } = useApi<Observe>(box.status === "running" ? paths.boxObserve(box.id) : null, { refreshInterval: 10000 });
   const remaining = box.budget_usd ? Math.max(0, box.budget_usd - box.spent_usd) : null;
   return (
-    <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-3">
-      <div className="flex min-w-0 flex-col gap-4 lg:col-span-2">
-      <Card className="min-w-0">
-        <CardHeader><CardTitle>{t("specs")}</CardTitle></CardHeader>
-        <CardContent>
+    <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-3">
+      <div className="flex min-w-0 flex-col gap-6 lg:col-span-2">
+      <Section id="specs" className="min-w-0" title={t("specs")}>
+        <div>
           <Row k={t("spec")}><Mono>{t("specValue", { cpu: box.spec.cpu, ram: f.mb(box.spec.ram_mb), disk: box.spec.disk_gb })}</Mono></Row>
           <Row k={t("template")}><Mono>{box.template}</Mono></Row>
           <Row k={t("host")}><Mono>{box.host_id ?? "—"}</Mono> <span className="text-muted-foreground">({box.provider}/{box.region})</span></Row>
-          <Row k={t("url")}>{box.url ? <a className="break-all text-primary hover:underline" href={box.url} target="_blank" rel="noreferrer"><Mono>{box.url}</Mono></a> : <span className="text-muted-foreground">{t("urlOnlyRunning")}</span>}</Row>
+          <Row k={t("url")}>{box.url ? <a className="break-all text-link hover:underline" href={box.url} target="_blank" rel="noreferrer"><Mono>{box.url}</Mono></a> : <span className="text-muted-foreground">{t("urlOnlyRunning")}</span>}</Row>
           <Row k={t("ports")}><Mono>{box.ports.length ? box.ports.join(", ") : "—"}</Mono></Row>
           <Row k={t("secrets")}>{box.secrets.length ? <span className="flex flex-wrap justify-end gap-1">{box.secrets.map((s) => <Badge key={s} variant="outline" className="font-mono">{s}</Badge>)}</span> : "—"}</Row>
           <Row k={t("ttlIdle")}>{box.ttl_seconds ? f.seconds(box.ttl_seconds) : t("ttlNone")} · {box.idle_minutes ? t("idleValue", { time: f.unit(box.idle_minutes, "minute") }) : t("idleNone")}</Row>
@@ -75,40 +74,40 @@ export function OverviewTab({ box }: { box: Box }) {
             </div>
           )}
           <div className="mt-3 rounded-md border border-primary/25 bg-primary/5 p-3">
-            <p className="flex items-center gap-1.5 text-xs font-medium text-primary"><Sparkles className="size-3.5" /> {t("whyHere")}</p>
+            <p className="flex items-center gap-1.5 text-xs font-medium text-link"><Sparkles className="size-3.5" aria-hidden /> {t("whyHere")}</p>
             <p className="mt-1 text-ui">{box.placement_reason || "—"}</p>
           </div>
-        </CardContent>
-      </Card>
+        </div>
+      </Section>
       <div className="grid grid-cols-1 items-start gap-4 md:grid-cols-2 [&>*]:min-w-0">
         <EstimateCard box={box} />
         <ResumeCard box={box} />
       </div>
       </div>
-      <div className="flex min-w-0 flex-col gap-4">
+      <div className="flex min-w-0 flex-col gap-6">
         <RightsizeCard boxId={box.id} enabled={["running", "sleeping"].includes(box.status)} />
         <EgressCard box={box} />
-        <Card>
-          <CardHeader><CardTitle>{t("cost")}</CardTitle></CardHeader>
-          <CardContent className="flex flex-col gap-3">
+        <Section id="cost" title={t("cost")}>
+          <div className="flex flex-col gap-2">
             <div>
               <p className="text-xs text-muted-foreground">{t("spentBox")}</p>
-              <MoneyBudget spent={box.spent_usd} budget={box.budget_usd} className="text-lg" />
+              <MoneyBudget spent={box.spent_usd} budget={box.budget_usd} className="text-lg font-semibold" />
               <BudgetBar spent={box.spent_usd} budget={box.budget_usd} className="mt-2" />
             </div>
-            <Row k={t("hourly")}><Mono>{f.usd(box.cost_per_hour)}</Mono></Row>
-            <Row k={t("remaining")}><Mono>{remaining === null ? "∞" : f.usd(remaining)}</Mono></Row>
-            {remaining !== null && box.cost_per_hour > 0 && <Row k={t("runway")}><Mono>{t("runwayValue", { time: f.seconds((remaining / box.cost_per_hour) * 3600) })}</Mono></Row>}
-          </CardContent>
-        </Card>
-        <Card>
-          <CardHeader><CardTitle>{t("inside")}</CardTitle></CardHeader>
-          <CardContent className="flex flex-col gap-3 text-ui">
+            <div>
+              <Row k={t("hourly")}><span className="tabular">{f.usd(box.cost_per_hour)}</span></Row>
+              <Row k={t("remaining")}><span className="tabular">{remaining === null ? "∞" : f.usd(remaining)}</span></Row>
+              {remaining !== null && box.cost_per_hour > 0 && <Row k={t("runway")}><span className="tabular">{t("runwayValue", { time: f.seconds((remaining / box.cost_per_hour) * 3600) })}</span></Row>}
+            </div>
+          </div>
+        </Section>
+        <Section id="inside" title={t("inside")}>
+          <div className="flex flex-col gap-3 text-ui">
             {obs ? (
               <>
                 {([[t("cpu"), obs.cpu_pct], [t("ram"), obs.ram_pct], [t("disk"), obs.disk_pct]] as const).filter(([, v]) => typeof v === "number").map(([k, v]) => (
                   <div key={k}>
-                    <div className="mb-1 flex justify-between"><span className="text-muted-foreground">{k}</span><Mono>{v}%</Mono></div>
+                    <div className="mb-1 flex justify-between"><span className="text-muted-foreground">{k}</span><span className="tabular">{v}%</span></div>
                     <Progress value={v as number} warnAt={75} dangerAt={92} />
                   </div>
                 ))}
@@ -129,8 +128,8 @@ export function OverviewTab({ box }: { box: Box }) {
             ) : (
               <p className="text-muted-foreground">{box.status === "running" ? t("reading") : t("notRunning")}</p>
             )}
-          </CardContent>
-        </Card>
+          </div>
+        </Section>
       </div>
     </div>
   );

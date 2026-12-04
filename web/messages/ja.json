@@ -730,7 +730,11 @@
     "groupVps": "VPS / VM (T1)",
     "groupSandbox": "サンドボックス API (T2/T3)",
     "sandboxAll": "全 {n} 件を表示",
-    "on": "有効"
+    "on": "有効",
+    "colHost": "ホスト",
+    "colUsage": "使用率",
+    "colBoxes": "Box",
+    "cheapest": "vCPU 単価が最安"
   },
   "kinds": {
     "category": {
@@ -891,14 +895,14 @@
     "ofDayBudget": "1 日の予算の {pct}",
     "ofMonthBudget": "月の予算の {pct}",
     "runningSleeping": "稼働 / スリープ中の box",
-    "seeBoxes": "box 一覧へ →",
+    "seeBoxes": "box 一覧へ",
     "saved": "24 時間稼働との差額",
     "savedDesc": "Reaper がアイドル box をスリープし、プールへ配置したおかげです",
     "needsYou": "要対応",
     "topTasks": "本日コストの高いタスク上位 5 件",
     "noCostToday": "本日の支出はまだありません。",
     "cost7d": "エージェント別 7 日間のコスト",
-    "details": "詳細 →"
+    "details": "詳細"
   },
   "palette": {
     "title": "コマンドパレット",

@@ -16,7 +16,7 @@ import { Button } from "@/components/ui/button";
 import { Input, Select } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
 import { Table, TBody, TD, TH, THead, TR } from "@/components/ui/table";
-import { Empty, ErrorBox, LoadingRows, SectionTitle } from "./page";
+import { Empty, ErrorBox, LoadingRows, Section, SectionTitle } from "./page";
 import { Mono } from "./status";
 
 function Stat({ k, v, sub }: { k: string; v: React.ReactNode; sub?: React.ReactNode }) {
@@ -172,15 +172,11 @@ export function RightsizeList() {
   const rows = [...data.items].sort((a, b) => b.savings_per_month - a.savings_per_month);
   const total = rows.reduce((a, r) => a + r.savings_per_month, 0);
   return (
-    <Card className="mb-6 min-w-0" data-rightsize-fleet>
-      <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-2 space-y-0">
-        <CardTitle className="flex items-center gap-2"><Scale className="size-4 text-primary" /> {t("rsTitle")}</CardTitle>
-        <span className="text-ui text-muted-foreground">{t("rsTotal", { usd: usd(total, 2) })}</span>
-      </CardHeader>
-      <CardContent className="p-0">
-        {rows.length === 0 ? <div className="p-4"><Empty title={t("rsEmpty")} /></div> : (
-          <Table>
-            <THead><TR className="hover:bg-transparent"><TH>{t("box")}</TH><TH>{t("suggestion")}</TH><TH>{t("spec")}</TH><TH className="hidden md:table-cell">{t("usage")}</TH><TH>{t("saving")}</TH><TH className="hidden lg:table-cell">{t("why")}</TH></TR></THead>
+    <Section id="rightsize" className="min-w-0" title={<><Scale className="size-4 text-primary" aria-hidden /> {t("rsTitle")}</>} right={<span className="tabular text-ui text-muted-foreground">{t("rsTotal", { usd: usd(total, 2) })}</span>}>
+      <div data-rightsize-fleet>
+        {rows.length === 0 ? <Empty compact title={t("rsEmpty")} /> : (
+          <Table wrapperClassName="rounded-lg border border-border bg-card">
+            <THead><TR className="hover:bg-transparent"><TH>{t("box")}</TH><TH>{t("suggestion")}</TH><TH>{t("spec")}</TH><TH className="hidden md:table-cell">{t("usage")}</TH><TH numeric>{t("saving")}</TH><TH className="hidden lg:table-cell">{t("why")}</TH></TR></THead>
             <TBody>
               {rows.map((r) => (
                 <TR key={r.box_id}>
@@ -188,15 +184,15 @@ export function RightsizeList() {
                   <TD><SuggestionBadge s={r.suggestion} /></TD>
                   <TD className="whitespace-nowrap"><SpecChange r={r} /></TD>
                   <TD className="hidden whitespace-nowrap md:table-cell"><Mono className="text-muted-foreground">CPU {Math.round(r.cpu_p95_pct)}% · RAM {Math.round(r.ram_p95_mb)} MB</Mono></TD>
-                  <TD className="whitespace-nowrap tabular text-ui">{r.savings_per_month > 0 ? t("perMonth", { usd: usd(r.savings_per_month, 2) }) : "—"}</TD>
+                  <TD numeric className="whitespace-nowrap text-ui">{r.savings_per_month > 0 ? t("perMonth", { usd: usd(r.savings_per_month, 2) }) : "—"}</TD>
                   <TD className="hidden max-w-[22rem] text-xs text-muted-foreground lg:table-cell"><span className="line-clamp-2">{r.reasons.join("; ")}</span></TD>
                 </TR>
               ))}
             </TBody>
           </Table>
         )}
-      </CardContent>
-    </Card>
+      </div>
+    </Section>
   );
 }
 

@@ -98,11 +98,11 @@ function StepDots({ step, labels, onJump }: { step: number; labels: string[]; on
         return (
           <li key={l} className="flex min-w-0 items-center gap-1.5">
             <button type="button" disabled={n > step} onClick={() => onJump(n)} aria-current={n === step ? "step" : undefined}
-              className={cn("flex min-w-0 items-center gap-1 rounded-full border px-2 py-0.5", n === step ? "border-primary bg-primary/10 text-primary" : done ? "border-border text-foreground hover:bg-surface-2" : "border-border text-muted-foreground")}>
-              <span className={cn("grid size-4 shrink-0 place-items-center rounded-full text-2xs", n === step ? "bg-primary text-primary-foreground" : done ? "bg-st-running/20 text-st-running" : "bg-surface-2")}>{done ? <Check className="size-2.5" /> : n}</span>
+              className={cn("flex min-w-0 items-center gap-1 rounded-full border px-2 py-0.5", n === step ? "border-primary/50 bg-primary/10 font-medium text-link" : done ? "border-border text-foreground hover:bg-surface-2" : "border-border text-muted-foreground")}>
+              <span className={cn("grid size-4 shrink-0 place-items-center rounded-full text-2xs", n === step ? "bg-primary text-primary-foreground" : done ? "bg-st-running/20 text-st-running" : "bg-surface-2")}>{done ? <Check className="size-2.5" aria-hidden /> : n}</span>
               <span className={cn("truncate", n !== step && "hidden sm:inline")}>{l}</span>
             </button>
-            {n < labels.length && <ChevronRight className="size-3 shrink-0 text-muted-foreground" />}
+            {n < labels.length && <ChevronRight className="size-3 shrink-0 text-muted-foreground" aria-hidden />}
           </li>
         );
       })}
@@ -113,7 +113,7 @@ function StepDots({ step, labels, onJump }: { step: number; labels: string[]; on
 function Choice({ on, onClick, children, className, ...rest }: { on: boolean; onClick: () => void; children: React.ReactNode; className?: string } & Record<`data-${string}`, string>) {
   return (
     <button type="button" role="radio" aria-checked={on} onClick={onClick} {...rest}
-      className={cn("min-w-0 rounded-lg border p-3 text-left transition-colors", on ? "border-primary bg-primary/5 ring-1 ring-primary/40" : "border-border hover:bg-surface-2", className)}>
+      className={cn("min-w-0 rounded-lg border p-3 text-left transition-colors duration-fast focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring", on ? "border-primary bg-primary/5 ring-1 ring-primary" : "border-border hover:border-input hover:bg-surface-2/60", className)}>
       {children}
     </button>
   );
@@ -344,7 +344,7 @@ export function CreateBoxDialog() {
           <div className="flex min-w-0 flex-col gap-3">
             <div className="grid gap-3 sm:grid-cols-2">
               <Field label={t("name")} hint={t("nameHint")}>
-                <Input value={name} onChange={(e) => setName(e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, "-"))} placeholder={t("namePh")} className="font-mono" data-box-name />
+                <Input value={name} onChange={(e) => setName(e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, "-"))} placeholder={t("namePh")} className="font-mono" spellCheck={false} autoComplete="off" autoCapitalize="none" data-box-name />
               </Field>
               <Field label={t("ttl")}>
                 <Select value={ttl} onChange={(e) => setTtl(e.target.value as TtlChoice)} data-ttl>
@@ -352,7 +352,7 @@ export function CreateBoxDialog() {
                 </Select>
               </Field>
             </div>
-            <div className="rounded-lg border border-primary/30 bg-primary/5 p-3.5 text-ui" data-create-summary>
+            <div className="rounded-lg border border-border bg-surface p-4 text-ui" data-create-summary>
               <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1.5">
                 <dt className="text-muted-foreground">{t("sumKind")}</dt><dd>{t(`kind.${c.kind}`)}</dd>
                 <dt className="text-muted-foreground">{t("sumWhere")}</dt>
@@ -362,11 +362,11 @@ export function CreateBoxDialog() {
                     : <span className="text-st-error" data-no-placement>{preview.err ?? t("noPlacement")}</span>}
                 </dd>
                 <dt className="text-muted-foreground">{t("sumSize")}</dt>
-                <dd><Mono>{pick ? `${num(pick.cpu, 1)} vCPU · ${mb(pick.ram_mb)} · ${pick.disk_gb} GB` : size ? `${num(size.cpu, 1)} vCPU · ${mb(size.ram_mb)}` : "—"}</Mono> · <Mono>{c.template}</Mono></dd>
+                <dd><span className="tabular">{pick ? `${num(pick.cpu, 1)} vCPU · ${mb(pick.ram_mb)} · ${pick.disk_gb} GB` : size ? `${num(size.cpu, 1)} vCPU · ${mb(size.ram_mb)}` : "—"}</span> · <Mono>{c.template}</Mono></dd>
                 <dt className="text-muted-foreground">{t("sumCost")}</dt>
                 <dd data-summary-cost>
                   {hourly !== undefined ? (
-                    <><Mono>{usd(hourly)}{t("perH")}</Mono>{ttl !== "keep" ? <> · <span className="font-medium">{t("costFor", { total: usd(hourly * ttlRow.h), ttl: t(`ttls.${ttl}`) })}</span></> : <> · <Mono>≈ {usd(hourly * 24, 2)}{t("perDay")}</Mono></>}</>
+                    <span className="tabular"><span className="font-medium">{usd(hourly)}{t("perH")}</span>{ttl !== "keep" ? <> · <span className="font-medium">{t("costFor", { total: usd(hourly * ttlRow.h), ttl: t(`ttls.${ttl}`) })}</span></> : <> · ≈ {usd(hourly * 24, 2)}{t("perDay")}</>}</span>
                   ) : "—"}
                   {pick?.eta_seconds ? <span className="text-muted-foreground"> · {t("eta", { s: num(pick.eta_seconds, 1) })}</span> : null}
                 </dd>
@@ -374,7 +374,7 @@ export function CreateBoxDialog() {
                   <>
                     <dt className="text-muted-foreground">{t("sumKey")}</dt>
                     <dd className="min-w-0" data-summary-key>
-                      <span className="flex flex-wrap items-center gap-1.5"><KeyRound className="size-3.5" />{pickRow.primary_account ? <span className="font-medium">{pickRow.primary_account.label}</span> : t("keyDefault")}
+                      <span className="flex flex-wrap items-center gap-1.5"><KeyRound className="size-3.5" aria-hidden />{pickRow.primary_account ? <span className="font-medium">{pickRow.primary_account.label}</span> : t("keyDefault")}
                         <span className="text-muted-foreground">{t("rotation", { ok: pickRow.accounts_healthy + pickRow.accounts_degraded, n: pickRow.accounts_total, strategy: t(`strategy.${(["priority", "weighted", "round_robin", "least_used", "drain_first"].includes(pickRow.strategy) ? pickRow.strategy : "priority") as "priority"}`) })}</span>
                       </span>
                     </dd>
@@ -390,7 +390,7 @@ export function CreateBoxDialog() {
 
         {step >= 2 && (
           <details className="rounded-lg border border-border px-3 py-2 text-ui" data-advanced>
-            <summary className="cursor-pointer select-none font-medium">{t("advanced")}</summary>
+            <summary className="cursor-pointer select-none rounded-sm font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">{t("advanced")}</summary>
             <div className="mt-3 grid gap-3 sm:grid-cols-2">
               <Field label={tc("agent")} hint={t("agentHint")}>
                 <Select value={agentId} onChange={(e) => setAgent(e.target.value)}>
@@ -411,7 +411,7 @@ export function CreateBoxDialog() {
                 <label className="flex items-center justify-between gap-3 self-end rounded-md border border-border px-3 py-2"><span>{t("vm")}</span><Switch checked={vm} onCheckedChange={setVm} aria-label={t("vm")} /></label>
               )}
               <div className="sm:col-span-2"><PublicUrlToggle checked={isPublic} onChange={setPublic} enabled={open} /></div>
-              <p className="text-xs text-muted-foreground sm:col-span-2">{t("moreRank")} <Link href="/recommend" className="text-primary hover:underline">{t("moreRankLink")}</Link></p>
+              <p className="text-xs text-muted-foreground sm:col-span-2">{t("moreRank")} <Link href="/recommend" className="text-link hover:underline">{t("moreRankLink")}</Link></p>
             </div>
           </details>
         )}

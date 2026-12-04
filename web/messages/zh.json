@@ -730,7 +730,11 @@
     "groupVps": "VPS / 虚拟机 (T1)",
     "groupSandbox": "沙箱 API (T2/T3)",
     "sandboxAll": "查看全部 {n} 个",
-    "on": "已启用"
+    "on": "已启用",
+    "colHost": "主机",
+    "colUsage": "使用率",
+    "colBoxes": "Box",
+    "cheapest": "每 vCPU 最便宜"
   },
   "kinds": {
     "category": {
@@ -891,14 +895,14 @@
     "ofDayBudget": "占每日预算 {pct}",
     "ofMonthBudget": "占每月预算 {pct}",
     "runningSleeping": "运行 / 休眠的 box",
-    "seeBoxes": "查看全部 box →",
+    "seeBoxes": "查看全部 box",
     "saved": "相比 7×24 节省",
     "savedDesc": "得益于 Reaper 让空闲 box 休眠并调度到资源池",
     "needsYou": "待你处理",
     "topTasks": "今日最贵的 5 个任务",
     "noCostToday": "今日暂无费用。",
     "cost7d": "按智能体的 7 日费用",
-    "details": "详情 →"
+    "details": "详情"
   },
   "palette": {
     "title": "命令面板",

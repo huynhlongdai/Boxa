@@ -39,12 +39,12 @@ function Inner() {
   return (
     <>
       <Link href="/boxes" className="mb-3 inline-flex items-center gap-1 text-ui text-muted-foreground hover:text-foreground">
-        <ArrowLeft className="size-4" /> {t("back")}
+        <ArrowLeft className="size-4" aria-hidden /> {t("back")}
       </Link>
       <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-2">
-            <h1 className="break-all font-mono text-xl font-semibold">{box.slug}</h1>
+            <h1 translate="no" className="break-all font-mono text-xl font-semibold tracking-tight">{box.slug}</h1>
             <BoxStatusChip status={box.status} />
             <LifecycleBadge lc={box.lifecycle} />
           </div>
@@ -53,7 +53,7 @@ function Inner() {
             {box.url && (
               <>
                 {" · "}
-                <a href={box.url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-primary hover:underline">
+                <a href={box.url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-link hover:underline">
                   <Mono>{box.url.replace(/^https?:\/\//, "")}</Mono> <ExternalLink className="size-3" />
                 </a>
               </>

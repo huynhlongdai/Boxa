@@ -96,7 +96,7 @@ export function Runway({ days }: { days?: number | null }) {
   const t = useTranslations("pa");
   if (days === undefined || days === null) return <span className="text-muted-foreground">—</span>;
   const tone = days < 2 ? "text-st-error" : days < 7 ? "text-st-warning" : "text-foreground";
-  return <span className={cn("whitespace-nowrap font-mono text-ui", tone)}>{t("runwayDays", { n: Math.round(days * 10) / 10 })}</span>;
+  return <span className={cn("whitespace-nowrap tabular text-ui", tone)}>{t("runwayDays", { n: Math.round(days * 10) / 10 })}</span>;
 }
 
 function Breaker({ state }: { state: "closed" | "open" | "half_open" }) {

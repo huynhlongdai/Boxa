@@ -16,27 +16,30 @@ export function BoxActions({ box, labels, className, onDeleted }: { box: Box; la
   const canWake = ["sleeping", "failed"].includes(box.status);
   const canSleep = box.status === "running";
   const size = labels ? "sm" : "icon-sm";
+  // Bảng: icon trầm (muted), chỉ đổi màu khi hover — để cột thao tác không lấn át trạng thái/tiền.
+  const quiet = labels ? "" : "text-muted-foreground hover:text-foreground";
   return (
     <div className={cn("flex items-center gap-1", className)}>
       {canWake && (
-        <Button size={size} variant="ghost" title={t("wake")} aria-label={t("wake")} disabled={!!pending}
+        <Button size={size} variant="ghost" className={quiet} title={t("wake")} aria-label={t("wake")} disabled={!!pending}
           onClick={() => run("wake", () => api.wakeBox(box.id), { success: t("waking", { slug: box.slug }), revalidate: reval })}>
-          <Sun className="text-st-warning" />{labels && t("wake")}
+          <Sun className={labels ? "text-st-warning" : undefined} />{labels && t("wake")}
         </Button>
       )}
       {canSleep && (
-        <Button size={size} variant="ghost" title={t("sleep")} aria-label={t("sleep")} disabled={!!pending}
+        <Button size={size} variant="ghost" className={quiet} title={t("sleep")} aria-label={t("sleep")} disabled={!!pending}
           onClick={() => run("sleep", () => api.sleepBox(box.id), { success: t("slept", { slug: box.slug }), revalidate: reval })}>
           <Moon />{labels && t("sleep")}
         </Button>
       )}
-      <Button size={size} variant="ghost" title={t("snapshot")} aria-label={t("snapshot")} disabled={!!pending || !["running", "sleeping"].includes(box.status)}
+      <Button size={size} variant="ghost" className={quiet} title={t("snapshot")} aria-label={t("snapshot")} disabled={!!pending || !["running", "sleeping"].includes(box.status)}
         onClick={() => run("snap", () => api.snapshotBox(box.id), { success: (s) => t("snapshotDone", { id: s.id }), revalidate: [`/boxes/${box.id}/snapshots`] })}>
         <Camera />{labels && t("snapshot")}
       </Button>
       <ConfirmButton
         size={size}
         variant="ghost"
+        className={labels ? undefined : "text-muted-foreground hover:text-st-error"}
         title={t("deleteTitle", { slug: box.slug })}
         desc={t("deleteDesc")}
         confirmLabel={t("deleteConfirm")}
@@ -48,7 +51,7 @@ export function BoxActions({ box, labels, className, onDeleted }: { box: Box; la
           if (r) onDeleted?.();
         }}
       >
-        <Trash2 className="text-st-error" />{labels && t("delete")}
+        <Trash2 className={labels ? "text-st-error" : undefined} />{labels && t("delete")}
       </ConfirmButton>
     </div>
   );

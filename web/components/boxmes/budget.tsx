@@ -51,3 +51,25 @@ export function KpiCard({
     </Card>
   );
 }
+
+/** Dải chỉ số: một khung, các ô ngăn bằng đường kẻ mảnh — thay cho lưới thẻ KPI (DESIGN.md §6). */
+export function StatStrip({ children, className }: { children: React.ReactNode; className?: string }) {
+  return (
+    <div className={cn("grid grid-cols-2 gap-px overflow-hidden rounded-lg border border-border bg-border lg:grid-cols-4", className)}>
+      {children}
+    </div>
+  );
+}
+
+export function Stat({ label, value, sub, spent, budget, tone, children }: { label: string; value: React.ReactNode; sub?: React.ReactNode; spent?: number; budget?: number; tone?: "green" | "warn"; children?: React.ReactNode }) {
+  const p = spent !== undefined && budget ? pct(spent, budget) : null;
+  return (
+    <div className="flex min-w-0 flex-col gap-1.5 bg-card p-4">
+      <span className="text-ui text-muted-foreground">{label}</span>
+      <div className={cn("tabular min-w-0 break-words text-xl font-semibold tracking-tight sm:text-2xl", tone === "green" && "text-money-ok", tone === "warn" && "text-money-warn", p !== null && p >= 100 ? "text-money-over" : p !== null && p >= 80 ? "text-money-warn" : "")}>{value}</div>
+      {p !== null && <Progress value={p} className="mt-0.5" />}
+      {sub && <div className="text-xs text-muted-foreground">{sub}</div>}
+      {children}
+    </div>
+  );
+}

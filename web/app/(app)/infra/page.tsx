@@ -104,9 +104,9 @@ function ProviderCard({ p }: { p: Provider }) {
 function Bar({ label, v }: { label: string; v: number }) {
   return (
     <div className="flex items-center gap-2 text-xs">
-      <span className="w-12 shrink-0 truncate text-muted-foreground">{label}</span>
+      <span className="w-10 shrink-0 truncate text-muted-foreground">{label}</span>
       <Progress value={v} warnAt={75} dangerAt={92} className="flex-1" />
-      <span className="w-9 text-right font-mono">{v}%</span>
+      <span className="tabular w-9 text-right">{v}%</span>
     </div>
   );
 }
@@ -213,70 +213,85 @@ function ProvidersTab() {
         {t("hosts")} <span className="ml-1 text-ui font-normal text-muted-foreground">{t("poolMonth", { price: usd(poolMonth, 2) })}</span>
       </SectionTitle>
       {he ? <ErrorBox error={he} retry={() => mh()} /> : !hosts ? <LoadingRows /> : (
-        <div className="mb-6 grid gap-3 md:grid-cols-2 xl:grid-cols-3">
-          {hosts.items.map((h) => (
-            <Card key={h.id} className="p-4">
-              <div className="flex items-start justify-between gap-2">
-                <div className="min-w-0">
-                  <p className="flex items-center gap-1.5"><ServerCog className="size-4 text-muted-foreground" /><Mono className="truncate">{h.id}</Mono></p>
-                  <p className="mt-0.5 text-xs text-muted-foreground"><Mono>{h.provider}/{h.region} · {h.sku}{h.ip ? ` · ${h.ip}` : h.provider_ref ? ` · ${h.provider_ref}` : ""}</Mono></p>
-                </div>
-                <HostStatusChip status={h.status} />
-              </div>
-              <div className="mt-3 flex flex-col gap-1.5">
-                <Bar label={t("cpu")} v={h.cpu_used_pct} />
-                <Bar label={t("ram")} v={h.ram_used_pct} />
-                <Bar label={t("disk")} v={h.disk_used_pct} />
-              </div>
-              <div className="mt-3 flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
-                {h.billing === "sandbox" ? <TierBadge tier={h.driver === "shim" ? "T3" : "T2"} /> : <Badge variant={h.billing === "pool" ? "green" : "yellow"}>{h.billing === "pool" ? t("billingPool") : t("billingBurst")}</Badge>}
-                <span><Cpu className="mr-0.5 inline size-3" /><Mono>{h.cpu} vCPU · {mb(h.ram_mb)} · {h.disk_gb} GB</Mono></span>
-                <span>{tc("boxCount", { n: h.box_count })}</span>
-                <span className="ml-auto tabular text-foreground">{h.billing === "sandbox" ? tc("perHour", { price: usd(h.price_hour) }) : h.billing === "pool" ? tc("perMonth", { price: usd(h.price_month, 2) }) : tc("perHour", { price: usd(h.price_hour) })}</span>
-              </div>
-              <div className="mt-3 flex gap-2 border-t border-border pt-3">
-                <ConfirmButton size="xs" variant="outline" disabled={h.status !== "ready"} title={t("drainTitle", { id: h.id })} desc={t("drainDesc")} confirmLabel={t("drain")}
-                  onConfirm={() => run("d", () => api.drainHost(h.id), { success: t("draining"), revalidate: [paths.hosts] })}>
-                  <ArrowDownUp /> {t("drain")}
-                </ConfirmButton>
-                <ConfirmButton size="xs" variant="outline" destructive title={t("deleteTitle", { id: h.id })} desc={t("deleteDesc")} confirmLabel={t("deleteHost")} typeToConfirm={h.id}
-                  onConfirm={() => run("x", () => api.deleteHost(h.id), { success: t("hostDeleted"), revalidate: [paths.hosts] })}>
-                  <Trash2 /> {tc("delete")}
-                </ConfirmButton>
-              </div>
-            </Card>
-          ))}
+        <div className="mb-8">
+          <Table wrapperClassName="rounded-lg border border-border bg-card" data-hosts-table>
+            <THead>
+              <TR>
+                <TH>{t("colHost")}</TH><TH>{tc("status")}</TH><TH className="hidden lg:table-cell">{t("colConfig")}</TH>
+                <TH className="min-w-[9rem]">{t("colUsage")}</TH><TH numeric>{t("colBoxes")}</TH>
+                <TH numeric>{t("colHour")}</TH><TH className="text-right"><span className="sr-only">{tc("actions")}</span></TH>
+              </TR>
+            </THead>
+            <TBody>
+              {hosts.items.map((h) => (
+                <TR key={h.id} data-host-row={h.id}>
+                  <TD className="max-w-[18rem]">
+                    <p className="flex min-w-0 items-center gap-1.5"><ServerCog className="size-4 shrink-0 text-muted-foreground" aria-hidden /><Mono className="truncate font-medium" title={h.id}>{h.id}</Mono></p>
+                    <p className="mt-0.5 flex min-w-0 flex-wrap items-center gap-1.5 text-xs text-muted-foreground">
+                      <Mono className="truncate">{h.provider}/{h.region} · {h.sku}{h.ip ? ` · ${h.ip}` : h.provider_ref ? ` · ${h.provider_ref}` : ""}</Mono>
+                    </p>
+                  </TD>
+                  <TD>
+                    <div className="flex flex-col items-start gap-1">
+                      <HostStatusChip status={h.status} />
+                      {h.billing === "sandbox" ? <TierBadge tier={h.driver === "shim" ? "T3" : "T2"} /> : <Badge variant={h.billing === "pool" ? "green" : "yellow"}>{h.billing === "pool" ? t("billingPool") : t("billingBurst")}</Badge>}
+                    </div>
+                  </TD>
+                  <TD className="hidden whitespace-nowrap text-ui text-muted-foreground lg:table-cell"><Cpu className="mr-1 inline size-3.5" aria-hidden /><span className="tabular">{h.cpu} vCPU · {mb(h.ram_mb)} · {h.disk_gb} GB</span></TD>
+                  <TD>
+                    <div className="flex min-w-[9rem] flex-col gap-1">
+                      <Bar label={t("cpu")} v={h.cpu_used_pct} />
+                      <Bar label={t("ram")} v={h.ram_used_pct} />
+                      <Bar label={t("disk")} v={h.disk_used_pct} />
+                    </div>
+                  </TD>
+                  <TD numeric>{h.box_count}</TD>
+                  <TD numeric className="whitespace-nowrap">{h.billing === "pool" ? tc("perMonth", { price: usd(h.price_month, 2) }) : tc("perHour", { price: usd(h.price_hour) })}</TD>
+                  <TD>
+                    <div className="flex justify-end gap-1">
+                      <ConfirmButton size="xs" variant="outline" disabled={h.status !== "ready"} title={t("drainTitle", { id: h.id })} desc={t("drainDesc")} confirmLabel={t("drain")}
+                        onConfirm={() => run("d", () => api.drainHost(h.id), { success: t("draining"), revalidate: [paths.hosts] })}>
+                        <ArrowDownUp /> {t("drain")}
+                      </ConfirmButton>
+                      <ConfirmButton size="xs" variant="ghost" className="text-muted-foreground hover:text-st-error" destructive title={t("deleteTitle", { id: h.id })} desc={t("deleteDesc")} confirmLabel={t("deleteHost")} typeToConfirm={h.id} aria-label={tc("delete")}
+                        onConfirm={() => run("x", () => api.deleteHost(h.id), { success: t("hostDeleted"), revalidate: [paths.hosts] })}>
+                        <Trash2 />
+                      </ConfirmButton>
+                    </div>
+                  </TD>
+                </TR>
+              ))}
+            </TBody>
+          </Table>
         </div>
       )}
 
       <SectionTitle right={<span className="text-xs text-muted-foreground">{t("source", { time: relTime(offers?.items[0]?.fetched_at) })}</span>}>{t("prices")}</SectionTitle>
-      <Card>
-        <Table>
+      <Table wrapperClassName="rounded-lg border border-border bg-card">
           <THead>
             <TR className="hover:bg-transparent">
               <TH>{tc("provider")}</TH><TH>{t("colSku")}</TH><TH>{tc("region")}</TH><TH>{t("colConfig")}</TH>
-              <TH><button className="inline-flex items-center gap-1 hover:text-foreground" onClick={() => setSortAsc((x) => !x)}>{t("colPerVcpu")} <ArrowDownUp className="size-3" /></button></TH>
-              <TH>{t("colHour")}</TH><TH>{t("colMonth")}</TH><TH className="hidden lg:table-cell">{t("colMin")}</TH><TH>{t("colConfidence")}</TH>
+              <TH numeric aria-sort={sortAsc ? "ascending" : "descending"}><button type="button" className="inline-flex items-center gap-1 rounded-sm hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring" onClick={() => setSortAsc((x) => !x)}>{t("colPerVcpu")} <ArrowDownUp className="size-3" aria-hidden /></button></TH>
+              <TH numeric>{t("colHour")}</TH><TH numeric>{t("colMonth")}</TH><TH className="hidden lg:table-cell">{t("colMin")}</TH><TH>{t("colConfidence")}</TH>
             </TR>
           </THead>
           <TBody>
             {sortedOffers.map((o, i) => (
               <TR key={`${o.provider}-${o.sku}-${o.region}`}>
-                <TD className="whitespace-nowrap"><Mono>{o.provider}</Mono>{i === 0 && sortAsc && <TrendingDown className="ml-1 inline size-3.5 text-st-running" />}</TD>
+                <TD className="whitespace-nowrap"><Mono>{o.provider}</Mono>{i === 0 && sortAsc && <TrendingDown className="ml-1 inline size-3.5 text-st-running" role="img" aria-label={t("cheapest")} />}</TD>
                 <TD><Mono>{o.sku}</Mono></TD>
                 <TD><Mono>{o.region}</Mono></TD>
                 <TD className="whitespace-nowrap"><Mono className="text-muted-foreground">{o.cpu}c · {mb(o.ram_mb)} · {o.disk_gb}G</Mono></TD>
-                <TD className="tabular text-ui font-medium">{usd(o.price_hour / o.cpu, 5)}</TD>
-                <TD className="tabular text-ui">{usd(o.price_hour)}</TD>
-                <TD className="tabular text-ui">{usd(o.price_month, 2)}</TD>
+                <TD numeric className="font-medium">{usd(o.price_hour / o.cpu, 5)}</TD>
+                <TD numeric>{usd(o.price_hour)}</TD>
+                <TD numeric>{usd(o.price_month, 2)}</TD>
                 <TD className="hidden text-ui text-muted-foreground lg:table-cell">{o.min_billing_minutes >= 43200 ? t("oneMonth") : unit(o.min_billing_minutes, "minute")}</TD>
                 <TD><ConfidenceBadge c={o.confidence} /></TD>
               </TR>
             ))}
           </TBody>
-        </Table>
-      </Card>
-      <p className="mt-2 flex items-center gap-1.5 text-xs text-muted-foreground"><CheckCircle2 className="size-3.5 shrink-0" /> {t("unverifiedNote")}</p>
+      </Table>
+      <p className="mt-2 flex items-center gap-1.5 text-xs text-muted-foreground"><CheckCircle2 className="size-3.5 shrink-0" aria-hidden /> {t("unverifiedNote")}</p>
     </>
   );
 }

@@ -730,7 +730,11 @@
     "groupVps": "VPS / VM (T1)",
     "groupSandbox": "Sandbox API (T2/T3)",
     "sandboxAll": "View all {n}",
-    "on": "On"
+    "on": "On",
+    "colHost": "Host",
+    "colUsage": "Usage",
+    "colBoxes": "Boxes",
+    "cheapest": "Cheapest per vCPU"
   },
   "kinds": {
     "category": {
@@ -891,14 +895,14 @@
     "ofDayBudget": "{pct} of daily budget",
     "ofMonthBudget": "{pct} of monthly budget",
     "runningSleeping": "Boxes running / asleep",
-    "seeBoxes": "See all boxes →",
+    "seeBoxes": "See all boxes",
     "saved": "Saved vs 24/7",
     "savedDesc": "Thanks to the Reaper sleeping idle boxes and pool placement",
     "needsYou": "Needs you",
     "topTasks": "Top 5 costliest tasks today",
     "noCostToday": "No spend yet today.",
     "cost7d": "7-day cost by agent",
-    "details": "Details →"
+    "details": "Details"
   },
   "palette": {
     "title": "Command palette",

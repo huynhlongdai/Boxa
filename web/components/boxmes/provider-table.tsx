@@ -95,14 +95,14 @@ function Usage({ r }: { r: AdminProviderRow }) {
     return (
       <span className="flex w-28 flex-col gap-1" title={r.slots_partial ? t("slotsPartial") : undefined}>
         <Progress value={(used / lim) * 100} warnAt={80} dangerAt={95} />
-        <span className="font-mono text-xs text-muted-foreground">{t("slots", { used, limit: lim })}{r.slots_partial ? "+" : ""}</span>
+        <span className="tabular text-xs text-muted-foreground">{t("slots", { used, limit: lim })}{r.slots_partial ? "+" : ""}</span>
       </span>
     );
   }
   return (
     <span className="flex flex-col text-xs">
       <span className="whitespace-nowrap">{t("hosts", { n: r.hosts_live })} · {t("boxes", { n: r.boxes_live })}</span>
-      {r.max_limit_pct > 0 && <span className={cn("font-mono text-xs", r.max_limit_pct >= 95 ? "text-st-error" : r.max_limit_pct >= 80 ? "text-st-warning" : "text-muted-foreground")}>{t("limitPct", { n: Math.round(r.max_limit_pct) })}</span>}
+      {r.max_limit_pct > 0 && <span className={cn("tabular text-xs", r.max_limit_pct >= 95 ? "text-st-error" : r.max_limit_pct >= 80 ? "text-st-warning" : "text-muted-foreground")}>{t("limitPct", { n: Math.round(r.max_limit_pct) })}</span>}
     </span>
   );
 }
@@ -181,7 +181,7 @@ export function ProviderAccountsTable({ kind = "all", lockKind = false, toolbar 
               <TH>{sandbox ? t("col.slots") : t("col.usage")}</TH>
               {sandbox && <TH className="hidden lg:table-cell">{t("col.templates")}</TH>}
               <TH className="hidden 2xl:table-cell">{t("col.lastCheck")}</TH>
-              <TH className="sticky right-0 bg-card text-right">{t("col.actions")}</TH>
+              <TH className="sticky right-0 bg-surface text-right">{t("col.actions")}</TH>
             </TR>
           </THead>
           <TBody>
@@ -363,7 +363,7 @@ export function AccountsSubTable({ provider, name, sandbox, onAdd, compact = tru
                 <TH>{sandbox ? t("col.slots") : t("col.usage")}</TH>
                 <TH className="hidden 2xl:table-cell">{t("col.groups")}</TH>
                 <TH className="hidden 2xl:table-cell">{t("col.lastUsed")}</TH>
-                <TH className="sticky right-0 bg-background text-right">{t("col.actions")}</TH>
+                <TH className="sticky right-0 bg-surface text-right">{t("col.actions")}</TH>
               </TR>
             </THead>
             <TBody>
@@ -380,7 +380,7 @@ export function AccountsSubTable({ provider, name, sandbox, onAdd, compact = tru
                   <TR key={a.id} data-key-row={a.id} data-key-status={a.status}>
                     <TD className="whitespace-nowrap">
                       <span className="inline-flex items-center gap-0.5">
-                        <span className="w-7 font-mono text-xs">#{a.priority}</span>
+                        <span className="tabular w-7 text-xs">#{a.priority}</span>
                         <Button size="xs" variant="ghost" className="size-6 p-0" disabled={i === 0 || !!pending} onClick={() => move(i, -1)} aria-label={t("moveUp", { label: a.label })} data-move-up={a.id}><ArrowUp className="size-3.5" /></Button>
                         <Button size="xs" variant="ghost" className="size-6 p-0" disabled={i === accounts.length - 1 || !!pending} onClick={() => move(i, 1)} aria-label={t("moveDown", { label: a.label })}><ArrowDown className="size-3.5" /></Button>
                       </span>
@@ -411,7 +411,7 @@ export function AccountsSubTable({ provider, name, sandbox, onAdd, compact = tru
                     <TD className="hidden lg:table-cell"><Expiry iso={soonest} /></TD>
                     <TD className="whitespace-nowrap text-xs">
                       {sandbox ? (lim ? (
-                        <span className="flex w-24 flex-col gap-1"><Progress value={(used / lim) * 100} warnAt={80} dangerAt={95} /><span className="font-mono text-2xs text-muted-foreground">{used}/{lim}</span></span>
+                        <span className="flex w-24 flex-col gap-1"><Progress value={(used / lim) * 100} warnAt={80} dangerAt={95} /><span className="tabular text-2xs text-muted-foreground">{used}/{lim}</span></span>
                       ) : <span className="text-muted-foreground">{t("slotsNoLimit", { n: used })}</span>) : t("hosts", { n: s?.hosts_live ?? 0 })}
                     </TD>
                     <TD className="hidden 2xl:table-cell">

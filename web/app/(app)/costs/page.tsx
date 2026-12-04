@@ -8,15 +8,14 @@ import { useApi } from "@/lib/hooks";
 import type { Agent, Box, CostsResponse, List, Overview, Suggestion } from "@/lib/types";
 import { AGENT_COLORS } from "@/lib/utils";
 import { useFmt } from "@/lib/format";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input, Select } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Table, TBody, TD, TH, THead, TR } from "@/components/ui/table";
 import { DonutChart, HBarChart, StackedCostChart } from "@/components/boxmes/charts";
-import { Empty, ErrorBox, LoadingRows, PageHeader } from "@/components/boxmes/page";
-import { MoneyBudget, BudgetBar } from "@/components/boxmes/budget";
+import { Empty, ErrorBox, LoadingRows, PageHeader, Section } from "@/components/boxmes/page";
+import { MoneyBudget, BudgetBar, Stat, StatStrip } from "@/components/boxmes/budget";
 import { Mono } from "@/components/boxmes/status";
 import { RightsizeList } from "@/components/boxmes/speed";
 
@@ -45,68 +44,52 @@ export default function CostsPage() {
         actions={<Button size="sm" variant="secondary" asChild><a href={paths.costsCsv(f)} download><Download /> {t("exportCsv")}</a></Button>}
       />
 
-      <div className="mb-4 grid gap-3 md:grid-cols-3">
-        <Card className="p-4">
-          <p className="text-xs text-muted-foreground">{t("totalFiltered")}</p>
-          <p className="mt-1 tabular text-2xl font-semibold">{data ? usd(data.summary.total, 4) : "…"}</p>
-          {ov && <p className="mt-1 text-xs text-muted-foreground">{t("thisMonth")} <MoneyBudget spent={ov.spent_month} budget={ov.budget_month} /></p>}
-          {ov && <BudgetBar spent={ov.spent_month} budget={ov.budget_month} className="mt-2" />}
-        </Card>
-        <Card className="p-4">
-          <p className="text-xs text-muted-foreground">{t("pool")}</p>
-          <p className="mt-1 tabular text-2xl font-semibold text-st-running">{data ? usd(data.summary.pool_usd) : "…"}</p>
-          <p className="mt-1 text-xs text-muted-foreground">{t("poolDesc")}</p>
-        </Card>
-        <Card className="p-4">
-          <p className="text-xs text-muted-foreground">{t("burst")}</p>
-          <p className="mt-1 tabular text-2xl font-semibold text-st-warning">{data ? usd(data.summary.burst_usd) : "…"}</p>
-          <p className="mt-1 text-xs text-muted-foreground">{t("burstDesc")}</p>
-        </Card>
+      <StatStrip className="grid-cols-1 md:grid-cols-3 lg:grid-cols-3">
+        <Stat label={t("totalFiltered")} value={data ? usd(data.summary.total, 4) : "…"}>
+          {ov && <p className="text-xs text-muted-foreground">{t("thisMonth")} <MoneyBudget spent={ov.spent_month} budget={ov.budget_month} /></p>}
+          {ov && <BudgetBar spent={ov.spent_month} budget={ov.budget_month} className="mt-1" />}
+        </Stat>
+        <Stat label={t("pool")} tone="green" value={data ? usd(data.summary.pool_usd) : "…"} sub={t("poolDesc")} />
+        <Stat label={t("burst")} tone="warn" value={data ? usd(data.summary.burst_usd) : "…"} sub={t("burstDesc")} />
+      </StatStrip>
+
+      <div className="mt-8 grid gap-8 lg:grid-cols-3">
+        <Section className="lg:col-span-2" id="by-agent" title={t("byAgent7d")}>
+          {ov ? <StackedCostChart data={ov.cost_7d} /> : <Skeleton className="h-[240px]" />}
+        </Section>
+        <Section id="pool-burst" title={t("poolVsBurst")}>
+          {data ? <DonutChart data={[{ name: t("poolLegend"), value: data.summary.pool_usd, color: "#22c55e" }, { name: t("burstLegend"), value: data.summary.burst_usd, color: "#f5a524" }]} /> : <Skeleton className="h-[200px]" />}
+        </Section>
       </div>
 
-      <div className="mb-4 grid gap-4 lg:grid-cols-3">
-        <Card className="lg:col-span-2">
-          <CardHeader><CardTitle>{t("byAgent7d")}</CardTitle></CardHeader>
-          <CardContent>{ov ? <StackedCostChart data={ov.cost_7d} /> : <Skeleton className="h-[240px]" />}</CardContent>
-        </Card>
-        <Card>
-          <CardHeader><CardTitle>{t("poolVsBurst")}</CardTitle></CardHeader>
-          <CardContent>
-            {data ? <DonutChart data={[{ name: t("poolLegend"), value: data.summary.pool_usd, color: "#22c55e" }, { name: t("burstLegend"), value: data.summary.burst_usd, color: "#f5a524" }]} /> : <Skeleton className="h-[200px]" />}
-          </CardContent>
-        </Card>
+      <div className="mt-8 grid gap-8 lg:grid-cols-3">
+        <Section id="by-provider" title={t("byProvider")}>
+          {data ? <HBarChart data={Object.entries(data.summary.by_provider).sort((a, b) => b[1] - a[1]).map(([name, value]) => ({ name, value }))} /> : <Skeleton className="h-[200px]" />}
+        </Section>
+        <Section className="lg:col-span-2" id="suggestions" title={<><Lightbulb className="size-4 text-st-warning" aria-hidden /> {t("suggestions")}</>}>
+          {!sugg ? <LoadingRows rows={3} /> : !sugg.items.length ? <p className="text-sm text-muted-foreground">{t("noSuggestions")}</p> : (
+            <ul className="flex flex-col divide-y divide-border overflow-hidden rounded-lg border border-border bg-card">
+              {sugg.items.map((s, i) => (
+                <li key={`${s.kind}-${i}`} className="flex items-start gap-3 p-3.5">
+                  <div className="min-w-0 flex-1">
+                    <p className="text-sm font-medium">{s.title}</p>
+                    <p className="mt-0.5 text-ui text-muted-foreground">{s.detail}</p>
+                    {s.box_id && <Link href={`/boxes/${s.box_id}`} className="mt-1 inline-block text-xs text-link hover:underline">{t("openBox")}</Link>}
+                  </div>
+                  <Badge variant="green" className="shrink-0 tabular" title={t("estSaving")}>−{usd(s.saving_usd, 2)}</Badge>
+                </li>
+              ))}
+            </ul>
+          )}
+        </Section>
       </div>
 
-      <div className="mb-4 grid gap-4 lg:grid-cols-3">
-        <Card>
-          <CardHeader><CardTitle>{t("byProvider")}</CardTitle></CardHeader>
-          <CardContent>
-            {data ? <HBarChart data={Object.entries(data.summary.by_provider).sort((a, b) => b[1] - a[1]).map(([name, value]) => ({ name, value }))} /> : <Skeleton className="h-[200px]" />}
-          </CardContent>
-        </Card>
-        <Card className="lg:col-span-2">
-          <CardHeader><CardTitle className="flex items-center gap-2"><Lightbulb className="size-4 text-st-warning" /> {t("suggestions")}</CardTitle></CardHeader>
-          <CardContent className="flex flex-col gap-2.5">
-            {!sugg ? <LoadingRows rows={3} /> : !sugg.items.length ? <p className="text-sm text-muted-foreground">{t("noSuggestions")}</p> : sugg.items.map((s, i) => (
-              <div key={`${s.kind}-${i}`} className="flex items-start gap-3 rounded-lg border border-border bg-background p-3">
-                <div className="min-w-0 flex-1">
-                  <p className="text-sm font-medium">{s.title}</p>
-                  <p className="mt-0.5 text-ui text-muted-foreground">{s.detail}</p>
-                  {s.box_id && <Link href={`/boxes/${s.box_id}`} className="mt-1 inline-block text-xs text-primary hover:underline">{t("openBox")}</Link>}
-                </div>
-                <Badge variant="green" className="shrink-0 tabular" title={t("estSaving")}>−{usd(s.saving_usd, 2)}</Badge>
-              </div>
-            ))}
-          </CardContent>
-        </Card>
-      </div>
-
+      <div className="mt-8">
       <RightsizeList />
+      </div>
 
-      <Card>
-        <CardHeader className="gap-3">
-          <CardTitle>{t("ledger")}</CardTitle>
-          <div className="grid grid-cols-2 gap-2 md:flex md:flex-wrap">
+      <Section className="mt-8" id="ledger" title={t("ledger")}>
+          <div className="mb-3 grid grid-cols-2 gap-2 md:flex md:flex-wrap">
             <Select value={f.agent ?? ""} onChange={(e) => set("agent", e.target.value)} aria-label={tc("agent")}>
               <option value="">{tc("anyAgent")}</option>
               {agents?.items.map((a) => <option key={a.id} value={a.id}>{a.name}</option>)}
@@ -123,25 +106,23 @@ export default function CostsPage() {
             <Input type="date" value={f.to ?? ""} onChange={(e) => set("to", e.target.value)} aria-label={t("to")} className="md:w-40" />
             {any && <Button size="sm" variant="ghost" onClick={() => setF({})}><FilterX /> {tc("clearFilters")}</Button>}
           </div>
-        </CardHeader>
-        <CardContent className="px-0">
-          {error ? <div className="px-4"><ErrorBox error={error} retry={() => mutate()} /></div> : isLoading || !data ? <div className="px-4"><LoadingRows /></div> : !data.items.length ? <div className="px-4"><Empty title={t("empty")} /></div> : (
+          {error ? <ErrorBox error={error} retry={() => mutate()} /> : isLoading || !data ? <LoadingRows /> : !data.items.length ? <Empty title={t("empty")} action={any ? <Button size="sm" variant="outline" onClick={() => setF({})}><FilterX /> {tc("clearFilters")}</Button> : undefined} /> : (
             <>
-              <Table>
-                <THead><TR className="hover:bg-transparent"><TH>{tc("time")}</TH><TH>{tc("agent")}</TH><TH>{t("colBox")}</TH><TH>{tc("provider")}</TH><TH>{t("colKind")}</TH><TH className="hidden lg:table-cell">{t("colNote")}</TH><TH className="text-right">{t("colAmount")}</TH></TR></THead>
+              <Table wrapperClassName="rounded-lg border border-border bg-card">
+                <THead><TR className="hover:bg-transparent"><TH>{tc("time")}</TH><TH>{tc("agent")}</TH><TH>{t("colBox")}</TH><TH>{tc("provider")}</TH><TH>{t("colKind")}</TH><TH className="hidden lg:table-cell">{t("colNote")}</TH><TH numeric>{t("colAmount")}</TH></TR></THead>
                 <TBody>
                   {data.items.slice(0, limit).map((l) => (
                     <TR key={l.id}>
                       <TD className="whitespace-nowrap text-ui text-muted-foreground">{dateTime(l.ts)}</TD>
                       <TD className="whitespace-nowrap text-ui">
-                        <span className="mr-1.5 inline-block size-2 rounded-sm" style={{ background: AGENT_COLORS[[...(agents?.items ?? [])].map((a) => a.name).sort().indexOf(agentName(l.agent_id)) % AGENT_COLORS.length] }} />
+                        <span aria-hidden className="mr-1.5 inline-block size-2 rounded-sm" style={{ background: AGENT_COLORS[[...(agents?.items ?? [])].map((a) => a.name).sort().indexOf(agentName(l.agent_id)) % AGENT_COLORS.length] }} />
                         {agentName(l.agent_id)}
                       </TD>
-                      <TD><Link href={`/boxes/${l.box_id}`} className="hover:text-primary"><Mono>{boxSlug(l.box_id)}</Mono></Link></TD>
+                      <TD><Link href={`/boxes/${l.box_id}`} className="hover:text-link"><Mono>{boxSlug(l.box_id)}</Mono></Link></TD>
                       <TD><Mono>{l.provider}</Mono></TD>
                       <TD><Badge variant="outline" className="whitespace-nowrap">{["compute", "storage", "egress", "snapshot"].includes(l.kind) ? t(`kind.${l.kind}`) : l.kind}</Badge></TD>
                       <TD className="hidden max-w-[260px] truncate text-ui text-muted-foreground lg:table-cell">{l.note}</TD>
-                      <TD className="text-right tabular text-ui">{usd(l.amount_usd, 4)}</TD>
+                      <TD numeric className="text-ui">{usd(l.amount_usd, 4)}</TD>
                     </TR>
                   ))}
                 </TBody>
@@ -151,8 +132,7 @@ export default function CostsPage() {
               )}
             </>
           )}
-        </CardContent>
-      </Card>
+      </Section>
     </>
   );
 }

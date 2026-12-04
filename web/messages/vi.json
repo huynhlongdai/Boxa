@@ -730,7 +730,11 @@
     "groupVps": "VPS / VM (T1)",
     "groupSandbox": "Sandbox API (T2/T3)",
     "sandboxAll": "Xem cả {n} provider",
-    "on": "Bật"
+    "on": "Bật",
+    "colHost": "Host",
+    "colUsage": "Mức dùng",
+    "colBoxes": "Box",
+    "cheapest": "Rẻ nhất theo vCPU"
   },
   "kinds": {
     "category": {
@@ -891,14 +895,14 @@
     "ofDayBudget": "{pct} ngân sách ngày",
     "ofMonthBudget": "{pct} ngân sách tháng",
     "runningSleeping": "Box chạy / ngủ",
-    "seeBoxes": "Xem danh sách box →",
+    "seeBoxes": "Xem danh sách box",
     "saved": "Tiết kiệm so với 24/7",
     "savedDesc": "Nhờ Reaper cho box rảnh đi ngủ và xếp vào pool",
     "needsYou": "Cần anh",
     "topTasks": "Top 5 task tốn nhất hôm nay",
     "noCostToday": "Hôm nay chưa có chi phí.",
     "cost7d": "Chi phí 7 ngày theo agent",
-    "details": "Chi tiết →"
+    "details": "Chi tiết"
   },
   "palette": {
     "title": "Bảng lệnh",

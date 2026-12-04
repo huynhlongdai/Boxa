@@ -2,7 +2,7 @@
 import * as React from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { FilterX, MapPin } from "lucide-react";
+import { Box as BoxIcon, FilterX, MapPin } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { paths, type BoxFilters } from "@/lib/api";
 import { useApi } from "@/lib/hooks";
@@ -11,7 +11,6 @@ import { Can } from "@/lib/session";
 import { regionRank, useLocationFmt } from "@/lib/location";
 import { cn } from "@/lib/utils";
 import { useFmt } from "@/lib/format";
-import { Card } from "@/components/ui/card";
 import { Select } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Table, TBody, TD, TH, THead, TR } from "@/components/ui/table";
@@ -33,8 +32,8 @@ function Chip({ active, onClick, children, title }: { active: boolean; onClick: 
       title={title}
       aria-pressed={active}
       className={cn(
-        "inline-flex h-7 shrink-0 items-center gap-1.5 rounded-full border px-2.5 text-xs transition-colors",
-        active ? "border-primary/60 bg-primary/15 text-primary" : "border-border text-muted-foreground hover:text-foreground",
+        "inline-flex h-7 shrink-0 items-center gap-1.5 rounded-full border px-2.5 text-xs transition-colors duration-fast focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+        active ? "border-primary/50 bg-primary/10 font-medium text-link" : "border-border text-muted-foreground hover:border-input hover:text-foreground",
       )}
     >
       {children}
@@ -131,11 +130,11 @@ function BoxesInner() {
       {regions.length > 0 && (
         <div className="mb-3 flex flex-col gap-2" data-location-chips>
           <div className="no-scrollbar -mx-1 flex items-center gap-1.5 overflow-x-auto px-1">
-            <MapPin className="size-4 shrink-0 text-muted-foreground" aria-label={t("location")} />
-            <Chip active={!f.region && !f.location} onClick={() => setMany({ region: "", location: "" })}>{t("allLocations")} <span className="font-mono text-2xs">{locs?.total.total ?? 0}</span></Chip>
+            <MapPin className="size-4 shrink-0 text-muted-foreground" role="img" aria-label={t("location")} />
+            <Chip active={!f.region && !f.location} onClick={() => setMany({ region: "", location: "" })}>{t("allLocations")} <span className="tabular text-2xs opacity-80">{locs?.total.total ?? 0}</span></Chip>
             {regions.map((r) => (
               <Chip key={r.region} active={activeRegion === r.region && !f.location} onClick={() => setMany({ region: r.region, location: "" })}>
-                {lf.region(r.region)} <span className="font-mono text-2xs">{r.total}</span>
+                {lf.region(r.region)} <span className="tabular text-2xs opacity-80">{r.total}</span>
               </Chip>
             ))}
           </div>
@@ -143,7 +142,7 @@ function BoxesInner() {
             <div className="no-scrollbar -mx-1 flex items-center gap-1.5 overflow-x-auto px-1 pl-6">
               {sites.map((l) => (
                 <Chip key={l.site} active={f.location === l.site} title={lf.place(l)} onClick={() => setMany({ location: f.location === l.site ? "" : l.site, region: f.location === l.site ? activeRegion : "" })}>
-                  {lf.short(l)} <span className="font-mono text-2xs">{l.total}</span>
+                  {lf.short(l)} <span className="tabular text-2xs opacity-80">{l.total}</span>
                 </Chip>
               ))}
             </div>
@@ -176,30 +175,30 @@ function BoxesInner() {
       </div>
 
       {error ? <ErrorBox error={error} retry={() => mutate()} /> : isLoading || !data ? <LoadingRows rows={6} /> : !data.items.length ? (
-        <Empty title={t("empty")} desc={t("emptyDesc")} />
+        <Empty icon={<BoxIcon />} title={t("empty")} desc={t("emptyDesc")} action={any ? <Button size="sm" variant="outline" onClick={() => router.replace("/boxes")}><FilterX /> {tc("clearFilters")}</Button> : <Can perm={PERMS.boxesWrite}><CreateBoxDialog /></Can>} />
       ) : (
         <>
           {/* Desktop/tablet: bảng */}
-          <Card className="hidden md:block">
-            <Table>
+          <div className="hidden md:block">
+            <Table wrapperClassName="rounded-lg border border-border bg-card">
               <THead>
                 <TR className="hover:bg-transparent">
-                  <TH>{t("colSlug")}</TH><TH>{tc("agent")}</TH><TH>{tc("status")}</TH><TH>{t("colWhere")}</TH><TH>{t("colLifecycle")}</TH><TH>{t("colUptime")}</TH><TH>{tc("spentOfBudget")}</TH><TH className="text-right">{tc("actions")}</TH>
+                  <TH>{t("colSlug")}</TH><TH>{tc("agent")}</TH><TH>{tc("status")}</TH><TH>{t("colWhere")}</TH><TH>{t("colLifecycle")}</TH><TH>{t("colUptime")}</TH><TH>{tc("spentOfBudget")}</TH><TH className="text-right"><span className="sr-only sm:not-sr-only">{tc("actions")}</span></TH>
                 </TR>
               </THead>
               <TBody>
                 {groups.map((g) => (
                   <React.Fragment key={g.key}>
                   {g.title !== null && (
-                    <TR className="bg-surface-2/40 hover:bg-surface-2/40" data-group={g.key}>
-                      <TD colSpan={8} className="py-2 text-ui">{g.title}</TD>
+                    <TR className="bg-surface hover:bg-surface" data-group={g.key}>
+                      <TD colSpan={8} className="py-1.5 text-xs">{g.title}</TD>
                     </TR>
                   )}
                   {g.boxes.map((b) => (
                   <TR key={b.id}>
                     <TD>
-                      <Link href={`/boxes/${b.id}`} className="font-mono text-ui hover:text-primary">{b.slug}</Link>
-                      <div className="font-mono text-2xs text-muted-foreground">{b.id}</div>
+                      <Link href={`/boxes/${b.id}`} translate="no" className="font-mono text-ui font-medium hover:text-link hover:underline">{b.slug}</Link>
+                      <div translate="no" className="font-mono text-2xs text-muted-foreground">{b.id}</div>
                     </TD>
                     <TD className="text-ui">{b.agent_name}</TD>
                     <TD><BoxStatusChip status={b.status} /></TD>
@@ -220,18 +219,18 @@ function BoxesInner() {
                 ))}
               </TBody>
             </Table>
-          </Card>
+          </div>
           {/* Mobile: thẻ */}
-          <div className="flex flex-col gap-2.5 md:hidden">
+          <div className="flex flex-col divide-y divide-border overflow-hidden rounded-lg border border-border bg-card md:hidden">
             {groups.map((g) => (
               <React.Fragment key={g.key}>
-              {g.title !== null && <div className="mt-1 px-1 text-xs">{g.title}</div>}
+              {g.title !== null && <div className="bg-surface px-3.5 py-1.5 text-xs">{g.title}</div>}
               {g.boxes.map((b) => (
-              <Card key={b.id} className="p-3.5">
+              <div key={b.id} className="p-3.5">
                 <div className="flex items-start justify-between gap-2">
                   <Link href={`/boxes/${b.id}`} className="min-w-0">
-                    <p className="truncate font-mono text-sm">{b.slug}</p>
-                    <p className="text-xs text-muted-foreground">{b.agent_name} · <span className="font-mono">{b.provider}/{b.region}</span>{b.location ? ` · ${lf.short(b.location)}` : ""}</p>
+                    <p translate="no" className="truncate font-mono text-sm font-medium">{b.slug}</p>
+                    <p className="text-xs text-muted-foreground">{b.agent_name} · <span translate="no" className="font-mono">{b.provider}/{b.region}</span>{b.location ? ` · ${lf.short(b.location)}` : ""}</p>
                   </Link>
                   <BoxStatusChip status={b.status} />
                 </div>
@@ -241,8 +240,8 @@ function BoxesInner() {
                   <span className="ml-auto"><MoneyBudget spent={b.spent_usd} budget={b.budget_usd} /></span>
                 </div>
                 <BudgetBar spent={b.spent_usd} budget={b.budget_usd} className="mt-2" />
-                <Can perm={PERMS.boxesWrite}><BoxActions box={b} className="-mb-1 mt-2 justify-end border-t border-border pt-2" /></Can>
-              </Card>
+                <Can perm={PERMS.boxesWrite}><BoxActions box={b} className="-mb-1 mt-2 justify-end" /></Can>
+              </div>
               ))}
               </React.Fragment>
             ))}
