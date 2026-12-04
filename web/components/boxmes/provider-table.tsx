@@ -114,8 +114,8 @@ function BalanceCell({ r }: { r: AdminProviderRow }) {
   if (r.balance_usd === undefined && !credit) return <span className="text-muted-foreground">—</span>;
   return (
     <span className="flex flex-col">
-      {r.balance_usd !== undefined && <span className="font-mono text-ui">{money(r.balance_usd)}</span>}
-      {Object.entries(r.balance_by_currency ?? {}).filter(([c]) => c !== "USD").map(([c, v]) => <span key={c} className="font-mono text-2xs text-muted-foreground">{money(v, c)}</span>)}
+      {r.balance_usd !== undefined && <span className="tabular text-ui">{money(r.balance_usd)}</span>}
+      {Object.entries(r.balance_by_currency ?? {}).filter(([c]) => c !== "USD").map(([c, v]) => <span key={c} className="tabular text-2xs text-muted-foreground">{money(v, c)}</span>)}
       {credit > 0 && <span className="text-2xs text-muted-foreground">{t("creditOf", { amount: money(credit) })}</span>}
       <span className="text-xs"><Runway days={r.runway_days} /></span>
     </span>
@@ -403,9 +403,9 @@ export function AccountsSubTable({ provider, name, sandbox, onAdd, compact = tru
                     </TD>
                     <TD className="whitespace-nowrap">
                       {a.credit_remaining !== undefined && a.balance === undefined ? (
-                        <span className="flex flex-col"><span className="font-mono text-ui">{money(s?.balance_effective ?? a.credit_remaining, a.currency)}</span>
+                        <span className="flex flex-col"><span className="tabular text-ui">{money(s?.balance_effective ?? a.credit_remaining, a.currency)}</span>
                           {a.credit_total ? <span className="text-2xs text-muted-foreground">{t("ofTotal", { total: money(a.credit_total, a.currency) })}</span> : null}</span>
-                      ) : s?.balance_effective !== undefined ? <span className="font-mono text-ui">{money(s.balance_effective, a.currency)}</span> : <span className="text-muted-foreground">—</span>}
+                      ) : s?.balance_effective !== undefined ? <span className="tabular text-ui">{money(s.balance_effective, a.currency)}</span> : <span className="text-muted-foreground">—</span>}
                     </TD>
                     <TD className="hidden sm:table-cell"><Runway days={s?.runway_days} /></TD>
                     <TD className="hidden lg:table-cell"><Expiry iso={soonest} /></TD>

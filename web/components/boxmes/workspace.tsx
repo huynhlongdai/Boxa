@@ -255,7 +255,7 @@ export function PlanCard() {
     <Link href="/settings?tab=plan" className="hidden rounded-md border border-border bg-background px-2.5 py-2 text-xs hover:bg-surface-2 lg:block">
       <span className="flex items-center justify-between gap-2">
         <span className="font-medium">{planLabel(data.plan)}</span>
-        <span className={cn("font-mono", p >= 100 ? "text-st-error" : p >= 80 ? "text-st-warning" : "text-muted-foreground")}>
+        <span className={cn("tabular", p >= 100 ? "text-money-over" : p >= 80 ? "text-money-warn" : "text-muted-foreground")}>
           {max ? t("boxesOf", { used: data.used.boxes, max }) : t("boxesUnlimited", { used: data.used.boxes })}
         </span>
       </span>

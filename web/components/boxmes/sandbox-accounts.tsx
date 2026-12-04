@@ -101,7 +101,7 @@ function SandboxRow({ r, onOpen }: { r: SandboxAccountRow; onOpen: () => void })
       </TD>
       <TD className="whitespace-nowrap">
         <span className="flex flex-col">
-          <span className="font-mono text-ui">{money(r.balance_effective)}</span>
+          <span className="tabular text-ui">{money(r.balance_effective)}</span>
           {r.credit_expires_at && <span title={r.credit_expires_at} className={cn("text-xs", creditDays !== null && creditDays <= 3 ? "text-st-error" : creditDays !== null && creditDays <= 14 ? "text-st-warning" : "text-muted-foreground")}>{t("sbx.creditExpires", { time: relTime(r.credit_expires_at) })}</span>}
         </span>
       </TD>

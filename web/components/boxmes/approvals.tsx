@@ -45,7 +45,7 @@ export function ApprovalItem({ a }: { a: Approval }) {
           )}
           <div className="mt-2 flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
             <Badge variant="outline">{ICON[a.type] ? t(`type.${a.type}`) : a.type}</Badge>
-            {a.amount_usd !== null && <span className="font-mono text-foreground">{usd(a.amount_usd)}</span>}
+            {a.amount_usd !== null && <span className="tabular text-foreground">{usd(a.amount_usd)}</span>}
             <span>· {relTime(a.created_at)}</span>
           </div>
         </div>

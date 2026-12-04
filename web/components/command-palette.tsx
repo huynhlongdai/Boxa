@@ -147,7 +147,7 @@ export function CommandPaletteProvider({ children }: { children: React.ReactNode
                         router.push("/costs");
                       }}>
                         <Wallet /> <span className="font-mono">{t("costToday")}</span>
-                        {ov && <span className={`${hint} font-mono`}>{usd(ov.spent_today)} / {usd(ov.budget_day)}</span>}
+                        {ov && <span className={`${hint} tabular`}>{usd(ov.spent_today)} / {usd(ov.budget_day)}</span>}
                       </Command.Item>
                       <Command.Item value={`wake ${wakeAliases.join(" ")}`} className={item} onSelect={() => setQ("wake ")}>
                         <Sun /> <span className="font-mono">wake &lt;slug&gt;</span>

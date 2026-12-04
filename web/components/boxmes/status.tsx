@@ -4,7 +4,7 @@ import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
 import type { BoxStatus, Host, Lifecycle, Offer, Provider } from "@/lib/types";
 
-type Tone = "green" | "gray" | "blue" | "yellow" | "red" | "outline" | "default";
+type Tone = "green" | "gray" | "blue" | "yellow" | "red" | "violet" | "outline" | "default";
 
 const BOX: Record<BoxStatus, Tone> = {
   requested: "blue",
@@ -12,7 +12,7 @@ const BOX: Record<BoxStatus, Tone> = {
   provisioning: "blue",
   running: "green",
   sleeping: "gray",
-  snapshotting: "blue",
+  snapshotting: "violet",
   terminated: "outline",
   failed: "red",
 };
@@ -24,6 +24,7 @@ const DOT: Record<Tone, string> = {
   blue: "bg-st-provisioning",
   yellow: "bg-st-warning",
   red: "bg-st-error",
+  violet: "bg-st-snapshot",
   outline: "bg-muted-foreground",
   default: "bg-muted-foreground",
 };

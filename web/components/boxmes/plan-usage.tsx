@@ -92,11 +92,11 @@ export function PlanUsageTab() {
             ))}
             <div className="flex items-center justify-between gap-3 border-b border-border/60 py-1.5 text-ui">
               <span className="text-muted-foreground">{t("spentToday")}</span>
-              <span className="font-mono">{usd(u.used.spent_today_usd)}</span>
+              <span className="tabular">{usd(u.used.spent_today_usd)}</span>
             </div>
             <div className="flex items-center justify-between gap-3 border-b border-border/60 py-1.5 text-ui">
               <span className="text-muted-foreground">{t("spentMonth")}</span>
-              <span className="font-mono">{usd(u.used.spent_month_usd)}</span>
+              <span className="tabular">{usd(u.used.spent_month_usd)}</span>
             </div>
           </div>
           <p className="text-xs text-muted-foreground">{t("sleepingNote", { total: u.used.boxes_total, running: u.used.boxes })}</p>

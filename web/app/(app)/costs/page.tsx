@@ -48,18 +48,18 @@ export default function CostsPage() {
       <div className="mb-4 grid gap-3 md:grid-cols-3">
         <Card className="p-4">
           <p className="text-xs text-muted-foreground">{t("totalFiltered")}</p>
-          <p className="mt-1 font-mono text-2xl font-semibold">{data ? usd(data.summary.total, 4) : "…"}</p>
+          <p className="mt-1 tabular text-2xl font-semibold">{data ? usd(data.summary.total, 4) : "…"}</p>
           {ov && <p className="mt-1 text-xs text-muted-foreground">{t("thisMonth")} <MoneyBudget spent={ov.spent_month} budget={ov.budget_month} /></p>}
           {ov && <BudgetBar spent={ov.spent_month} budget={ov.budget_month} className="mt-2" />}
         </Card>
         <Card className="p-4">
           <p className="text-xs text-muted-foreground">{t("pool")}</p>
-          <p className="mt-1 font-mono text-2xl font-semibold text-st-running">{data ? usd(data.summary.pool_usd) : "…"}</p>
+          <p className="mt-1 tabular text-2xl font-semibold text-st-running">{data ? usd(data.summary.pool_usd) : "…"}</p>
           <p className="mt-1 text-xs text-muted-foreground">{t("poolDesc")}</p>
         </Card>
         <Card className="p-4">
           <p className="text-xs text-muted-foreground">{t("burst")}</p>
-          <p className="mt-1 font-mono text-2xl font-semibold text-st-warning">{data ? usd(data.summary.burst_usd) : "…"}</p>
+          <p className="mt-1 tabular text-2xl font-semibold text-st-warning">{data ? usd(data.summary.burst_usd) : "…"}</p>
           <p className="mt-1 text-xs text-muted-foreground">{t("burstDesc")}</p>
         </Card>
       </div>
@@ -94,7 +94,7 @@ export default function CostsPage() {
                   <p className="mt-0.5 text-ui text-muted-foreground">{s.detail}</p>
                   {s.box_id && <Link href={`/boxes/${s.box_id}`} className="mt-1 inline-block text-xs text-primary hover:underline">{t("openBox")}</Link>}
                 </div>
-                <Badge variant="green" className="shrink-0 font-mono" title={t("estSaving")}>−{usd(s.saving_usd, 2)}</Badge>
+                <Badge variant="green" className="shrink-0 tabular" title={t("estSaving")}>−{usd(s.saving_usd, 2)}</Badge>
               </div>
             ))}
           </CardContent>
@@ -141,7 +141,7 @@ export default function CostsPage() {
                       <TD><Mono>{l.provider}</Mono></TD>
                       <TD><Badge variant="outline" className="whitespace-nowrap">{["compute", "storage", "egress", "snapshot"].includes(l.kind) ? t(`kind.${l.kind}`) : l.kind}</Badge></TD>
                       <TD className="hidden max-w-[260px] truncate text-ui text-muted-foreground lg:table-cell">{l.note}</TD>
-                      <TD className="text-right font-mono text-ui">{usd(l.amount_usd, 4)}</TD>
+                      <TD className="text-right tabular text-ui">{usd(l.amount_usd, 4)}</TD>
                     </TR>
                   ))}
                 </TBody>

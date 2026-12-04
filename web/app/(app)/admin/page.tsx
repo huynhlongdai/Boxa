@@ -84,7 +84,7 @@ function JobsTab() {
                   {j.last_error && <p className="mt-1 max-w-[320px] text-xs text-st-error">{j.last_error}</p>}
                 </TD>
                 <TD className="whitespace-nowrap font-mono text-ui">{f.ms(j.duration_ms)}</TD>
-                <TD className="text-right font-mono text-ui">{f.num(j.runs)}</TD>
+                <TD className="text-right tabular text-ui">{f.num(j.runs)}</TD>
               </TR>
             ))}
           </TBody>
@@ -519,7 +519,7 @@ function WorkspacesTab() {
               <TD><Badge variant="blue">{planLabel(w.plan)}</Badge></TD>
               <TD className="text-right font-mono text-ui">{w.members}</TD>
               <TD className="text-right font-mono text-ui">{w.boxes}</TD>
-              <TD className="text-right font-mono text-ui">{usd(w.spent_month_usd)}</TD>
+              <TD className="text-right tabular text-ui">{usd(w.spent_month_usd)}</TD>
               <TD className="text-right">
                 <div className="flex justify-end gap-1.5">
                   {w.plan !== "unlimited" ? <GrantCreditsDialog ws={w} onDone={() => mutate()} /> : <span className="text-xs text-muted-foreground">{t("notBilled")}</span>}

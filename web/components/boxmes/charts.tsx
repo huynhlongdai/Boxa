@@ -17,13 +17,13 @@ function TipBox({ active, payload, label, title }: { active?: boolean; payload?:
       {payload.filter((p) => p.value).map((p) => (
         <div key={p.name} className="flex items-center justify-between gap-4">
           <span className="flex items-center gap-1.5"><span className="size-2 rounded-sm" style={{ background: p.color }} />{p.name}</span>
-          <span className="font-mono">{usd(p.value)}</span>
+          <span className="tabular">{usd(p.value)}</span>
         </div>
       ))}
       {payload.length > 1 && (
         <div className="mt-1 flex justify-between border-t border-border pt-1 font-medium">
           <span>{t("total")}</span>
-          <span className="font-mono">{usd(total)}</span>
+          <span className="tabular">{usd(total)}</span>
         </div>
       )}
     </div>

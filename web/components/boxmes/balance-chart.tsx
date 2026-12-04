@@ -95,8 +95,8 @@ function ChartTip({ active, payload, currency }: { active?: boolean; payload?: {
   return (
     <div className="rounded-md border border-border bg-popover px-3 py-2 text-xs shadow-xl">
       <p className="mb-1 font-medium">{dateTime(r.ts)}</p>
-      <p className="flex justify-between gap-4"><span>{t("balance")}</span><span className="font-mono">{money(bal, currency)}</span></p>
-      <p className="flex justify-between gap-4"><span>{t("burn")}</span><span className="font-mono">{usd(r.burn)}/h</span></p>
+      <p className="flex justify-between gap-4"><span>{t("balance")}</span><span className="tabular">{money(bal, currency)}</span></p>
+      <p className="flex justify-between gap-4"><span>{t("burn")}</span><span className="tabular">{usd(r.burn)}/h</span></p>
       {r.runway !== undefined && <p className="flex justify-between gap-4"><span>{t("runway")}</span><span className="font-mono">{t("daysN", { n: r.runway })}</span></p>}
       {r.stale && <p className="mt-1 max-w-[16rem] break-words text-st-warning">{t("stalePoint", { error: r.error ?? "?" })}</p>}
     </div>
@@ -154,8 +154,8 @@ export function AccountBalanceChart({ provider, account }: { provider: string; a
             </ComposedChart>
           </ResponsiveContainer>
           <dl className="mt-2 grid grid-cols-2 gap-x-3 gap-y-1 text-xs sm:grid-cols-4">
-            <div><dt className="text-muted-foreground">{t("spent")}</dt><dd className="font-mono">{money(data.spent, data.currency)}</dd></div>
-            <div><dt className="text-muted-foreground">{t("topUps")}</dt><dd className="font-mono">{data.top_ups ? money(data.top_ups, data.currency) : "—"}</dd></div>
+            <div><dt className="text-muted-foreground">{t("spent")}</dt><dd className="tabular">{money(data.spent, data.currency)}</dd></div>
+            <div><dt className="text-muted-foreground">{t("topUps")}</dt><dd className="tabular">{data.top_ups ? money(data.top_ups, data.currency) : "—"}</dd></div>
             <div><dt className="text-muted-foreground">{t("runwayTrend")}</dt><dd><Trend v={data.runway_trend_per_day} /></dd></div>
             <div><dt className="text-muted-foreground">{t("polled")}</dt><dd title={dateTime(data.polled_at)}>{data.balance_api ? relTime(data.polled_at) : "—"}</dd></div>
           </dl>

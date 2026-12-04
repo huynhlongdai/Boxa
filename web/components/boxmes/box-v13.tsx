@@ -70,10 +70,10 @@ export function EstimateCard({ box }: { box: Box }) {
               {typeof e.score === "number" && <Badge variant="outline">{t("score", { v: num(e.score, 1) })}</Badge>}
             </div>
             <div className="grid grid-cols-2 gap-2">
-              <div><p className="text-2xs text-muted-foreground">{t("eta")}</p><p className="font-mono">~{num(e.eta_seconds, 1)} s</p></div>
-              <div><p className="text-2xs text-muted-foreground">{t("actual")}</p><p className="font-mono">{e.actual_seconds ? `${num(e.actual_seconds, 1)} s` : t("measuring")}</p></div>
-              <div><p className="text-2xs text-muted-foreground">{t("perHour")}</p><p className="font-mono">{usd(e.cost_per_hour)}</p></div>
-              <div><p className="text-2xs text-muted-foreground">{t("expected", { hours: num(e.expected_hours, 1) })}</p><p className="font-mono">{usd(e.expected_total_usd)}</p></div>
+              <div><p className="text-2xs text-muted-foreground">{t("eta")}</p><p className="tabular">~{num(e.eta_seconds, 1)} s</p></div>
+              <div><p className="text-2xs text-muted-foreground">{t("actual")}</p><p className="tabular">{e.actual_seconds ? `${num(e.actual_seconds, 1)} s` : t("measuring")}</p></div>
+              <div><p className="text-2xs text-muted-foreground">{t("perHour")}</p><p className="tabular">{usd(e.cost_per_hour)}</p></div>
+              <div><p className="text-2xs text-muted-foreground">{t("expected", { hours: num(e.expected_hours, 1) })}</p><p className="tabular">{usd(e.expected_total_usd)}</p></div>
             </div>
           </>
         )}

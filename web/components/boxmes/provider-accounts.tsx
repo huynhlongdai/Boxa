@@ -142,10 +142,10 @@ export function AccountsOverview({ table }: { table?: React.ReactNode } = {}) {
     <div data-accounts-overview>
       <div className="mb-5 grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6">
         <Kpi label={t("kpi.balance")} hint={Object.entries(s.balance_by_currency ?? {}).map(([c, v]) => money(v, c)).join(" · ") || undefined}>
-          <span className="font-mono">{money(s.balance_usd)}</span>
+          <span className="tabular">{money(s.balance_usd)}</span>
         </Kpi>
-        <Kpi label={t("kpi.spendToday")}><span className="font-mono">{money(s.spend_today_usd)}</span></Kpi>
-        <Kpi label={t("kpi.spendMonth")} hint={t("kpi.forecast", { amount: money(s.forecast_month_usd) })}><span className="font-mono">{money(s.spend_month_usd)}</span></Kpi>
+        <Kpi label={t("kpi.spendToday")}><span className="tabular">{money(s.spend_today_usd)}</span></Kpi>
+        <Kpi label={t("kpi.spendMonth")} hint={t("kpi.forecast", { amount: money(s.forecast_month_usd) })}><span className="tabular">{money(s.spend_month_usd)}</span></Kpi>
         <Kpi label={t("kpi.shortestRunway")} hint={s.shortest_runway ? <Link className="hover:underline" href={`/infra/providers/${encodeURIComponent(s.shortest_runway.provider)}`}>{s.shortest_runway.label}</Link> : undefined}>
           <Runway days={s.shortest_runway?.days} />
         </Kpi>
@@ -214,11 +214,11 @@ function ProviderRow({ r }: { r: AdminProviderRow }) {
       </TD>
       <TD>
         <span className="flex flex-col">
-          <span className="font-mono text-ui">{money(r.balance_usd)}</span>
-          {Object.entries(r.balance_by_currency ?? {}).map(([c, v]) => <span key={c} className="font-mono text-xs text-muted-foreground">{money(v, c)}</span>)}
+          <span className="tabular text-ui">{money(r.balance_usd)}</span>
+          {Object.entries(r.balance_by_currency ?? {}).map(([c, v]) => <span key={c} className="tabular text-xs text-muted-foreground">{money(v, c)}</span>)}
         </span>
       </TD>
-      <TD className="font-mono text-ui">{money(r.spend_month_usd)}</TD>
+      <TD className="tabular text-ui">{money(r.spend_month_usd)}</TD>
       <TD><Runway days={r.runway_days} /></TD>
       <TD className="hidden text-ui lg:table-cell">{r.hosts_live}</TD>
       <TD className="hidden w-28 md:table-cell">
@@ -457,9 +457,9 @@ function AccountRow({ a, strategy, onOpen }: { a: ProviderAccount; strategy: Acc
         {cap ? (
           <span className="flex flex-col gap-1">
             <Progress value={(capUsed / cap) * 100} warnAt={80} dangerAt={95} />
-            <span className="font-mono text-xs text-muted-foreground">{money(capUsed, a.currency)} / {money(cap, a.currency)}</span>
+            <span className="tabular text-xs text-muted-foreground">{money(capUsed, a.currency)} / {money(cap, a.currency)}</span>
           </span>
-        ) : <span className="font-mono text-xs text-muted-foreground">{money(s?.spend_month, a.currency)}</span>}
+        ) : <span className="tabular text-xs text-muted-foreground">{money(s?.spend_month, a.currency)}</span>}
       </TD>
       <TD><Runway days={s?.runway_days} /></TD>
       <TD className="hidden w-32 lg:table-cell">

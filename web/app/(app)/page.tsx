@@ -104,7 +104,7 @@ export default function OverviewPage() {
                               <div className="h-1 rounded-full bg-primary/70" style={{ width: `${(task.cost_usd / max) * 100}%` }} />
                             </div>
                           </div>
-                          <span className="font-mono text-ui">{usd(task.cost_usd)}</span>
+                          <span className="tabular text-ui">{usd(task.cost_usd)}</span>
                         </Link>
                       </li>
                     );

@@ -140,7 +140,7 @@ function HostStep({ onNext }: { onNext: () => void }) {
                 <ConfidenceBadge c={o.confidence} />
               </div>
               <p className="mt-1 font-mono text-xs text-muted-foreground">{t("hostSpec", { cpu: o.cpu, ram: mb(o.ram_mb), disk: o.disk_gb })}</p>
-              <p className="mt-1 font-mono text-sm">{tc("perMonth", { price: usd(o.price_month, 2) })}</p>
+              <p className="mt-1 tabular text-sm">{tc("perMonth", { price: usd(o.price_month, 2) })}</p>
             </button>
           );
         })}

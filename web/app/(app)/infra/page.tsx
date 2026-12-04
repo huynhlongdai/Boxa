@@ -232,7 +232,7 @@ function ProvidersTab() {
                 {h.billing === "sandbox" ? <TierBadge tier={h.driver === "shim" ? "T3" : "T2"} /> : <Badge variant={h.billing === "pool" ? "green" : "yellow"}>{h.billing === "pool" ? t("billingPool") : t("billingBurst")}</Badge>}
                 <span><Cpu className="mr-0.5 inline size-3" /><Mono>{h.cpu} vCPU · {mb(h.ram_mb)} · {h.disk_gb} GB</Mono></span>
                 <span>{tc("boxCount", { n: h.box_count })}</span>
-                <span className="ml-auto font-mono text-foreground">{h.billing === "sandbox" ? tc("perHour", { price: usd(h.price_hour) }) : h.billing === "pool" ? tc("perMonth", { price: usd(h.price_month, 2) }) : tc("perHour", { price: usd(h.price_hour) })}</span>
+                <span className="ml-auto tabular text-foreground">{h.billing === "sandbox" ? tc("perHour", { price: usd(h.price_hour) }) : h.billing === "pool" ? tc("perMonth", { price: usd(h.price_month, 2) }) : tc("perHour", { price: usd(h.price_hour) })}</span>
               </div>
               <div className="mt-3 flex gap-2 border-t border-border pt-3">
                 <ConfirmButton size="xs" variant="outline" disabled={h.status !== "ready"} title={t("drainTitle", { id: h.id })} desc={t("drainDesc")} confirmLabel={t("drain")}
@@ -266,9 +266,9 @@ function ProvidersTab() {
                 <TD><Mono>{o.sku}</Mono></TD>
                 <TD><Mono>{o.region}</Mono></TD>
                 <TD className="whitespace-nowrap"><Mono className="text-muted-foreground">{o.cpu}c · {mb(o.ram_mb)} · {o.disk_gb}G</Mono></TD>
-                <TD className="font-mono text-ui font-medium">{usd(o.price_hour / o.cpu, 5)}</TD>
-                <TD className="font-mono text-ui">{usd(o.price_hour)}</TD>
-                <TD className="font-mono text-ui">{usd(o.price_month, 2)}</TD>
+                <TD className="tabular text-ui font-medium">{usd(o.price_hour / o.cpu, 5)}</TD>
+                <TD className="tabular text-ui">{usd(o.price_hour)}</TD>
+                <TD className="tabular text-ui">{usd(o.price_month, 2)}</TD>
                 <TD className="hidden text-ui text-muted-foreground lg:table-cell">{o.min_billing_minutes >= 43200 ? t("oneMonth") : unit(o.min_billing_minutes, "minute")}</TD>
                 <TD><ConfidenceBadge c={o.confidence} /></TD>
               </TR>

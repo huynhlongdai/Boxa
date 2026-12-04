@@ -36,7 +36,7 @@ function PaymentRequiredDialog({ error, onClose }: { error: ApiError | null; onC
         </DialogHeader>
         <div className="flex items-baseline justify-between gap-3 rounded-md border border-st-error/30 bg-st-error/5 px-3 py-2.5">
           <span className="text-ui text-muted-foreground">{t("balance")}</span>
-          <span className="font-mono text-xl text-st-error">{f.usd(d.balance_usd ?? 0, 2)}</span>
+          <span className="tabular text-xl text-st-error">{f.usd(d.balance_usd ?? 0, 2)}</span>
         </div>
         {error?.hint && <p className="text-ui text-muted-foreground">{error.hint}</p>}
         {canWrite ? (

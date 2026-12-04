@@ -9,8 +9,8 @@ export function MoneyBudget({ spent, budget, className }: { spent: number; budge
   const { usd } = useFmt();
   const p = budget ? pct(spent, budget) : 0;
   return (
-    <span className={cn("tabular font-mono text-xs", className)}>
-      <span className={cn("whitespace-nowrap", p >= 100 ? "text-st-error" : p >= 80 ? "text-st-warning" : "text-foreground")}>{usd(spent)}</span>
+    <span className={cn("tabular text-xs", className)}>
+      <span className={cn("whitespace-nowrap", p >= 100 ? "text-money-over" : p >= 80 ? "text-money-warn" : "text-foreground")}>{usd(spent)}</span>
       <span className="text-muted-foreground"> / <span className="whitespace-nowrap">{budget ? usd(budget) : "∞"}</span></span>
     </span>
   );

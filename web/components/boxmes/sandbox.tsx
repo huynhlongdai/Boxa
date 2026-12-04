@@ -159,7 +159,7 @@ function SandboxCard({ p: raw, onConnect }: { p: SandboxProvider; onConnect: (id
       </div>
       <CapabilityBadges caps={p.capabilities} className="mt-3" />
       <div className="mt-3 grid grid-cols-2 gap-2 text-xs">
-        <div className="min-w-0"><p className="text-2xs text-muted-foreground">{t("from")}</p><p className="font-mono">{p.from_usd_h === 0 && p.sizes.some((z) => z.fixed_price) ? t("freePlan") : `${usd(p.from_usd_h)}/h`}</p></div>
+        <div className="min-w-0"><p className="text-2xs text-muted-foreground">{t("from")}</p><p className="tabular">{p.from_usd_h === 0 && p.sizes.some((z) => z.fixed_price) ? t("freePlan") : `${usd(p.from_usd_h)}/h`}</p></div>
         <div className="min-w-0"><p className="text-2xs text-muted-foreground">{t("perSecond")}</p><p className="truncate font-mono" title={perSec(p.from_usd_h)}>{perSec(p.from_usd_h)}</p></div>
       </div>
       {p.blocked && (p.connected || p.dial_only) && <p className="mt-2 break-words text-xs text-st-warning">{p.blocked}</p>}
@@ -291,7 +291,7 @@ export function AdapterLinter({ sample }: { sample: string }) {
             <dl className="mt-3 grid grid-cols-[auto_minmax(0,1fr)] gap-x-3 gap-y-1 text-xs">
               <dt className="text-muted-foreground">{t("adapter.sizes")}</dt><dd className="break-words font-mono">{info.sizes.map((z) => `${z.sku} (${z.cpu}c/${z.ram_mb}M)`).join(", ") || "—"}</dd>
               <dt className="text-muted-foreground">{t("adapter.regions")}</dt><dd className="break-words font-mono">{info.regions.map((r) => r.id).join(", ") || "—"}</dd>
-              <dt className="text-muted-foreground">{t("from")}</dt><dd className="font-mono">{info.from_usd_h ? `${usd(info.from_usd_h)}/h` : "—"}</dd>
+              <dt className="text-muted-foreground">{t("from")}</dt><dd className="tabular">{info.from_usd_h ? `${usd(info.from_usd_h)}/h` : "—"}</dd>
               <dt className="text-muted-foreground">{t("adapter.creds")}</dt><dd className="break-words font-mono">{info.credentials.map((c) => c.name + (c.optional ? "?" : "")).join(", ")}</dd>
             </dl>
           </Card>

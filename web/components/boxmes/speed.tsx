@@ -57,7 +57,7 @@ export function SpeedSummary() {
                 <TD><span className="flex flex-wrap gap-1">{h.vm && <Badge variant="outline">VM</Badge>}{h.cache && <Badge variant="outline">{t("cache")}</Badge>}{h.mesh && <Badge variant="outline">mesh</Badge>}<Badge variant="outline" className="font-mono">{h.arch}</Badge></span></TD>
                 <TD className="font-mono text-ui">{Math.round(h.load_pct)}%</TD>
                 <TD className="hidden font-mono text-ui sm:table-cell">{h.boxes}</TD>
-                <TD className="whitespace-nowrap font-mono text-ui">~{num(h.cold_eta_s, 1)} s</TD>
+                <TD className="whitespace-nowrap tabular text-ui">~{num(h.cold_eta_s, 1)} s</TD>
               </TR>
             ))}
           </TBody>
@@ -120,7 +120,7 @@ export function WarmPoolSettings() {
                     {profiles?.items.map((p) => <option key={p.id} value={p.id}>{p.id}</option>)}
                   </Select>
                 </TD>
-                <TD className="whitespace-nowrap"><span className="flex items-center gap-1">{num(i, "cpu", "vCPU", { min: 1 })}<span className="text-xs text-muted-foreground">c</span>{num(i, "ram_mb", "RAM MB", { min: 256, step: 256, className: "h-8 w-[5.5rem] px-2 font-mono text-ui" })}<span className="text-xs text-muted-foreground">MB</span></span></TD>
+                <TD className="whitespace-nowrap"><span className="flex items-center gap-1">{num(i, "cpu", "vCPU", { min: 1 })}<span className="text-xs text-muted-foreground">c</span>{num(i, "ram_mb", "RAM MB", { min: 256, step: 256, className: "h-8 w-[5.5rem] px-2 tabular text-ui" })}<span className="text-xs text-muted-foreground">MB</span></span></TD>
                 <TD>{num(i, "min", t("min"), { min: 0, max: 10 })}</TD>
                 <TD>{num(i, "max", t("max"), { min: 0, max: 10 })}</TD>
                 <TD>{num(i, "ttl", t("ttlMin"), { min: 5, max: 1440 })}</TD>
@@ -188,7 +188,7 @@ export function RightsizeList() {
                   <TD><SuggestionBadge s={r.suggestion} /></TD>
                   <TD className="whitespace-nowrap"><SpecChange r={r} /></TD>
                   <TD className="hidden whitespace-nowrap md:table-cell"><Mono className="text-muted-foreground">CPU {Math.round(r.cpu_p95_pct)}% · RAM {Math.round(r.ram_p95_mb)} MB</Mono></TD>
-                  <TD className="whitespace-nowrap font-mono text-ui">{r.savings_per_month > 0 ? t("perMonth", { usd: usd(r.savings_per_month, 2) }) : "—"}</TD>
+                  <TD className="whitespace-nowrap tabular text-ui">{r.savings_per_month > 0 ? t("perMonth", { usd: usd(r.savings_per_month, 2) }) : "—"}</TD>
                   <TD className="hidden max-w-[22rem] text-xs text-muted-foreground lg:table-cell"><span className="line-clamp-2">{r.reasons.join("; ")}</span></TD>
                 </TR>
               ))}
@@ -212,7 +212,7 @@ export function RightsizeCard({ boxId, enabled }: { boxId: string; enabled: bool
         {!data ? <LoadingRows rows={1} /> : (
           <>
             <div className="flex flex-wrap items-center justify-between gap-2"><SuggestionBadge s={data.suggestion} /><SpecChange r={data} /></div>
-            {data.savings_per_month > 0 && <p className="font-mono">{t("perMonth", { usd: usd(data.savings_per_month, 2) })} <span className="text-muted-foreground">({t("perHour", { usd: usd(data.savings_per_hour) })})</span></p>}
+            {data.savings_per_month > 0 && <p className="tabular">{t("perMonth", { usd: usd(data.savings_per_month, 2) })} <span className="text-muted-foreground">({t("perHour", { usd: usd(data.savings_per_hour) })})</span></p>}
             {data.reasons.map((r) => <p key={r} className="text-muted-foreground">{r}</p>)}
             <p className="text-xs text-muted-foreground">{t("window", { n: data.samples, time: seconds(data.window_s) })}</p>
           </>

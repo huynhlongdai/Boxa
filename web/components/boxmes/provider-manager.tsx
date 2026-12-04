@@ -297,7 +297,7 @@ export function ConnectProviderWizard({ providers, open, onOpenChange, initial }
                       <TR key={`${o.sku}-${o.region}`}>
                         <TD><Mono>{o.sku}</Mono></TD><TD><Mono>{o.region}</Mono></TD>
                         <TD className="whitespace-nowrap"><Mono className="text-muted-foreground">{o.cpu}c · {mb(o.ram_mb)} · {o.disk_gb}G</Mono></TD>
-                        <TD className="font-mono text-ui">{usd(o.price_hour)}</TD>
+                        <TD className="tabular text-ui">{usd(o.price_hour)}</TD>
                         {info && <TD className="whitespace-nowrap font-mono text-xs">{perSec(o.price_hour)}</TD>}
                       </TR>
                     ))}
@@ -532,7 +532,7 @@ export function CatalogView() {
                     {i.feed_price_hour != null && <span className="ml-1 text-2xs text-muted-foreground line-through" title={t("cat.feedPrice")}>{usd(i.feed_price_hour)}</span>}
                     {groupOf(i) === "sandbox" && <span className="block text-2xs text-muted-foreground" data-per-second>{perSec(i.price_hour)}</span>}
                   </TD>
-                  <TD className="hidden font-mono text-ui md:table-cell">{groupOf(i) === "sandbox" ? <span className="text-muted-foreground" title={t("cat.perSecondHint")}>—</span> : usd(i.price_month, 2)}</TD>
+                  <TD className="hidden tabular text-ui md:table-cell">{groupOf(i) === "sandbox" ? <span className="text-muted-foreground" title={t("cat.perSecondHint")}>—</span> : usd(i.price_month, 2)}</TD>
                   <TD className="whitespace-nowrap">{i.price_source === "sandbox-pricing" ? <Badge variant={i.confidence === "estimated" ? "yellow" : "outline"} title={t("cat.adapterPriceHint")}>{i.confidence === "estimated" ? t("cat.estimated") : t("cat.adapterPrice")}</Badge> : <Badge variant={i.price_source.endsWith("-api") ? "blue" : "outline"}>{i.price_source.endsWith("-api") ? t("cat.live") : t("cat.feed")}</Badge>}</TD>
                   <TD className="hidden whitespace-nowrap text-xs lg:table-cell">{relTime(i.fetched_at)}{i.stale && <Badge variant="yellow" className="ml-1">{t("cat.stale")}</Badge>}</TD>
                   <TD className="max-w-[16rem]">

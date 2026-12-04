@@ -158,8 +158,8 @@ function BalanceCard({ b }: { b: BillingView }) {
       <CardContent className="flex flex-col gap-5">
         <div className="flex flex-wrap items-end gap-x-6 gap-y-2">
           <div>
-            <p className={cn("font-mono text-4xl font-semibold tracking-tight", balanceTone(b))} data-balance-usd={b.balance_usd}>{f.usd(b.balance_usd, 2)}</p>
-            <p className="mt-1 font-mono text-xs text-muted-foreground">{t("credits", { n: f.num(b.balance_credits, 0) })}</p>
+            <p className={cn("tabular text-4xl font-semibold tracking-tight", balanceTone(b))} data-balance-usd={b.balance_usd}>{f.usd(b.balance_usd, 2)}</p>
+            <p className="mt-1 tabular text-xs text-muted-foreground">{t("credits", { n: f.num(b.balance_credits, 0) })}</p>
           </div>
           <div className="pb-1 text-ui" data-runway>
             {b.runway_days !== undefined && b.runway_days !== null ? (
@@ -216,8 +216,8 @@ function PacksCard({ b, canWrite }: { b: BillingView; canWrite: boolean }) {
               onClick={() => start({ pack: p.id })}
               className="flex flex-col items-start gap-0.5 rounded-md border border-border bg-background px-3 py-2.5 text-left transition-colors hover:border-primary/60 hover:bg-primary/5 disabled:cursor-not-allowed disabled:opacity-50"
             >
-              <span className="font-mono text-lg font-semibold">{f.usd(p.usd, 0)}</span>
-              <span className="font-mono text-xs text-muted-foreground">{t("credits", { n: f.num(p.credits, 0) })}</span>
+              <span className="tabular text-lg font-semibold">{f.usd(p.usd, 0)}</span>
+              <span className="tabular text-xs text-muted-foreground">{t("credits", { n: f.num(p.credits, 0) })}</span>
               {pending === `checkout-${p.id}` && <span className="text-2xs text-primary">{t("opening")}</span>}
             </button>
           ))}
@@ -251,7 +251,7 @@ function PlansCard({ b, canWrite }: { b: BillingView; canWrite: boolean }) {
                 <span className="font-medium">{planLabel(p.plan)}</span>
                 {current && <Badge variant="blue">{t("currentPlan")}</Badge>}
               </div>
-              <p className="font-mono text-xl">{t("perMonth", { usd: f.usd(p.usd_month, 0) })}</p>
+              <p className="tabular text-xl">{t("perMonth", { usd: f.usd(p.usd_month, 0) })}</p>
               <p className="text-xs text-muted-foreground">{t("includedCredit", { usd: f.usd(p.included_credit_usd, 0) })}</p>
               {!current && (
                 <Button size="sm" className="self-start" disabled={!canWrite || !b.provider_ready || !!pending} onClick={() => start({ plan: p.plan })}>
@@ -365,10 +365,10 @@ function TransactionsCard() {
                   <TD className={cn("whitespace-nowrap text-right font-mono text-ui", x.amount_credits > 0 ? "text-st-running" : x.amount_credits < 0 ? "text-foreground" : "text-muted-foreground")}>
                     {x.amount_credits > 0 ? "+" : ""}{f.usd(creditsToUsd(x.amount_credits), 2)}
                   </TD>
-                  <TD className="hidden whitespace-nowrap text-right font-mono text-ui text-muted-foreground sm:table-cell">{f.usd(creditsToUsd(x.balance_after), 2)}</TD>
+                  <TD className="hidden whitespace-nowrap text-right tabular text-ui text-muted-foreground sm:table-cell">{f.usd(creditsToUsd(x.balance_after), 2)}</TD>
                   <TD className="hidden max-w-[320px] text-xs text-muted-foreground md:table-cell">
                     <span className="break-words">{x.note || x.ref || "—"}</span>
-                    {x.type === "grant" && x.remaining_credits !== undefined && <span className="block font-mono text-2xs">{t("grantLeft", { usd: f.usd(creditsToUsd(x.remaining_credits), 2) })}{x.expires_at ? ` · ${t("expires", { time: f.dateTime(x.expires_at) })}` : ""}</span>}
+                    {x.type === "grant" && x.remaining_credits !== undefined && <span className="block tabular text-2xs">{t("grantLeft", { usd: f.usd(creditsToUsd(x.remaining_credits), 2) })}{x.expires_at ? ` · ${t("expires", { time: f.dateTime(x.expires_at) })}` : ""}</span>}
                   </TD>
                 </TR>
               ))}
@@ -424,7 +424,7 @@ function InvoicesCard({ b, canWrite }: { b: BillingView; canWrite: boolean }) {
                 <TR key={i.id}>
                   <TD className="whitespace-nowrap text-ui text-muted-foreground">{f.dateTime(i.created_at)}</TD>
                   <TD className="text-ui"><span className="font-mono">{i.number || i.provider_ref}</span>{i.description && <span className="block text-xs text-muted-foreground">{i.description}</span>}</TD>
-                  <TD className="whitespace-nowrap text-right font-mono text-ui">{money(i)}</TD>
+                  <TD className="whitespace-nowrap text-right tabular text-ui">{money(i)}</TD>
                   <TD><Badge variant={i.status === "paid" ? "green" : i.status.includes("refund") ? "yellow" : "gray"}>{st(i.status)}</Badge></TD>
                   <TD className="text-right">{i.url ? <a href={i.url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-ui text-primary hover:underline">PDF <ExternalLink className="size-3" /></a> : <span className="text-muted-foreground">—</span>}</TD>
                 </TR>

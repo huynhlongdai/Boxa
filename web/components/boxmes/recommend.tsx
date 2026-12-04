@@ -74,9 +74,9 @@ function OptionCard({ o, best, onCreate, canCreate, creating }: { o: RecommendOp
         </div>
       </div>
       <div className="mt-2.5 grid grid-cols-3 gap-2 text-xs">
-        <div className="min-w-0"><p className="text-2xs text-muted-foreground">{t("eta")}</p><p className="font-mono"><Clock className="mr-0.5 inline size-3" />~{num(o.eta_seconds, 1)} s</p></div>
-        <div className="min-w-0"><p className="text-2xs text-muted-foreground">{t("perHour")}</p><p className="font-mono">{usd(o.cost_per_hour)}</p></div>
-        <div className="min-w-0"><p className="text-2xs text-muted-foreground">{t("total")}</p><p className="font-mono">{usd(o.expected_total_usd)}</p></div>
+        <div className="min-w-0"><p className="text-2xs text-muted-foreground">{t("eta")}</p><p className="tabular"><Clock className="mr-0.5 inline size-3" />~{num(o.eta_seconds, 1)} s</p></div>
+        <div className="min-w-0"><p className="text-2xs text-muted-foreground">{t("perHour")}</p><p className="tabular">{usd(o.cost_per_hour)}</p></div>
+        <div className="min-w-0"><p className="text-2xs text-muted-foreground">{t("total")}</p><p className="tabular">{usd(o.expected_total_usd)}</p></div>
       </div>
       {o.tier && (
         <div className="mt-2 flex flex-wrap gap-1" data-rec-caps>

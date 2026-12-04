@@ -47,7 +47,7 @@ export function Menu({
           role="menu"
           aria-label={label}
           className={cn(
-            "absolute top-full z-50 mt-1.5 max-h-[70vh] w-72 max-w-[calc(100vw-2rem)] overflow-y-auto rounded-lg border border-border bg-surface p-1 shadow-xl",
+            "absolute top-full z-50 mt-1.5 max-h-[70vh] w-72 max-w-[calc(100vw-2rem)] overflow-y-auto rounded-lg border border-border bg-popover p-1 shadow-xl animate-in fade-in-0 zoom-in-[0.97] duration-150",
             align === "end" ? "right-0" : "left-0",
             className,
           )}
@@ -71,7 +71,7 @@ export function MenuItem({ className, onSelect, children, disabled, active }: { 
         onSelect?.();
       }}
       className={cn(
-        "flex w-full min-w-0 items-center gap-2 rounded-md px-2.5 py-2 text-left text-ui transition-colors hover:bg-surface-2 disabled:cursor-not-allowed disabled:opacity-50 [&_svg]:size-4 [&_svg]:shrink-0",
+        "flex w-full min-w-0 items-center gap-2 rounded-md px-2.5 py-2 text-left text-ui transition-colors duration-fast hover:bg-surface-2 focus-visible:bg-surface-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50 [&_svg]:size-4 [&_svg]:shrink-0",
         active && "bg-surface-2",
         className,
       )}
@@ -82,7 +82,7 @@ export function MenuItem({ className, onSelect, children, disabled, active }: { 
 }
 
 export function MenuLabel({ children, className }: { children: React.ReactNode; className?: string }) {
-  return <div className={cn("px-2.5 pb-1 pt-2 text-2xs font-medium uppercase tracking-wide text-muted-foreground", className)}>{children}</div>;
+  return <div className={cn("px-2.5 pb-1 pt-2 text-xs font-medium text-muted-foreground", className)}>{children}</div>;
 }
 
 export function MenuSeparator() {
