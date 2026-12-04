@@ -343,15 +343,29 @@ func (m *Manager) providerToken(ctx context.Context, id string) (string, error) 
 
 // provConnected: the provider is connected and has a credential (legacy
 // token or any non-archived account with one).
+//
+// v2.4 fix: a provider whose legacy/env token failed validation
+// (mp.Connected=false, e.g. a placeholder E2B_API_KEY left in the env) is
+// still connected when another account of it has a working key: before,
+// every core restart re-validated the bad env token, flipped Connected off
+// and hid the healthy dashboard-added accounts from placement.
 func (m *Manager) provConnected(ctx context.Context, mp *model.Provider) bool {
-	if mp == nil || !mp.Connected {
+	if mp == nil {
 		return false
 	}
-	if mp.TokenEnc != "" {
+	if mp.Connected && mp.TokenEnc != "" {
 		return true
 	}
 	for _, a := range m.listAccounts(ctx, mp.ID) {
-		if a.Enabled && a.Status != model.AccountArchived && m.hasCredential(ctx, a) {
+		if !a.Enabled || a.Status == model.AccountArchived || !m.hasCredential(ctx, a) {
+			continue
+		}
+		if mp.Connected {
+			return true
+		}
+		// the provider-level token is bad: only an account with its own,
+		// non-failing key keeps the provider usable
+		if a.CredentialRef != "provider:"+mp.ID && a.Status != model.AccountAuthFailed {
 			return true
 		}
 	}

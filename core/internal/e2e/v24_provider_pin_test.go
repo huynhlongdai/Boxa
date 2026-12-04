@@ -111,3 +111,70 @@ func TestV24ProviderPin(t *testing.T) {
 		t.Fatal("profile")
 	}
 }
+
+// v2.4 fix (live 2026-12-04): a placeholder env key (E2B_API_KEY=…) failed
+// validation at every core restart, flipped the provider to
+// Connected=false and hid the healthy accounts the owner had added in the
+// dashboard: boxes pinned to E2B/Novita/Prized got NO_CAPACITY and the
+// sandbox list showed them as not connected.
+func TestV24BadEnvTokenKeepsHealthyAccounts(t *testing.T) {
+	if _, err := exec.LookPath("bash"); err != nil {
+		t.Skip("bash required")
+	}
+	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
+	dir := t.TempDir()
+	sb := &fakeSandbox{id: "envsbx", tier: "T3", price: 0.000002, dir: dir, ctx: ctx}
+	reg := sandbox.DefaultRegistry(nil)
+	reg.Add(sandbox.AsProvider(sb))
+	e := setupReg(t, reg, func(c *manager.Config) {
+		c.AutoSandbox = true
+		c.ProviderChain = []string{"envsbx"}
+		c.HealthInterval = time.Hour
+		c.SandboxEmptyAfter = 300 * time.Millisecond
+	}, 0)
+	ag, _ := e.agentClient("env-agent", 0)
+	// the owner adds a working key in the dashboard
+	e.must(e.admin, "POST", "/admin/providers/envsbx/accounts", map[string]any{"label": "owner", "token": "good"}, nil)
+	// …and core restarts with a placeholder env key that the provider refuses
+	ids := e.m.ConfigureProvidersFromEnv(e.ctx, func(k string) string {
+		if k == "ENVSBX_KEY" {
+			return "placeholder"
+		}
+		return ""
+	})
+	if len(ids) == 0 {
+		t.Fatal("env key not picked up")
+	}
+	deadline := time.Now().Add(5 * time.Second)
+	for {
+		mp, _ := e.m.Store.GetProvider(e.ctx, "envsbx")
+		if mp != nil && !mp.Connected && mp.Error != nil {
+			break
+		}
+		if time.Now().After(deadline) {
+			t.Fatalf("env token was not refused: %+v", mp)
+		}
+		time.Sleep(20 * time.Millisecond)
+	}
+	var sp model.List[manager.SandboxProviderView]
+	e.must(ag, "GET", "/sandbox/providers", nil, &sp)
+	for _, p := range sp.Items {
+		if p.ID == "envsbx" && (!p.Connected || !p.Usable) {
+			t.Fatalf("healthy account hidden by the bad env token: %+v", p)
+		}
+	}
+	st, raw, _ := ag.Do(e.ctx, "POST", "/boxes", map[string]any{"template": "base", "slug": "env-ok", "lifecycle": "task",
+		"requirements": map[string]any{"cpu": 1, "ram_mb": 1024, "disk_gb": 5, "isolation": "sandbox", "provider": "envsbx"}})
+	if st >= 300 {
+		t.Fatalf("create %d %s", st, raw)
+	}
+	var b model.Box
+	json.Unmarshal(raw, &b)
+	got := waitStatus(t, e.m, b.ID, model.StatusRunning, 20*time.Second)
+	if got.Provider != "envsbx" {
+		t.Fatalf("placed on %q", got.Provider)
+	}
+	e.must(ag, "DELETE", "/boxes/"+b.ID, nil, nil)
+	waitHostStatus(t, e, got.HostID, "deleted")
+}

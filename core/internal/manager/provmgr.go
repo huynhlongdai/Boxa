@@ -459,11 +459,12 @@ func (m *Manager) healthRow(ctx context.Context, mp *model.Provider, scores map[
 		row.OfferAge = time.Since(newest).Round(time.Second).Seconds()
 	}
 	ok, why := m.Health.Peek(mp.ID)
-	row.Usable = mp.Connected && mp.Implemented && ok && row.Prefs.Enabled
+	conn := m.provConnected(ctx, mp) // v2.4: healthy accounts count even when the env token failed
+	row.Usable = conn && mp.Implemented && ok && row.Prefs.Enabled
 	switch {
 	case !mp.Implemented:
 		row.Blocked = "no adapter"
-	case !mp.Connected:
+	case !conn:
 		row.Blocked = "not connected"
 	case !row.Prefs.Enabled:
 		row.Blocked = "disabled in preferences"
@@ -633,7 +634,7 @@ func (m *Manager) buildCatalog(ctx context.Context) (*Catalog, error) {
 		}
 		it.Blocked = m.offerBlocked(ctx, model.Offer{Provider: it.Provider, Region: it.Region, PriceHour: it.PriceHour, PriceMonth: it.PriceMonth})
 		mp, err := m.Store.GetProvider(ctx, it.Provider)
-		it.Usable = err == nil && mp.Connected && it.Blocked == ""
+		it.Usable = err == nil && m.provConnected(ctx, mp) && it.Blocked == ""
 		c.Items = append(c.Items, *it)
 	}
 	sort.SliceStable(c.Items, func(i, j int) bool {
