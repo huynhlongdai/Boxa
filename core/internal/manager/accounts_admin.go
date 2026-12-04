@@ -150,6 +150,29 @@ type AdminProviderRow struct {
 	RunwayDays       *float64           `json:"runway_days,omitempty"` // eligible accounts together (failover)
 	MaxLimitPct      float64            `json:"max_limit_pct"`
 	OpenAlerts       int                `json:"open_alerts"`
+	// v2.4 table summary (additive): what the Hạ tầng tables show per
+	// provider without one detail call per row.
+	AccountsBroken   int         `json:"accounts_broken"`   // auth_failed / out_of_credit / no credential
+	AccountsDisabled int         `json:"accounts_disabled"` // switched off by hand
+	Primary          *AccountRef `json:"primary_account,omitempty"`
+	LastCheckAt      *time.Time  `json:"last_check_at,omitempty"`  // newest check over the accounts
+	NextExpiryAt     *time.Time  `json:"next_expiry_at,omitempty"` // soonest token / credit / trial / contract end
+	// sandbox providers only: concurrency over limit groups (each group once)
+	SandboxesRunning int     `json:"sandboxes_running,omitempty"`
+	SlotsUsed        int     `json:"slots_used,omitempty"`
+	SlotsLimit       float64 `json:"slots_limit,omitempty"`   // Σ known group limits (0 = none known)
+	SlotsPartial     bool    `json:"slots_partial,omitempty"` // some group has no known limit
+	TemplatesKnown   int     `json:"templates_known,omitempty"`
+	TemplatesMissing int     `json:"templates_missing,omitempty"`
+	CreditUSD        float64 `json:"credit_usd,omitempty"` // Σ promo credit remaining (USD)
+}
+
+// AccountRef names the account the strategy tries first.
+type AccountRef struct {
+	ID       string `json:"id"`
+	Label    string `json:"label"`
+	Status   string `json:"status"`
+	Priority int    `json:"priority"`
 }
 
 // AdminProviderDetail is GET /v1/admin/providers/{p}.
@@ -1031,6 +1054,8 @@ func (m *Manager) providerRow(ctx context.Context, pid string, hosts []*model.Ho
 		row.Connected = m.provConnected(ctx, mp)
 	}
 	var views []*AccountView
+	groups := map[string]*slotGroup{}
+	tpl, miss := map[string]bool{}, map[string]bool{}
 	balUSD, haveBal := 0.0, false
 	burn := 0.0
 	for _, a := range m.listAccounts(ctx, pid) {
@@ -1065,6 +1090,7 @@ func (m *Manager) providerRow(ctx context.Context, pid string, hosts []*model.Ho
 			b = r4(b + *st.BalanceEffectiveUSD)
 			row.BalanceUSD = &b
 		}
+		row.summarize(a, st, groups, tpl, miss)
 		used := float64(st.HostsLive)
 		for k, l := range a.Limits {
 			u := l.Used
@@ -1081,6 +1107,20 @@ func (m *Manager) providerRow(ctx context.Context, pid string, hosts []*model.Ho
 			}
 		}
 	}
+	for _, g := range groups {
+		row.SlotsUsed += g.used
+		row.SlotsLimit += g.limit
+		if g.limit == 0 {
+			row.SlotsPartial = true // a group without a known limit: the total is a lower bound
+		}
+	}
+	row.TemplatesKnown, row.TemplatesMissing = len(tpl), 0
+	for t := range miss {
+		if !tpl[t] {
+			row.TemplatesMissing++
+		}
+	}
+	row.CreditUSD = r4(row.CreditUSD)
 	if haveBal && burn > 0 {
 		d := r4(balUSD / burn / 24)
 		row.RunwayDays = &d
@@ -1095,6 +1135,59 @@ func (m *Manager) providerRow(ctx context.Context, pid string, hosts []*model.Ho
 		row.BalanceByCur = nil
 	}
 	return row, views
+}
+
+type slotGroup struct {
+	used  int
+	limit float64
+}
+
+// summarize folds one (non-archived) account into the v2.4 table fields.
+func (row *AdminProviderRow) summarize(a *model.ProviderAccount, st *model.AccountStats, groups map[string]*slotGroup, tpl, miss map[string]bool) {
+	switch {
+	case !a.Enabled:
+		row.AccountsDisabled++
+	case !st.Eligible && (a.Status == model.AccountAuthFailed || a.Status == model.AccountOutOfCredit || !st.HasCredential):
+		row.AccountsBroken++
+	}
+	if a.Enabled && st.Eligible && (row.Primary == nil || a.Priority < row.Primary.Priority) {
+		row.Primary = &AccountRef{ID: a.ID, Label: a.Label, Status: a.Status, Priority: a.Priority}
+	}
+	if a.LastCheckAt != nil && (row.LastCheckAt == nil || a.LastCheckAt.After(*row.LastCheckAt)) {
+		t := *a.LastCheckAt
+		row.LastCheckAt = &t
+	}
+	for _, e := range []*time.Time{a.TokenExpiresAt, a.CreditExpiresAt, a.TrialEndsAt, a.ContractEndsAt} {
+		if e != nil && (row.NextExpiryAt == nil || e.Before(*row.NextExpiryAt)) {
+			t := *e
+			row.NextExpiryAt = &t
+		}
+	}
+	if a.CreditRemaining != nil && *a.CreditRemaining > 0 {
+		row.CreditUSD += *a.CreditRemaining * fxRate(a)
+	}
+	if !st.SandboxStats {
+		return
+	}
+	row.SandboxesRunning += st.SandboxesRunning
+	k := limitKey(a)
+	g := groups[k]
+	if g == nil {
+		g = &slotGroup{}
+		groups[k] = g
+	}
+	if u := st.GroupRunning + st.InFlight; u > g.used {
+		g.used = u
+	}
+	if l, ok := a.Limits["concurrent_sandboxes"]; ok && l.Limit > 0 && !l.Expired(time.Now(), learnedLimitTTL()) && (g.limit == 0 || l.Limit < g.limit) {
+		g.limit = l.Limit
+	}
+	for _, t := range a.Templates {
+		tpl[t] = true
+	}
+	for _, t := range a.TemplatesMissing {
+		miss[t] = true
+	}
 }
 
 func math0(v float64) float64 {

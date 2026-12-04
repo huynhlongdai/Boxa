@@ -1246,3 +1246,8 @@ Mỗi báo cáo thành `feedback-inbox/<fb_id>/report.json` + `report.md` + `ima
 - Ảnh chụp do trình duyệt dựng lại từ DOM: canvas/iframe/video và ảnh khác origin có thể trống; chụp hỏng thì bảng vẫn mở để dán/tải ảnh.
 - Bộ đệm lỗi console / request chỉ ghi từ lúc trang được nạp; không ghi body.
 - Công cụ tạm: chưa có thông báo (email/webhook) khi có báo cáo mới, chưa gắn với hệ thống ticket.
+
+## 29. v2.4 Bảng Hạ tầng — tóm tắt tài khoản theo provider
+
+`GET /v1/admin/providers` có thêm trường cho bảng Hạ tầng (một hàng mỗi provider, mở ra thấy từng API key): `accounts_broken`, `accounts_disabled`, `primary_account` (tài khoản đủ điều kiện có ưu tiên nhỏ nhất), `last_check_at`, `next_expiry_at`, `credit_usd`, và với provider sandbox `sandboxes_running`, `slots_used` / `slots_limit` (mỗi `limit_group` tính một lần, giới hạn chặt nhất của nhóm), `slots_partial`, `templates_known` / `templates_missing`. Toàn bộ là trường thêm, không đổi trường cũ; chi tiết ở `docs/api-contract-v1.md` "v2.4 infra table summary". `sandbox.Info.notes` nay luôn là mảng (bỏ `omitempty`). Web: tab Tài khoản / Provider & host / Sandbox API dùng chung bảng này (công tắc Bảng/Thẻ), xem `docs/boxmes-ui-spec-v2.md` §16.
+

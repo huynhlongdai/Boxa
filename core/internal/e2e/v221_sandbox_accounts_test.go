@@ -348,6 +348,22 @@ func TestV221SandboxAccounts(t *testing.T) {
 			t.Fatalf("A gauge %v", m)
 		}
 	}
+	// v2.4 table summary on GET /v1/admin/providers: slots over limit groups, primary account
+	for _, r := range do("GET", "/v1/admin/providers", nil, 200)["items"].([]any) {
+		m := r.(map[string]any)
+		if m["id"] != "fsb" {
+			continue
+		}
+		if m["slots_used"].(float64) != 2 || m["slots_limit"].(float64) != 1 || m["slots_partial"] != true || m["sandboxes_running"].(float64) != 2 {
+			t.Fatalf("provider slots summary %v", m)
+		}
+		if _, ok := m["accounts_broken"]; !ok {
+			t.Fatalf("accounts_broken missing %v", m)
+		}
+		if pa, _ := m["primary_account"].(map[string]any); pa == nil || pa["id"] == "" {
+			t.Fatalf("primary_account %v", m)
+		}
+	}
 	// pause box 1 with A's key → A has a free slot again
 	if st, raw, _ := ag.Do(ctx, "POST", "/boxes/"+b1.ID+"/sleep", nil); st >= 300 {
 		t.Fatalf("sleep %d %s", st, raw)

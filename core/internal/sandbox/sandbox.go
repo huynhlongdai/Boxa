@@ -188,7 +188,7 @@ type Info struct {
 	WorkDir         string       `json:"workdir"` // writable home for boxd / the shim's /work
 	Credentials     []CredField  `json:"credentials"`
 	EnvVars         []string     `json:"env_vars"` // env var(s) read at startup (joined like Credentials)
-	Notes           []string     `json:"notes,omitempty"`
+	Notes           []string     `json:"notes"`    // always an array (web reads .length)
 	// DialOnly: the provider has no exec/file API (it runs a long-lived
 	// service from an image), so the box is always T2 dial-in: the boxd
 	// bootstrap is the service's start command (Spec.Boot) and core needs

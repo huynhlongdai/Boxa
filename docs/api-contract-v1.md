@@ -628,3 +628,23 @@ The hosted demo (Render free plan) keeps SQLite in `/tmp/data`, wiped on deploy:
 
 ### SDKs (v2.4)
 Python: `send_feedback`, `feedback_list`, `feedback`, `update_feedback`, `export_feedback`. TypeScript: `sendFeedback`, `feedbackList`, `feedback`, `updateFeedback`, `exportFeedback`.
+
+## v2.4 infra table summary (2026-12-04) — additive fields on `GET /v1/admin/providers`
+
+Each item of `GET /v1/admin/providers` (platform admin) gains fields so a dashboard can show one dense row per provider without one detail call per row. All additive; older clients ignore them. Archived accounts are not counted.
+
+| Field | Type | Meaning |
+|---|---|---|
+| `accounts_broken` | int (always present) | enabled, not eligible, and `auth_failed` / `out_of_credit` / no credential |
+| `accounts_disabled` | int (always present) | accounts switched off by hand (`enabled=false`) |
+| `primary_account` | `{id,label,status,priority}` (omitted when none) | the eligible enabled account with the lowest priority number — tried first by `priority` / `drain_first` |
+| `last_check_at` | RFC 3339 (omitted when never) | newest `last_check_at` over the accounts |
+| `next_expiry_at` | RFC 3339 (omitted) | soonest token / credit / trial / contract end |
+| `credit_usd` | number (omitted when 0) | Σ `credit_remaining` (USD) |
+| `sandboxes_running` | int (sandbox providers, omitted when 0) | live sandboxes counting toward concurrency |
+| `slots_used` / `slots_limit` | int / number (omitted when 0) | concurrency over limit groups, each group counted once (used = group running + in flight; limit = tightest `concurrent_sandboxes` of the group) |
+| `slots_partial` | bool (omitted when false) | some group has no known limit, so `slots_limit` is a lower bound |
+| `templates_known` / `templates_missing` | int (omitted when 0) | distinct templates listed on the accounts / reported "not found" and listed nowhere |
+
+Also: `sandbox.Info.notes` (in `GET /v1/sandbox/providers`, adapter lint) is now always an array (was `omitempty`, so providers without notes had no `notes` key).
+
