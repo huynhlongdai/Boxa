@@ -221,3 +221,9 @@ Phần 1 là các mốc và quyết định quan trọng, có giải thích lý 
 
 ## 2026-12-04 — web: nút chép từ khoá xác nhận (góp ý fb_5qkkx7het5a6)
 - `679e9ab`: component dùng chung `TypeToConfirm` (components/boxmes/confirm.tsx) — từ khoá font-mono + select-all, nút Copy một chạm ("Đã chép", có fallback execCommand), ô nhập không chặn dán. Áp dụng cho mọi hộp thoại gõ-để-xác-nhận: xoá box, secret, host (ConfirmButton), xoá API key nhà cung cấp/sandbox (provider-accounts), dừng khẩn cấp bước 2 (DUNG). Deploy chỉ `mgr-web`.
+
+## 2026-12-04 — web: Tạo box 4 bước; core: vòng đời host sandbox
+- `1003fa6` (web): luồng Tạo box có hướng dẫn (components/boxmes/create-flow.tsx), theo góp ý hộp thoại cũ rối. i18n/tsc/eslint/build OK, smoke 569 PASS, client-errors OK. Deploy `mgr-web`.
+- `e656176` (core): `adapter.Destroy` thử lại 409 (Daytona "Sandbox state change in progress" khi xoá ngay sau exec — sự cố host_8fewp3k74v5z còn `ready`); tạo sandbox lỗi đóng hàng host thành `deleted` thay vì `down`; box bị xoá lúc provisioning cũng huỷ host sandbox; `GET /v1/hosts/{id}` (admin, host đã huỷ trả `status: deleted`). Test mới trong `sandbox` + mở rộng `e2e.TestV24ProviderPin`. Kéo góp ý trước deploy (0 mới), deploy `mgr-gw-pro`, xoá `host_nfygwhtm6ukc`, `host_6yks6xhbi7sm` qua API.
+- Kiểm live: UI mới tạo box_yitns4nnx2zx (Daytona small us, $0.0669/h; eu bị từ chối không để hàng `down`), exec OK, xoá qua dashboard → host_t2g839hjtimp `deleted` trong <5 s. API round trip boxd.sh (box_93ntr4hitgg8) thất bại: key 403 "fenced to another org" nhưng tài khoản vẫn `active` — lỗ hổng phân loại lỗi còn mở.
+
