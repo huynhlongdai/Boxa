@@ -11,15 +11,15 @@ function ErrorDetails({ hint, next, code }: { hint?: string; next: string[]; cod
       {hint && <p className="break-words">{hint}</p>}
       {next.length > 0 && (
         <div data-error-next>
-          <p className="text-[11.5px] font-medium opacity-80">{t("tryNext")}</p>
+          <p className="text-xs font-medium opacity-80">{t("tryNext")}</p>
           <ul className="mt-0.5 flex flex-col gap-0.5">
             {next.slice(0, 3).map((n) => (
-              <li key={n} className="break-all font-mono text-[11.5px] leading-4">{n}</li>
+              <li key={n} className="break-all font-mono text-xs leading-4">{n}</li>
             ))}
           </ul>
         </div>
       )}
-      {code && <p className="font-mono text-[10.5px] opacity-60">{code}</p>}
+      {code && <p className="font-mono text-2xs opacity-60">{code}</p>}
     </div>
   );
 }
@@ -57,15 +57,15 @@ function QuotaDetails({ e }: { e: ApiError }) {
       {e.hint && <p className="break-words">{e.hint}</p>}
       {e.next.length > 0 && (
         <div data-error-next>
-          <p className="text-[11.5px] font-medium opacity-80">{ta("tryNext")}</p>
+          <p className="text-xs font-medium opacity-80">{ta("tryNext")}</p>
           <ul className="mt-0.5 flex flex-col gap-0.5">
             {e.next.slice(0, 3).map((n) => (
-              <li key={n} className="break-all font-mono text-[11.5px] leading-4">{n}</li>
+              <li key={n} className="break-all font-mono text-xs leading-4">{n}</li>
             ))}
           </ul>
         </div>
       )}
-      <a href="/settings?tab=plan" className="mt-0.5 self-start rounded border border-current/30 px-2 py-0.5 text-[12px] font-medium underline-offset-2 hover:underline">
+      <a href="/settings?tab=plan" className="mt-0.5 self-start rounded border border-current/30 px-2 py-0.5 text-xs font-medium underline-offset-2 hover:underline">
         {t("seePlan")}
       </a>
     </div>

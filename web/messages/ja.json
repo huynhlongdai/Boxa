@@ -1000,7 +1000,8 @@
     "maintenance": "メンテナンス中：",
     "spentToday": "/ 本日 {budget}",
     "language": "言語",
-    "mainNav": "メインナビゲーション"
+    "mainNav": "メインナビゲーション",
+    "skipToContent": "本文へスキップ"
   },
   "status": {
     "box": {
@@ -3242,5 +3243,11 @@
     "next": "次へ",
     "create": "Box を作成",
     "creating": "{slug} を作成中"
+  },
+  "theme": {
+    "label": "テーマ",
+    "light": "ライト",
+    "dark": "ダーク",
+    "system": "システムに合わせる"
   }
 }

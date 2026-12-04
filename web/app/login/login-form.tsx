@@ -83,14 +83,14 @@ export function LoginForm() {
           {keyMode ? <Lock /> : <LogIn />} {busy ? t("checking") : t("submit")}
         </Button>
         {!keyMode && (
-          <p className="text-center text-[13px] text-muted-foreground">
+          <p className="text-center text-ui text-muted-foreground">
             {t("noAccount")} <Link href={signupHref} className="text-primary hover:underline">{t("signupLink")}</Link>
           </p>
         )}
         <button
           type="button"
           onClick={() => { setKeyMode((k) => !k); setErr(null); }}
-          className="flex items-center justify-center gap-1 text-[12.5px] text-muted-foreground hover:text-foreground"
+          className="flex items-center justify-center gap-1 text-xs text-muted-foreground hover:text-foreground"
           aria-expanded={keyMode}
         >
           {keyMode ? t("useEmail") : t("useKey")} <ChevronDown className={cn("size-3.5 transition-transform", keyMode && "rotate-180")} />

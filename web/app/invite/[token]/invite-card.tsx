@@ -74,37 +74,37 @@ export function InviteCard({ token }: { token: string }) {
         <div className="flex items-start gap-3 rounded-lg border border-border bg-background p-3.5">
           <span className="grid size-9 shrink-0 place-items-center rounded-md bg-surface-2"><Building2 className="size-4" /></span>
           <div className="min-w-0">
-            <p className="text-[13.5px] leading-snug">
+            <p className="text-sm leading-snug">
               {t.rich("headline", { who: inv.invited_by || "?", ws: inv.workspace.name, role: roleLabel(inv.role), b: (c) => <b className="font-semibold">{c}</b> })}
             </p>
-            <p className="mt-1 text-[12px] text-muted-foreground">{t("forEmail", { email: inv.email })}</p>
+            <p className="mt-1 text-xs text-muted-foreground">{t("forEmail", { email: inv.email })}</p>
             <div className="mt-2 flex flex-wrap gap-1.5">
               <Badge variant={inv.status === "pending" ? "blue" : inv.status === "accepted" ? "green" : "gray"}>{t(`status.${inv.status}` as "status.pending")}</Badge>
-              {inv.status === "pending" && <span className="text-[12px] text-muted-foreground">{t("expires", { time: dateTime(inv.expires_at) })}</span>}
+              {inv.status === "pending" && <span className="text-xs text-muted-foreground">{t("expires", { time: dateTime(inv.expires_at) })}</span>}
             </div>
           </div>
         </div>
 
         {inv.status !== "pending" ? (
           <>
-            <p className="flex items-start gap-2 text-[13px] text-muted-foreground"><CircleAlert className="mt-0.5 size-4 shrink-0" /> {inv.status === "expired" ? t("expiredDesc") : t("acceptedDesc")}</p>
+            <p className="flex items-start gap-2 text-ui text-muted-foreground"><CircleAlert className="mt-0.5 size-4 shrink-0" /> {inv.status === "expired" ? t("expiredDesc") : t("acceptedDesc")}</p>
             <Button asChild variant="secondary"><Link href={me?.user ? "/" : `/login?${qs}`}>{me?.user ? t("toDashboard") : t("toLogin")}</Link></Button>
           </>
         ) : alreadyMember ? (
           <>
-            <p className="text-[13px] text-muted-foreground">{t("alreadyMember")}</p>
+            <p className="text-ui text-muted-foreground">{t("alreadyMember")}</p>
             <Button asChild><Link href="/">{t("toDashboard")}</Link></Button>
           </>
         ) : sameUser ? (
           <Button onClick={accept} disabled={busy}><Users /> {busy ? t("joining") : t("join")}</Button>
         ) : signedInOther ? (
           <>
-            <p className="text-[13px] text-st-warning">{t("otherEmail", { current: userEmail, email: inv.email })}</p>
+            <p className="text-ui text-st-warning">{t("otherEmail", { current: userEmail, email: inv.email })}</p>
             <Button variant="secondary" onClick={async () => { await logout(false); }}><LogOut /> {t("switchAccount")}</Button>
           </>
         ) : session.mode === "key" ? (
           <>
-            <p className="text-[13px] text-muted-foreground">{t("keyMode")}</p>
+            <p className="text-ui text-muted-foreground">{t("keyMode")}</p>
             <Button variant="secondary" onClick={() => logout(false)}><LogOut /> {t("switchAccount")}</Button>
           </>
         ) : session.mock ? (
@@ -114,7 +114,7 @@ export function InviteCard({ token }: { token: string }) {
         ) : (
           <>
             <Button asChild><Link href={`/signup?${signupQs}`}><UserPlus /> {t("signupToJoin")}</Link></Button>
-            <p className="text-center text-[12.5px] text-muted-foreground">
+            <p className="text-center text-xs text-muted-foreground">
               {t("haveAccount")} <Link href={`/login?${qs}`} className="text-primary hover:underline">{t("loginLink")}</Link>
             </p>
           </>

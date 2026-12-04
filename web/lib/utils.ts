@@ -1,5 +1,11 @@
 import { clsx, type ClassValue } from "clsx";
-import { twMerge } from "tailwind-merge";
+import { extendTailwindMerge } from "tailwind-merge";
+
+// Thang chữ tuỳ biến (tailwind.config.ts: text-2xs, text-ui) phải khai báo, nếu không tailwind-merge coi
+// "text-ui" là màu chữ và xoá nhầm khi gặp "text-muted-foreground" trong cùng cn().
+const twMerge = extendTailwindMerge({
+  extend: { classGroups: { "font-size": [{ text: ["2xs", "ui"] }] } },
+});
 
 export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));

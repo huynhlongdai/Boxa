@@ -55,9 +55,9 @@ export function Money({ usd, amount, currency, className }: { usd?: number | nul
   const money = useMoney();
   const showOrig = currency && currency !== "USD" && amount !== undefined && amount !== null;
   return (
-    <span className={cn("whitespace-nowrap font-mono text-[13px]", className)}>
+    <span className={cn("whitespace-nowrap font-mono text-ui", className)}>
       {money(usd ?? (currency === "USD" || !currency ? amount : undefined), "USD")}
-      {showOrig && <span className="ml-1 text-[11.5px] text-muted-foreground">({money(amount, currency)})</span>}
+      {showOrig && <span className="ml-1 text-xs text-muted-foreground">({money(amount, currency)})</span>}
     </span>
   );
 }
@@ -87,7 +87,7 @@ export function AccountStatusChip({ status, reason, cooldownUntil }: { status: A
   return (
     <span className="inline-flex flex-wrap items-center gap-1">
       <Badge variant={STATUS_TONE[status] ?? "gray"} title={reason}>{t(`status.${status}`)}</Badge>
-      {left !== null && <span className="font-mono text-[11.5px] text-st-warning" title={t("cooldownHint")}>{t("cooldown", { time: seconds(left) })}</span>}
+      {left !== null && <span className="font-mono text-xs text-st-warning" title={t("cooldownHint")}>{t("cooldown", { time: seconds(left) })}</span>}
     </span>
   );
 }
@@ -96,7 +96,7 @@ export function Runway({ days }: { days?: number | null }) {
   const t = useTranslations("pa");
   if (days === undefined || days === null) return <span className="text-muted-foreground">—</span>;
   const tone = days < 2 ? "text-st-error" : days < 7 ? "text-st-warning" : "text-foreground";
-  return <span className={cn("whitespace-nowrap font-mono text-[13px]", tone)}>{t("runwayDays", { n: Math.round(days * 10) / 10 })}</span>;
+  return <span className={cn("whitespace-nowrap font-mono text-ui", tone)}>{t("runwayDays", { n: Math.round(days * 10) / 10 })}</span>;
 }
 
 function Breaker({ state }: { state: "closed" | "open" | "half_open" }) {
@@ -114,7 +114,7 @@ export function Expiry({ iso }: { iso?: string }) {
   const { relTime, dateTime } = useFmt();
   if (!iso) return <span className="text-muted-foreground">—</span>;
   const d = (Date.parse(iso) - Date.now()) / 86_400_000;
-  return <span title={dateTime(iso)} className={cn("whitespace-nowrap text-[13px]", d <= 3 ? "text-st-error" : d <= 14 ? "text-st-warning" : "text-muted-foreground")}>{relTime(iso)}</span>;
+  return <span title={dateTime(iso)} className={cn("whitespace-nowrap text-ui", d <= 3 ? "text-st-error" : d <= 14 ? "text-st-warning" : "text-muted-foreground")}>{relTime(iso)}</span>;
 }
 
 // ---------------- KPI + bảng provider (tab Tài khoản) ----------------
@@ -150,7 +150,7 @@ export function AccountsOverview({ table }: { table?: React.ReactNode } = {}) {
           <Runway days={s.shortest_runway?.days} />
         </Kpi>
         <Kpi label={t("kpi.accounts")}>
-          <span className="flex flex-wrap items-center gap-1.5 text-[13px] font-normal">
+          <span className="flex flex-wrap items-center gap-1.5 text-ui font-normal">
             <Badge variant="green">{t("kpi.healthy", { n: s.accounts_healthy })}</Badge>
             <Badge variant="yellow">{t("kpi.degraded", { n: s.accounts_degraded })}</Badge>
             <Badge variant="red">{t("kpi.broken", { n: s.accounts_broken })}</Badge>
@@ -162,7 +162,7 @@ export function AccountsOverview({ table }: { table?: React.ReactNode } = {}) {
       {table ? <><SectionTitle>{t("providersTitle")}</SectionTitle>{table}</> : (
       <>
       <SectionTitle right={
-        <div className="flex flex-wrap items-center gap-2 text-[13px]">
+        <div className="flex flex-wrap items-center gap-2 text-ui">
           <Select value={group} onChange={(e) => setGroup(e.target.value as typeof group)} aria-label={t("filterGroup")} className="h-8 w-auto">
             <option value="all">{t("groupAll")}</option>
             <option value="vps">{t("groupVps")}</option>
@@ -181,7 +181,7 @@ export function AccountsOverview({ table }: { table?: React.ReactNode } = {}) {
           </THead>
           <TBody>
             {rows.length === 0 ? (
-              <TR><TD colSpan={10} className="py-6 text-center text-[13px] text-muted-foreground">{t("noProviders")}</TD></TR>
+              <TR><TD colSpan={10} className="py-6 text-center text-ui text-muted-foreground">{t("noProviders")}</TD></TR>
             ) : rows.map((r) => <ProviderRow key={r.id} r={r} />)}
           </TBody>
         </Table>
@@ -202,27 +202,27 @@ function ProviderRow({ r }: { r: AdminProviderRow }) {
     <TR data-provider-row={r.id}>
       <TD className="whitespace-nowrap">
         <Link href={href} className="inline-flex items-center gap-2 hover:underline">
-          <ProviderLogo id={r.id} className="size-6 rounded text-[9px]" />
+          <ProviderLogo id={r.id} className="size-6 rounded text-2xs" letters={2} />
           <span className="font-medium">{r.name}</span>
           <Badge variant="outline">{r.group === "sandbox" ? t("groupSandbox") : t("groupVps")}</Badge>
         </Link>
       </TD>
-      <TD className="whitespace-nowrap text-[13px]">
+      <TD className="whitespace-nowrap text-ui">
         {r.accounts_total === 0 ? <span className="text-muted-foreground">{t("noAccountsShort")}</span> : (
           <span className={r.accounts_degraded ? "text-st-warning" : ""}>{t("healthyOf", { ok: r.accounts_healthy, total: r.accounts_total })}</span>
         )}
       </TD>
       <TD>
         <span className="flex flex-col">
-          <span className="font-mono text-[13px]">{money(r.balance_usd)}</span>
-          {Object.entries(r.balance_by_currency ?? {}).map(([c, v]) => <span key={c} className="font-mono text-[11.5px] text-muted-foreground">{money(v, c)}</span>)}
+          <span className="font-mono text-ui">{money(r.balance_usd)}</span>
+          {Object.entries(r.balance_by_currency ?? {}).map(([c, v]) => <span key={c} className="font-mono text-xs text-muted-foreground">{money(v, c)}</span>)}
         </span>
       </TD>
-      <TD className="font-mono text-[13px]">{money(r.spend_month_usd)}</TD>
+      <TD className="font-mono text-ui">{money(r.spend_month_usd)}</TD>
       <TD><Runway days={r.runway_days} /></TD>
-      <TD className="hidden text-[13px] lg:table-cell">{r.hosts_live}</TD>
+      <TD className="hidden text-ui lg:table-cell">{r.hosts_live}</TD>
       <TD className="hidden w-28 md:table-cell">
-        {r.max_limit_pct > 0 ? <span className="flex items-center gap-1.5"><Progress value={r.max_limit_pct} warnAt={80} dangerAt={95} className="w-14" /><span className="font-mono text-[12px]">{r.max_limit_pct}%</span></span> : <span className="text-muted-foreground">—</span>}
+        {r.max_limit_pct > 0 ? <span className="flex items-center gap-1.5"><Progress value={r.max_limit_pct} warnAt={80} dangerAt={95} className="w-14" /><span className="font-mono text-xs">{r.max_limit_pct}%</span></span> : <span className="text-muted-foreground">—</span>}
       </TD>
       <TD><StrategyBadge s={r.strategy} /></TD>
       <TD>{r.open_alerts ? <Badge variant="yellow"><AlertTriangle className="size-3" />{r.open_alerts}</Badge> : <span className="text-muted-foreground">—</span>}</TD>
@@ -245,7 +245,7 @@ export function InfraAlertsList({ provider }: { provider?: string }) {
   return (
     <div data-infra-alerts>
       <SectionTitle right={
-        <Select value={status} onChange={(e) => setStatus(e.target.value as typeof status)} aria-label={t("alerts.filter")} className="h-8 w-auto text-[13px]">
+        <Select value={status} onChange={(e) => setStatus(e.target.value as typeof status)} aria-label={t("alerts.filter")} className="h-8 w-auto text-ui">
           <option value="">{t("alerts.openAcked")}</option>
           <option value="open">{t("alerts.open")}</option>
           <option value="acked">{t("alerts.acked")}</option>
@@ -262,8 +262,8 @@ export function InfraAlertsList({ provider }: { provider?: string }) {
               <div className="flex min-w-0 flex-1 items-start gap-2.5">
                 <Badge variant={ALERT_TONE[a.level]} className="mt-0.5">{t(`alerts.level.${a.level}`)}</Badge>
                 <div className="min-w-0">
-                  <p className="text-[13.5px] font-medium">{ALERT_TYPES.includes(a.type) ? t(`alerts.type.${a.type}`) : a.type}</p>
-                  <p className="break-words text-[13px] text-muted-foreground">{a.message}</p>
+                  <p className="text-sm font-medium">{ALERT_TYPES.includes(a.type) ? t(`alerts.type.${a.type}`) : a.type}</p>
+                  <p className="break-words text-ui text-muted-foreground">{a.message}</p>
                   <p className="mt-0.5 flex flex-wrap gap-x-2 text-xs text-muted-foreground">
                     {a.provider && <Link className="hover:underline" href={`/infra/providers/${encodeURIComponent(a.provider)}`}>{a.provider}</Link>}
                     {a.account_id && <Mono>{a.account_id}</Mono>}
@@ -301,7 +301,7 @@ export function StrategyEditor({ provider, cfg, sandbox }: { provider: string; c
   const stickyOk = Number.isInteger(stickyN) && stickyN >= 0 && stickyN <= 1440;
   return (
     <Card className="p-4" data-strategy-editor>
-      <p className="mb-3 text-[13.5px] font-semibold">{t("strategyTitle")}</p>
+      <p className="mb-3 text-sm font-semibold">{t("strategyTitle")}</p>
       <div className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_10rem]">
         <Field label={t("strategyLabel")} hint={t(`strategyDesc.${effective}`)}>
           <Select value={strategy} onChange={(e) => setStrategy(e.target.value)} data-strategy-select>
@@ -313,7 +313,7 @@ export function StrategyEditor({ provider, cfg, sandbox }: { provider: string; c
           <Input type="number" min={0} max={1440} value={sticky} onChange={(e) => setSticky(e.target.value)} />
         </Field>
       </div>
-      <label className="mt-3 flex items-center gap-2 text-[13px]">
+      <label className="mt-3 flex items-center gap-2 text-ui">
         <Switch checked={failover} onCheckedChange={setFailover} aria-label={t("failoverAcross")} /> {t("failoverAcross")}
       </label>
       <div className="mt-3 flex justify-end">
@@ -350,7 +350,7 @@ export function ProviderAccountsPanel({ provider, table }: { provider: string; t
           <Kpi label={t("col.spendMonth")}><Money usd={data.spend_month_usd} /></Kpi>
           <Kpi label={t("col.runway")}><Runway days={data.runway_days} /></Kpi>
           {data.capabilities && (
-            <Card className="col-span-2 p-3.5 text-[12.5px] text-muted-foreground md:col-span-4">
+            <Card className="col-span-2 p-3.5 text-xs text-muted-foreground md:col-span-4">
               <span className="mr-2 font-medium text-foreground">{t("caps.title")}</span>
               <CapBadge on={!!data.capabilities.balance_api} label={t("caps.balanceApi")} />
               <CapBadge on={!!data.capabilities.limits_api} label={t("caps.limitsApi")} />
@@ -365,7 +365,7 @@ export function ProviderAccountsPanel({ provider, table }: { provider: string; t
       </div>
 
       {table ? (
-        <label className="mb-6 inline-flex items-center gap-1.5 text-[13px]"><Switch checked={showArchived} onCheckedChange={setShowArchived} aria-label={t("showArchived")} /> {t("showArchived")}</label>
+        <label className="mb-6 inline-flex items-center gap-1.5 text-ui"><Switch checked={showArchived} onCheckedChange={setShowArchived} aria-label={t("showArchived")} /> {t("showArchived")}</label>
       ) : null}
       {table && showArchived && accounts.some((a) => a.status === "archived") && (
         <Card className="relative mb-6 overflow-x-auto">
@@ -378,7 +378,7 @@ export function ProviderAccountsPanel({ provider, table }: { provider: string; t
       <>
       <SectionTitle right={
         <div className="flex flex-wrap items-center gap-3">
-          <label className="inline-flex items-center gap-1.5 text-[13px]"><Switch checked={showArchived} onCheckedChange={setShowArchived} aria-label={t("showArchived")} /> {t("showArchived")}</label>
+          <label className="inline-flex items-center gap-1.5 text-ui"><Switch checked={showArchived} onCheckedChange={setShowArchived} aria-label={t("showArchived")} /> {t("showArchived")}</label>
           <Button size="sm" onClick={() => setAdding(true)} data-add-account><Plus /> {t("addAccount")}</Button>
         </div>
       }>{t("accountsTitle")}</SectionTitle>
@@ -445,34 +445,34 @@ function AccountRow({ a, strategy, onOpen }: { a: ProviderAccount; strategy: Acc
         </p>
       </TD>
       <TD><AccountStatusChip status={a.status} reason={a.status_reason ?? s?.ineligible} cooldownUntil={a.cooldown_until} /></TD>
-      <TD className="whitespace-nowrap font-mono text-[13px]">{strategy === "weighted" ? t("weightN", { n: a.weight }) : `#${a.priority}`}</TD>
+      <TD className="whitespace-nowrap font-mono text-ui">{strategy === "weighted" ? t("weightN", { n: a.weight }) : `#${a.priority}`}</TD>
       <TD>
         <span className="flex flex-col">
           <Money usd={s?.balance_effective_usd} amount={s?.balance_effective} currency={a.currency} />
-          {a.balance_source && <span className="flex items-center gap-1 text-[11px] text-muted-foreground">{t(`balanceSource.${a.balance_source}`)}<BalanceStaleBadge a={a} /></span>}
-          {a.balance === undefined && a.credit_remaining !== undefined && <span className="text-[11px] text-muted-foreground">{t("creditLabel")}</span>}
+          {a.balance_source && <span className="flex items-center gap-1 text-2xs text-muted-foreground">{t(`balanceSource.${a.balance_source}`)}<BalanceStaleBadge a={a} /></span>}
+          {a.balance === undefined && a.credit_remaining !== undefined && <span className="text-2xs text-muted-foreground">{t("creditLabel")}</span>}
         </span>
       </TD>
       <TD className="hidden w-32 md:table-cell">
         {cap ? (
           <span className="flex flex-col gap-1">
             <Progress value={(capUsed / cap) * 100} warnAt={80} dangerAt={95} />
-            <span className="font-mono text-[11.5px] text-muted-foreground">{money(capUsed, a.currency)} / {money(cap, a.currency)}</span>
+            <span className="font-mono text-xs text-muted-foreground">{money(capUsed, a.currency)} / {money(cap, a.currency)}</span>
           </span>
-        ) : <span className="font-mono text-[12px] text-muted-foreground">{money(s?.spend_month, a.currency)}</span>}
+        ) : <span className="font-mono text-xs text-muted-foreground">{money(s?.spend_month, a.currency)}</span>}
       </TD>
       <TD><Runway days={s?.runway_days} /></TD>
       <TD className="hidden w-32 lg:table-cell">
         {lim ? (
           <span className="flex flex-col gap-1" title={`${lim.name}: ${lim.used}/${lim.limit}`}>
             <Progress value={lim.pct} warnAt={80} dangerAt={95} />
-            <span className="text-[11.5px] text-muted-foreground"><Mono>{lim.name}</Mono> {lim.used}/{lim.limit}{lim.source === "learned" ? ` · ${t("learned")}` : ""}</span>
+            <span className="text-xs text-muted-foreground"><Mono>{lim.name}</Mono> {lim.used}/{lim.limit}{lim.source === "learned" ? ` · ${t("learned")}` : ""}</span>
           </span>
         ) : <span className="text-muted-foreground">—</span>}
       </TD>
       <TD className="hidden lg:table-cell"><Expiry iso={soonest} /></TD>
       <TD className="hidden md:table-cell">{s ? <Breaker state={s.breaker} /> : "—"}</TD>
-      <TD className="hidden font-mono text-[13px] sm:table-cell">{s?.hosts_live ?? 0}</TD>
+      <TD className="hidden font-mono text-ui sm:table-cell">{s?.hosts_live ?? 0}</TD>
     </TR>
   );
 }
@@ -539,7 +539,7 @@ export function AddAccountDialog({ provider, providerName, sandbox, open, onOpen
 
         {step === 1 && (
           <div className="grid gap-3">
-            <p className="text-[13px] text-muted-foreground">{t("add.guide")}</p>
+            <p className="text-ui text-muted-foreground">{t("add.guide")}</p>
             <Field label={t("f.label")} hint={t("add.labelHint")}>
               <Input value={label} onChange={(e) => setLabel(e.target.value)} placeholder={t("add.labelPlaceholder", { name: providerName })} autoFocus maxLength={80} />
             </Field>
@@ -559,7 +559,7 @@ export function AddAccountDialog({ provider, providerName, sandbox, open, onOpen
 
         {step === 2 && (
           <div className="grid gap-3">
-            <p className="text-[13px] text-muted-foreground">{t("add.keyGuide")}</p>
+            <p className="text-ui text-muted-foreground">{t("add.keyGuide")}</p>
             <Field label={t("f.token")} hint={t("add.tokenHint")}>
               <Input type="password" autoComplete="off" value={token} onChange={(e) => { setToken(e.target.value); setTest(null); }} className="font-mono" autoFocus data-account-token />
             </Field>
@@ -573,10 +573,10 @@ export function AddAccountDialog({ provider, providerName, sandbox, open, onOpen
           <div className="grid gap-3" data-add-account-test>
             <div className="flex flex-wrap items-center gap-2">
               <Button size="sm" variant="outline" disabled={busy || !token} onClick={validate}><ShieldCheck /> {busy ? tc("checking") : t("add.test")}</Button>
-              <span className="text-[13px] text-muted-foreground">{t("add.testHint")}</span>
+              <span className="text-ui text-muted-foreground">{t("add.testHint")}</span>
             </div>
             {test && (
-              <div className={cn("rounded-md border p-3 text-[13px]", test.ok ? "border-st-running/30 bg-st-running/5" : "border-st-error/30 bg-st-error/5")}>
+              <div className={cn("rounded-md border p-3 text-ui", test.ok ? "border-st-running/30 bg-st-running/5" : "border-st-error/30 bg-st-error/5")}>
                 <p className={cn("flex items-center gap-1.5 font-medium", test.ok ? "text-st-running" : "text-st-error")}>
                   {test.ok ? <CheckCircle2 className="size-4" /> : <AlertTriangle className="size-4" />}
                   {test.ok ? t("add.testOk", { ms: test.latency_ms }) : t("add.testFail", { cls: test.error_class ?? "?" })}
@@ -586,7 +586,7 @@ export function AddAccountDialog({ provider, providerName, sandbox, open, onOpen
                 {!!test.duplicates?.length && <p className="mt-1 text-st-warning">{t("add.duplicates", { ids: test.duplicates.join(", ") })}</p>}
               </div>
             )}
-            <dl className="grid grid-cols-[8rem_minmax(0,1fr)] gap-x-3 gap-y-1 text-[13px]">
+            <dl className="grid grid-cols-[8rem_minmax(0,1fr)] gap-x-3 gap-y-1 text-ui">
               <dt className="text-muted-foreground">{t("f.label")}</dt><dd className="break-words">{label}</dd>
               {externalId && <><dt className="text-muted-foreground">{t("f.externalId")}</dt><dd><Mono>{externalId}</Mono></dd></>}
               <dt className="text-muted-foreground">{t("f.currency")}</dt><dd>{currency}</dd>
@@ -626,8 +626,8 @@ export function AccountDrawer({ provider, account, sandbox, onClose }: { provide
               <Mono>{account.id}</Mono>
               <AccountStatusChip status={account.status} reason={account.status_reason} cooldownUntil={account.cooldown_until} />
             </p>
-            {account.status_reason && <p className="mb-2 text-[13px] text-muted-foreground">{account.status_reason}</p>}
-            {account.stats?.ineligible && <p className="mb-2 text-[13px] text-st-warning">{t("ineligible", { why: account.stats.ineligible })}</p>}
+            {account.status_reason && <p className="mb-2 text-ui text-muted-foreground">{account.status_reason}</p>}
+            {account.stats?.ineligible && <p className="mb-2 text-ui text-st-warning">{t("ineligible", { why: account.stats.ineligible })}</p>}
             <AccountActions provider={provider} a={account} onDeleted={onClose} />
             <Tabs value={tab} onValueChange={setTab} className="mt-3">
               <TabsList>
@@ -695,10 +695,10 @@ export function DeleteAccountButton({ provider, a, onDeleted }: { provider: stri
             <DialogTitle className="break-words">{t("delete.title", { label: a.label })}</DialogTitle>
             <DialogDescription>{hosts > 0 ? t("delete.descHosts", { n: hosts }) : t("delete.desc")}</DialogDescription>
           </DialogHeader>
-          {a.credential_source === "env" && <p className="text-[13px] text-st-warning">{t("delete.env")}</p>}
+          {a.credential_source === "env" && <p className="text-ui text-st-warning">{t("delete.env")}</p>}
           {hosts > 0 && <Field label={t("delete.reason")} hint={t("delete.reasonHint")}><Input value={reason} onChange={(e) => setReason(e.target.value)} /></Field>}
           {hosts === 0 && (
-            <label className="flex items-start gap-2 text-[13px]">
+            <label className="flex items-start gap-2 text-ui">
               <Switch checked={purge} onCheckedChange={setPurge} aria-label={t("delete.purge")} />
               <span>{t("delete.purge")}<span className="block text-xs text-muted-foreground">{t("delete.purgeHint")}</span></span>
             </label>
@@ -730,7 +730,7 @@ function AccountOverview({ provider, a }: { provider: string; a: ProviderAccount
   const s = a.stats;
   return (
     <div className="grid gap-4 pt-2">
-      <dl className="grid grid-cols-[9.5rem_minmax(0,1fr)] gap-x-3 gap-y-1.5 text-[13px]">
+      <dl className="grid grid-cols-[9.5rem_minmax(0,1fr)] gap-x-3 gap-y-1.5 text-ui">
         <Row k={t("f.balance")}>
           <Money usd={s?.balance_effective_usd} amount={s?.balance_effective} currency={a.currency} />
           {a.balance_source && <span className="ml-1 text-xs text-muted-foreground">{t(`balanceSource.${a.balance_source}`)}{a.balance_at ? ` · ${relTime(a.balance_at)}` : ""}</span>}
@@ -749,7 +749,7 @@ function AccountOverview({ provider, a }: { provider: string; a: ProviderAccount
         <Row k={t("f.billingModel")}>{a.billing_model ?? "—"}</Row>
       </dl>
       <AccountBalanceChart provider={provider} account={a} />
-      <dl className="grid grid-cols-[9.5rem_minmax(0,1fr)] gap-x-3 gap-y-1.5 border-t border-border pt-3 text-[13px]">
+      <dl className="grid grid-cols-[9.5rem_minmax(0,1fr)] gap-x-3 gap-y-1.5 border-t border-border pt-3 text-ui">
         <Row k={t("f.priority")}>#{a.priority} · {t("weightN", { n: a.weight })}</Row>
         <Row k={t("f.regions")}>{a.regions.length ? a.regions.join(", ") : t("allRegions")}</Row>
         {a.pool && <Row k={t("f.pool")}>{a.pool}</Row>}
@@ -770,10 +770,10 @@ function AccountOverview({ provider, a }: { provider: string; a: ProviderAccount
       </dl>
       {Object.keys(a.limits ?? {}).length > 0 && (
         <div className="border-t border-border pt-3">
-          <p className="mb-2 text-[13px] font-medium">{t("col.limits")}</p>
+          <p className="mb-2 text-ui font-medium">{t("col.limits")}</p>
           <div className="grid gap-2">
             {Object.entries(a.limits).map(([name, l]) => (
-              <div key={name} className="flex items-center gap-2 text-[12.5px]">
+              <div key={name} className="flex items-center gap-2 text-xs">
                 <Mono className="w-40 shrink-0 truncate">{name}</Mono>
                 {name.startsWith("create_per") ? <span className="font-mono">{l.limit}</span> : <><Progress value={l.limit ? (l.used / l.limit) * 100 : 0} warnAt={80} dangerAt={95} className="flex-1" /><span className="w-16 text-right font-mono">{l.used}/{l.limit}</span></>}
                 <Badge variant={l.source === "learned" ? "yellow" : "outline"}>{l.source ? t(`limitSource.${l.source}`) : "—"}</Badge>
@@ -782,7 +782,7 @@ function AccountOverview({ provider, a }: { provider: string; a: ProviderAccount
           </div>
         </div>
       )}
-      {a.notes && <p className="whitespace-pre-wrap border-t border-border pt-3 text-[13px] text-muted-foreground">{a.notes}</p>}
+      {a.notes && <p className="whitespace-pre-wrap border-t border-border pt-3 text-ui text-muted-foreground">{a.notes}</p>}
     </div>
   );
 }
@@ -849,7 +849,7 @@ function AccountEditForm({ provider, a, sandbox }: { provider: string; a: Provid
   return (
     <form onSubmit={submit} className="grid gap-4 pt-2" data-account-edit>
       <fieldset className="grid gap-3 sm:grid-cols-2">
-        <legend className="mb-2 text-[13px] font-semibold">{t("edit.scheduling")}</legend>
+        <legend className="mb-2 text-ui font-semibold">{t("edit.scheduling")}</legend>
         <Field label={t("f.label")} className="sm:col-span-2"><Input value={f.label} onChange={set("label")} maxLength={80} required /></Field>
         {n("priority", t("f.priority"), t("add.priorityHint"), { min: 1, max: 99, step: 1 })}
         {n("weight", t("f.weight"), t("weightHint"), { min: 1, max: 1000, step: 1 })}
@@ -858,7 +858,7 @@ function AccountEditForm({ provider, a, sandbox }: { provider: string; a: Provid
         <Field label={t("f.externalId")} hint={t("add.externalIdHint")} className="sm:col-span-2"><Input value={f.external_id} onChange={set("external_id")} className="font-mono" /></Field>
       </fieldset>
       <fieldset className="grid gap-3 border-t border-border pt-3 sm:grid-cols-2">
-        <legend className="mb-2 pt-3 text-[13px] font-semibold">{t("edit.money")}</legend>
+        <legend className="mb-2 pt-3 text-ui font-semibold">{t("edit.money")}</legend>
         <Field label={t("f.currency")}><Select value={f.currency} onChange={set("currency")}>{["USD", "EUR", "GBP"].map((c) => <option key={c} value={c}>{c}</option>)}</Select></Field>
         {n("fx_rate_usd", t("f.fxRate"), t("edit.fxHint"), { min: 0 })}
         {n("balance", t("f.balanceManual"), t("edit.balanceHint"), { placeholder: a.balance !== undefined ? String(a.balance) : "" })}
@@ -873,7 +873,7 @@ function AccountEditForm({ provider, a, sandbox }: { provider: string; a: Provid
         {d("contract_ends_at", t("f.contractEnds"))}
       </fieldset>
       <fieldset className="grid gap-3 border-t border-border pt-3 sm:grid-cols-2">
-        <legend className="mb-2 pt-3 text-[13px] font-semibold">{t("edit.limits")}</legend>
+        <legend className="mb-2 pt-3 text-ui font-semibold">{t("edit.limits")}</legend>
         <p className="text-xs text-muted-foreground sm:col-span-2">{t("edit.limitsHint")}</p>
         {sandbox ? (
           <>
@@ -892,7 +892,7 @@ function AccountEditForm({ provider, a, sandbox }: { provider: string; a: Provid
         )}
       </fieldset>
       <fieldset className="grid gap-3 border-t border-border pt-3">
-        <legend className="mb-2 pt-3 text-[13px] font-semibold">{t("edit.other")}</legend>
+        <legend className="mb-2 pt-3 text-ui font-semibold">{t("edit.other")}</legend>
         {!env && <Field label={t("f.billingToken")} hint={a.billing_key_fingerprint ? t("edit.billingTokenSet", { fp: a.billing_key_fingerprint }) : t("add.billingTokenHint")}>
           <Input type="password" autoComplete="off" value={f.billing_token} onChange={set("billing_token")} className="font-mono" />
         </Field>}
@@ -912,7 +912,7 @@ function RotateKey({ provider, a }: { provider: string; a: ProviderAccount }) {
   const [token, setToken] = React.useState("");
   const [ext, setExt] = React.useState(a.external_id ?? "");
   const { run, pending } = useAction();
-  if (a.credential_source === "env") return <p className="pt-3 text-[13px] text-muted-foreground">{t("rotate.env", { ref: a.credential_ref })}</p>;
+  if (a.credential_source === "env") return <p className="pt-3 text-ui text-muted-foreground">{t("rotate.env", { ref: a.credential_ref })}</p>;
   return (
     <form className="grid gap-3 pt-3" onSubmit={async (e) => {
       e.preventDefault();
@@ -921,7 +921,7 @@ function RotateKey({ provider, a }: { provider: string; a: ProviderAccount }) {
       });
       if (r) { setToken(""); for (const w of r.warnings ?? []) toastError(new Error(w)); }
     }}>
-      <p className="text-[13px] text-muted-foreground">{t("rotate.desc")}</p>
+      <p className="text-ui text-muted-foreground">{t("rotate.desc")}</p>
       <Field label={t("f.token")}><Input type="password" autoComplete="off" value={token} onChange={(e) => setToken(e.target.value)} className="font-mono" /></Field>
       <Field label={t("f.externalId")} hint={a.external_id ? t("rotate.extRequired", { id: a.external_id }) : t("rotate.extUnknown")}>
         <Input value={ext} onChange={(e) => setExt(e.target.value)} className="font-mono" />
@@ -937,11 +937,11 @@ function AccountTimeline({ provider, id }: { provider: string; id: string }) {
   const { data, error } = useApi<List<BoxmesEvent>>(paths.providerAccountTimeline(provider, id), { refreshInterval: 30000 });
   if (error) return <div className="pt-3"><ErrorBox error={error} /></div>;
   if (!data) return <div className="pt-3"><LoadingRows rows={3} /></div>;
-  if (!data.items.length) return <p className="pt-3 text-[13px] text-muted-foreground">{t("timelineEmpty")}</p>;
+  if (!data.items.length) return <p className="pt-3 text-ui text-muted-foreground">{t("timelineEmpty")}</p>;
   return (
     <ol className="grid gap-2 pt-3">
       {data.items.map((e) => (
-        <li key={e.id} className="flex gap-3 text-[12.5px]">
+        <li key={e.id} className="flex gap-3 text-xs">
           <span className="w-24 shrink-0 font-mono text-muted-foreground">{dateTime(e.ts)}</span>
           <span className="min-w-0"><Mono className="text-foreground">{e.type.replace(/^provider_account\./, "")}</Mono> <span className="break-words text-muted-foreground">{e.message}</span></span>
         </li>

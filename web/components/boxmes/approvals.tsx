@@ -35,7 +35,7 @@ export function ApprovalItem({ a }: { a: Approval }) {
           <div className="flex flex-wrap items-center gap-2">
             <p className="font-medium leading-snug">{a.title}</p>
           </div>
-          <p className="mt-1 text-[13px] text-muted-foreground">{a.detail}</p>
+          <p className="mt-1 text-ui text-muted-foreground">{a.detail}</p>
           {a.type === "billing_grace" && a.status === "pending" && (
             // v2.1: service chạy nhờ ân hạn khi ví hết tiền — nạp credit giữ box chạy (mục tự hết hạn); Duyệt = cho ngủ ngay.
             <div className="mt-2 flex flex-wrap items-center gap-2 text-xs" data-billing-grace>

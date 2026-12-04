@@ -40,7 +40,7 @@ function KeyDialog({ disabled }: { disabled: boolean }) {
           <DialogDescription>{t("keyDesc")}</DialogDescription>
         </DialogHeader>
         {res ? (
-          <div className="flex min-w-0 flex-col gap-3 text-[13px]" data-mesh-key>
+          <div className="flex min-w-0 flex-col gap-3 text-ui" data-mesh-key>
             <p className="text-st-running">{t("keyCreated", { time: relTime(res.expires_at) })}</p>
             <div className="flex min-w-0 items-center gap-2 rounded-md border border-border bg-surface-2/50 p-2">
               <Mono className="min-w-0 flex-1 break-all">{res.key}</Mono>
@@ -62,7 +62,7 @@ function KeyDialog({ disabled }: { disabled: boolean }) {
             </Field>
             <div className="grid gap-3 sm:grid-cols-2">
               <Field label={t("ttl")} hint={t("ttlHint")}><Input type="number" min={1} max={10080} value={ttl} onChange={(e) => setTtl(e.target.value)} /></Field>
-              <label className="flex items-center justify-between gap-3 self-end rounded-md border border-border px-3 py-2 text-[13px]">
+              <label className="flex items-center justify-between gap-3 self-end rounded-md border border-border px-3 py-2 text-ui">
                 {t("reusable")}<Switch checked={reusable} onCheckedChange={setReusable} aria-label={t("reusable")} />
               </label>
             </div>
@@ -96,9 +96,9 @@ export function MeshView() {
       <SectionTitle right={<KeyDialog disabled={!data.enabled} />}>
         <span className="inline-flex items-center gap-1.5"><Network className="size-4 text-muted-foreground" /> {t("title")}</span>
       </SectionTitle>
-      <p className="mb-3 max-w-3xl text-[13px] text-muted-foreground">{t("desc")}</p>
+      <p className="mb-3 max-w-3xl text-ui text-muted-foreground">{t("desc")}</p>
       {!data.enabled ? (
-        <Card className="mb-6 border-dashed p-4 text-[13px]" data-mesh-disabled>
+        <Card className="mb-6 border-dashed p-4 text-ui" data-mesh-disabled>
           <p className="flex items-center gap-1.5 font-medium"><WifiOff className="size-4 text-muted-foreground" /> {t("disabled")}</p>
           <p className="mt-1 text-muted-foreground">{data.hint || t("disabledHint")}</p>
           <CodeBlock className="mt-3" language="bash" code={"BOXMES_MESH_URL=https://mesh.example.com\nBOXMES_MESH_API_KEY=…   # headscale apikeys create\nBOXMES_MESH_USER=boxmes"} />
@@ -108,12 +108,12 @@ export function MeshView() {
           {([[t("server"), <Mono key="u" className="break-all">{data.url}</Mono>], [t("online"), `${data.online}/${data.nodes.length}`], [t("hostsJoined"), `${data.hosts_joined}/${data.hosts}`], [t("aclRules"), String(data.acl_rules)]] as const).map(([k, v]) => (
             <Card key={k} className="min-w-0 p-3">
               <p className="text-xs text-muted-foreground">{k}</p>
-              <div className="mt-0.5 font-mono text-[14px]">{v}</div>
+              <div className="mt-0.5 font-mono text-sm">{v}</div>
             </Card>
           ))}
         </div>
       )}
-      {data.error && <p className="mb-3 text-[13px] text-st-error">{data.error}</p>}
+      {data.error && <p className="mb-3 text-ui text-st-error">{data.error}</p>}
       {data.enabled && (
         <Card className="mb-4">
           <Table>
@@ -124,7 +124,7 @@ export function MeshView() {
                   <TD className="whitespace-nowrap">{n.online ? <Wifi className="mr-1 inline size-3.5 text-st-running" /> : <WifiOff className="mr-1 inline size-3.5 text-muted-foreground" />}<Mono>{n.givenName || n.name}</Mono></TD>
                   <TD className="hidden sm:table-cell"><Mono className="text-muted-foreground">{n.ipAddresses[0]}</Mono></TD>
                   <TD><span className="flex flex-wrap gap-1">{n.forcedTags.map((x) => <Badge key={x} variant="outline" className="font-mono">{x}</Badge>)}</span></TD>
-                  <TD className="whitespace-nowrap text-[12.5px]">{n.online ? t("now") : relTime(n.lastSeen)}</TD>
+                  <TD className="whitespace-nowrap text-xs">{n.online ? t("now") : relTime(n.lastSeen)}</TD>
                 </TR>
               ))}
             </TBody>
@@ -134,7 +134,7 @@ export function MeshView() {
       <Card className="mb-6 min-w-0">
         <CardHeader><CardTitle>{t("preview")}</CardTitle></CardHeader>
         <CardContent className="min-w-0">
-          {acl && acl.notes.length > 0 && <ul className="mb-3 list-disc pl-4 text-[12.5px] text-st-warning">{acl.notes.map((n) => <li key={n}>{n}</li>)}</ul>}
+          {acl && acl.notes.length > 0 && <ul className="mb-3 list-disc pl-4 text-xs text-st-warning">{acl.notes.map((n) => <li key={n}>{n}</li>)}</ul>}
           {cfg ? (
             <Tabs defaultValue="acl">
               <TabsList>

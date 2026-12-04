@@ -50,7 +50,7 @@ function SecretDialog({ secret, onClose }: { secret: WebhookCreated | null; onCl
         {secret && (
           <div className="flex flex-col gap-2">
             <div className="flex items-center gap-2 rounded-md border border-border bg-surface-2 px-3 py-2">
-              <span className="min-w-0 flex-1 break-all font-mono text-[13px]">{secret.secret}</span>
+              <span className="min-w-0 flex-1 break-all font-mono text-ui">{secret.secret}</span>
               <CopyButton text={secret.secret} />
             </div>
             <p className="flex items-start gap-1.5 text-xs text-st-warning"><AlertTriangle className="mt-0.5 size-3.5 shrink-0" /> {t("secretOnce")}</p>
@@ -71,7 +71,7 @@ function EventPicker({ types, value, onChange }: { types: WebhookEventType[]; va
   const toggle = (v: string, on: boolean) => onChange(on ? [...value.filter((x) => x !== v), v] : value.filter((x) => x !== v));
   return (
     <div className="flex flex-col gap-2" data-webhook-events>
-      <label className="flex items-center gap-2 text-[13px] font-medium">
+      <label className="flex items-center gap-2 text-ui font-medium">
         <input type="checkbox" className="accent-primary" checked={all} onChange={(e) => onChange(e.target.checked ? ["*"] : [])} /> {t("allEvents")} <Mono className="text-xs">*</Mono>
       </label>
       {!all && (
@@ -81,7 +81,7 @@ function EventPicker({ types, value, onChange }: { types: WebhookEventType[]; va
             const gOn = value.includes(wild);
             return (
               <div key={g} className="flex flex-col gap-1">
-                <label className="flex items-center gap-2 text-[13px] font-medium">
+                <label className="flex items-center gap-2 text-ui font-medium">
                   <input type="checkbox" className="accent-primary" checked={gOn} onChange={(e) => onChange(e.target.checked ? [...value.filter((x) => !x.startsWith(`${g}.`)), wild] : value.filter((x) => x !== wild))} />
                   <Mono className="text-xs">{wild}</Mono>
                 </label>
@@ -145,12 +145,12 @@ function EndpointDialog({ open, onOpenChange, edit, onCreated }: { open: boolean
             <Input value={desc} onChange={(e) => setDesc(e.target.value)} maxLength={200} placeholder={t("descPh")} />
           </Field>
           <div className="flex flex-col gap-1.5">
-            <span className="text-[13px] font-medium">{t("events")}</span>
+            <span className="text-ui font-medium">{t("events")}</span>
             {types ? <EventPicker types={types.items} value={events} onChange={setEvents} /> : <LoadingRows rows={2} />}
             {touched && !events.length && <p className="text-xs text-st-error">{t("eventsRequired")}</p>}
           </div>
           {!edit && (
-            <label className="flex items-center justify-between gap-3 rounded-md border border-border px-3 py-2.5 text-[13px]">
+            <label className="flex items-center justify-between gap-3 rounded-md border border-border px-3 py-2.5 text-ui">
               <span>{t("enableNow")}</span>
               <Switch checked={enabled} onCheckedChange={setEnabled} />
             </label>
@@ -176,13 +176,13 @@ function DeliveryLog({ ep }: { ep: WebhookEndpoint }) {
   return (
     <div className="flex flex-col gap-2 border-t border-border pt-3" data-webhook-deliveries>
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <span className="text-[13px] font-medium">{t("deliveries")}</span>
-        <Select value={status} onChange={(e) => setStatus(e.target.value)} aria-label={t("deliveryStatus")} className="h-8 w-auto text-[13px]">
+        <span className="text-ui font-medium">{t("deliveries")}</span>
+        <Select value={status} onChange={(e) => setStatus(e.target.value)} aria-label={t("deliveryStatus")} className="h-8 w-auto text-ui">
           <option value="">{t("anyStatus")}</option>
           {(["succeeded", "failed", "retrying", "pending"] as const).map((s) => <option key={s} value={s}>{t(`status.${s}`)}</option>)}
         </Select>
       </div>
-      {error ? <ErrorBox error={error} retry={() => mutate()} /> : !data ? <LoadingRows rows={2} /> : !data.items.length ? <p className="py-3 text-center text-[13px] text-muted-foreground">{t("noDeliveries")}</p> : (
+      {error ? <ErrorBox error={error} retry={() => mutate()} /> : !data ? <LoadingRows rows={2} /> : !data.items.length ? <p className="py-3 text-center text-ui text-muted-foreground">{t("noDeliveries")}</p> : (
         <Table>
           <THead><TR className="hover:bg-transparent"><TH className="w-6" /><TH>{t("colTime")}</TH><TH>{t("colEvent")}</TH><TH>{t("colStatus")}</TH><TH>{t("colAttempts")}</TH><TH>{t("colLast")}</TH><TH /></TR></THead>
           <TBody>
@@ -193,15 +193,15 @@ function DeliveryLog({ ep }: { ep: WebhookEndpoint }) {
                 <React.Fragment key={d.id}>
                   <TR className="cursor-pointer" onClick={() => setOpen(isOpen ? null : d.id)}>
                     <TD>{isOpen ? <ChevronDown className="size-3.5" /> : <ChevronRight className="size-3.5" />}</TD>
-                    <TD className="whitespace-nowrap text-[13px] text-muted-foreground">{f.dateTime(d.created_at)}</TD>
+                    <TD className="whitespace-nowrap text-ui text-muted-foreground">{f.dateTime(d.created_at)}</TD>
                     <TD className="whitespace-nowrap">
                       <Mono className="text-xs">{d.event_type}</Mono>
                       {d.test && <Badge variant="outline" className="ml-1.5">{t("test")}</Badge>}
                       {d.redelivery_of && <Badge variant="outline" className="ml-1.5">{t("redelivery")}</Badge>}
                     </TD>
                     <TD><Badge variant={STATUS_TONE[d.status]}>{t(`status.${d.status}`)}</Badge></TD>
-                    <TD className="font-mono text-[13px]">{d.attempts.length}</TD>
-                    <TD className="whitespace-nowrap text-[13px]">
+                    <TD className="font-mono text-ui">{d.attempts.length}</TD>
+                    <TD className="whitespace-nowrap text-ui">
                       {last ? <><Mono>{last.status_code ?? last.error ?? "—"}</Mono> <span className="text-muted-foreground">· {f.ms(last.duration_ms)}</span></> : "—"}
                       {d.next_attempt_at && <span className="block text-xs text-muted-foreground">{t("nextAttempt", { when: f.relTime(d.next_attempt_at) })}</span>}
                     </TD>
@@ -227,7 +227,7 @@ function DeliveryLog({ ep }: { ep: WebhookEndpoint }) {
                           ))}
                         </ol>
                         <p className="mb-1 text-xs text-muted-foreground">{t("payload")} · <Mono>{d.event_id}</Mono></p>
-                        <pre className="max-h-48 overflow-auto rounded-md border border-border bg-surface-2 p-2 font-mono text-[11.5px]">{JSON.stringify(d.payload, null, 2)}</pre>
+                        <pre className="max-h-48 overflow-auto rounded-md border border-border bg-surface-2 p-2 font-mono text-xs">{JSON.stringify(d.payload, null, 2)}</pre>
                       </TD>
                     </TR>
                   )}
@@ -254,8 +254,8 @@ function EndpointCard({ ep, onEdit, onSecret }: { ep: WebhookEndpoint; onEdit: (
       <CardContent className="flex flex-col gap-3 p-4">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="min-w-0 flex-1">
-            <p className="break-all font-mono text-[13px] font-medium">{ep.url}</p>
-            {ep.description && <p className="mt-0.5 text-[13px] text-muted-foreground">{ep.description}</p>}
+            <p className="break-all font-mono text-ui font-medium">{ep.url}</p>
+            {ep.description && <p className="mt-0.5 text-ui text-muted-foreground">{ep.description}</p>}
             <div className="mt-2 flex flex-wrap gap-1">{ep.events.map((e) => <Badge key={e} variant="outline" className="font-mono">{e}</Badge>)}</div>
           </div>
           <div className="flex items-center gap-2">
@@ -327,7 +327,7 @@ export function WebhooksTab() {
         </CardHeader>
         <CardContent className="text-xs text-muted-foreground">
           {full ? <p className="text-st-warning">{t("quotaFull")}</p> : null}
-          <p>{t.rich("verifyHint", { mono: (c) => <Mono className="text-[11.5px]">{c}</Mono> })}</p>
+          <p>{t.rich("verifyHint", { mono: (c) => <Mono className="text-xs">{c}</Mono> })}</p>
         </CardContent>
       </Card>
       {error ? <ErrorBox error={error} retry={() => mutate()} /> : !data ? <LoadingRows rows={3} /> : !data.items.length ? (

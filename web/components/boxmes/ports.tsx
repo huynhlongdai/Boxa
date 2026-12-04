@@ -31,7 +31,7 @@ const MAX_LOG_CHARS = 200_000;
 
 function Row({ k, children }: { k: string; children: React.ReactNode }) {
   return (
-    <div className="flex items-start justify-between gap-4 border-b border-border/60 py-1.5 text-[13px] last:border-0">
+    <div className="flex items-start justify-between gap-4 border-b border-border/60 py-1.5 text-ui last:border-0">
       <span className="shrink-0 text-muted-foreground">{k}</span>
       <span className="min-w-0 break-words text-right">{children}</span>
     </div>
@@ -78,7 +78,7 @@ function WakeCard({ box }: { box: Box }) {
     <Card>
       <CardHeader><CardTitle className="flex items-center gap-2"><Zap className="size-4 text-primary" /> {t("lifecycle")}</CardTitle></CardHeader>
       <CardContent className="flex flex-col gap-3">
-        <label className="flex items-center justify-between gap-3 rounded-md border border-border px-3 py-2 text-[13px]">
+        <label className="flex items-center justify-between gap-3 rounded-md border border-border px-3 py-2 text-ui">
           <span className="min-w-0">{t("wake")}<span className="block text-xs text-muted-foreground">{t("wakeHint")}</span></span>
           <Switch
             checked={on}
@@ -118,17 +118,17 @@ function IssueTokenDialog({ box, port }: { box: Box; port: number }) {
           <DialogDescription>{t("desc")}</DialogDescription>
         </DialogHeader>
         {made ? (
-          <div className="flex flex-col gap-3 text-[13px]">
+          <div className="flex flex-col gap-3 text-ui">
             <p className="rounded-md border border-st-warning/30 bg-st-warning/5 p-2 text-st-warning">{t("once")}</p>
             <Field label={t("shareUrl")}>
               <div className="flex items-center gap-2">
-                <Input readOnly value={made.url ?? ""} className="font-mono text-[12px]" onFocus={(e) => e.currentTarget.select()} />
+                <Input readOnly value={made.url ?? ""} className="font-mono text-xs" onFocus={(e) => e.currentTarget.select()} />
                 <CopyButton text={made.url ?? ""} />
               </div>
             </Field>
             <Field label={t("value")}>
               <div className="flex items-center gap-2">
-                <Input readOnly value={made.token ?? ""} className="font-mono text-[12px]" onFocus={(e) => e.currentTarget.select()} />
+                <Input readOnly value={made.token ?? ""} className="font-mono text-xs" onFocus={(e) => e.currentTarget.select()} />
                 <CopyButton text={made.token ?? ""} />
               </div>
             </Field>
@@ -174,7 +174,7 @@ function TokenList({ box, port }: { box: Box; port: number }) {
   const { data, error } = useApi<URLTokenList>(paths.portTokens(box.id, port));
   if (error) return <ErrorBox error={error} />;
   if (!data) return <LoadingRows rows={2} />;
-  if (!data.items.length) return <p className="py-2 text-[13px] text-muted-foreground">{t("none")}</p>;
+  if (!data.items.length) return <p className="py-2 text-ui text-muted-foreground">{t("none")}</p>;
   return (
     <div className="overflow-x-auto">
       <Table data-testid={`tokens-${port}`}>
@@ -223,14 +223,14 @@ function PortRow({ box, pv, inbound }: { box: Box; pv: PortView; inbound: boolea
   return (
     <div className="rounded-md border border-border p-3" data-testid={`port-${pv.port}`}>
       <div className="flex flex-wrap items-center gap-2">
-        <Mono className="text-[15px] font-semibold">:{pv.port}</Mono>
+        <Mono className="text-base font-semibold">:{pv.port}</Mono>
         {pv.label && <Badge variant="blue" title={t("label")} data-testid={`label-${pv.port}`}>{pv.label}</Badge>}
         {pv.primary && <Badge variant="green" data-testid={`primary-${pv.port}`}>{t("primary")}</Badge>}
         <Button size="xs" variant="ghost" onClick={() => { setLabel(pv.label ?? ""); setEditing((x) => !x); }} aria-label={t("labelEdit")} title={t("labelEdit")} data-testid={`edit-label-${pv.port}`}><Pencil /></Button>
         <Badge variant="outline" title={t(`kindHint.${kind}`)}>{t(`kind.${kind}`)}</Badge>
         <Badge variant={tokenMode ? "yellow" : "green"}>{tokenMode ? t("access.token") : t("access.public")}</Badge>
         <span className="flex-1" />
-        <label className="flex items-center gap-2 text-[13px]">
+        <label className="flex items-center gap-2 text-ui">
           <span className="text-muted-foreground">{t("requireToken")}</span>
           <Switch checked={tokenMode} disabled={!!pending} aria-label={t("requireToken")} data-testid={`access-${pv.port}`}
             onCheckedChange={(v) => run("acc", () => api.setPortAccess(box.id, pv.port, v ? "token" : "public"), {
@@ -246,12 +246,12 @@ function PortRow({ box, pv, inbound }: { box: Box; pv: PortView; inbound: boolea
           const r = await run("label", () => api.setPortLabel(box.id, pv.port, label), { success: t("labelSaved", { port: pv.port, label }), revalidate: [paths.boxPorts(box.id), paths.box(box.id)] });
           if (r) setEditing(false);
         }}>
-          <span className="text-[13px] text-muted-foreground">{t("label")}</span>
+          <span className="text-ui text-muted-foreground">{t("label")}</span>
           <Input value={label} onChange={(e) => setLabel(e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, "").slice(0, 20))} placeholder={t("labelPh")} className="h-8 w-36 font-mono" aria-label={t("label")} data-testid={`label-input-${pv.port}`} />
           <Button size="xs" type="submit" disabled={!labelOk || !!pending}>{t("labelSave")}</Button>
         </form>
       )}
-      <div className="mt-2 flex flex-col gap-1.5 text-[13px]">
+      <div className="mt-2 flex flex-col gap-1.5 text-ui">
         <div className="flex flex-wrap items-center gap-2">
           <span className="w-28 shrink-0 text-muted-foreground">{t("boxmesUrl")}</span>
           {gw ? (
@@ -275,12 +275,12 @@ function PortRow({ box, pv, inbound }: { box: Box; pv: PortView; inbound: boolea
           </div>
         )}
         {tokenMode && inbound && pv.provider_preview !== "private" && (
-          <p className="flex gap-1.5 rounded-md border border-st-warning/30 bg-st-warning/5 p-2 text-[12.5px] text-st-warning" data-testid="preview-caveat">
+          <p className="flex gap-1.5 rounded-md border border-st-warning/30 bg-st-warning/5 p-2 text-xs text-st-warning" data-testid="preview-caveat">
             <AlertTriangle className="mt-0.5 size-3.5 shrink-0" /> {t("previewCaveat")}
           </p>
         )}
         {pv.provider_preview === "private" && (
-          <p className="flex gap-1.5 rounded-md border border-st-running/30 bg-st-running/5 p-2 text-[12.5px] text-st-running" data-testid="preview-private">
+          <p className="flex gap-1.5 rounded-md border border-st-running/30 bg-st-running/5 p-2 text-xs text-st-running" data-testid="preview-private">
             <ShieldCheck className="mt-0.5 size-3.5 shrink-0" /> {t("previewPrivate")}
           </p>
         )}
@@ -327,7 +327,7 @@ function BoxNameForm({ box, data }: { box: Box; data: PortsResult }) {
   const main = data.ports.find((p) => p.primary)?.gateway_url;
   if (!data.name) return null;
   return (
-    <div className="flex flex-col gap-1.5 rounded-md border border-border bg-muted/30 p-3 text-[13px]" data-testid="box-name">
+    <div className="flex flex-col gap-1.5 rounded-md border border-border bg-muted/30 p-3 text-ui" data-testid="box-name">
       <div className="flex flex-wrap items-center gap-2">
         <span className="w-28 shrink-0 text-muted-foreground">{t("nameTitle")}</span>
         {main ? (
@@ -427,18 +427,18 @@ function AppLogs({ box }: { box: Box }) {
   return (
     <div className="flex flex-col gap-2" data-testid="app-logs">
       <div className="flex flex-wrap items-center gap-2">
-        <span className="flex items-center gap-1.5 text-[13px] font-medium"><ScrollText className="size-4 text-muted-foreground" /> {t("logs")}</span>
+        <span className="flex items-center gap-1.5 text-ui font-medium"><ScrollText className="size-4 text-muted-foreground" /> {t("logs")}</span>
         {follow && <Badge variant={live ? "green" : "gray"}>{live ? t("live") : t("connecting")}</Badge>}
         {truncated && <Badge variant="outline" title={t("truncatedHint")}>{t("truncated")}</Badge>}
         <span className="flex-1" />
-        <label className="flex items-center gap-2 text-[13px]">
+        <label className="flex items-center gap-2 text-ui">
           <span className="text-muted-foreground">{t("follow")}</span>
           <Switch checked={follow} onCheckedChange={setFollow} aria-label={t("follow")} data-testid="logs-follow" />
         </label>
         {!follow && <Button size="xs" variant="ghost" onClick={() => void load()}><RefreshCw /> {t("refresh")}</Button>}
         <CopyButton text={text} />
       </div>
-      <pre ref={pre} className="max-h-80 min-h-32 overflow-auto rounded-md border border-border bg-background p-3 font-mono text-[12px] leading-relaxed text-foreground/90">
+      <pre ref={pre} className="max-h-80 min-h-32 overflow-auto rounded-md border border-border bg-background p-3 font-mono text-xs leading-relaxed text-foreground/90">
         {text || <span className="text-muted-foreground">{t("noLogs")}</span>}
       </pre>
     </div>
@@ -497,7 +497,7 @@ function AppCard({ box }: { box: Box }) {
                 <Row k={t("startedAt")}>{st?.started_at ? f.relTime(st.started_at) : "—"}</Row>
                 <Row k={t("readyAt")}>{st?.ready_at ? f.relTime(st.ready_at) : "—"}</Row>
                 <Row k={t("supervisor")}><Mono>{st?.supervisor ?? "—"}</Mono></Row>
-                {st?.message && <Row k={t("message")}><span className="font-mono text-[12.5px]">{st.message}</span></Row>}
+                {st?.message && <Row k={t("message")}><span className="font-mono text-xs">{st.message}</span></Row>}
               </div>
             </div>
             <AppLogs box={box} />

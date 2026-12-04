@@ -47,7 +47,7 @@ function Form({ initial }: { initial: Settings }) {
         <CardHeader><CardTitle className="flex items-center gap-2"><Languages className="size-4" /> {t("language")}</CardTitle></CardHeader>
         <CardContent className="grid gap-5 md:grid-cols-2">
           <div className="flex flex-col gap-1.5">
-            <span className="text-[13px] font-medium">{tl("dashboard")}</span>
+            <span className="text-ui font-medium">{tl("dashboard")}</span>
             <LocaleGrid className="sm:grid-cols-2" />
             <p className="text-xs text-muted-foreground">{tl("dashboardHint")}</p>
           </div>
@@ -76,7 +76,7 @@ function Form({ initial }: { initial: Settings }) {
       <Card id="network">
         <CardHeader><CardTitle className="flex items-center gap-2"><Network className="size-4" /> {t("network")}</CardTitle><CardDescription>{t("networkDesc")}</CardDescription></CardHeader>
         <CardContent>
-          <label className="flex items-center justify-between gap-3 rounded-md border border-border px-3 py-2.5 text-[13px]">
+          <label className="flex items-center justify-between gap-3 rounded-md border border-border px-3 py-2.5 text-ui">
             <span className="min-w-0">{t("egressDeny")}<span className="block text-xs text-muted-foreground">{t("egressDenyHint")}</span></span>
             <Switch checked={!!s.egress_deny_by_default} onCheckedChange={(c) => upd("egress_deny_by_default", c)} />
           </label>
@@ -89,11 +89,11 @@ function Form({ initial }: { initial: Settings }) {
           <Field label="BASE_DOMAIN" hint={t.rich("domainHint", { url: exampleUrl, mono: (c) => <span className="break-all font-mono">{c}</span> })}>
             <Input value={s.base_domain} onChange={(e) => upd("base_domain", e.target.value.trim())} className="font-mono" />
           </Field>
-          <label className="flex items-center justify-between gap-3 self-start rounded-md border border-border px-3 py-2.5 text-[13px] md:mt-6">
+          <label className="flex items-center justify-between gap-3 self-start rounded-md border border-border px-3 py-2.5 text-ui md:mt-6">
             <span className="min-w-0">{t("urlToken")}<span className="block text-xs text-muted-foreground">{t("urlTokenHint")}</span></span>
             <Switch checked={s.url_token_protect} onCheckedChange={(c) => upd("url_token_protect", c)} />
           </label>
-          <label className="flex items-center justify-between gap-3 self-start rounded-md border border-border px-3 py-2.5 text-[13px] md:col-start-2">
+          <label className="flex items-center justify-between gap-3 self-start rounded-md border border-border px-3 py-2.5 text-ui md:col-start-2">
             <span className="min-w-0">{t("tunnel")}<span className="block text-xs text-muted-foreground">{t("tunnelHint")}</span></span>
             <Switch checked={!s.disable_tunnel} onCheckedChange={(c) => upd("disable_tunnel", !c)} />
           </label>
@@ -110,7 +110,7 @@ function Form({ initial }: { initial: Settings }) {
           <Field label={t("budgetUsd")} hint={t("budgetHint")}><Input type="number" min={0} value={s.budget_month_usd} onChange={(e) => upd("budget_month_usd", Number(e.target.value))} className="font-mono" /></Field>
           {ov && (
             <div className="md:mt-6">
-              <p className="mb-1 text-[13px] text-muted-foreground">{t("spentMonth")} <MoneyBudget spent={ov.spent_month} budget={s.budget_month_usd} /></p>
+              <p className="mb-1 text-ui text-muted-foreground">{t("spentMonth")} <MoneyBudget spent={ov.spent_month} budget={s.budget_month_usd} /></p>
               <BudgetBar spent={ov.spent_month} budget={s.budget_month_usd} />
             </div>
           )}
@@ -164,7 +164,7 @@ function GeneralTab() {
                 </Field>
                 {editable && <Button type="submit" disabled={!!pending || !value.trim() || value.trim() === data.name}><Save /> {tc("save")}</Button>}
               </form>
-              <dl className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-1.5 text-[13px]">
+              <dl className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-1.5 text-ui">
                 <dt className="text-muted-foreground">ID</dt><dd className="truncate font-mono">{data.id}</dd>
                 <dt className="text-muted-foreground">{t("plan")}</dt><dd><Badge variant="blue">{planLabel(data.plan)}</Badge></dd>
                 <dt className="text-muted-foreground">{t("myRole")}</dt><dd>{roleLabel(data.role)}</dd>

@@ -24,7 +24,7 @@ function Stat({ k, v, sub }: { k: string; v: React.ReactNode; sub?: React.ReactN
     <Card className="min-w-0 p-3">
       <p className="truncate text-xs text-muted-foreground">{k}</p>
       <p className="mt-0.5 font-mono text-lg tabular-nums">{v}</p>
-      {sub && <p className="truncate text-[11.5px] text-muted-foreground">{sub}</p>}
+      {sub && <p className="truncate text-xs text-muted-foreground">{sub}</p>}
     </Card>
   );
 }
@@ -55,18 +55,18 @@ export function SpeedSummary() {
                 <TD className="whitespace-nowrap"><Mono>{h.host_id}</Mono><span className="ml-1 text-xs text-muted-foreground">{h.provider}/{h.region}</span></TD>
                 <TD><Badge variant={h.cow === "copy" ? "yellow" : "green"} className="font-mono">{h.cow}</Badge></TD>
                 <TD><span className="flex flex-wrap gap-1">{h.vm && <Badge variant="outline">VM</Badge>}{h.cache && <Badge variant="outline">{t("cache")}</Badge>}{h.mesh && <Badge variant="outline">mesh</Badge>}<Badge variant="outline" className="font-mono">{h.arch}</Badge></span></TD>
-                <TD className="font-mono text-[13px]">{Math.round(h.load_pct)}%</TD>
-                <TD className="hidden font-mono text-[13px] sm:table-cell">{h.boxes}</TD>
-                <TD className="whitespace-nowrap font-mono text-[13px]">~{num(h.cold_eta_s, 1)} s</TD>
+                <TD className="font-mono text-ui">{Math.round(h.load_pct)}%</TD>
+                <TD className="hidden font-mono text-ui sm:table-cell">{h.boxes}</TD>
+                <TD className="whitespace-nowrap font-mono text-ui">~{num(h.cold_eta_s, 1)} s</TD>
               </TR>
             ))}
           </TBody>
         </Table>
       </Card>
       {data.cache_env.length > 0 && (
-        <details className="mb-6 text-[13px]">
+        <details className="mb-6 text-ui">
           <summary className="cursor-pointer select-none text-muted-foreground hover:text-foreground">{t("cacheEnv", { n: data.cache_env.length })}</summary>
-          <ul className="mt-1.5 flex flex-col gap-0.5">{data.cache_env.map((e) => <li key={e}><Mono className="break-all text-[12px]">{e}</Mono></li>)}</ul>
+          <ul className="mt-1.5 flex flex-col gap-0.5">{data.cache_env.map((e) => <li key={e}><Mono className="break-all text-xs">{e}</Mono></li>)}</ul>
         </details>
       )}
     </>
@@ -95,14 +95,14 @@ export function WarmPoolSettings() {
   const upd = (i: number, k: keyof Row, v: string) => { setDirty(true); setRows((rs) => rs.map((r, j) => (j === i ? { ...r, [k]: v } : r))); };
   const invalid = rows.some((r) => !r.template.trim() || Number(r.min) < 0 || Number(r.max) < Number(r.min) || Number(r.max) > 10 || Number(r.ttl) < 5 || Number(r.ttl) > 1440);
   const num = (i: number, k: keyof Row, label: string, extra?: React.InputHTMLAttributes<HTMLInputElement>) => (
-    <Input type="number" inputMode="numeric" aria-label={label} value={rows[i][k]} onChange={(e) => upd(i, k, e.target.value)} className="h-8 w-[4.5rem] px-2 font-mono text-[13px]" {...extra} />
+    <Input type="number" inputMode="numeric" aria-label={label} value={rows[i][k]} onChange={(e) => upd(i, k, e.target.value)} className="h-8 w-[4.5rem] px-2 font-mono text-ui" {...extra} />
   );
   return (
     <>
-      <SectionTitle right={<label className="flex items-center gap-2 text-[13px]">{t("warmEnabled")}<Switch checked={enabled} onCheckedChange={(v) => { setDirty(true); setEnabled(v); }} aria-label={t("warmEnabled")} /></label>}>
+      <SectionTitle right={<label className="flex items-center gap-2 text-ui">{t("warmEnabled")}<Switch checked={enabled} onCheckedChange={(v) => { setDirty(true); setEnabled(v); }} aria-label={t("warmEnabled")} /></label>}>
         <span className="inline-flex items-center gap-1.5"><Flame className="size-4 text-st-warning" /> {t("warmTitle")}</span>
       </SectionTitle>
-      <p className="mb-3 max-w-3xl text-[13px] text-muted-foreground">{t("warmDesc")}</p>
+      <p className="mb-3 max-w-3xl text-ui text-muted-foreground">{t("warmDesc")}</p>
       <Card className={cn("mb-3", !enabled && "opacity-70")} data-warm-pool>
         <Table>
           <THead>
@@ -113,18 +113,18 @@ export function WarmPoolSettings() {
           <TBody>
             {rows.map((r, i) => (
               <TR key={i}>
-                <TD><Input aria-label={t("template")} value={r.template} onChange={(e) => upd(i, "template", e.target.value)} className="h-8 w-32 px-2 font-mono text-[13px]" /></TD>
+                <TD><Input aria-label={t("template")} value={r.template} onChange={(e) => upd(i, "template", e.target.value)} className="h-8 w-32 px-2 font-mono text-ui" /></TD>
                 <TD>
-                  <Select aria-label={t("profile")} value={r.profile} onChange={(e) => upd(i, "profile", e.target.value)} className="h-8 w-52 text-[13px]">
+                  <Select aria-label={t("profile")} value={r.profile} onChange={(e) => upd(i, "profile", e.target.value)} className="h-8 w-52 text-ui">
                     <option value="">—</option>
                     {profiles?.items.map((p) => <option key={p.id} value={p.id}>{p.id}</option>)}
                   </Select>
                 </TD>
-                <TD className="whitespace-nowrap"><span className="flex items-center gap-1">{num(i, "cpu", "vCPU", { min: 1 })}<span className="text-xs text-muted-foreground">c</span>{num(i, "ram_mb", "RAM MB", { min: 256, step: 256, className: "h-8 w-[5.5rem] px-2 font-mono text-[13px]" })}<span className="text-xs text-muted-foreground">MB</span></span></TD>
+                <TD className="whitespace-nowrap"><span className="flex items-center gap-1">{num(i, "cpu", "vCPU", { min: 1 })}<span className="text-xs text-muted-foreground">c</span>{num(i, "ram_mb", "RAM MB", { min: 256, step: 256, className: "h-8 w-[5.5rem] px-2 font-mono text-ui" })}<span className="text-xs text-muted-foreground">MB</span></span></TD>
                 <TD>{num(i, "min", t("min"), { min: 0, max: 10 })}</TD>
                 <TD>{num(i, "max", t("max"), { min: 0, max: 10 })}</TD>
                 <TD>{num(i, "ttl", t("ttlMin"), { min: 5, max: 1440 })}</TD>
-                <TD className="font-mono text-[13px]">{data.ready[r.template] ?? 0}</TD>
+                <TD className="font-mono text-ui">{data.ready[r.template] ?? 0}</TD>
                 <TD><Button size="icon-sm" variant="ghost" aria-label={tc("delete")} onClick={() => { setDirty(true); setRows((rs) => rs.filter((_, j) => j !== i)); }}><Trash2 /></Button></TD>
               </TR>
             ))}
@@ -175,7 +175,7 @@ export function RightsizeList() {
     <Card className="mb-6 min-w-0" data-rightsize-fleet>
       <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-2 space-y-0">
         <CardTitle className="flex items-center gap-2"><Scale className="size-4 text-primary" /> {t("rsTitle")}</CardTitle>
-        <span className="text-[13px] text-muted-foreground">{t("rsTotal", { usd: usd(total, 2) })}</span>
+        <span className="text-ui text-muted-foreground">{t("rsTotal", { usd: usd(total, 2) })}</span>
       </CardHeader>
       <CardContent className="p-0">
         {rows.length === 0 ? <div className="p-4"><Empty title={t("rsEmpty")} /></div> : (
@@ -188,8 +188,8 @@ export function RightsizeList() {
                   <TD><SuggestionBadge s={r.suggestion} /></TD>
                   <TD className="whitespace-nowrap"><SpecChange r={r} /></TD>
                   <TD className="hidden whitespace-nowrap md:table-cell"><Mono className="text-muted-foreground">CPU {Math.round(r.cpu_p95_pct)}% · RAM {Math.round(r.ram_p95_mb)} MB</Mono></TD>
-                  <TD className="whitespace-nowrap font-mono text-[13px]">{r.savings_per_month > 0 ? t("perMonth", { usd: usd(r.savings_per_month, 2) }) : "—"}</TD>
-                  <TD className="hidden max-w-[22rem] text-[12.5px] text-muted-foreground lg:table-cell"><span className="line-clamp-2">{r.reasons.join("; ")}</span></TD>
+                  <TD className="whitespace-nowrap font-mono text-ui">{r.savings_per_month > 0 ? t("perMonth", { usd: usd(r.savings_per_month, 2) }) : "—"}</TD>
+                  <TD className="hidden max-w-[22rem] text-xs text-muted-foreground lg:table-cell"><span className="line-clamp-2">{r.reasons.join("; ")}</span></TD>
                 </TR>
               ))}
             </TBody>
@@ -208,13 +208,13 @@ export function RightsizeCard({ boxId, enabled }: { boxId: string; enabled: bool
   return (
     <Card data-rightsize-box>
       <CardHeader><CardTitle className="flex items-center gap-2"><Scale className="size-4 text-primary" /> {t("rsBoxTitle")}</CardTitle></CardHeader>
-      <CardContent className="flex flex-col gap-2 text-[13px]">
+      <CardContent className="flex flex-col gap-2 text-ui">
         {!data ? <LoadingRows rows={1} /> : (
           <>
             <div className="flex flex-wrap items-center justify-between gap-2"><SuggestionBadge s={data.suggestion} /><SpecChange r={data} /></div>
             {data.savings_per_month > 0 && <p className="font-mono">{t("perMonth", { usd: usd(data.savings_per_month, 2) })} <span className="text-muted-foreground">({t("perHour", { usd: usd(data.savings_per_hour) })})</span></p>}
             {data.reasons.map((r) => <p key={r} className="text-muted-foreground">{r}</p>)}
-            <p className="text-[11.5px] text-muted-foreground">{t("window", { n: data.samples, time: seconds(data.window_s) })}</p>
+            <p className="text-xs text-muted-foreground">{t("window", { n: data.samples, time: seconds(data.window_s) })}</p>
           </>
         )}
       </CardContent>

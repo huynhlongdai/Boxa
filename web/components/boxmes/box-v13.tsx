@@ -61,7 +61,7 @@ export function EstimateCard({ box }: { box: Box }) {
   return (
     <Card data-estimate>
       <CardHeader><CardTitle className="flex items-center gap-2"><Timer className="size-4 text-primary" /> {t("title")}</CardTitle></CardHeader>
-      <CardContent className="flex flex-col gap-2 text-[13px]">
+      <CardContent className="flex flex-col gap-2 text-ui">
         {e && (
           <>
             <div className="flex flex-wrap items-center gap-1.5">
@@ -70,10 +70,10 @@ export function EstimateCard({ box }: { box: Box }) {
               {typeof e.score === "number" && <Badge variant="outline">{t("score", { v: num(e.score, 1) })}</Badge>}
             </div>
             <div className="grid grid-cols-2 gap-2">
-              <div><p className="text-[11px] text-muted-foreground">{t("eta")}</p><p className="font-mono">~{num(e.eta_seconds, 1)} s</p></div>
-              <div><p className="text-[11px] text-muted-foreground">{t("actual")}</p><p className="font-mono">{e.actual_seconds ? `${num(e.actual_seconds, 1)} s` : t("measuring")}</p></div>
-              <div><p className="text-[11px] text-muted-foreground">{t("perHour")}</p><p className="font-mono">{usd(e.cost_per_hour)}</p></div>
-              <div><p className="text-[11px] text-muted-foreground">{t("expected", { hours: num(e.expected_hours, 1) })}</p><p className="font-mono">{usd(e.expected_total_usd)}</p></div>
+              <div><p className="text-2xs text-muted-foreground">{t("eta")}</p><p className="font-mono">~{num(e.eta_seconds, 1)} s</p></div>
+              <div><p className="text-2xs text-muted-foreground">{t("actual")}</p><p className="font-mono">{e.actual_seconds ? `${num(e.actual_seconds, 1)} s` : t("measuring")}</p></div>
+              <div><p className="text-2xs text-muted-foreground">{t("perHour")}</p><p className="font-mono">{usd(e.cost_per_hour)}</p></div>
+              <div><p className="text-2xs text-muted-foreground">{t("expected", { hours: num(e.expected_hours, 1) })}</p><p className="font-mono">{usd(e.expected_total_usd)}</p></div>
             </div>
           </>
         )}
@@ -88,17 +88,17 @@ function ResumeBody({ r }: { r: ResumeInfo }) {
   const t = useTranslations("resume");
   const { relTime, seconds } = useFmt();
   return (
-    <div className="flex flex-col gap-2 text-[13px]">
+    <div className="flex flex-col gap-2 text-ui">
       <p className="text-muted-foreground">{r.woke ? t("woke") : t("idle", { time: seconds(r.idle_seconds) })}</p>
       {r.recent_execs.length > 0 && (
         <div>
-          <p className="mb-0.5 text-[11.5px] text-muted-foreground">{t("recent")}</p>
+          <p className="mb-0.5 text-xs text-muted-foreground">{t("recent")}</p>
           <ul className="flex flex-col gap-0.5">
             {r.recent_execs.slice(0, 4).map((x, i) => (
               <li key={i} className="flex min-w-0 items-center gap-2">
                 <Badge variant={x.exit_code === 0 ? "green" : x.exit_code == null ? "gray" : "red"} className="font-mono">{x.exit_code ?? "…"}</Badge>
                 <Mono className="min-w-0 flex-1 truncate">{x.command}</Mono>
-                <span className="shrink-0 text-[11px] text-muted-foreground">{relTime(x.ts)}</span>
+                <span className="shrink-0 text-2xs text-muted-foreground">{relTime(x.ts)}</span>
               </li>
             ))}
           </ul>
@@ -109,8 +109,8 @@ function ResumeBody({ r }: { r: ResumeInfo }) {
       {r.files_changed.length > 0 && <p className="min-w-0 truncate text-muted-foreground">{t("files")} <Mono>{r.files_changed.slice(0, 4).join(", ")}</Mono></p>}
       {r.next.length > 0 && (
         <div>
-          <p className="mb-0.5 text-[11.5px] text-muted-foreground">{t("next")}</p>
-          {r.next.slice(0, 3).map((n) => <Mono key={n} className="block break-all text-[12px]">{n}</Mono>)}
+          <p className="mb-0.5 text-xs text-muted-foreground">{t("next")}</p>
+          {r.next.slice(0, 3).map((n) => <Mono key={n} className="block break-all text-xs">{n}</Mono>)}
         </div>
       )}
     </div>
@@ -130,8 +130,8 @@ export function ResumeCard({ box }: { box: Box }) {
     <Card data-resume>
       <CardHeader><CardTitle className="flex items-center gap-2"><History className="size-4 text-primary" /> {t("title")}</CardTitle></CardHeader>
       <CardContent>
-        {r ? <ResumeBody r={r} /> : live ? <p className="text-[13px] text-muted-foreground">…</p> : (
-          <div className="flex flex-col items-start gap-2 text-[13px]">
+        {r ? <ResumeBody r={r} /> : live ? <p className="text-ui text-muted-foreground">…</p> : (
+          <div className="flex flex-col items-start gap-2 text-ui">
             <p className="text-muted-foreground">{t("sleeping")}</p>
             <Button size="sm" variant="outline" disabled={!!pending} onClick={async () => {
               const x = await run("res", () => api.resumeBox(box.id), { success: t("resumed"), revalidate: [startsWith("/boxes"), "/overview"] });

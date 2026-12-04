@@ -91,8 +91,8 @@ export default function CostsPage() {
               <div key={`${s.kind}-${i}`} className="flex items-start gap-3 rounded-lg border border-border bg-background p-3">
                 <div className="min-w-0 flex-1">
                   <p className="text-sm font-medium">{s.title}</p>
-                  <p className="mt-0.5 text-[13px] text-muted-foreground">{s.detail}</p>
-                  {s.box_id && <Link href={`/boxes/${s.box_id}`} className="mt-1 inline-block text-[12.5px] text-primary hover:underline">{t("openBox")}</Link>}
+                  <p className="mt-0.5 text-ui text-muted-foreground">{s.detail}</p>
+                  {s.box_id && <Link href={`/boxes/${s.box_id}`} className="mt-1 inline-block text-xs text-primary hover:underline">{t("openBox")}</Link>}
                 </div>
                 <Badge variant="green" className="shrink-0 font-mono" title={t("estSaving")}>−{usd(s.saving_usd, 2)}</Badge>
               </div>
@@ -132,16 +132,16 @@ export default function CostsPage() {
                 <TBody>
                   {data.items.slice(0, limit).map((l) => (
                     <TR key={l.id}>
-                      <TD className="whitespace-nowrap text-[13px] text-muted-foreground">{dateTime(l.ts)}</TD>
-                      <TD className="whitespace-nowrap text-[13px]">
+                      <TD className="whitespace-nowrap text-ui text-muted-foreground">{dateTime(l.ts)}</TD>
+                      <TD className="whitespace-nowrap text-ui">
                         <span className="mr-1.5 inline-block size-2 rounded-sm" style={{ background: AGENT_COLORS[[...(agents?.items ?? [])].map((a) => a.name).sort().indexOf(agentName(l.agent_id)) % AGENT_COLORS.length] }} />
                         {agentName(l.agent_id)}
                       </TD>
                       <TD><Link href={`/boxes/${l.box_id}`} className="hover:text-primary"><Mono>{boxSlug(l.box_id)}</Mono></Link></TD>
                       <TD><Mono>{l.provider}</Mono></TD>
                       <TD><Badge variant="outline" className="whitespace-nowrap">{["compute", "storage", "egress", "snapshot"].includes(l.kind) ? t(`kind.${l.kind}`) : l.kind}</Badge></TD>
-                      <TD className="hidden max-w-[260px] truncate text-[13px] text-muted-foreground lg:table-cell">{l.note}</TD>
-                      <TD className="text-right font-mono text-[13px]">{usd(l.amount_usd, 4)}</TD>
+                      <TD className="hidden max-w-[260px] truncate text-ui text-muted-foreground lg:table-cell">{l.note}</TD>
+                      <TD className="text-right font-mono text-ui">{usd(l.amount_usd, 4)}</TD>
                     </TR>
                   ))}
                 </TBody>

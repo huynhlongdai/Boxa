@@ -45,7 +45,7 @@ export function ForgotPasswordForm() {
       <AuthCardHeader title={t("forgotTitle")} subtitle={t("forgotSubtitle")} />
       {sent ? (
         <div className="flex flex-col gap-4">
-          <p className="flex items-start gap-2 text-[13.5px]"><MailCheck className="mt-0.5 size-4 shrink-0 text-st-running" />{t("forgotSent", { email: email.trim() })}</p>
+          <p className="flex items-start gap-2 text-sm"><MailCheck className="mt-0.5 size-4 shrink-0 text-st-running" />{t("forgotSent", { email: email.trim() })}</p>
           <Button variant="outline" asChild><Link href={`/login?email=${encodeURIComponent(email.trim())}`}>{t("backToLogin")}</Link></Button>
         </div>
       ) : (
@@ -58,7 +58,7 @@ export function ForgotPasswordForm() {
           </Field>
           {err && <FormError>{err}</FormError>}
           <Button type="submit" disabled={busy || !email.trim()}>{busy ? t("sending") : t("sendLink")}</Button>
-          <p className="text-center text-[13px] text-muted-foreground"><Link href="/login" className="text-primary hover:underline">{t("backToLogin")}</Link></p>
+          <p className="text-center text-ui text-muted-foreground"><Link href="/login" className="text-primary hover:underline">{t("backToLogin")}</Link></p>
         </form>
       )}
     </Card>
@@ -110,7 +110,7 @@ export function ResetPasswordForm() {
       <AuthCardHeader title={t("resetTitle")} subtitle={t("resetSubtitle")} />
       {done ? (
         <div className="flex flex-col gap-4">
-          <p className="flex items-start gap-2 text-[13.5px]"><CheckCircle2 className="mt-0.5 size-4 shrink-0 text-st-running" />{t("resetDone")}</p>
+          <p className="flex items-start gap-2 text-sm"><CheckCircle2 className="mt-0.5 size-4 shrink-0 text-st-running" />{t("resetDone")}</p>
           <Button asChild><Link href="/login">{t("backToLogin")}</Link></Button>
         </div>
       ) : (
@@ -125,7 +125,7 @@ export function ResetPasswordForm() {
           {bytes > 72 && <FormError>{t("tooLong")}</FormError>}
           {err && <FormError>{err}</FormError>}
           <Button type="submit" disabled={busy || password.length < minLen || bytes > 72 || confirm !== password}><KeyRound /> {busy ? t("saving") : t("setPassword")}</Button>
-          <p className="text-center text-[13px] text-muted-foreground"><Link href="/forgot-password" className="text-primary hover:underline">{t("requestNew")}</Link></p>
+          <p className="text-center text-ui text-muted-foreground"><Link href="/forgot-password" className="text-primary hover:underline">{t("requestNew")}</Link></p>
         </form>
       )}
     </Card>
@@ -148,17 +148,17 @@ export function VerifyEmailView() {
   return (
     <Card className="w-full min-w-0 max-w-sm break-words p-6" data-verify-email>
       <AuthCardHeader title={t("verifyTitle")} />
-      {state.status === "busy" && <p className="text-[13.5px] text-muted-foreground">{t("verifying")}</p>}
+      {state.status === "busy" && <p className="text-sm text-muted-foreground">{t("verifying")}</p>}
       {state.status === "ok" && (
         <div className="flex flex-col gap-4">
-          <p className="flex items-start gap-2 text-[13.5px]"><CheckCircle2 className="mt-0.5 size-4 shrink-0 text-st-running" />{state.email ? t("verifiedEmail", { email: state.email }) : t("verified")}</p>
+          <p className="flex items-start gap-2 text-sm"><CheckCircle2 className="mt-0.5 size-4 shrink-0 text-st-running" />{state.email ? t("verifiedEmail", { email: state.email }) : t("verified")}</p>
           <Button asChild><Link href="/">{t("toDashboard")}</Link></Button>
         </div>
       )}
       {state.status === "error" && (
         <div className="flex flex-col gap-4">
           <FormError>{state.error}</FormError>
-          <p className="text-[13px] text-muted-foreground">{t("verifyResendHint")}</p>
+          <p className="text-ui text-muted-foreground">{t("verifyResendHint")}</p>
           <Button variant="outline" asChild><Link href="/">{t("toDashboard")}</Link></Button>
         </div>
       )}

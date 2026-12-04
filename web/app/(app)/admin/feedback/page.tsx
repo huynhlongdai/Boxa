@@ -40,7 +40,7 @@ function Detail({ id, onClose }: { id: string; onClose: () => void }) {
         [t("admin.viewport"), `${ctx.viewport ?? "—"}${ctx.dpr ? ` @${ctx.dpr}x` : ""}`],
         [t("admin.locale"), ctx.locale ?? "—"],
         [t("admin.commit"), ctx.commit ? <Mono>{String(ctx.commit).slice(0, 12)}</Mono> : "—"],
-        [t("admin.userAgent"), <span key="ua" className="break-all text-[12px]">{ctx.user_agent ?? "—"}</span>],
+        [t("admin.userAgent"), <span key="ua" className="break-all text-xs">{ctx.user_agent ?? "—"}</span>],
       ]
     : [];
   return (
@@ -67,7 +67,7 @@ function Detail({ id, onClose }: { id: string; onClose: () => void }) {
                   <a key={im.n} href={paths.adminFeedbackImage(data.id, im.n)} target="_blank" rel="noreferrer" className="group relative block overflow-hidden rounded-md border border-border">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img src={paths.adminFeedbackImage(data.id, im.n)} alt={`${data.title} #${im.n}`} className="max-h-[60dvh] w-full bg-black/40 object-contain" data-feedback-image />
-                    <span className="absolute right-2 top-2 hidden items-center gap-1 rounded bg-black/70 px-2 py-1 text-[11px] text-white group-hover:flex">
+                    <span className="absolute right-2 top-2 hidden items-center gap-1 rounded bg-black/70 px-2 py-1 text-2xs text-white group-hover:flex">
                       <ExternalLink className="size-3" /> {t("admin.openImage")} · {f.bytes(im.size)}
                     </span>
                   </a>
@@ -75,10 +75,10 @@ function Detail({ id, onClose }: { id: string; onClose: () => void }) {
               </div>
             )}
             <div>
-              <p className="mb-1 text-[12px] font-medium text-muted-foreground">{t("body")}</p>
-              <p className="whitespace-pre-wrap break-words text-[13.5px]">{data.body || <span className="text-muted-foreground">{t("admin.noBody")}</span>}</p>
+              <p className="mb-1 text-xs font-medium text-muted-foreground">{t("body")}</p>
+              <p className="whitespace-pre-wrap break-words text-sm">{data.body || <span className="text-muted-foreground">{t("admin.noBody")}</span>}</p>
             </div>
-            <div className="grid gap-x-4 gap-y-1.5 text-[13px] sm:grid-cols-[9rem_1fr]">
+            <div className="grid gap-x-4 gap-y-1.5 text-ui sm:grid-cols-[9rem_1fr]">
               {rows.map(([k, v]) => (
                 <React.Fragment key={k}>
                   <span className="text-muted-foreground">{k}</span>
@@ -87,26 +87,26 @@ function Detail({ id, onClose }: { id: string; onClose: () => void }) {
               ))}
             </div>
             <details open={(ctx.console_errors?.length ?? 0) > 0} className="rounded-md border border-border px-3 py-2">
-              <summary className="cursor-pointer text-[13px]">{t("admin.consoleErrors", { n: ctx.console_errors?.length ?? 0 })}</summary>
+              <summary className="cursor-pointer text-ui">{t("admin.consoleErrors", { n: ctx.console_errors?.length ?? 0 })}</summary>
               <ul className="mt-2 flex flex-col gap-1">
                 {(ctx.console_errors ?? []).map((e, i) => (
-                  <li key={i} className="whitespace-pre-wrap break-all font-mono text-[11.5px]"><span className="text-muted-foreground">{f.dateTime(e.t)}</span> {e.msg}</li>
+                  <li key={i} className="whitespace-pre-wrap break-all font-mono text-xs"><span className="text-muted-foreground">{f.dateTime(e.t)}</span> {e.msg}</li>
                 ))}
               </ul>
             </details>
             <details open={(ctx.failed_fetches?.length ?? 0) > 0} className="rounded-md border border-border px-3 py-2">
-              <summary className="cursor-pointer text-[13px]">{t("admin.failedFetches", { n: ctx.failed_fetches?.length ?? 0 })}</summary>
+              <summary className="cursor-pointer text-ui">{t("admin.failedFetches", { n: ctx.failed_fetches?.length ?? 0 })}</summary>
               <ul className="mt-2 flex flex-col gap-1">
                 {(ctx.failed_fetches ?? []).map((e, i) => (
-                  <li key={i} className="break-all font-mono text-[11.5px]">
+                  <li key={i} className="break-all font-mono text-xs">
                     <span className="text-muted-foreground">{f.dateTime(e.t)}</span> <span className={cn(e.status >= 500 || e.status === 0 ? "text-st-error" : "text-st-warning")}>{e.status || "ERR"}</span> {e.method} {e.url} {e.error ?? ""}
                   </li>
                 ))}
               </ul>
             </details>
             <details className="rounded-md border border-border px-3 py-2">
-              <summary className="cursor-pointer text-[13px]">{t("admin.raw")}</summary>
-              <pre className="mt-2 max-h-64 overflow-auto whitespace-pre-wrap break-all font-mono text-[11px]">{JSON.stringify(data, null, 2)}</pre>
+              <summary className="cursor-pointer text-ui">{t("admin.raw")}</summary>
+              <pre className="mt-2 max-h-64 overflow-auto whitespace-pre-wrap break-all font-mono text-2xs">{JSON.stringify(data, null, 2)}</pre>
             </details>
             <div className="grid gap-3 sm:grid-cols-[12rem_1fr]">
               <Field label={t("admin.colStatus")}>
@@ -197,15 +197,15 @@ export default function FeedbackInboxPage() {
             <TBody>
               {data.items.map((x) => (
                 <TR key={x.id} className="cursor-pointer" onClick={() => setOpen(x.id)} data-feedback-row={x.id}>
-                  <TD className="whitespace-nowrap text-[13px] text-muted-foreground" title={f.dateTime(x.created_at)}>{f.relTime(x.created_at)}</TD>
+                  <TD className="whitespace-nowrap text-ui text-muted-foreground" title={f.dateTime(x.created_at)}>{f.relTime(x.created_at)}</TD>
                   <TD><Badge variant={kindTone(x.kind)}>{t(`kinds.${x.kind}`)}</Badge></TD>
                   <TD className="max-w-[28rem]">
-                    <p className="truncate text-[13.5px]">{x.title}</p>
-                    {x.note && <p className="truncate text-[12px] text-muted-foreground">↳ {x.note}</p>}
+                    <p className="truncate text-sm">{x.title}</p>
+                    {x.note && <p className="truncate text-xs text-muted-foreground">↳ {x.note}</p>}
                   </TD>
-                  <TD className="hidden text-[13px] md:table-cell">{x.user_email || "—"}</TD>
+                  <TD className="hidden text-ui md:table-cell">{x.user_email || "—"}</TD>
                   <TD><Badge variant={statusTone(x.status)}>{t(`status.${x.status}`)}</Badge></TD>
-                  <TD className="hidden text-right font-mono text-[13px] sm:table-cell">{x.images.length}</TD>
+                  <TD className="hidden text-right font-mono text-ui sm:table-cell">{x.images.length}</TD>
                 </TR>
               ))}
             </TBody>

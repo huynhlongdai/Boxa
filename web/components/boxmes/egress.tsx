@@ -34,8 +34,8 @@ function EgressEditor({ box }: { box: Box }) {
           <DialogTitle>{t.rich("editTitle", { slug: box.slug, g: (c) => <span className="inline-block">{c}</span> })}</DialogTitle>
           <DialogDescription>{t("editDesc")}</DialogDescription>
         </DialogHeader>
-        <Textarea rows={6} value={text} onChange={(e) => setText(e.target.value)} placeholder={"pypi.org\n*.github.com\napi.openai.com:443\n10.0.0.0/8"} className="font-mono text-[12.5px]" aria-label={t("entries")} />
-        <label className="flex items-center justify-between gap-3 rounded-md border border-border px-3 py-2 text-[13px]">
+        <Textarea rows={6} value={text} onChange={(e) => setText(e.target.value)} placeholder={"pypi.org\n*.github.com\napi.openai.com:443\n10.0.0.0/8"} className="font-mono text-xs" aria-label={t("entries")} />
+        <label className="flex items-center justify-between gap-3 rounded-md border border-border px-3 py-2 text-ui">
           <span className="min-w-0">{t("denyDefault")}<span className="block text-xs text-muted-foreground">{t("denyDefaultHint")}</span></span>
           <Switch checked={deny || entries.length > 0} disabled={entries.length > 0} onCheckedChange={setDeny} />
         </label>
@@ -65,7 +65,7 @@ export function EgressCard({ box }: { box: Box }) {
         </CardTitle>
         <EgressEditor key={JSON.stringify(eg)} box={box} />
       </CardHeader>
-      <CardContent className="flex flex-col gap-2 text-[13px]">
+      <CardContent className="flex flex-col gap-2 text-ui">
         {!eg ? (
           <p className="text-muted-foreground">{t("unrestricted")}</p>
         ) : (
@@ -80,7 +80,7 @@ export function EgressCard({ box }: { box: Box }) {
             ) : (
               <p className="text-st-warning">{t("offline")}</p>
             )}
-            {eg.warning && <p className="rounded-md border border-st-warning/30 bg-st-warning/5 p-2 text-[12.5px] text-st-warning">{eg.warning}</p>}
+            {eg.warning && <p className="rounded-md border border-st-warning/30 bg-st-warning/5 p-2 text-xs text-st-warning">{eg.warning}</p>}
             {eg.applied_at && <p className="text-xs text-muted-foreground">{t("applied", { time: f.relTime(eg.applied_at), rules: eg.rules })}</p>}
           </>
         )}

@@ -25,7 +25,7 @@ import { useRoleLabel } from "./workspace";
 function RoleSelect({ value, onChange, disabled, allowOwner, label }: { value: string; onChange: (r: WorkspaceRole) => void; disabled?: boolean; allowOwner: boolean; label: string }) {
   const roleLabel = useRoleLabel();
   return (
-    <Select value={value} disabled={disabled} onChange={(e) => onChange(e.target.value as WorkspaceRole)} aria-label={label} className="h-8 w-36 text-[13px]">
+    <Select value={value} disabled={disabled} onChange={(e) => onChange(e.target.value as WorkspaceRole)} aria-label={label} className="h-8 w-36 text-ui">
       {WORKSPACE_ROLES.filter((r) => allowOwner || r !== "owner" || value === "owner").map((r) => (
         <option key={r} value={r} disabled={r === "owner" && !allowOwner}>{roleLabel(r)}</option>
       ))}
@@ -73,7 +73,7 @@ function MembersCard() {
       </CardHeader>
       <CardContent className="flex flex-col gap-3 px-0 sm:px-0">
         {owners === 1 && (
-          <p className="mx-4 flex items-start gap-2 rounded-md border border-st-warning/30 bg-st-warning/10 px-3 py-2 text-[12.5px] text-st-warning" data-last-owner>
+          <p className="mx-4 flex items-start gap-2 rounded-md border border-st-warning/30 bg-st-warning/10 px-3 py-2 text-xs text-st-warning" data-last-owner>
             <Crown className="mt-0.5 size-4 shrink-0" /> {t("lastOwnerRule")}
           </p>
         )}
@@ -91,11 +91,11 @@ function MembersCard() {
                   <TR key={m.user_id}>
                     <TD className="min-w-[180px]">
                       <div className="flex flex-wrap items-center gap-1.5">
-                        <span className="truncate text-[13px] font-medium">{m.name || m.email}</span>
+                        <span className="truncate text-ui font-medium">{m.name || m.email}</span>
                         {self && <Badge variant="blue">{t("you")}</Badge>}
                         {!m.email_verified && <Badge variant="outline">{t("unverified")}</Badge>}
                       </div>
-                      {m.name && <div className="truncate text-[12px] text-muted-foreground">{m.email}</div>}
+                      {m.name && <div className="truncate text-xs text-muted-foreground">{m.email}</div>}
                     </TD>
                     <TD>
                       {manage && !self ? (
@@ -112,7 +112,7 @@ function MembersCard() {
                         <Badge variant={m.role === "owner" ? "yellow" : "outline"}>{m.role === "owner" && <Crown className="size-3" />} {roleLabel(m.role)}</Badge>
                       )}
                     </TD>
-                    <TD className="hidden whitespace-nowrap text-[13px] text-muted-foreground md:table-cell">{relTime(m.joined_at)}</TD>
+                    <TD className="hidden whitespace-nowrap text-ui text-muted-foreground md:table-cell">{relTime(m.joined_at)}</TD>
                     <TD>
                       <div className="flex justify-end gap-1">
                         {self ? (
@@ -213,11 +213,11 @@ function InvitesCard() {
         <InviteForm onCreated={onCreated} />
         {created.length > 0 && (
           <div className="flex flex-col gap-2 rounded-md border border-primary/30 bg-primary/5 p-3" data-invite-links>
-            <p className="text-[12.5px] font-medium">{t("linksOnce")}</p>
+            <p className="text-xs font-medium">{t("linksOnce")}</p>
             {created.map((c) => (
-              <div key={c.id} className="flex min-w-0 items-center gap-2 text-[12.5px]">
+              <div key={c.id} className="flex min-w-0 items-center gap-2 text-xs">
                 <span className="w-40 shrink-0 truncate">{c.email}</span>
-                <code className="min-w-0 flex-1 truncate rounded bg-surface-2 px-1.5 py-0.5 font-mono text-[11.5px]">{c.invite_url}</code>
+                <code className="min-w-0 flex-1 truncate rounded bg-surface-2 px-1.5 py-0.5 font-mono text-xs">{c.invite_url}</code>
                 <CopyButton text={c.invite_url} />
               </div>
             ))}
@@ -232,10 +232,10 @@ function InvitesCard() {
               <TBody>
                 {rows.map((i) => (
                   <TR key={i.id} data-invite-status={i.status}>
-                    <TD className="max-w-[220px] truncate text-[13px]">{i.email}</TD>
+                    <TD className="max-w-[220px] truncate text-ui">{i.email}</TD>
                     <TD><Badge variant="outline">{roleLabel(i.role)}</Badge></TD>
                     <TD><InviteStatusBadge s={i.status} /></TD>
-                    <TD className="hidden whitespace-nowrap text-[13px] text-muted-foreground md:table-cell" title={dateTime(i.expires_at)}>
+                    <TD className="hidden whitespace-nowrap text-ui text-muted-foreground md:table-cell" title={dateTime(i.expires_at)}>
                       {i.status === "accepted" ? (i.accepted_at ? relTime(i.accepted_at) : "—") : dateTime(i.expires_at)}
                     </TD>
                     <TD>

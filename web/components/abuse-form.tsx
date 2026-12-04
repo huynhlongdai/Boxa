@@ -58,8 +58,8 @@ export function AbuseReportForm() {
       <AuthCardHeader title={t("title")} subtitle={t("subtitle")} />
       {receipt !== null ? (
         <div className="flex flex-col gap-4" data-abuse-receipt>
-          <p className="flex items-start gap-2 text-[13.5px]"><CheckCircle2 className="mt-0.5 size-4 shrink-0 text-st-running" />{t("received")}</p>
-          {receipt && <p className="text-[12.5px] text-muted-foreground">{t("reference")} <span className="font-mono">{receipt}</span></p>}
+          <p className="flex items-start gap-2 text-sm"><CheckCircle2 className="mt-0.5 size-4 shrink-0 text-st-running" />{t("received")}</p>
+          {receipt && <p className="text-xs text-muted-foreground">{t("reference")} <span className="font-mono">{receipt}</span></p>}
           <Button variant="outline" onClick={() => { setReceipt(null); setDetail(""); setUrl(""); }}>{t("another")}</Button>
         </div>
       ) : (
@@ -80,7 +80,7 @@ export function AbuseReportForm() {
           </Field>
           {err && <FormError>{err}</FormError>}
           <Button type="submit" disabled={busy || !ready}><Flag className="size-4" />{busy ? t("sending") : t("send")}</Button>
-          <p className="text-center text-[12.5px] text-muted-foreground">{t("privacy")} <Link href="/login" className="text-primary hover:underline">{t("toLogin")}</Link></p>
+          <p className="text-center text-xs text-muted-foreground">{t("privacy")} <Link href="/login" className="text-primary hover:underline">{t("toLogin")}</Link></p>
         </form>
       )}
     </Card>

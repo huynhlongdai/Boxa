@@ -29,7 +29,7 @@ import { RightsizeCard } from "@/components/boxmes/speed";
 
 function Row({ k, children }: { k: string; children: React.ReactNode }) {
   return (
-    <div className="flex items-start justify-between gap-4 border-b border-border/60 py-2 text-[13px] last:border-0">
+    <div className="flex items-start justify-between gap-4 border-b border-border/60 py-2 text-ui last:border-0">
       <span className="shrink-0 text-muted-foreground">{k}</span>
       <span className="min-w-0 break-words text-right">{children}</span>
     </div>
@@ -69,14 +69,14 @@ export function OverviewTab({ box }: { box: Box }) {
           <Row k={t("ttlIdle")}>{box.ttl_seconds ? f.seconds(box.ttl_seconds) : t("ttlNone")} · {box.idle_minutes ? t("idleValue", { time: f.unit(box.idle_minutes, "minute") }) : t("idleNone")}</Row>
           <Row k={tc("createdAt")}>{t("createdActive", { created: f.dateTime(box.created_at), active: f.relTime(box.last_active_at) })}</Row>
           {box.error && (
-            <div className="mt-3 rounded-md border border-st-error/30 bg-st-error/5 p-3 text-[13px]">
+            <div className="mt-3 rounded-md border border-st-error/30 bg-st-error/5 p-3 text-ui">
               <p className="font-medium text-st-error">{box.retries ? t("errorRetries", { n: box.retries }) : t("error")}</p>
-              <p className="mt-0.5 break-words font-mono text-[12.5px]">{box.error}</p>
+              <p className="mt-0.5 break-words font-mono text-xs">{box.error}</p>
             </div>
           )}
           <div className="mt-3 rounded-md border border-primary/25 bg-primary/5 p-3">
-            <p className="flex items-center gap-1.5 text-[12px] font-medium text-primary"><Sparkles className="size-3.5" /> {t("whyHere")}</p>
-            <p className="mt-1 text-[13px]">{box.placement_reason || "—"}</p>
+            <p className="flex items-center gap-1.5 text-xs font-medium text-primary"><Sparkles className="size-3.5" /> {t("whyHere")}</p>
+            <p className="mt-1 text-ui">{box.placement_reason || "—"}</p>
           </div>
         </CardContent>
       </Card>
@@ -103,7 +103,7 @@ export function OverviewTab({ box }: { box: Box }) {
         </Card>
         <Card>
           <CardHeader><CardTitle>{t("inside")}</CardTitle></CardHeader>
-          <CardContent className="flex flex-col gap-3 text-[13px]">
+          <CardContent className="flex flex-col gap-3 text-ui">
             {obs ? (
               <>
                 {([[t("cpu"), obs.cpu_pct], [t("ram"), obs.ram_pct], [t("disk"), obs.disk_pct]] as const).filter(([, v]) => typeof v === "number").map(([k, v]) => (
@@ -150,7 +150,7 @@ export function TimelineTab({ box }: { box: Box }) {
   if (!items.length) return <Empty title={t("empty")} />;
   return (
     <div className="flex flex-col gap-3">
-      <div className="flex flex-wrap gap-2 text-[13px]">
+      <div className="flex flex-wrap gap-2 text-ui">
         <Badge variant="outline">{t("commands", { n: execs.length })}</Badge>
         <Badge variant="red">{t("errors", { n: execs.filter((i) => i.x!.exit_code !== 0 || i.x!.timed_out).length })}</Badge>
         {hasTokens && <Badge variant="green" title={t("tokensTitle")}><Zap className="size-3" /> {t("savedTokens", { n: f.compact(saved) })}</Badge>}
@@ -180,8 +180,8 @@ export function TimelineTab({ box }: { box: Box }) {
           ) : (
             <li key={e.id} className="relative py-1">
               <span className={cn("absolute -left-[20px] top-2.5 size-2 rounded-full", /fail|down|error/.test(e.type) ? "bg-st-error" : "bg-muted-foreground/60")} />
-              <div className="flex flex-wrap items-baseline gap-x-2 text-[13px]">
-                <span className="font-mono text-[11.5px] text-muted-foreground">{e.type}</span>
+              <div className="flex flex-wrap items-baseline gap-x-2 text-ui">
+                <span className="font-mono text-xs text-muted-foreground">{e.type}</span>
                 <span className="min-w-0 break-words">{e.message}</span>
                 {e.cost_usd !== null && <Mono className="text-muted-foreground">{f.usd(e.cost_usd)}</Mono>}
                 <span className="text-xs text-muted-foreground">· {e.actor} · {f.dateTime(e.ts)}</span>
@@ -215,7 +215,7 @@ export function FilesTab({ box }: { box: Box }) {
             <Button key={r} size="xs" variant={root === r ? "secondary" : "ghost"} className="font-mono" onClick={() => { setRoot(r); go(r); }}>{r}</Button>
           ))}
         </div>
-        <div className="flex flex-wrap items-center gap-0.5 px-3 pt-2 font-mono text-[12px] text-muted-foreground">
+        <div className="flex flex-wrap items-center gap-0.5 px-3 pt-2 font-mono text-xs text-muted-foreground">
           {crumbs.map((c, i) => {
             const p = "/" + crumbs.slice(0, i + 1).join("/");
             return (
@@ -236,17 +236,17 @@ export function FilesTab({ box }: { box: Box }) {
                     <li key={e.name}>
                       <button
                         onClick={() => (e.type === "dir" ? go(p) : setFile(p))}
-                        className={cn("flex w-full items-center gap-2 rounded px-2 py-1.5 text-left text-[13px] hover:bg-surface-2", file === p && "bg-surface-2")}
+                        className={cn("flex w-full items-center gap-2 rounded px-2 py-1.5 text-left text-ui hover:bg-surface-2", file === p && "bg-surface-2")}
                       >
                         {e.type === "dir" ? <Folder className="size-4 shrink-0 text-st-provisioning" /> : <FileText className="size-4 shrink-0 text-muted-foreground" />}
                         <Mono className="flex-1 truncate">{e.name}{e.type === "dir" ? "/" : ""}</Mono>
-                        <span className="text-[11px] text-muted-foreground">{f.bytes(e.size)}</span>
+                        <span className="text-2xs text-muted-foreground">{f.bytes(e.size)}</span>
                       </button>
                     </li>
                   );
                 })}
               </ul>
-            ) : <p className="p-4 text-center text-[13px] text-muted-foreground">{t("empty")}</p>
+            ) : <p className="p-4 text-center text-ui text-muted-foreground">{t("empty")}</p>
           ) : null}
         </div>
       </Card>
@@ -302,7 +302,7 @@ export function LogsTab({ box }: { box: Box }) {
     <div className="grid gap-4 lg:grid-cols-5">
       <div className="flex min-w-0 flex-col gap-3 lg:col-span-2">
         <Card className="p-3">
-          <p className="mb-2 text-[13px] font-medium">{t("openTitle")}</p>
+          <p className="mb-2 text-ui font-medium">{t("openTitle")}</p>
           <form className="flex gap-2" onSubmit={(e) => { e.preventDefault(); setLogId(input.trim() || null); }}>
             <Input value={input} onChange={(e) => setInput(e.target.value)} placeholder={t("logIdPh")} className="min-w-0 font-mono" />
             <Button type="submit" size="sm" variant="secondary" disabled={!input.trim()}>{tc("open")}</Button>
@@ -314,7 +314,7 @@ export function LogsTab({ box }: { box: Box }) {
                   <button onClick={() => { setInput(k.log_id!); setLogId(k.log_id); }} className={cn("flex w-full items-center gap-2 rounded px-2 py-1.5 text-left hover:bg-surface-2", logId === k.log_id && "bg-surface-2")}>
                     <span className={cn("size-2 shrink-0 rounded-full", k.exit_code === 0 ? "bg-st-running" : "bg-st-error")} />
                     <Mono className="min-w-0 flex-1 truncate">{k.command}</Mono>
-                    {k.tokens_saved ? <span className="shrink-0 font-mono text-[11px] text-st-running">{t("withTokens", { n: f.compact(k.tokens_saved) })}</span> : null}
+                    {k.tokens_saved ? <span className="shrink-0 font-mono text-2xs text-st-running">{t("withTokens", { n: f.compact(k.tokens_saved) })}</span> : null}
                   </button>
                 </li>
               ))}
@@ -333,15 +333,15 @@ export function LogsTab({ box }: { box: Box }) {
                 <Button size="xs" variant="secondary" disabled={typeof text !== "string"} onClick={() => download(`${logId}.log`, String(text))}><Download /> {t("downloadLog")}</Button>
               </div>
             </div>
-            <pre className="max-h-[520px] overflow-auto rounded-md border border-border bg-background p-3 font-mono text-[12.5px] leading-relaxed">{logErr ? t("openFailed", { error: logErr.message }) : typeof text === "string" ? text : tc("loading")}</pre>
+            <pre className="max-h-[520px] overflow-auto rounded-md border border-border bg-background p-3 font-mono text-xs leading-relaxed">{logErr ? t("openFailed", { error: logErr.message }) : typeof text === "string" ? text : tc("loading")}</pre>
           </>
         ) : (
           <>
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <span className="text-[13px] text-muted-foreground">{t("journalTitle", { n: ev.items.length })}</span>
+              <span className="text-ui text-muted-foreground">{t("journalTitle", { n: ev.items.length })}</span>
               <Button size="xs" variant="secondary" onClick={() => download(`${box.slug}-events.log`, journal)}><Download /> {tc("download")}</Button>
             </div>
-            <pre className="max-h-[520px] overflow-auto rounded-md border border-border bg-background p-3 font-mono text-[12px] leading-relaxed">{journal || t("noEvents")}</pre>
+            <pre className="max-h-[520px] overflow-auto rounded-md border border-border bg-background p-3 font-mono text-xs leading-relaxed">{journal || t("noEvents")}</pre>
           </>
         )}
       </div>
@@ -374,8 +374,8 @@ export function SnapshotsTab({ box }: { box: Box }) {
               {data.items.map((s) => (
                 <TR key={s.id}>
                   <TD><Mono>{s.id}</Mono></TD>
-                  <TD className="whitespace-nowrap font-mono text-[12.5px]">{f.mb(s.size_mb)}</TD>
-                  <TD className="whitespace-nowrap text-[13px]">{f.dateTime(s.created_at)}</TD>
+                  <TD className="whitespace-nowrap font-mono text-xs">{f.mb(s.size_mb)}</TD>
+                  <TD className="whitespace-nowrap text-ui">{f.dateTime(s.created_at)}</TD>
                   <TD>
                     {s.storage === "s3" ? <Badge variant="green" title={s.remote_url}>{t("storageS3")}</Badge> : <Badge variant={s.upload_error ? "yellow" : "gray"} title={s.upload_error || t("storageLocalHint")}>{t("storageLocal")}</Badge>}
                   </TD>
@@ -424,7 +424,7 @@ export function ConfigTab({ box }: { box: Box }) {
   return (
     <div className="flex flex-col gap-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <p className="text-[13px] text-muted-foreground">
+        <p className="text-ui text-muted-foreground">
           {t("readOnly")}
           {!isLoading && <Badge variant={fromCore ? "green" : "outline"} className="ml-2" title={yamlErr ? String((yamlErr as Error).message) : undefined}>{fromCore ? t("fromCore") : t("rebuilt")}</Badge>}
         </p>

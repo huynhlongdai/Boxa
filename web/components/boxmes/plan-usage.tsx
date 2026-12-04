@@ -73,10 +73,10 @@ export function PlanUsageTab() {
               const p = max > 0 ? (used / max) * 100 : 0;
               return (
                 <div key={c.used} className="flex flex-col gap-1.5 rounded-md border border-border p-3" data-quota-row={c.quota}>
-                  <span className="text-[12.5px] text-muted-foreground">{label(c.quota)}</span>
+                  <span className="text-xs text-muted-foreground">{label(c.quota)}</span>
                   <span className={cn("font-mono text-lg", p >= 100 ? "text-st-error" : p >= 80 ? "text-st-warning" : "")}>
                     {used}
-                    <span className="text-[13px] text-muted-foreground"> / {max > 0 ? max : "∞"}</span>
+                    <span className="text-ui text-muted-foreground"> / {max > 0 ? max : "∞"}</span>
                   </span>
                   <Bar used={used} max={max} />
                 </div>
@@ -85,21 +85,21 @@ export function PlanUsageTab() {
           </div>
           <div className="grid gap-x-6 gap-y-2 sm:grid-cols-2 lg:grid-cols-3">
             {LIMITS.map((k) => (
-              <div key={k} className="flex items-center justify-between gap-3 border-b border-border/60 py-1.5 text-[13px]">
+              <div key={k} className="flex items-center justify-between gap-3 border-b border-border/60 py-1.5 text-ui">
                 <span className="text-muted-foreground">{label(k)}</span>
                 <span className="font-mono">{value(k, u.quota[k])}</span>
               </div>
             ))}
-            <div className="flex items-center justify-between gap-3 border-b border-border/60 py-1.5 text-[13px]">
+            <div className="flex items-center justify-between gap-3 border-b border-border/60 py-1.5 text-ui">
               <span className="text-muted-foreground">{t("spentToday")}</span>
               <span className="font-mono">{usd(u.used.spent_today_usd)}</span>
             </div>
-            <div className="flex items-center justify-between gap-3 border-b border-border/60 py-1.5 text-[13px]">
+            <div className="flex items-center justify-between gap-3 border-b border-border/60 py-1.5 text-ui">
               <span className="text-muted-foreground">{t("spentMonth")}</span>
               <span className="font-mono">{usd(u.used.spent_month_usd)}</span>
             </div>
           </div>
-          <p className="text-[12.5px] text-muted-foreground">{t("sleepingNote", { total: u.used.boxes_total, running: u.used.boxes })}</p>
+          <p className="text-xs text-muted-foreground">{t("sleepingNote", { total: u.used.boxes_total, running: u.used.boxes })}</p>
         </CardContent>
       </Card>
 
@@ -122,9 +122,9 @@ export function PlanUsageTab() {
               <TBody>
                 {[...COUNTED.map((c) => c.quota), ...LIMITS].map((k) => (
                   <TR key={k}>
-                    <TD className="text-[13px] text-muted-foreground">{label(k)}</TD>
+                    <TD className="text-ui text-muted-foreground">{label(k)}</TD>
                     {shown.map((p) => (
-                      <TD key={p.id} className={cn("font-mono text-[12.5px]", p.id === u.plan && "bg-primary/5")}>{value(k, p.quota[k])}</TD>
+                      <TD key={p.id} className={cn("font-mono text-xs", p.id === u.plan && "bg-primary/5")}>{value(k, p.quota[k])}</TD>
                     ))}
                   </TR>
                 ))}

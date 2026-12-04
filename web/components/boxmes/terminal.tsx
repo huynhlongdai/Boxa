@@ -433,9 +433,9 @@ export function BoxTerminal({ box }: { box: Box }) {
       </div>
 
       {connectable && (
-        <div className="flex flex-wrap items-center gap-2 rounded-md border border-border px-3 py-2 text-[13px]" data-testid="terminal-sessions">
+        <div className="flex flex-wrap items-center gap-2 rounded-md border border-border px-3 py-2 text-ui" data-testid="terminal-sessions">
           <span className="text-muted-foreground">{t("session")}</span>
-          <Select value={sid || NEW} onChange={(e) => pick(e.target.value)} className="h-8 w-auto min-w-[220px] max-w-full font-mono text-[12.5px]" data-testid="terminal-session-picker">
+          <Select value={sid || NEW} onChange={(e) => pick(e.target.value)} className="h-8 w-auto min-w-[220px] max-w-full font-mono text-xs" data-testid="terminal-session-picker">
             {known.map((s) => <option key={s.id} value={s.id}>{label(s)}</option>)}
             <option value={NEW}>{t("newSession")}</option>
           </Select>
@@ -454,13 +454,13 @@ export function BoxTerminal({ box }: { box: Box }) {
       )}
 
       {sleeping && (
-        <p className="flex items-center gap-2 rounded-md border border-st-warning/30 bg-st-warning/5 px-3 py-2 text-[13px]" data-testid="terminal-wake-notice">
+        <p className="flex items-center gap-2 rounded-md border border-st-warning/30 bg-st-warning/5 px-3 py-2 text-ui" data-testid="terminal-wake-notice">
           <PlugZap className="size-4 shrink-0" /> {t("wakeNotice")}
         </p>
       )}
       {mock && connectable && <p className="text-xs text-muted-foreground" data-testid="terminal-mock-notice">{t("mockNotice")}</p>}
       {!connectable && (
-        <p className="flex items-center gap-2 text-[13px] text-muted-foreground"><PlugZap className="size-4 shrink-0" /> {t("notRunning")}</p>
+        <p className="flex items-center gap-2 text-ui text-muted-foreground"><PlugZap className="size-4 shrink-0" /> {t("notRunning")}</p>
       )}
       {connectable && <div className="h-[420px] overflow-hidden rounded-md border border-border bg-background md:h-[520px]" ref={hostRef} />}
       {connectable && <p className="text-xs text-muted-foreground">{t("footer", { ttl: f.seconds(terms?.detach_ttl_s ?? 600) })}</p>}

@@ -18,7 +18,7 @@ export function QuoteView({ quote, stale }: { quote: Quote; stale?: boolean }) {
   const { usd, num } = useFmt();
   const billing = (b?: string) => (b === "burst" ? t("billingBurst") : b === "pool" ? t("billingPool") : null);
   return (
-    <div className={cn("flex flex-col gap-3 rounded-lg border border-primary/30 bg-primary/5 p-3.5 text-[13px]", stale && "opacity-60")}>
+    <div className={cn("flex flex-col gap-3 rounded-lg border border-primary/30 bg-primary/5 p-3.5 text-ui", stale && "opacity-60")}>
       <div className="flex flex-wrap items-center justify-between gap-2">
         <p className="flex items-center gap-1.5 font-medium text-primary"><Calculator className="size-4" /> {t("quoteTitle")}</p>
         {billing(quote.billing) && <Badge variant={quote.billing === "pool" ? "green" : "yellow"}>{billing(quote.billing)}</Badge>}
@@ -82,7 +82,7 @@ export function PublicUrlToggle({ checked, onChange, enabled }: { checked: boole
     if (u && !allowed && checked) onChange(false);
   }, [u, allowed, checked, onChange]);
   return (
-    <div className="flex flex-col gap-1.5 rounded-md border border-border px-3 py-2.5 text-[13px]" data-public-url={allowed ? "unlocked" : "locked"}>
+    <div className="flex flex-col gap-1.5 rounded-md border border-border px-3 py-2.5 text-ui" data-public-url={allowed ? "unlocked" : "locked"}>
       <label className="flex items-center justify-between gap-3">
         <span className="flex min-w-0 items-center gap-1.5">{allowed ? <Globe className="size-3.5 shrink-0" /> : <Lock className="size-3.5 shrink-0 text-muted-foreground" />} {t("publicUrl")}</span>
         <Switch checked={checked && allowed} disabled={!allowed} onCheckedChange={onChange} aria-label={t("publicUrl")} />

@@ -19,7 +19,7 @@ const API = (process.env.NEXT_PUBLIC_BOXMES_API || "http://localhost:8080/v1").r
 const ROOT = API.replace(/\/v1$/, "");
 const FORMATS: ToolFormat[] = ["openai", "anthropic", "gemini", "mcp"];
 const HTTP: Record<string, number> = { BUDGET_EXCEEDED: 402, NO_CAPACITY: 503, PROVIDER_FAILED: 503, BOX_SLEEPING: 409, TIMEOUT: 504, POLICY_DENIED: 403, NOT_FOUND: 404, UNAUTHORIZED: 401, INVALID: 400, RATE_LIMITED: 429, INTERNAL: 500, QUOTA_EXCEEDED: 403, PAYMENT_REQUIRED: 402, EMAIL_UNVERIFIED: 403 };
-const mono = (c: React.ReactNode) => <code className="rounded bg-surface-2 px-1 font-mono text-[12px]">{c}</code>;
+const mono = (c: React.ReactNode) => <code className="rounded bg-surface-2 px-1 font-mono text-xs">{c}</code>;
 
 type ItemKey = "openapi" | "llms" | "llmsFull" | "mcp" | "a2a" | "mcpEndpoint";
 interface Item {
@@ -87,14 +87,14 @@ function DiscoveryItem({ item }: { item: Item }) {
         <div className="min-w-0 flex-1">
           <p className="flex flex-wrap items-center gap-2 font-medium">
             {t(`items.${item.key}`)}
-            <Badge variant={item.key === "mcpEndpoint" ? "yellow" : "green"} className="text-[10.5px]">
+            <Badge variant={item.key === "mcpEndpoint" ? "yellow" : "green"} className="text-2xs">
               {item.key === "mcpEndpoint" ? <><KeyRound className="size-3" /> {t("needsKey")}</> : t("noAuth")}
             </Badge>
           </p>
-          <p className="mt-0.5 text-[12.5px] text-muted-foreground">{t(`items.${item.key}Desc`)}</p>
+          <p className="mt-0.5 text-xs text-muted-foreground">{t(`items.${item.key}Desc`)}</p>
         </div>
       </div>
-      <code className="mt-3 block min-w-0 truncate rounded border border-border bg-background px-2 py-1.5 font-mono text-[12px]" title={item.publicUrl}>{item.publicUrl}</code>
+      <code className="mt-3 block min-w-0 truncate rounded border border-border bg-background px-2 py-1.5 font-mono text-xs" title={item.publicUrl}>{item.publicUrl}</code>
       <div className="mt-2 flex flex-wrap gap-1.5">
         <CopyButton text={item.publicUrl} label={t("copyUrl")} />
         {item.proxy && (
@@ -113,7 +113,7 @@ function DiscoveryItem({ item }: { item: Item }) {
           {raw.loading ? <LoadingRows rows={2} /> : raw.text !== null ? (
             <CodeBlock code={raw.text} language={item.language} maxHeight={320} />
           ) : (
-            <p className="flex items-center gap-1.5 text-[12.5px] text-st-warning"><TriangleAlert className="size-4 shrink-0" /> {t("unavailable", { status: raw.status ?? "—" })}</p>
+            <p className="flex items-center gap-1.5 text-xs text-st-warning"><TriangleAlert className="size-4 shrink-0" /> {t("unavailable", { status: raw.status ?? "—" })}</p>
           )}
         </div>
       )}
@@ -150,10 +150,10 @@ function ToolSchemas() {
           <>
             <div className="flex flex-wrap items-center gap-1.5">
               <Badge variant="outline">{t("toolCount", { n: names.length })}</Badge>
-              {names.map((n) => <Badge key={n} variant="outline" className="font-mono text-[11px]">{n}</Badge>)}
+              {names.map((n) => <Badge key={n} variant="outline" className="font-mono text-2xs">{n}</Badge>)}
             </div>
             <div className="flex flex-wrap gap-2">
-              <code className="min-w-0 flex-1 truncate rounded border border-border bg-background px-2 py-1.5 font-mono text-[12px]">GET {API}/tools?format={format}</code>
+              <code className="min-w-0 flex-1 truncate rounded border border-border bg-background px-2 py-1.5 font-mono text-xs">GET {API}/tools?format={format}</code>
               <CopyButton text={`${API}/tools?format=${format}`} label={t("copyUrl")} />
               <Button size="xs" variant="secondary" onClick={() => download(`boxmes-tools-${format}.json`, json, "application/json")}><Download /> {t("downloadJson")}</Button>
             </div>
@@ -257,14 +257,14 @@ export default function DevelopersPage() {
       <Card className="mb-4 p-4">
         <p className="text-xs text-muted-foreground">{t("baseUrl")}</p>
         <div className="mt-1 flex flex-wrap items-center gap-2">
-          <code className="min-w-0 flex-1 truncate font-mono text-[13px]">{API}</code>
+          <code className="min-w-0 flex-1 truncate font-mono text-ui">{API}</code>
           <CopyButton text={API} label={t("copyUrl")} />
         </div>
       </Card>
 
       <section className="mb-6">
-        <h2 className="mb-1 text-[15px] font-semibold">{t("discovery")}</h2>
-        <p className="mb-3 max-w-3xl text-[13px] text-muted-foreground">{t("discoveryDesc")}</p>
+        <h2 className="mb-1 text-base font-semibold">{t("discovery")}</h2>
+        <p className="mb-3 max-w-3xl text-ui text-muted-foreground">{t("discoveryDesc")}</p>
         <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
           {ITEMS.map((it) => <DiscoveryItem key={it.key} item={it} />)}
         </div>
@@ -288,7 +288,7 @@ export default function DevelopersPage() {
           <CardContent className="flex flex-col gap-3">
             <CodeBlock code={SDK_LINES} language="bash" maxHeight={220} />
             <p className="text-xs text-muted-foreground">{t("sdkNote")}</p>
-            <p className="text-[13px] font-medium">{t("cliFromSource")}</p>
+            <p className="text-ui font-medium">{t("cliFromSource")}</p>
             <CodeBlock code={CLI_LINES} language="bash" maxHeight={160} />
           </CardContent>
         </Card>
@@ -310,8 +310,8 @@ export default function DevelopersPage() {
               <TBody>
                 {(["message/send", "message/stream", "tasks/get", "tasks/cancel", "tasks/resubscribe"] as const).map((m) => (
                   <TR key={m}>
-                    <TD className="whitespace-nowrap align-top"><code className="font-mono text-[12px]">{m}</code></TD>
-                    <TD className="align-top text-[13px] text-muted-foreground">{t(`a2aMethods.${m.replace("/", "_")}`)}</TD>
+                    <TD className="whitespace-nowrap align-top"><code className="font-mono text-xs">{m}</code></TD>
+                    <TD className="align-top text-ui text-muted-foreground">{t(`a2aMethods.${m.replace("/", "_")}`)}</TD>
                   </TR>
                 ))}
               </TBody>
@@ -333,16 +333,16 @@ export default function DevelopersPage() {
             <TBody>
               {ERROR_CODES.map((c) => (
                 <TR key={c}>
-                  <TD className="whitespace-nowrap align-top"><code className={cn("font-mono text-[12px]", HTTP[c] >= 500 ? "text-st-error" : HTTP[c] === 402 || HTTP[c] === 429 ? "text-st-warning" : "text-foreground")}>{c}</code></TD>
-                  <TD className="align-top font-mono text-[12.5px] text-muted-foreground">{HTTP[c]}</TD>
-                  <TD className="min-w-[180px] align-top text-[13px]">{t(`errs.${c}`)}</TD>
-                  <TD className="min-w-[220px] align-top text-[13px] text-muted-foreground">{t(`errs.${c}Hint`)}</TD>
+                  <TD className="whitespace-nowrap align-top"><code className={cn("font-mono text-xs", HTTP[c] >= 500 ? "text-st-error" : HTTP[c] === 402 || HTTP[c] === 429 ? "text-st-warning" : "text-foreground")}>{c}</code></TD>
+                  <TD className="align-top font-mono text-xs text-muted-foreground">{HTTP[c]}</TD>
+                  <TD className="min-w-[180px] align-top text-ui">{t(`errs.${c}`)}</TD>
+                  <TD className="min-w-[220px] align-top text-ui text-muted-foreground">{t(`errs.${c}Hint`)}</TD>
                 </TR>
               ))}
             </TBody>
           </Table>
           <div className="px-4">
-            <p className="mb-2 text-[13px] font-medium">{t("envelope")}</p>
+            <p className="mb-2 text-ui font-medium">{t("envelope")}</p>
             <CodeBlock code={ERROR_ENVELOPE} language="json" maxHeight={220} />
           </div>
         </CardContent>

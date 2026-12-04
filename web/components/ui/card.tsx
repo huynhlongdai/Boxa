@@ -8,10 +8,10 @@ export function CardHeader({ className, ...p }: React.HTMLAttributes<HTMLDivElem
   return <div className={cn("flex flex-col gap-1 p-4 pb-2", className)} {...p} />;
 }
 export function CardTitle({ className, ...p }: React.HTMLAttributes<HTMLHeadingElement>) {
-  return <h3 className={cn("text-[15px] font-semibold leading-snug", className)} {...p} />;
+  return <h3 className={cn("text-base font-semibold leading-snug", className)} {...p} />;
 }
 export function CardDescription({ className, ...p }: React.HTMLAttributes<HTMLParagraphElement>) {
-  return <p className={cn("text-[13px] text-muted-foreground", className)} {...p} />;
+  return <p className={cn("text-ui text-muted-foreground", className)} {...p} />;
 }
 export function CardContent({ className, ...p }: React.HTMLAttributes<HTMLDivElement>) {
   return <div className={cn("p-4 pt-2", className)} {...p} />;

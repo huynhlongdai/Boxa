@@ -73,7 +73,7 @@ function Inner() {
                 <li key={tp.name}>
                   <button onClick={() => { setIsNew(false); setSel(tp.name); router.replace(`/templates?t=${encodeURIComponent(tp.name)}`, { scroll: false }); }}
                     className={cn("flex w-full flex-col gap-0.5 rounded-md px-3 py-2.5 text-left hover:bg-surface-2", sel === tp.name && !isNew && "bg-surface-2")}>
-                    <span className="flex items-center justify-between gap-2"><span className="min-w-0 truncate font-mono text-[13px]">{tp.name}</span><Badge variant="outline" className="shrink-0 whitespace-nowrap">{t("uses", { n: tp.uses })}</Badge></span>
+                    <span className="flex items-center justify-between gap-2"><span className="min-w-0 truncate font-mono text-ui">{tp.name}</span><Badge variant="outline" className="shrink-0 whitespace-nowrap">{t("uses", { n: tp.uses })}</Badge></span>
                     <span className="line-clamp-2 text-xs text-muted-foreground">{tp.description}</span>
                   </button>
                 </li>

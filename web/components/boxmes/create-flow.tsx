@@ -99,7 +99,7 @@ function StepDots({ step, labels, onJump }: { step: number; labels: string[]; on
           <li key={l} className="flex min-w-0 items-center gap-1.5">
             <button type="button" disabled={n > step} onClick={() => onJump(n)} aria-current={n === step ? "step" : undefined}
               className={cn("flex min-w-0 items-center gap-1 rounded-full border px-2 py-0.5", n === step ? "border-primary bg-primary/10 text-primary" : done ? "border-border text-foreground hover:bg-surface-2" : "border-border text-muted-foreground")}>
-              <span className={cn("grid size-4 shrink-0 place-items-center rounded-full text-[10px]", n === step ? "bg-primary text-primary-foreground" : done ? "bg-st-running/20 text-st-running" : "bg-surface-2")}>{done ? <Check className="size-2.5" /> : n}</span>
+              <span className={cn("grid size-4 shrink-0 place-items-center rounded-full text-2xs", n === step ? "bg-primary text-primary-foreground" : done ? "bg-st-running/20 text-st-running" : "bg-surface-2")}>{done ? <Check className="size-2.5" /> : n}</span>
               <span className={cn("truncate", n !== step && "hidden sm:inline")}>{l}</span>
             </button>
             {n < labels.length && <ChevronRight className="size-3 shrink-0 text-muted-foreground" />}
@@ -235,8 +235,8 @@ export function CreateBoxDialog() {
           <div className="grid gap-2.5 sm:grid-cols-2" role="radiogroup" aria-label={t("step1")}>
             {(["sandbox", "vps"] as const).map((k) => (
               <Choice key={k} on={c.kind === k} onClick={() => set({ kind: k, provider: "", region: "", sizeKey: k === "sandbox" ? "s" : "m" })} data-kind={k} className="p-4">
-                <span className="flex items-center gap-2 text-[14px] font-medium">{k === "sandbox" ? <Zap className="size-4 text-primary" /> : <Server className="size-4 text-primary" />}{t(`kind.${k}`)}</span>
-                <span className="mt-1 block text-[13px] text-muted-foreground">{t(`kind.${k}Desc`)}</span>
+                <span className="flex items-center gap-2 text-sm font-medium">{k === "sandbox" ? <Zap className="size-4 text-primary" /> : <Server className="size-4 text-primary" />}{t(`kind.${k}`)}</span>
+                <span className="mt-1 block text-ui text-muted-foreground">{t(`kind.${k}Desc`)}</span>
                 <span className="mt-2 flex flex-wrap gap-1">
                   {(k === "sandbox" ? ["sb1", "sb2", "sb3"] : ["vp1", "vp2", "vp3"]).map((f) => <Badge key={f} variant="outline" className="font-normal">{t(`kind.${f}`)}</Badge>)}
                 </span>
@@ -257,7 +257,7 @@ export function CreateBoxDialog() {
             <div className="grid gap-2" role="radiogroup" aria-label={t("step2")}>
               <Choice on={c.provider === ""} onClick={() => set({ provider: "", region: "" })} data-provider-choice="auto">
                 <span className="flex items-center justify-between gap-2">
-                  <span className="flex items-center gap-2 text-[13.5px] font-medium"><Sparkles className="size-4 text-primary" />{t("auto")}</span>
+                  <span className="flex items-center gap-2 text-sm font-medium"><Sparkles className="size-4 text-primary" />{t("auto")}</span>
                   <Badge variant="blue">{t("recommended")}</Badge>
                 </span>
                 <span className="mt-0.5 block text-xs text-muted-foreground">{t("autoDesc", { n: shown.length })}</span>
@@ -268,9 +268,9 @@ export function CreateBoxDialog() {
                   <Choice key={p.id} on={c.provider === p.id} onClick={() => set({ provider: p.id, region: "" })} data-provider-choice={p.id}>
                     <span className="flex items-center justify-between gap-2">
                       <span className="flex min-w-0 items-center gap-2">
-                        <ProviderLogo id={p.id} info={p.info} className="size-6 shrink-0 rounded text-[9px]" />
+                        <ProviderLogo id={p.id} info={p.info} className="size-6 shrink-0 rounded text-2xs" letters={2} />
                         <span className="min-w-0">
-                          <span className="block truncate text-[13.5px] font-medium">{p.name}</span>
+                          <span className="block truncate text-sm font-medium">{p.name}</span>
                           <span className="block truncate text-xs text-muted-foreground">
                             {p.regions.length === 1 ? p.regions[0].name : t("regions", { n: p.regions.length })}
                             {p.bootS !== undefined ? ` · ${t("boot", { s: num(p.bootS, 1) })}` : ""}
@@ -278,8 +278,8 @@ export function CreateBoxDialog() {
                         </span>
                       </span>
                       <span className="shrink-0 text-right">
-                        {p.fromH !== undefined && <Mono className="block text-[12.5px]">{t("fromHour", { price: usd(p.fromH) })}</Mono>}
-                        {r && r.accounts_total > 0 && <span className="flex items-center justify-end gap-1 text-[11px] text-muted-foreground"><KeyRound className="size-3" />{t("keys", { ok: r.accounts_healthy + r.accounts_degraded, n: r.accounts_total })}</span>}
+                        {p.fromH !== undefined && <Mono className="block text-xs">{t("fromHour", { price: usd(p.fromH) })}</Mono>}
+                        {r && r.accounts_total > 0 && <span className="flex items-center justify-end gap-1 text-2xs text-muted-foreground"><KeyRound className="size-3" />{t("keys", { ok: r.accounts_healthy + r.accounts_degraded, n: r.accounts_total })}</span>}
                       </span>
                     </span>
                   </Choice>
@@ -287,7 +287,7 @@ export function CreateBoxDialog() {
               })}
             </div>
             {shown.length === 0 && (
-              <p className="rounded-md border border-dashed border-border p-3 text-[13px] text-muted-foreground" data-no-provider>
+              <p className="rounded-md border border-dashed border-border p-3 text-ui text-muted-foreground" data-no-provider>
                 {rows.length ? t("noneInArea") : c.kind === "vps" ? t("noVps") : t("noSandbox")}
                 {platformAdmin && <> <Link className="text-primary hover:underline" href={c.kind === "vps" ? "/infra?s=providers" : "/infra?s=sandbox"}>{t("connectKeys")}</Link></>}
               </p>
@@ -307,14 +307,14 @@ export function CreateBoxDialog() {
         {step === 3 && (
           <div className="flex min-w-0 flex-col gap-3">
             <div>
-              <p className="mb-1.5 flex items-center gap-1.5 text-[13px] font-medium"><Cpu className="size-3.5" />{t("size")}</p>
-              {sizes.length === 0 ? <p className="text-[13px] text-muted-foreground">{t("noSizes")}</p> : (
+              <p className="mb-1.5 flex items-center gap-1.5 text-ui font-medium"><Cpu className="size-3.5" />{t("size")}</p>
+              {sizes.length === 0 ? <p className="text-ui text-muted-foreground">{t("noSizes")}</p> : (
                 <div className="grid gap-2 sm:grid-cols-2" role="radiogroup" aria-label={t("size")}>
                   {sizes.map((z) => (
                     <Choice key={z.key} on={size?.key === z.key} onClick={() => set({ sizeKey: z.key })} data-size={z.key}>
                       <span className="flex items-baseline justify-between gap-2">
-                        <span className="text-[13.5px] font-medium">{z.from ? t(`sizes.${z.key as "s"}`) : z.sku}</span>
-                        <Mono className="text-[12.5px]">{z.price_hour !== undefined ? `${z.from ? t("from") + " " : ""}${usd(z.price_hour)}${t("perH")}` : "—"}</Mono>
+                        <span className="text-sm font-medium">{z.from ? t(`sizes.${z.key as "s"}`) : z.sku}</span>
+                        <Mono className="text-xs">{z.price_hour !== undefined ? `${z.from ? t("from") + " " : ""}${usd(z.price_hour)}${t("perH")}` : "—"}</Mono>
                       </span>
                       <span className="mt-0.5 flex flex-wrap items-baseline justify-between gap-x-2 text-xs text-muted-foreground">
                         <Mono className="whitespace-nowrap">{num(z.cpu, 1)} vCPU · {mb(z.ram_mb)}{z.disk_gb ? ` · ${z.disk_gb} GB` : ""}</Mono>
@@ -327,11 +327,11 @@ export function CreateBoxDialog() {
               <p className="mt-1.5 text-xs text-muted-foreground">{c.kind === "sandbox" ? t("sizeHintSandbox") : t("sizeHintVps")}</p>
             </div>
             <div>
-              <p className="mb-1.5 text-[13px] font-medium">{t("template")}</p>
+              <p className="mb-1.5 text-ui font-medium">{t("template")}</p>
               <div className="grid gap-2 sm:grid-cols-2" role="radiogroup" aria-label={t("template")}>
                 {tplList.map((tp) => (
                   <Choice key={tp.name} on={c.template === tp.name} onClick={() => set({ template: tp.name })} data-template={tp.name} className="p-2.5">
-                    <Mono className="text-[13px]">{tp.name}</Mono>
+                    <Mono className="text-ui">{tp.name}</Mono>
                     {tp.description && <span className="mt-0.5 line-clamp-2 block text-xs text-muted-foreground">{tp.description}</span>}
                   </Choice>
                 ))}
@@ -352,13 +352,13 @@ export function CreateBoxDialog() {
                 </Select>
               </Field>
             </div>
-            <div className="rounded-lg border border-primary/30 bg-primary/5 p-3.5 text-[13px]" data-create-summary>
+            <div className="rounded-lg border border-primary/30 bg-primary/5 p-3.5 text-ui" data-create-summary>
               <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1.5">
                 <dt className="text-muted-foreground">{t("sumKind")}</dt><dd>{t(`kind.${c.kind}`)}</dd>
                 <dt className="text-muted-foreground">{t("sumWhere")}</dt>
                 <dd className="min-w-0" data-summary-where>
                   {!preview || preview.sig !== sig || (!preview.res && !preview.err) ? <span className="text-muted-foreground">{t("placing")}</span>
-                    : pick ? <span className="flex min-w-0 flex-wrap items-center gap-1.5"><ProviderLogo id={pick.provider} className="size-4 rounded text-[7px]" /><Mono className="break-all">{pick.provider}/{pick.region}{pick.sku ? ` · ${pick.sku}` : ""}</Mono>{!c.provider && <Badge variant="blue">{t("autoPicked")}</Badge>}</span>
+                    : pick ? <span className="flex min-w-0 flex-wrap items-center gap-1.5"><ProviderLogo id={pick.provider} className="size-4 rounded text-2xs" letters={1} /><Mono className="break-all">{pick.provider}/{pick.region}{pick.sku ? ` · ${pick.sku}` : ""}</Mono>{!c.provider && <Badge variant="blue">{t("autoPicked")}</Badge>}</span>
                     : <span className="text-st-error" data-no-placement>{preview.err ?? t("noPlacement")}</span>}
                 </dd>
                 <dt className="text-muted-foreground">{t("sumSize")}</dt>
@@ -389,7 +389,7 @@ export function CreateBoxDialog() {
         )}
 
         {step >= 2 && (
-          <details className="rounded-lg border border-border px-3 py-2 text-[13px]" data-advanced>
+          <details className="rounded-lg border border-border px-3 py-2 text-ui" data-advanced>
             <summary className="cursor-pointer select-none font-medium">{t("advanced")}</summary>
             <div className="mt-3 grid gap-3 sm:grid-cols-2">
               <Field label={tc("agent")} hint={t("agentHint")}>

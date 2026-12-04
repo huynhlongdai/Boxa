@@ -113,11 +113,11 @@ export function WorkspaceSwitcher({ className }: { className?: string }) {
             onClick={toggle}
             aria-expanded={open}
             aria-label={t("switcher")}
-            className={cn("flex h-9 min-w-0 max-w-[15rem] items-center gap-2 rounded-md border border-border bg-background px-2.5 text-left text-[13px] hover:bg-surface-2", className)}
+            className={cn("flex h-9 min-w-0 max-w-[15rem] items-center gap-2 rounded-md border border-border bg-background px-2.5 text-left text-ui hover:bg-surface-2", className)}
           >
             <Building2 className="size-4 shrink-0 text-muted-foreground" />
             <span className="min-w-0 truncate font-medium">{cur?.name ?? t("none")}</span>
-            {cur && <Badge variant="outline" className="hidden shrink-0 px-1.5 py-0 text-[10.5px] sm:inline-flex">{planLabel(cur.plan)}</Badge>}
+            {cur && <Badge variant="outline" className="hidden shrink-0 px-1.5 py-0 text-2xs sm:inline-flex">{planLabel(cur.plan)}</Badge>}
             <ChevronsUpDown className="ml-auto size-3.5 shrink-0 text-muted-foreground" />
           </button>
         )}
@@ -127,13 +127,13 @@ export function WorkspaceSwitcher({ className }: { className?: string }) {
           <MenuItem key={w.id} onSelect={() => pick(w.id)} disabled={!canSwitch || busy !== null} active={w.id === cur?.id}>
             <span className="min-w-0 flex-1">
               <span className="block truncate font-medium">{w.name}</span>
-              <span className="block truncate text-[11.5px] text-muted-foreground">{roleLabel(w.role)} · {planLabel(w.plan)}{w.status === "suspended" ? ` · ${t("suspended")}` : ""}</span>
+              <span className="block truncate text-xs text-muted-foreground">{roleLabel(w.role)} · {planLabel(w.plan)}{w.status === "suspended" ? ` · ${t("suspended")}` : ""}</span>
             </span>
-            {w.id === cur?.id ? <Check className="text-primary" /> : busy === w.id ? <span className="text-[11px] text-muted-foreground">…</span> : null}
+            {w.id === cur?.id ? <Check className="text-primary" /> : busy === w.id ? <span className="text-2xs text-muted-foreground">…</span> : null}
           </MenuItem>
         ))}
-        {!me?.workspaces?.length && <p className="px-2.5 py-2 text-[12.5px] text-muted-foreground">{t("noneYet")}</p>}
-        {session.mode === "key" && <p className="px-2.5 py-2 text-[12px] text-muted-foreground">{t("keyMode")}</p>}
+        {!me?.workspaces?.length && <p className="px-2.5 py-2 text-xs text-muted-foreground">{t("noneYet")}</p>}
+        {session.mode === "key" && <p className="px-2.5 py-2 text-xs text-muted-foreground">{t("keyMode")}</p>}
         {canSwitch && (
           <>
             <MenuSeparator />
@@ -171,14 +171,14 @@ export function UserMenu() {
       align="end"
       label={t("account")}
       trigger={({ toggle, open }) => (
-        <button type="button" onClick={toggle} aria-expanded={open} aria-label={t("account")} className="grid size-9 shrink-0 place-items-center rounded-full border border-border bg-surface-2 text-[13px] font-semibold uppercase hover:bg-surface">
+        <button type="button" onClick={toggle} aria-expanded={open} aria-label={t("account")} className="grid size-9 shrink-0 place-items-center rounded-full border border-border bg-surface-2 text-ui font-semibold uppercase hover:bg-surface">
           {me?.user ? (me.user.name || me.user.email).slice(0, 1) : <UserRound className="size-4" />}
         </button>
       )}
     >
       <div className="px-2.5 py-2">
-        <p className="truncate text-[13px] font-medium">{label}</p>
-        {me?.user && me.user.name && <p className="truncate text-[12px] text-muted-foreground">{me.user.email}</p>}
+        <p className="truncate text-ui font-medium">{label}</p>
+        {me?.user && me.user.name && <p className="truncate text-xs text-muted-foreground">{me.user.email}</p>}
         <div className="mt-1.5 flex flex-wrap gap-1">
           {me?.workspace && <Badge variant="outline">{roleLabel(me.role)}</Badge>}
           {me?.platform_admin && <Badge variant="blue">{t("platformAdmin")}</Badge>}
@@ -202,14 +202,14 @@ export function WorkspaceBanners() {
   if (!session || session.mock || !me) return null;
   if (me.workspace?.status === "suspended") {
     return (
-      <div className="flex items-center gap-2 border-b border-st-error/30 bg-st-error/10 px-4 py-2 text-[13px] text-st-error">
+      <div className="flex items-center gap-2 border-b border-st-error/30 bg-st-error/10 px-4 py-2 text-ui text-st-error">
         <Lock className="size-4 shrink-0" /> <span>{t("suspendedBanner", { name: me.workspace.name })}</span>
       </div>
     );
   }
   if (me.user && !me.workspace) {
     return (
-      <div className="flex flex-wrap items-center gap-2 border-b border-st-warning/30 bg-st-warning/10 px-4 py-2 text-[13px] text-st-warning">
+      <div className="flex flex-wrap items-center gap-2 border-b border-st-warning/30 bg-st-warning/10 px-4 py-2 text-ui text-st-warning">
         <Building2 className="size-4 shrink-0" /> <span className="min-w-0 flex-1">{t("noWorkspaceBanner")}</span>
         <Button size="xs" variant="outline" onClick={() => setCreating(true)}><Plus /> {t("create")}</Button>
         <CreateWorkspaceDialog open={creating} onOpenChange={setCreating} />
@@ -218,7 +218,7 @@ export function WorkspaceBanners() {
   }
   if (me.user && !me.user.email_verified) {
     return (
-      <div className="flex flex-wrap items-center gap-2 border-b border-border bg-surface px-4 py-2 text-[13px] text-muted-foreground">
+      <div className="flex flex-wrap items-center gap-2 border-b border-border bg-surface px-4 py-2 text-ui text-muted-foreground">
         <MailWarning className="size-4 shrink-0 text-st-warning" /> <span className="min-w-0 flex-1">{t("verifyBanner")}</span>
         <Button
           size="xs"
@@ -252,7 +252,7 @@ export function PlanCard() {
   const max = data.quota.max_boxes;
   const p = max ? (data.used.boxes / max) * 100 : 0;
   return (
-    <Link href="/settings?tab=plan" className="hidden rounded-md border border-border bg-background px-2.5 py-2 text-[12.5px] hover:bg-surface-2 lg:block">
+    <Link href="/settings?tab=plan" className="hidden rounded-md border border-border bg-background px-2.5 py-2 text-xs hover:bg-surface-2 lg:block">
       <span className="flex items-center justify-between gap-2">
         <span className="font-medium">{planLabel(data.plan)}</span>
         <span className={cn("font-mono", p >= 100 ? "text-st-error" : p >= 80 ? "text-st-warning" : "text-muted-foreground")}>
@@ -277,7 +277,7 @@ export function Forbidden({ need, platform }: { need?: string; platform?: boolea
     <div className="flex flex-col items-center justify-center gap-2 rounded-lg border border-dashed border-border px-6 py-14 text-center">
       <ShieldAlert className="size-7 text-st-warning" />
       <p className="text-sm font-medium">{platform ? t("forbiddenPlatform") : t("forbiddenRole", { role: roleLabel(need ?? "admin") })}</p>
-      <p className="max-w-sm text-[13px] text-muted-foreground">{me?.workspace ? t("forbiddenYour", { role: roleLabel(me.role), name: me.workspace.name }) : t("forbiddenAsk")}</p>
+      <p className="max-w-sm text-ui text-muted-foreground">{me?.workspace ? t("forbiddenYour", { role: roleLabel(me.role), name: me.workspace.name }) : t("forbiddenAsk")}</p>
     </div>
   );
 }

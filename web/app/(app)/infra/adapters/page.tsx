@@ -11,7 +11,7 @@ export default function AdaptersPage() {
   const t = useTranslations("sbx");
   return (
     <>
-      <Link href="/infra?s=sandbox" className="mb-3 inline-flex items-center gap-1 text-[13px] text-muted-foreground hover:text-foreground">
+      <Link href="/infra?s=sandbox" className="mb-3 inline-flex items-center gap-1 text-ui text-muted-foreground hover:text-foreground">
         <ArrowLeft className="size-4" /> {t("adapter.back")}
       </Link>
       <PageHeader title={t("adapter.title")} desc={t("adapter.desc")} />

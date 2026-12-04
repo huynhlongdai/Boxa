@@ -29,7 +29,7 @@ function Cmd({ label, cmd, testid }: { label: string; cmd: string; testid?: stri
     <div className="flex flex-col gap-1" data-testid={testid}>
       <span className="text-xs text-muted-foreground">{label}</span>
       <div className="flex items-center gap-2 rounded-md border border-border bg-background px-2.5 py-1.5">
-        <code className="min-w-0 flex-1 overflow-x-auto whitespace-nowrap font-mono text-[12.5px]">{cmd}</code>
+        <code className="min-w-0 flex-1 overflow-x-auto whitespace-nowrap font-mono text-xs">{cmd}</code>
         <CopyButton text={cmd} />
       </div>
     </div>
@@ -88,7 +88,7 @@ function SshConfigCard({ info }: { info: AccessInfo }) {
       <CardContent className="flex flex-col gap-3" data-testid="access-ssh-config">
         <CodeBlock code={info.ssh.config.trimEnd()} language="~/.ssh/config" maxHeight={220} />
         <Cmd label={t("writeConfig")} cmd={info.commands.ssh_config || "box ssh-config --write"} />
-        <div className="text-[13px]">
+        <div className="text-ui">
           <p className="text-xs text-muted-foreground">{t("hostKey")}</p>
           <Mono className="break-all">{info.ssh.host_key_fingerprint || "—"}</Mono>
         </div>
@@ -122,7 +122,7 @@ function ForwardPortsCard({ box, info }: { box: Box; info: AccessInfo }) {
             return (
               <Badge key={p} variant={removable ? "blue" : "outline"} className="gap-1 font-mono">
                 {p}
-                <span className="font-sans text-[10.5px] text-muted-foreground">{p === SSH_INTERNAL_PORT ? t("portSsh") : exposed.has(p) ? t("portExposed") : t("portForward")}</span>
+                <span className="font-sans text-2xs text-muted-foreground">{p === SSH_INTERNAL_PORT ? t("portSsh") : exposed.has(p) ? t("portExposed") : t("portForward")}</span>
                 {removable && (
                   <button
                     type="button" aria-label={t("removePort", { port: p })} className="ml-0.5 rounded hover:text-st-error" disabled={!!pending}
@@ -178,7 +178,7 @@ function TicketsCard({ box, info }: { box: Box; info: AccessInfo }) {
         </ConfirmButton>
       </CardHeader>
       <CardContent className="flex flex-col gap-3">
-        <div className="flex flex-wrap gap-1.5 text-[13px]" data-testid="access-live">
+        <div className="flex flex-wrap gap-1.5 text-ui" data-testid="access-live">
           <Badge variant="outline">{t("activeTickets", { n: active })}</Badge>
           <Badge variant="outline">{t("terminalSessions", { n: info.terminal.sessions.length })}</Badge>
           {live.map(([k, v]) => <Badge key={k} variant="green">{t("liveKind", { kind: k, n: v })}</Badge>)}
@@ -192,11 +192,11 @@ function TicketsCard({ box, info }: { box: Box; info: AccessInfo }) {
                   const s = ticketState(x);
                   return (
                     <TR key={x.id}>
-                      <TD><Mono className="text-[12px]">{x.prefix}…</Mono></TD>
-                      <TD><Mono>{x.purpose}{x.port ? `:${x.port}` : ""}</Mono>{x.session_id && <span className="block font-mono text-[11px] text-muted-foreground">{x.session_id}</span>}</TD>
+                      <TD><Mono className="text-xs">{x.prefix}…</Mono></TD>
+                      <TD><Mono>{x.purpose}{x.port ? `:${x.port}` : ""}</Mono>{x.session_id && <span className="block font-mono text-2xs text-muted-foreground">{x.session_id}</span>}</TD>
                       <TD><Badge variant={STATE_VARIANT[s]}>{t(`state.${s}`)}</Badge></TD>
                       <TD className="whitespace-nowrap text-muted-foreground">{f.relTime(x.created_at)}</TD>
-                      <TD><Mono className="text-[12px] text-muted-foreground">{x.actor || "—"}</Mono></TD>
+                      <TD><Mono className="text-xs text-muted-foreground">{x.actor || "—"}</Mono></TD>
                       <TD className="text-right">
                         {!x.revoked_at && (
                           <Button size="xs" variant="ghost" disabled={!!pending} onClick={() => run(`rv-${x.id}`, () => api.revokeTicket(box.id, x.id), { success: t("revoked"), revalidate })}>
@@ -244,7 +244,7 @@ function SshCertCard({ box, info }: { box: Box; info: AccessInfo }) {
         <Cmd label={t("certCli")} cmd={info.commands.ssh_cert || `box ssh-cert ${name} --ttl 12h`} testid="access-cmd-ssh-cert" />
         <Cmd label={t("certConfig")} cmd={`box ssh-config --cert --ttl 12h --write ${name}`} />
         <Field label={t("publicKey")} hint={keys?.items.length ? t("certPickHint") : t("publicKeyHint")}>
-          <Textarea value={pub} onChange={(e) => setPub(e.target.value)} rows={3} className="font-mono text-[12px]" placeholder="ssh-ed25519 AAAAC3Nza… anh@laptop" data-testid="access-cert-key" />
+          <Textarea value={pub} onChange={(e) => setPub(e.target.value)} rows={3} className="font-mono text-xs" placeholder="ssh-ed25519 AAAAC3Nza… anh@laptop" data-testid="access-cert-key" />
         </Field>
         {!!keys?.items.length && (
           <div className="flex flex-wrap gap-1.5">
@@ -312,7 +312,7 @@ export function AccessTab({ box }: { box: Box }) {
   if (!info) return <LoadingRows />;
   return (
     <div className="flex flex-col gap-4" data-testid="access-panel">
-      <div className="flex flex-wrap items-center gap-2 text-[13px]">
+      <div className="flex flex-wrap items-center gap-2 text-ui">
         <Badge variant={info.link === "none" ? "red" : "green"} title={t(`linkHint.${LINK_KEYS[info.link] ?? "none"}`)}>
           <Link2 className="size-3" /> {t("link", { link: info.link })}
         </Badge>
@@ -320,7 +320,7 @@ export function AccessTab({ box }: { box: Box }) {
         <span className="text-muted-foreground">{t("ticketTtl")}</span>
       </div>
       {info.notes?.map((n) => (
-        <p key={n} className="rounded-md border border-st-warning/30 bg-st-warning/5 p-2 text-[12.5px] text-st-warning">{n}</p>
+        <p key={n} className="rounded-md border border-st-warning/30 bg-st-warning/5 p-2 text-xs text-st-warning">{n}</p>
       ))}
       <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-2 [&>*]:min-w-0">
         <div className="flex min-w-0 flex-col gap-4">
@@ -367,7 +367,7 @@ export function SshKeysCard() {
             <div className="flex flex-col gap-3">
               <Field label={t("name")}><Input value={name} onChange={(e) => setName(e.target.value)} placeholder="anh@laptop" /></Field>
               <Field label={t("publicKey")} hint={t("publicKeyHint")}>
-                <Textarea value={pub} onChange={(e) => setPub(e.target.value)} rows={4} className="font-mono text-[12px]" placeholder="ssh-ed25519 AAAAC3Nza… anh@laptop" data-testid="ssh-key-input" />
+                <Textarea value={pub} onChange={(e) => setPub(e.target.value)} rows={4} className="font-mono text-xs" placeholder="ssh-ed25519 AAAAC3Nza… anh@laptop" data-testid="ssh-key-input" />
               </Field>
             </div>
             <DialogFooter>
@@ -388,10 +388,10 @@ export function SshKeysCard() {
         {error ? <ErrorBox error={error} retry={() => mutate()} /> : !data ? <LoadingRows rows={2} /> : !data.items.length ? <Empty title={t("empty")} desc={t("emptyDesc")} /> : (
           <div className="flex flex-col divide-y divide-border/60 rounded-md border border-border">
             {data.items.map((k) => (
-              <div key={k.id} className="flex items-center gap-3 px-3 py-2 text-[13px]">
+              <div key={k.id} className="flex items-center gap-3 px-3 py-2 text-ui">
                 <div className="min-w-0 flex-1">
                   <p className="truncate font-medium">{k.name}</p>
-                  <Mono className="block truncate text-[12px] text-muted-foreground">{k.fingerprint}</Mono>
+                  <Mono className="block truncate text-xs text-muted-foreground">{k.fingerprint}</Mono>
                 </div>
                 <span className="hidden shrink-0 text-xs text-muted-foreground sm:inline">{f.relTime(k.created_at)}</span>
                 <ConfirmButton
@@ -405,7 +405,7 @@ export function SshKeysCard() {
           </div>
         )}
         {ssh && (
-          <div className="grid gap-2 text-[13px] sm:grid-cols-2">
+          <div className="grid gap-2 text-ui sm:grid-cols-2">
             <div><p className="text-xs text-muted-foreground">{t("hostKey")}</p><Mono className="break-all">{ssh.host_key_fingerprint || "—"}</Mono></div>
             <div><p className="text-xs text-muted-foreground">{t("direct")}</p><Mono className="break-all">{ssh.direct || t("directOff")}</Mono></div>
           </div>

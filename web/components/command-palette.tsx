@@ -122,7 +122,7 @@ export function CommandPaletteProvider({ children }: { children: React.ReactNode
                   placeholder={t("placeholder")}
                   className="h-12 w-full min-w-0 bg-transparent text-sm outline-none placeholder:text-muted-foreground"
                 />
-                <kbd className="hidden rounded border border-border px-1.5 font-mono text-[10px] text-muted-foreground sm:block">ESC</kbd>
+                <kbd className="hidden rounded border border-border px-1.5 font-mono text-2xs text-muted-foreground sm:block">ESC</kbd>
               </div>
               <Command.List className="max-h-[60dvh] overflow-y-auto p-1.5">
                 <Command.Empty className="px-3 py-6 text-center text-sm text-muted-foreground">

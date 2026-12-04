@@ -49,7 +49,7 @@ function NotifyForm({ initial }: { initial: NotifyView }) {
       </CardHeader>
       <CardContent className="flex flex-col gap-5">
         <section className="grid gap-4 md:grid-cols-2">
-          <h4 className="flex items-center gap-2 text-[13px] font-semibold md:col-span-2">
+          <h4 className="flex items-center gap-2 text-ui font-semibold md:col-span-2">
             <Send className="size-3.5" /> Telegram
             {initial.telegram_configured ? <Badge variant="green">{t("ready")}</Badge> : <Badge variant="gray">{t("notSet")}</Badge>}
           </h4>
@@ -62,7 +62,7 @@ function NotifyForm({ initial }: { initial: NotifyView }) {
         </section>
 
         <section className="grid gap-4 md:grid-cols-2">
-          <h4 className="flex items-center gap-2 text-[13px] font-semibold md:col-span-2">
+          <h4 className="flex items-center gap-2 text-ui font-semibold md:col-span-2">
             <Mail className="size-3.5" /> {t("emailTitle")}
             {initial.email_configured ? <Badge variant="green">{t("ready")}</Badge> : <Badge variant="gray">{t("notSet")}</Badge>}
           </h4>
@@ -99,12 +99,12 @@ function NotifyForm({ initial }: { initial: NotifyView }) {
             </Select>
           </Field>
           <div className="flex flex-col gap-2 md:col-span-2">
-            <span className="text-[13px] font-medium">{t("events")}</span>
+            <span className="text-ui font-medium">{t("events")}</span>
             <div className="grid gap-2 sm:grid-cols-2">
               {/* v2.1: "billing" chỉ có khi core bật thanh toán (events_available) */}
               {[...NOTIFY_EVENTS, ...NOTIFY_EVENTS_OPTIONAL.filter((id) => initial.events_available?.includes(id))].map((id) => (
-                <label key={id} className="flex items-center justify-between gap-3 rounded-md border border-border px-3 py-2 text-[13px]">
-                  <span className="min-w-0">{t(`event.${id}`)} <span className="block font-mono text-[11px] text-muted-foreground">{id}</span></span>
+                <label key={id} className="flex items-center justify-between gap-3 rounded-md border border-border px-3 py-2 text-ui">
+                  <span className="min-w-0">{t(`event.${id}`)} <span className="block font-mono text-2xs text-muted-foreground">{id}</span></span>
                   <Switch checked={v.events.includes(id)} onCheckedChange={(c) => setV({ ...v, events: c ? [...v.events, id] : v.events.filter((x) => x !== id) })} />
                 </label>
               ))}
@@ -123,10 +123,10 @@ function NotifyForm({ initial }: { initial: NotifyView }) {
 
         {initial.recent.length > 0 && (
           <div>
-            <p className="mb-1.5 text-[13px] font-medium">{t("recent")}</p>
+            <p className="mb-1.5 text-ui font-medium">{t("recent")}</p>
             <ul className="flex flex-col divide-y divide-border rounded-md border border-border">
               {initial.recent.slice(0, 6).map((d, i) => (
-                <li key={`${d.ts}-${d.channel}-${i}`} className="flex items-start gap-2 px-3 py-2 text-[12.5px]">
+                <li key={`${d.ts}-${d.channel}-${i}`} className="flex items-start gap-2 px-3 py-2 text-xs">
                   {d.ok ? <CheckCircle2 className="mt-0.5 size-3.5 shrink-0 text-st-running" /> : <XCircle className="mt-0.5 size-3.5 shrink-0 text-st-error" />}
                   <span className="min-w-0 flex-1">
                     <span className="font-medium">{d.title}</span> <span className="font-mono text-muted-foreground">· {d.channel} · {d.kind}</span>

@@ -15,14 +15,14 @@ export function AuthCardHeader({ title, subtitle }: { title: string; subtitle?: 
       <span className="grid size-9 shrink-0 place-items-center rounded-md bg-primary/15 text-primary"><BoxIcon className="size-5" /></span>
       <div className="min-w-0">
         <h1 className="text-lg font-semibold">{title}</h1>
-        {subtitle && <p className="text-[13px] text-muted-foreground">{subtitle}</p>}
+        {subtitle && <p className="text-ui text-muted-foreground">{subtitle}</p>}
       </div>
     </div>
   );
 }
 
 export function FormError({ children }: { children: React.ReactNode }) {
-  return <p role="alert" className="break-words rounded-md border border-st-error/30 bg-st-error/10 px-3 py-2 text-[13px] text-st-error">{children}</p>;
+  return <p role="alert" className="break-words rounded-md border border-st-error/30 bg-st-error/10 px-3 py-2 text-ui text-st-error">{children}</p>;
 }
 
 /** Khung trang công khai: chọn ngôn ngữ góc phải, nội dung giữa màn. */

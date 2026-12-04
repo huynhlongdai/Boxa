@@ -38,7 +38,7 @@ function Inner() {
 
   return (
     <>
-      <Link href="/boxes" className="mb-3 inline-flex items-center gap-1 text-[13px] text-muted-foreground hover:text-foreground">
+      <Link href="/boxes" className="mb-3 inline-flex items-center gap-1 text-ui text-muted-foreground hover:text-foreground">
         <ArrowLeft className="size-4" /> {t("back")}
       </Link>
       <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
@@ -48,7 +48,7 @@ function Inner() {
             <BoxStatusChip status={box.status} />
             <LifecycleBadge lc={box.lifecycle} />
           </div>
-          <p className="mt-1 break-words text-[13px] text-muted-foreground">
+          <p className="mt-1 break-words text-ui text-muted-foreground">
             <Mono>{box.id}</Mono> · {box.agent_name} · <Mono>{box.provider}/{box.region}</Mono>
             {box.url && (
               <>

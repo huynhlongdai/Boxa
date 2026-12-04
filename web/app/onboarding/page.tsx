@@ -31,7 +31,7 @@ function Stepper({ step, steps }: { step: number; steps: readonly (typeof STEPS)
       {steps.map((s, i) => (
         <li key={s} className="flex flex-col gap-1.5">
           <span className={cn("h-1 rounded-full", i < step ? "bg-st-running" : i === step ? "bg-primary" : "bg-surface-2")} />
-          <span className={cn("text-[11.5px] leading-tight sm:text-xs", i === step ? "text-foreground" : "text-muted-foreground")}>{t(s)}</span>
+          <span className={cn("text-xs leading-tight sm:text-xs", i === step ? "text-foreground" : "text-muted-foreground")}>{t(s)}</span>
         </li>
       ))}
     </ol>
@@ -52,14 +52,14 @@ function TokenStep({ onNext }: { onNext: () => void }) {
         <h2 className="text-lg font-semibold">{t("tokenTitle")}</h2>
         <p className="mt-1 text-sm text-muted-foreground">{t.rich("tokenDesc", { b: (c) => <b>{c}</b> })}</p>
       </div>
-      <a href="https://console.hetzner.cloud/projects" target="_blank" rel="noreferrer" className="inline-flex w-fit items-center gap-1 text-[13px] text-primary hover:underline">{t("openConsole")} <ExternalLink className="size-3.5" /></a>
+      <a href="https://console.hetzner.cloud/projects" target="_blank" rel="noreferrer" className="inline-flex w-fit items-center gap-1 text-ui text-primary hover:underline">{t("openConsole")} <ExternalLink className="size-3.5" /></a>
       <Field label={t("tokenLabel")} hint={t("tokenHint")}>
         <div className="relative">
           <KeyRound className="absolute left-2.5 top-2.5 size-4 text-muted-foreground" />
           <Input type="password" autoComplete="off" value={token} onChange={(e) => setToken(e.target.value)} placeholder={t("tokenPh")} className="pl-8 font-mono" />
         </div>
       </Field>
-      {err && <p className="rounded-md border border-st-error/30 bg-st-error/10 px-3 py-2 text-[13px] text-st-error">{err}</p>}
+      {err && <p className="rounded-md border border-st-error/30 bg-st-error/10 px-3 py-2 text-ui text-st-error">{err}</p>}
       <div className="flex flex-wrap items-center justify-between gap-2">
         {hz?.connected ? <Button variant="ghost" onClick={onNext}><Check className="text-st-running" /> {t("alreadyConnected")}</Button> : <span />}
         <Button disabled={!token || busy} onClick={async () => {
@@ -105,7 +105,7 @@ function HostStep({ onNext }: { onNext: () => void }) {
       <div className="flex flex-col gap-4">
         <div>
           <h2 className="text-lg font-semibold">{ready ? t("hostReady") : t("hostBuilding")}</h2>
-          <p className="mt-1 break-all font-mono text-[13px] text-muted-foreground">{host?.id ?? hostId} · {chosen?.sku} · {chosen?.region}{host?.ip ? ` · ${host.ip}` : ""}</p>
+          <p className="mt-1 break-all font-mono text-ui text-muted-foreground">{host?.id ?? hostId} · {chosen?.sku} · {chosen?.region}{host?.ip ? ` · ${host.ip}` : ""}</p>
         </div>
         <ol className="flex flex-col gap-2">
           {HOST_PHASES.map((p, i) => (
@@ -194,7 +194,7 @@ export default function OnboardingPage() {
     <div className="mx-auto flex min-h-dvh w-full max-w-2xl flex-col px-4 py-8">
       <div className="mb-6 flex items-center justify-between">
         <Link href="/" className="flex items-center gap-2 font-semibold"><span className="grid size-7 place-items-center rounded-md bg-primary/15 text-primary"><BoxIcon className="size-4" /></span>Boxmes</Link>
-        <div className="flex items-center gap-4"><LocaleSelect /><Link href="/" className="text-[13px] text-muted-foreground hover:text-foreground">{t("later")}</Link></div>
+        <div className="flex items-center gap-4"><LocaleSelect /><Link href="/" className="text-ui text-muted-foreground hover:text-foreground">{t("later")}</Link></div>
       </div>
       <h1 className="mb-1 text-2xl font-semibold tracking-tight">{t("title")}</h1>
       <p className="mb-6 text-sm text-muted-foreground">{t("desc")}</p>
@@ -207,7 +207,7 @@ export default function OnboardingPage() {
             <div>
               <h2 className="text-lg font-semibold">{t("agentTitle")}</h2>
               <p className="mt-1 text-sm text-muted-foreground">{t("agentDesc")}</p>
-              {managed && <p className="mt-2 rounded-md border border-primary/25 bg-primary/5 px-3 py-2 text-[13px]" data-managed-infra>{t("managedInfra")}</p>}
+              {managed && <p className="mt-2 rounded-md border border-primary/25 bg-primary/5 px-3 py-2 text-ui" data-managed-infra>{t("managedInfra")}</p>}
             </div>
             <AgentWizard compact onDone={setRes} />
             {res && <div className="flex justify-end"><Button onClick={() => setStep(3)}>{t("pasted")} <ArrowRight /></Button></div>}

@@ -84,6 +84,7 @@ export function LifecycleBadge({ lc }: { lc: Lifecycle }) {
   return <Badge variant="outline" className="font-mono">{lc}</Badge>;
 }
 
-export function Mono({ children, className }: { children: React.ReactNode; className?: string }) {
-  return <span className={cn("font-mono text-[12.5px]", className)}>{children}</span>;
+/** Mono chỉ cho ID / slug / lệnh / key (DESIGN.md) — không dịch tự động. */
+export function Mono({ children, className, title }: { children: React.ReactNode; className?: string; title?: string }) {
+  return <span translate="no" title={title} className={cn("font-mono text-xs", className)}>{children}</span>;
 }

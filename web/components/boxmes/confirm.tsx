@@ -66,7 +66,7 @@ export function TypeToConfirm({
   return (
     <div className="flex flex-col gap-1.5" data-type-to-confirm>
       <div className="flex items-start justify-between gap-2">
-        <label htmlFor={id} className="min-w-0 text-[13px] text-muted-foreground">
+        <label htmlFor={id} className="min-w-0 text-ui text-muted-foreground">
           {t.rich("typeToConfirm", {
             text,
             mono: (c) => (

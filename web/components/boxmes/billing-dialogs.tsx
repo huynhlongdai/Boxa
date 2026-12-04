@@ -35,13 +35,13 @@ function PaymentRequiredDialog({ error, onClose }: { error: ApiError | null; onC
           <DialogDescription>{t("prDesc")}</DialogDescription>
         </DialogHeader>
         <div className="flex items-baseline justify-between gap-3 rounded-md border border-st-error/30 bg-st-error/5 px-3 py-2.5">
-          <span className="text-[13px] text-muted-foreground">{t("balance")}</span>
+          <span className="text-ui text-muted-foreground">{t("balance")}</span>
           <span className="font-mono text-xl text-st-error">{f.usd(d.balance_usd ?? 0, 2)}</span>
         </div>
-        {error?.hint && <p className="text-[13px] text-muted-foreground">{error.hint}</p>}
+        {error?.hint && <p className="text-ui text-muted-foreground">{error.hint}</p>}
         {canWrite ? (
           <div className="flex flex-col gap-2">
-            <p className="text-[13px] font-medium">{t("prQuick")}</p>
+            <p className="text-ui font-medium">{t("prQuick")}</p>
             <div className="grid grid-cols-3 gap-2 sm:grid-cols-5">
               {packs.map((p) => (
                 <Button key={p.id} variant="outline" size="sm" data-pack={p.id} disabled={!!pending} onClick={async () => { const r = await start({ pack: p.id }); if (r?.status === "succeeded") onClose(); }}>
@@ -51,7 +51,7 @@ function PaymentRequiredDialog({ error, onClose }: { error: ApiError | null; onC
             </div>
           </div>
         ) : (
-          <p className="text-[13px] text-muted-foreground">{t("prAskOwner")}</p>
+          <p className="text-ui text-muted-foreground">{t("prAskOwner")}</p>
         )}
         <DialogFooter>
           <Button variant="ghost" onClick={onClose}>{t("prLater")}</Button>

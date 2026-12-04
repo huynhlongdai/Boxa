@@ -48,8 +48,8 @@ function SystemTab() {
               <TR key={c.name}>
                 <TD><Mono>{c.name}</Mono></TD>
                 <TD><Badge variant={tone(c.status)}><Dot tone={tone(c.status)} />{["ok", "degraded", "down"].includes(c.status) ? t(`compStatus.${c.status}`) : c.status}</Badge></TD>
-                <TD className="hidden text-[13px] text-muted-foreground md:table-cell">{c.detail ?? ""}</TD>
-                <TD className={cn("text-right font-mono text-[13px]", c.latency_ms > 500 && "text-st-warning")}>{c.latency_ms < 1 ? c.latency_ms.toFixed(2) : Math.round(c.latency_ms)} ms</TD>
+                <TD className="hidden text-ui text-muted-foreground md:table-cell">{c.detail ?? ""}</TD>
+                <TD className={cn("text-right font-mono text-ui", c.latency_ms > 500 && "text-st-warning")}>{c.latency_ms < 1 ? c.latency_ms.toFixed(2) : Math.round(c.latency_ms)} ms</TD>
               </TR>
             ))}
           </TBody>
@@ -69,7 +69,7 @@ function JobsTab() {
   if (!data.items.length) return <Empty title={t("noJobs")} />;
   return (
     <div className="flex flex-col gap-2">
-      <p className="text-[13px] text-muted-foreground">{t("jobsDesc")}</p>
+      <p className="text-ui text-muted-foreground">{t("jobsDesc")}</p>
       <Card>
         <Table>
           <THead><TR className="hover:bg-transparent"><TH>{t("colJob")}</TH><TH>{t("colEvery")}</TH><TH>{t("colLastRun")}</TH><TH>{tc("status")}</TH><TH>{t("colDuration")}</TH><TH className="text-right">{t("colRuns")}</TH></TR></THead>
@@ -77,14 +77,14 @@ function JobsTab() {
             {data.items.map((j) => (
               <TR key={j.name}>
                 <TD><Mono>{j.name}</Mono></TD>
-                <TD className="whitespace-nowrap text-[13px]">{t("every", { time: f.seconds(j.interval_s) })}</TD>
-                <TD className="whitespace-nowrap text-[13px] text-muted-foreground">{f.relTime(j.last_run_at)}</TD>
+                <TD className="whitespace-nowrap text-ui">{t("every", { time: f.seconds(j.interval_s) })}</TD>
+                <TD className="whitespace-nowrap text-ui text-muted-foreground">{f.relTime(j.last_run_at)}</TD>
                 <TD>
                   <Badge variant={j.last_status === "ok" ? "green" : j.last_status ? "red" : "gray"}>{j.last_status === "ok" ? t("jobOk") : j.last_status || t("neverRan")}</Badge>
                   {j.last_error && <p className="mt-1 max-w-[320px] text-xs text-st-error">{j.last_error}</p>}
                 </TD>
-                <TD className="whitespace-nowrap font-mono text-[13px]">{f.ms(j.duration_ms)}</TD>
-                <TD className="text-right font-mono text-[13px]">{f.num(j.runs)}</TD>
+                <TD className="whitespace-nowrap font-mono text-ui">{f.ms(j.duration_ms)}</TD>
+                <TD className="text-right font-mono text-ui">{f.num(j.runs)}</TD>
               </TR>
             ))}
           </TBody>
@@ -118,10 +118,10 @@ function AuditTab() {
             <TBody>
               {data.items.slice(0, 200).map((e) => (
                 <TR key={e.id}>
-                  <TD className="whitespace-nowrap text-[13px] text-muted-foreground">{dateTime(e.ts)}</TD>
+                  <TD className="whitespace-nowrap text-ui text-muted-foreground">{dateTime(e.ts)}</TD>
                   <TD className="whitespace-nowrap"><Mono>{e.actor}</Mono></TD>
                   <TD><Badge variant={e.type.includes("fail") || e.type.startsWith("emergency") ? "red" : "outline"} className="font-mono">{e.type}</Badge></TD>
-                  <TD className="min-w-[240px] text-[13px]">{e.message}</TD>
+                  <TD className="min-w-[240px] text-ui">{e.message}</TD>
                 </TR>
               ))}
             </TBody>
@@ -159,10 +159,10 @@ function KeysTab() {
               <>
                 <Field label={ta("keyName")}><Input value={name} onChange={(e) => setName(e.target.value)} placeholder={t("keyNamePh")} /></Field>
                 <div className="flex flex-col gap-1.5" data-key-scopes>
-                  <span className="text-[13px] font-medium">{ta("scopes")}</span>
+                  <span className="text-ui font-medium">{ta("scopes")}</span>
                   <div className="grid grid-cols-2 gap-1.5">
                     {WORKSPACE_KEY_SCOPES.map((s) => (
-                      <label key={s} className="flex items-center gap-2 rounded-md border border-border px-2.5 py-1.5 text-[12.5px]">
+                      <label key={s} className="flex items-center gap-2 rounded-md border border-border px-2.5 py-1.5 text-xs">
                         <input type="checkbox" className="accent-primary" checked={scopes.includes(s)} onChange={(e) => setScopes((x) => (e.target.checked ? [...x, s] : x.filter((y) => y !== s)))} />
                         <span className="font-mono">{s}</span>
                       </label>
@@ -174,8 +174,8 @@ function KeysTab() {
               </>
             ) : (
               <div className="rounded-lg border border-st-warning/40 bg-st-warning/5 p-3">
-                <p className="flex items-center gap-1.5 text-[13px] font-medium text-st-warning"><AlertTriangle className="size-4 shrink-0" /> {t("onceOnly")}</p>
-                <div className="mt-2 flex items-center gap-2"><code className="min-w-0 flex-1 truncate rounded border border-border bg-background px-2 py-1.5 font-mono text-[13px]">{created.key}</code><CopyButton text={created.key ?? ""} label={tc("copyKey")} /></div>
+                <p className="flex items-center gap-1.5 text-ui font-medium text-st-warning"><AlertTriangle className="size-4 shrink-0" /> {t("onceOnly")}</p>
+                <div className="mt-2 flex items-center gap-2"><code className="min-w-0 flex-1 truncate rounded border border-border bg-background px-2 py-1.5 font-mono text-ui">{created.key}</code><CopyButton text={created.key ?? ""} label={tc("copyKey")} /></div>
               </div>
             )}
           </DialogContent>
@@ -187,11 +187,11 @@ function KeysTab() {
           <TBody>
             {data.items.map((k) => (
               <TR key={k.id}>
-                <TD className="text-[13px]">{k.name}</TD>
+                <TD className="text-ui">{k.name}</TD>
                 <TD><Mono>{k.prefix}…</Mono></TD>
-                <TD>{agentName(k.agent_id) ? <Link href={`/agents/${k.agent_id}`} className="font-mono text-[12.5px] hover:text-primary">{agentName(k.agent_id)}</Link> : <Badge variant="yellow">{t("adminBadge")}</Badge>}</TD>
+                <TD>{agentName(k.agent_id) ? <Link href={`/agents/${k.agent_id}`} className="font-mono text-xs hover:text-primary">{agentName(k.agent_id)}</Link> : <Badge variant="yellow">{t("adminBadge")}</Badge>}</TD>
                 <TD><div className="flex flex-wrap gap-1">{k.scopes.map((s) => <Badge key={s} variant="outline" className="font-mono">{s}</Badge>)}</div></TD>
-                <TD className="whitespace-nowrap text-[13px] text-muted-foreground">{relTime(k.last_used_at)}</TD>
+                <TD className="whitespace-nowrap text-ui text-muted-foreground">{relTime(k.last_used_at)}</TD>
                 <TD className="text-right">
                   {k.revoked_at ? <Badge variant="gray">{t("revoked")}</Badge> : (
                     <ConfirmButton size="xs" variant="outline" destructive title={t("revokeTitle", { prefix: k.prefix })} desc={k.scopes.includes("admin") ? t("revokeAdminDesc") : t("revokeAgentDesc")} confirmLabel={ta("revoke")}
@@ -267,7 +267,7 @@ function FeaturesTab() {
       <Card>
         <CardHeader><CardTitle>{t("features")}</CardTitle></CardHeader>
         <CardContent className="flex flex-col gap-2">
-          <label className="flex items-center justify-between gap-3 rounded-md border border-border px-3 py-2.5 text-[13px] opacity-80">
+          <label className="flex items-center justify-between gap-3 rounded-md border border-border px-3 py-2.5 text-ui opacity-80">
             <span className="min-w-0">{t("gpu")}<span className="block text-xs text-muted-foreground">{t("gpuHint")}</span></span>
             <span className="flex items-center gap-2"><Badge variant="outline" className="font-mono">P5</Badge><Switch checked={false} disabled aria-label="GPU (P5)" /></span>
           </label>
@@ -276,7 +276,7 @@ function FeaturesTab() {
       <Card className={cn(s.maintenance.enabled && "border-st-warning/50")}>
         <CardHeader><CardTitle>{t("maintenance")}</CardTitle><CardDescription>{t("maintenanceDesc")}</CardDescription></CardHeader>
         <CardContent className="flex flex-col gap-3">
-          <label className="flex items-center justify-between gap-3 rounded-md border border-border px-3 py-2.5 text-[13px]">
+          <label className="flex items-center justify-between gap-3 rounded-md border border-border px-3 py-2.5 text-ui">
             <span className="font-medium">{s.maintenance.enabled ? t("underMaintenance") : t("normal")}</span>
             <Switch checked={s.maintenance.enabled} disabled={!!pending} onCheckedChange={(c) => save({ ...s, maintenance: { enabled: c, message } }, c ? t("maintenanceOn") : t("maintenanceOff"))} />
           </label>
@@ -303,10 +303,10 @@ function UsersTab() {
           <TBody>
             {data.items.map((u) => (
               <TR key={u.id}>
-                <TD><p className="text-[13px] font-medium">{u.name || u.email}</p>{u.name && <Mono className="text-muted-foreground">{u.email}</Mono>}</TD>
+                <TD><p className="text-ui font-medium">{u.name || u.email}</p>{u.name && <Mono className="text-muted-foreground">{u.email}</Mono>}</TD>
                 <TD>{(() => { const role = u.platform_admin ? "admin" : (u.workspaces?.[0]?.role ?? "member"); return <Badge variant={roleTone[role] ?? "gray"}>{roleTone[role] ? t(`role.${role}`) : role}</Badge>; })()}</TD>
-                <TD className="text-[13px]">{u.workspaces?.length ? u.workspaces.map((w) => `${w.name} (${w.role})`).join(", ") : "—"}</TD>
-                <TD className="text-[13px] text-muted-foreground">{u.email_verified === false ? t("emailUnverified") : u.last_login_at ? t("lastLogin", { time: relTime(u.last_login_at) }) : "—"}</TD>
+                <TD className="text-ui">{u.workspaces?.length ? u.workspaces.map((w) => `${w.name} (${w.role})`).join(", ") : "—"}</TD>
+                <TD className="text-ui text-muted-foreground">{u.email_verified === false ? t("emailUnverified") : u.last_login_at ? t("lastLogin", { time: relTime(u.last_login_at) }) : "—"}</TD>
               </TR>
             ))}
           </TBody>
@@ -380,8 +380,8 @@ function SuspendDialog({ ws, onDone }: { ws: AdminWorkspaceRow; onDone: () => vo
       <DialogContent>
         <DialogHeader><DialogTitle>{t("suspendTitle", { name: ws.name })}</DialogTitle><DialogDescription>{t("suspendDesc")}</DialogDescription></DialogHeader>
         <Field label={t("suspendReason")}><Textarea value={reason} onChange={(e) => setReason(e.target.value)} placeholder={t("suspendReasonPh")} maxLength={500} rows={3} /></Field>
-        <label className="flex items-center justify-between gap-3 text-[13px]">{t("suspendKeepBoxes")}<Switch checked={keep} onCheckedChange={setKeep} /></label>
-        <label className="flex items-center justify-between gap-3 text-[13px]">{t("suspendNotify")}<Switch checked={notify} onCheckedChange={setNotify} /></label>
+        <label className="flex items-center justify-between gap-3 text-ui">{t("suspendKeepBoxes")}<Switch checked={keep} onCheckedChange={setKeep} /></label>
+        <label className="flex items-center justify-between gap-3 text-ui">{t("suspendNotify")}<Switch checked={notify} onCheckedChange={setNotify} /></label>
         <DialogFooter>
           <Button variant="ghost" onClick={() => setOpen(false)}>{tc("cancel")}</Button>
           <Button
@@ -432,7 +432,7 @@ function ResolveAbuse({ r, onDone }: { r: AbuseReport; onDone: () => void }) {
             {ABUSE_ACTIONS.map((a) => <option key={a} value={a}>{t(`abuseActions.${a}`)}</option>)}
           </Select>
         </Field>
-        {blocked && <p className="text-[13px] text-st-error">{t(needsBox ? "abuseNoBox" : "abuseNoWs")}</p>}
+        {blocked && <p className="text-ui text-st-error">{t(needsBox ? "abuseNoBox" : "abuseNoWs")}</p>}
         <Field label={t("abuseNote")}><Textarea value={note} onChange={(e) => setNote(e.target.value)} rows={2} maxLength={2000} /></Field>
         <DialogFooter>
           <Button variant="ghost" onClick={() => setOpen(false)}>{tc("cancel")}</Button>
@@ -480,7 +480,7 @@ function AbuseTab() {
               <TR key={r.id} data-abuse-row={r.id}>
                 <TD className="align-top"><Badge variant={r.kind === "mining" || r.kind === "phishing" || r.kind === "malware" ? "red" : "yellow"}>{t(`abuseKinds.${r.kind}`)}</Badge><p className="mt-1 text-xs text-muted-foreground">{t(`abuseSources.${r.source}`)}</p></TD>
                 <TD className="max-w-[420px] align-top">
-                  <p className="text-[13px]">{r.summary}</p>
+                  <p className="text-ui">{r.summary}</p>
                   {r.detail && <p className="text-xs text-muted-foreground">{r.detail}</p>}
                   {r.box_slug && <Mono className="text-xs text-muted-foreground">{r.box_slug}</Mono>}
                   {!!r.auto_actions?.length && <p className="mt-1 flex flex-wrap gap-1">{r.auto_actions.map((a) => <Badge key={a} variant="outline">{t(`abuseAuto.${a}`)}</Badge>)}</p>}
@@ -488,7 +488,7 @@ function AbuseTab() {
                 </TD>
                 <TD className="hidden align-top md:table-cell"><Mono className="text-muted-foreground">{r.workspace_id ?? "—"}</Mono></TD>
                 <TD className="align-top"><Badge variant={ABUSE_STATUS_VARIANT[r.status]}>{t(`abuseStatus.${r.status}`)}</Badge></TD>
-                <TD className="hidden align-top text-[13px] text-muted-foreground md:table-cell">{f.relTime(r.created_at)}</TD>
+                <TD className="hidden align-top text-ui text-muted-foreground md:table-cell">{f.relTime(r.created_at)}</TD>
                 <TD className="text-right align-top">{r.status === "open" && <ResolveAbuse r={r} onDone={() => { mutate(); mutateWs(); }} />}</TD>
               </TR>
             ))}
@@ -515,11 +515,11 @@ function WorkspacesTab() {
         <TBody>
           {data.items.map((w) => (
             <TR key={w.id}>
-              <TD><p className="text-[13px] font-medium">{w.name}</p><Mono className="text-muted-foreground">{w.id}</Mono>{w.status && w.status !== "active" && <Badge variant="red" className="ml-1">{t(w.status === "suspended" ? "statusSuspended" : "statusOther", { s: w.status })}</Badge>}{w.suspended_reason && <p className="text-xs text-st-error">{w.suspended_reason}</p>}</TD>
+              <TD><p className="text-ui font-medium">{w.name}</p><Mono className="text-muted-foreground">{w.id}</Mono>{w.status && w.status !== "active" && <Badge variant="red" className="ml-1">{t(w.status === "suspended" ? "statusSuspended" : "statusOther", { s: w.status })}</Badge>}{w.suspended_reason && <p className="text-xs text-st-error">{w.suspended_reason}</p>}</TD>
               <TD><Badge variant="blue">{planLabel(w.plan)}</Badge></TD>
-              <TD className="text-right font-mono text-[13px]">{w.members}</TD>
-              <TD className="text-right font-mono text-[13px]">{w.boxes}</TD>
-              <TD className="text-right font-mono text-[13px]">{usd(w.spent_month_usd)}</TD>
+              <TD className="text-right font-mono text-ui">{w.members}</TD>
+              <TD className="text-right font-mono text-ui">{w.boxes}</TD>
+              <TD className="text-right font-mono text-ui">{usd(w.spent_month_usd)}</TD>
               <TD className="text-right">
                 <div className="flex justify-end gap-1.5">
                   {w.plan !== "unlimited" ? <GrantCreditsDialog ws={w} onDone={() => mutate()} /> : <span className="text-xs text-muted-foreground">{t("notBilled")}</span>}

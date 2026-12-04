@@ -1000,7 +1000,8 @@
     "maintenance": "维护中：",
     "spentToday": "/ 今日 {budget}",
     "language": "语言",
-    "mainNav": "主导航"
+    "mainNav": "主导航",
+    "skipToContent": "跳到正文"
   },
   "status": {
     "box": {
@@ -3242,5 +3243,11 @@
     "next": "下一步",
     "create": "创建 Box",
     "creating": "正在创建 {slug}"
+  },
+  "theme": {
+    "label": "主题",
+    "light": "浅色",
+    "dark": "深色",
+    "system": "跟随系统"
   }
 }

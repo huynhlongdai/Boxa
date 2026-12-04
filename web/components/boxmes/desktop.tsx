@@ -40,11 +40,11 @@ function MockScreen({ box, viewOnly, w, h }: { box: Box; viewOnly: boolean; w: n
   const t = useTranslations("desktop");
   return (
     <div className="relative flex h-full w-full flex-col bg-gradient-to-br from-slate-800 via-slate-900 to-slate-950 text-slate-200" data-testid="desktop-mock">
-      <div className="flex h-7 items-center gap-2 bg-black/40 px-3 font-mono text-[11px] text-slate-400">
+      <div className="flex h-7 items-center gap-2 bg-black/40 px-3 font-mono text-2xs text-slate-400">
         <span>openbox</span><span>·</span><span>{w}×{h}</span><span className="ml-auto">{box.slug}</span>
       </div>
       <div className="m-auto w-[min(520px,85%)] overflow-hidden rounded-md border border-white/10 bg-slate-950/80 shadow-2xl">
-        <div className="flex items-center gap-1.5 border-b border-white/10 px-3 py-1.5 text-[11px] text-slate-400">
+        <div className="flex items-center gap-1.5 border-b border-white/10 px-3 py-1.5 text-2xs text-slate-400">
           <span className="size-2.5 rounded-full bg-red-400/70" /><span className="size-2.5 rounded-full bg-yellow-400/70" /><span className="size-2.5 rounded-full bg-green-400/70" />
           <span className="ml-2 font-mono">chromium — example.com</span>
         </div>
@@ -53,7 +53,7 @@ function MockScreen({ box, viewOnly, w, h }: { box: Box; viewOnly: boolean; w: n
           <p className="mt-2 text-xs text-slate-400">{t("mockScreen")}</p>
         </div>
       </div>
-      {viewOnly && <span className="absolute bottom-2 right-3 rounded bg-black/50 px-2 py-0.5 text-[11px]">{t("viewOnly")}</span>}
+      {viewOnly && <span className="absolute bottom-2 right-3 rounded bg-black/50 px-2 py-0.5 text-2xs">{t("viewOnly")}</span>}
     </div>
   );
 }
@@ -97,7 +97,7 @@ function Viewer({ box, state }: { box: Box; state: DesktopState }) {
           <CardDescription>{t("screenDesc")}</CardDescription>
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          <label className="flex items-center gap-2 text-[13px]">
+          <label className="flex items-center gap-2 text-ui">
             <Switch checked={viewOnly} onCheckedChange={(v) => { setViewOnly(v); if (sess) connect(v); }} data-testid="desktop-view-only" />
             {viewOnly ? <><Eye className="size-3.5" /> {t("viewOnly")}</> : <><MousePointer2 className="size-3.5" /> {t("interactive")}</>}
           </label>
@@ -117,7 +117,7 @@ function Viewer({ box, state }: { box: Box; state: DesktopState }) {
       <CardContent className="flex flex-col gap-2">
         <div ref={frameRef} className="relative w-full overflow-hidden rounded-md border border-border bg-black" style={{ aspectRatio: `${w} / ${h}` }} data-testid="desktop-frame">
           {!sess ? (
-            <div className="flex h-full flex-col items-center justify-center gap-2 p-6 text-center text-[13px] text-slate-300">
+            <div className="flex h-full flex-col items-center justify-center gap-2 p-6 text-center text-ui text-slate-300">
               <Monitor className="size-8 text-slate-500" />
               <p>{state.running ? t("idleRunning") : t("idleStopped")}</p>
               <p className="text-xs text-slate-500">{t("firstStart")}</p>
@@ -161,7 +161,7 @@ function StatusCard({ box, state }: { box: Box; state: DesktopState }) {
         </CardTitle>
         <CardDescription>{t("statusDesc", { idle: Math.round(state.idle_stop_s / 60) })}</CardDescription>
       </CardHeader>
-      <CardContent className="flex flex-col gap-3 text-[13px]" data-testid="desktop-status">
+      <CardContent className="flex flex-col gap-3 text-ui" data-testid="desktop-status">
         <dl className="grid grid-cols-2 gap-x-3 gap-y-1.5">
           <dt className="text-muted-foreground">{t("resolution")}</dt><dd><Mono>{state.width && state.height ? `${state.width}×${state.height}` : "—"}</Mono></dd>
           <dt className="text-muted-foreground">{t("display")}</dt><dd><Mono>{state.display || "—"}</Mono></dd>
@@ -231,7 +231,7 @@ function SharesCard({ box }: { box: Box }) {
               {SHARE_TTLS.map((s) => <option key={s} value={s}>{fmtTtl(s, t)}</option>)}
             </Select>
           </Field>
-          <label className="flex h-9 items-center gap-2 text-[13px]">
+          <label className="flex h-9 items-center gap-2 text-ui">
             <Switch checked={!viewOnly} onCheckedChange={(v) => setViewOnly(!v)} data-testid="desktop-share-interactive" /> {t("allowControl")}
           </label>
           <Button type="submit" size="sm" disabled={!!pending} data-testid="desktop-share-create"><Plus /> {t("createShare")}</Button>
@@ -240,7 +240,7 @@ function SharesCard({ box }: { box: Box }) {
           <div className="flex flex-col gap-1 rounded-md border border-primary/30 bg-primary/5 p-2.5" data-testid="desktop-share-url">
             <span className="text-xs text-muted-foreground">{t("copyOnce")}</span>
             <div className="flex items-center gap-2">
-              <code className="min-w-0 flex-1 overflow-x-auto whitespace-nowrap font-mono text-[12px]">{created.url}</code>
+              <code className="min-w-0 flex-1 overflow-x-auto whitespace-nowrap font-mono text-xs">{created.url}</code>
               <CopyButton text={created.url} />
             </div>
             {!created.view_only && <p className="text-xs text-st-warning">{t("interactiveWarn")}</p>}
@@ -255,7 +255,7 @@ function SharesCard({ box }: { box: Box }) {
                   const s = shareState(x);
                   return (
                     <TR key={x.id}>
-                      <TD><Mono className="text-[12px]">{x.prefix}…</Mono></TD>
+                      <TD><Mono className="text-xs">{x.prefix}…</Mono></TD>
                       <TD><Badge variant={x.view_only ? "gray" : "yellow"}>{x.view_only ? t("viewOnly") : t("interactive")}</Badge></TD>
                       <TD><Badge variant={s === "active" ? "green" : s === "revoked" ? "red" : "outline"}>{t(`shareState.${s}`)}</Badge></TD>
                       <TD className="whitespace-nowrap text-muted-foreground">{f.relTime(x.revoked_at || x.expires_at)}</TD>

@@ -57,7 +57,7 @@ function OptionCard({ o, best, onCreate, canCreate, creating }: { o: RecommendOp
     <Card className={cn("min-w-0 p-3.5", best && "border-primary/50")} data-rec-option={o.rank}>
       <div className="flex items-start justify-between gap-2">
         <div className="min-w-0">
-          <p className="flex flex-wrap items-center gap-1.5 text-[13px]">
+          <p className="flex flex-wrap items-center gap-1.5 text-ui">
             <span className="font-mono text-muted-foreground">#{o.rank}</span>
             <KindBadge kind={o.kind} />
             {o.tier && <TierBadge tier={o.tier} />}
@@ -65,18 +65,18 @@ function OptionCard({ o, best, onCreate, canCreate, creating }: { o: RecommendOp
             {o.requires_approval && <Badge variant="yellow">{t("needsApproval")}</Badge>}
             {o.price_stale && <Badge variant="outline">{t("priceStale")}</Badge>}
           </p>
-          <p className="mt-1 flex min-w-0 items-center gap-1.5 break-all font-mono text-[13px]">{o.kind === "sandbox" && <ProviderLogo id={o.provider} className="size-5 rounded text-[8.5px]" />}<span className="min-w-0">{o.provider}/{o.region}{o.sku ? ` · ${o.sku}` : ""}{o.host_id ? ` · ${o.host_id}` : ""}</span></p>
+          <p className="mt-1 flex min-w-0 items-center gap-1.5 break-all font-mono text-ui">{o.kind === "sandbox" && <ProviderLogo id={o.provider} className="size-5 rounded text-2xs" letters={2} />}<span className="min-w-0">{o.provider}/{o.region}{o.sku ? ` · ${o.sku}` : ""}{o.host_id ? ` · ${o.host_id}` : ""}</span></p>
           <p className="text-xs text-muted-foreground"><Mono>{o.cpu}c · {mb(o.ram_mb)} · {o.disk_gb}G · {o.isolation}{o.arch ? ` · ${o.arch}` : ""}</Mono></p>
         </div>
         <div className="shrink-0 text-right">
           <ScorePill score={o.score} />
-          <p className="text-[11px] text-muted-foreground">{t("score")}</p>
+          <p className="text-2xs text-muted-foreground">{t("score")}</p>
         </div>
       </div>
-      <div className="mt-2.5 grid grid-cols-3 gap-2 text-[12.5px]">
-        <div className="min-w-0"><p className="text-[11px] text-muted-foreground">{t("eta")}</p><p className="font-mono"><Clock className="mr-0.5 inline size-3" />~{num(o.eta_seconds, 1)} s</p></div>
-        <div className="min-w-0"><p className="text-[11px] text-muted-foreground">{t("perHour")}</p><p className="font-mono">{usd(o.cost_per_hour)}</p></div>
-        <div className="min-w-0"><p className="text-[11px] text-muted-foreground">{t("total")}</p><p className="font-mono">{usd(o.expected_total_usd)}</p></div>
+      <div className="mt-2.5 grid grid-cols-3 gap-2 text-xs">
+        <div className="min-w-0"><p className="text-2xs text-muted-foreground">{t("eta")}</p><p className="font-mono"><Clock className="mr-0.5 inline size-3" />~{num(o.eta_seconds, 1)} s</p></div>
+        <div className="min-w-0"><p className="text-2xs text-muted-foreground">{t("perHour")}</p><p className="font-mono">{usd(o.cost_per_hour)}</p></div>
+        <div className="min-w-0"><p className="text-2xs text-muted-foreground">{t("total")}</p><p className="font-mono">{usd(o.expected_total_usd)}</p></div>
       </div>
       {o.tier && (
         <div className="mt-2 flex flex-wrap gap-1" data-rec-caps>
@@ -89,9 +89,9 @@ function OptionCard({ o, best, onCreate, canCreate, creating }: { o: RecommendOp
           {o.kind === "sandbox" && <Badge variant="outline" title={t("perSecondHelp")}>{t("perSecond")}</Badge>}
         </div>
       )}
-      {o.reasons.length > 0 && <ul className="mt-2 list-disc pl-4 text-[12.5px] text-muted-foreground">{o.reasons.map((r) => <li key={r} className="break-words">{r}</li>)}</ul>}
+      {o.reasons.length > 0 && <ul className="mt-2 list-disc pl-4 text-xs text-muted-foreground">{o.reasons.map((r) => <li key={r} className="break-words">{r}</li>)}</ul>}
       <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2 border-t border-border pt-2.5">
-        <button type="button" className="inline-flex items-center gap-1 text-[12.5px] text-primary hover:underline" onClick={() => setWhy((x) => !x)} aria-expanded={why}>
+        <button type="button" className="inline-flex items-center gap-1 text-xs text-primary hover:underline" onClick={() => setWhy((x) => !x)} aria-expanded={why}>
           <ChevronRight className={cn("size-3.5 transition-transform", why && "rotate-90")} /> {t("whyScore")}
         </button>
         <Button size="xs" variant={best ? "default" : "outline"} disabled={!canCreate || creating} onClick={onCreate} title={canCreate ? undefined : t("pickAgent")}><Rocket /> {t("createWith")}</Button>
@@ -120,25 +120,25 @@ export function RecommendResults({ res, agentId, onCreated }: { res: RecommendRe
   };
   return (
     <div className="flex min-w-0 flex-col gap-3" data-rec-results>
-      <div className="rounded-lg border border-primary/30 bg-primary/5 p-3 text-[13px]">
+      <div className="rounded-lg border border-primary/30 bg-primary/5 p-3 text-ui">
         <p className="flex items-center gap-1.5 font-medium text-primary"><Wand2 className="size-4" /> {res.auto_pick}</p>
         <p className="mt-0.5 text-muted-foreground">{res.explain}</p>
         <p className="mt-1 text-xs text-muted-foreground">{t("effective", { hours: num(res.expected_hours, 1) })} <Mono>{res.template} · {res.lifecycle} · {res.requirements.cpu ?? "?"}c / {res.requirements.ram_mb ?? "?"} MB / {res.requirements.disk_gb ?? "?"} GB</Mono></p>
       </div>
-      {res.options.length === 0 ? <p className="text-[13px] text-muted-foreground">{t("noOptions")}</p> : (
+      {res.options.length === 0 ? <p className="text-ui text-muted-foreground">{t("noOptions")}</p> : (
         <div className="grid gap-3 lg:grid-cols-2">
           {res.options.map((o) => <OptionCard key={`${o.rank}-${o.kind}-${o.provider}-${o.region}-${o.sku ?? o.host_id}`} o={o} best={o.rank === res.pick?.rank} canCreate={!!agentId} creating={!!pending} onCreate={() => create(o)} />)}
         </div>
       )}
       {!agentId && res.options.length > 0 && <p className="text-xs text-st-warning">{t("pickAgent")}</p>}
       {res.rejected.length > 0 && (
-        <details className="rounded-lg border border-border p-3 text-[13px]" data-rec-rejected>
+        <details className="rounded-lg border border-border p-3 text-ui" data-rec-rejected>
           <summary className="cursor-pointer select-none"><Ban className="mr-1 inline size-3.5 text-muted-foreground" />{t("rejected", { n: res.rejected.length })}</summary>
           <ul className="mt-2 flex flex-col divide-y divide-border/60">
             {res.rejected.map((r, i) => (
               <li key={i} className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5 py-1.5">
                 <KindBadge kind={r.kind} />
-                {r.kind === "sandbox" && r.provider && <ProviderLogo id={r.provider} className="size-4 rounded text-[7px]" />}
+                {r.kind === "sandbox" && r.provider && <ProviderLogo id={r.provider} className="size-4 rounded text-2xs" letters={1} />}
                 <Mono className="break-all">{[r.provider, r.region].filter(Boolean).join("/")}{r.sku ? ` · ${r.sku}` : ""}{r.host_id ? ` · ${r.host_id}` : ""}</Mono>
                 <span className="w-full text-xs text-muted-foreground sm:w-auto">{r.reason}</span>
               </li>
@@ -194,7 +194,7 @@ export function RecommendPanel({ agentId: fixedAgent, compact, onCreated }: { ag
     <div className="flex min-w-0 flex-col gap-4" data-recommend>
       <form onSubmit={submit} className="flex min-w-0 flex-col gap-4">
         <div>
-          <p className="mb-1.5 text-[13px] font-medium">{t("profile")}</p>
+          <p className="mb-1.5 text-ui font-medium">{t("profile")}</p>
           <div className={cn("grid gap-2", compact ? "grid-cols-1 sm:grid-cols-2" : "sm:grid-cols-2 xl:grid-cols-4")} role="radiogroup" aria-label={t("profile")}>
             {profiles.items.map((p) => {
               const tx = ptext(p.id, p);
@@ -203,8 +203,8 @@ export function RecommendPanel({ agentId: fixedAgent, compact, onCreated }: { ag
                 <button type="button" role="radio" aria-checked={on} key={p.id} onClick={() => { setProfile(p.id); setKind(""); }}
                   className={cn("min-w-0 rounded-lg border p-2.5 text-left transition-colors", on ? "border-primary bg-primary/5" : "border-border hover:bg-surface-2")}>
                   <span className="flex items-center justify-between gap-2">
-                    <span className="truncate text-[13px] font-medium">{tx.name}</span>
-                    <Mono className="shrink-0 text-[11px] text-muted-foreground">{p.defaults.cpu}c·{mb(p.defaults.ram_mb ?? 0)}</Mono>
+                    <span className="truncate text-ui font-medium">{tx.name}</span>
+                    <Mono className="shrink-0 text-2xs text-muted-foreground">{p.defaults.cpu}c·{mb(p.defaults.ram_mb ?? 0)}</Mono>
                   </span>
                   {!compact && <span className="mt-0.5 line-clamp-2 block text-xs text-muted-foreground">{tx.desc}</span>}
                 </button>
@@ -250,7 +250,7 @@ export function RecommendPanel({ agentId: fixedAgent, compact, onCreated }: { ag
           </Field>
         </div>
         <details className="rounded-lg border border-border p-3" open={!compact}>
-          <summary className="cursor-pointer select-none text-[13px] font-medium">{t("more")}</summary>
+          <summary className="cursor-pointer select-none text-ui font-medium">{t("more")}</summary>
           <div className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
             <Field label={t("durationH")}><Input type="number" min={0} step="0.25" inputMode="decimal" placeholder={String(def.duration_hours ?? "")} value={d.duration_hours} onChange={(e) => set("duration_hours", e.target.value)} /></Field>
             <Field label={t("maxPrice")}><Input type="number" min={0} step="0.001" inputMode="decimal" placeholder="0.05" value={d.max_price_hour} onChange={(e) => set("max_price_hour", e.target.value)} /></Field>
@@ -260,9 +260,9 @@ export function RecommendPanel({ agentId: fixedAgent, compact, onCreated }: { ag
             </Field>
             <Field label={t("region")} hint={t("regionHint")}><Input value={d.region} onChange={(e) => set("region", e.target.value)} placeholder="fsn1" className="font-mono" /></Field>
             <Field label={t("location")} hint={t("locationHint")}><Input value={d.location} onChange={(e) => set("location", e.target.value)} placeholder="VN" className="font-mono" /></Field>
-            <label className="flex items-center justify-between gap-3 self-end rounded-md border border-border px-3 py-2 text-[13px]">{t("publicUrl")}<Switch checked={d.public_url} onCheckedChange={(v) => set("public_url", v)} aria-label={t("publicUrl")} /></label>
-            <label className="flex items-center justify-between gap-3 self-end rounded-md border border-border px-3 py-2 text-[13px]">{t("untrusted")}<Switch checked={d.untrusted} onCheckedChange={(v) => set("untrusted", v)} aria-label={t("untrusted")} /></label>
-            <label className="flex items-center justify-between gap-3 self-end rounded-md border border-border px-3 py-2 text-[13px]" title={t("forkHint")}>{t("fork")}<Switch checked={d.fork} onCheckedChange={(v) => set("fork", v)} aria-label={t("fork")} /></label>
+            <label className="flex items-center justify-between gap-3 self-end rounded-md border border-border px-3 py-2 text-ui">{t("publicUrl")}<Switch checked={d.public_url} onCheckedChange={(v) => set("public_url", v)} aria-label={t("publicUrl")} /></label>
+            <label className="flex items-center justify-between gap-3 self-end rounded-md border border-border px-3 py-2 text-ui">{t("untrusted")}<Switch checked={d.untrusted} onCheckedChange={(v) => set("untrusted", v)} aria-label={t("untrusted")} /></label>
+            <label className="flex items-center justify-between gap-3 self-end rounded-md border border-border px-3 py-2 text-ui" title={t("forkHint")}>{t("fork")}<Switch checked={d.fork} onCheckedChange={(v) => set("fork", v)} aria-label={t("fork")} /></label>
           </div>
         </details>
         <div className="flex flex-wrap gap-2">

@@ -64,7 +64,7 @@ function PrefsForm({ draft, set, regions, sandbox }: { draft: PrefsDraft; set: (
   const toggle = (id: string) => set({ ...draft, regions: draft.regions.includes(id) ? draft.regions.filter((r) => r !== id) : [...draft.regions, id], default_region: draft.default_region === id && draft.regions.includes(id) ? "" : draft.default_region });
   return (
     <div className="flex flex-col gap-3">
-      <label className="flex items-center justify-between gap-3 rounded-md border border-border px-3 py-2 text-[13px]">
+      <label className="flex items-center justify-between gap-3 rounded-md border border-border px-3 py-2 text-ui">
         <span>{t("prefs.enabled")}<span className="block text-xs text-muted-foreground">{t("prefs.enabledHint")}</span></span>
         <Switch checked={draft.enabled} onCheckedChange={(v) => set({ ...draft, enabled: v })} aria-label={t("prefs.enabled")} />
       </label>
@@ -76,7 +76,7 @@ function PrefsForm({ draft, set, regions, sandbox }: { draft: PrefsDraft; set: (
         <Field label={t("prefs.maxMonthly")} hint={t("prefs.zeroNoLimit")}><Input type="number" min={0} step="1" inputMode="decimal" value={draft.max_monthly_usd} onChange={(e) => set({ ...draft, max_monthly_usd: e.target.value })} /></Field>
       </div>
       <div>
-        <p className="mb-1 text-[13px] font-medium">{t("prefs.regions")}</p>
+        <p className="mb-1 text-ui font-medium">{t("prefs.regions")}</p>
         <p className="mb-1.5 text-xs text-muted-foreground">{t("prefs.regionsHint")}</p>
         {regions.length === 0 ? <p className="text-xs text-muted-foreground">—</p> : (
           <div className="flex flex-wrap gap-1.5" role="group" aria-label={t("prefs.regions")}>
@@ -84,7 +84,7 @@ function PrefsForm({ draft, set, regions, sandbox }: { draft: PrefsDraft; set: (
               const on = draft.regions.includes(r.id);
               return (
                 <button type="button" key={r.id} title={r.name} aria-pressed={on} onClick={() => toggle(r.id)}
-                  className={cn("rounded-full border px-2 py-0.5 font-mono text-[11.5px]", on ? "border-primary/50 bg-primary/15 text-primary" : "border-border text-muted-foreground hover:text-foreground")}>
+                  className={cn("rounded-full border px-2 py-0.5 font-mono text-xs", on ? "border-primary/50 bg-primary/15 text-primary" : "border-border text-muted-foreground hover:text-foreground")}>
                   {r.id}
                 </button>
               );
@@ -119,7 +119,7 @@ function ChoiceCard({ c, on, onPick, info }: { c: Provider; on: boolean; onPick:
   const { usd } = useFmt();
   return (
     <button type="button" onClick={onPick} aria-pressed={on} data-provider-choice={c.id}
-      className={cn("flex min-w-0 items-start gap-2.5 rounded-lg border p-3 text-left text-[13px] transition-colors", on ? "border-primary bg-primary/5" : "border-border hover:bg-surface-2")}>
+      className={cn("flex min-w-0 items-start gap-2.5 rounded-lg border p-3 text-left text-ui transition-colors", on ? "border-primary bg-primary/5" : "border-border hover:bg-surface-2")}>
       <ProviderLogo id={c.id} info={info} />
       <span className="min-w-0 flex-1">
         <span className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
@@ -204,10 +204,10 @@ export function ConnectProviderWizard({ providers, open, onOpenChange, initial }
           <DialogTitle>{t("wizard.title")}</DialogTitle>
           <DialogDescription>{t("wizard.desc")}</DialogDescription>
         </DialogHeader>
-        <ol className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[12px]" aria-label={t("wizard.steps")}>
+        <ol className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs" aria-label={t("wizard.steps")}>
           {STEPS.map((s, i) => (
             <li key={s} className={cn("flex items-center gap-1.5", i === step ? "font-medium text-foreground" : "text-muted-foreground")}>
-              <span className={cn("grid size-5 place-items-center rounded-full border text-[11px]", i < step ? "border-st-running/50 bg-st-running/15 text-st-running" : i === step ? "border-primary text-primary" : "border-border")}>{i + 1}</span>
+              <span className={cn("grid size-5 place-items-center rounded-full border text-2xs", i < step ? "border-st-running/50 bg-st-running/15 text-st-running" : i === step ? "border-primary text-primary" : "border-border")}>{i + 1}</span>
               {t(`wizard.step.${s}`)}
               {i < STEPS.length - 1 && <ChevronRight className="size-3 text-muted-foreground" aria-hidden />}
             </li>
@@ -217,7 +217,7 @@ export function ConnectProviderWizard({ providers, open, onOpenChange, initial }
         {step === 0 && (
           <div className="flex max-h-[58vh] min-w-0 flex-col gap-4 overflow-y-auto pr-1">
             <section aria-labelledby="wz-vps">
-              <h3 id="wz-vps" className="text-[13px] font-semibold">{t("wizard.groupVps")}</h3>
+              <h3 id="wz-vps" className="text-ui font-semibold">{t("wizard.groupVps")}</h3>
               <p className="mb-2 text-xs text-muted-foreground">{t("wizard.groupVpsDesc")}</p>
               <div className="grid gap-2 sm:grid-cols-2">
                 {vps.map((c) => <ChoiceCard key={c.id} c={c} on={pid === c.id} onPick={() => setPid(c.id)} />)}
@@ -225,7 +225,7 @@ export function ConnectProviderWizard({ providers, open, onOpenChange, initial }
             </section>
             {sandboxes.length > 0 && (
               <section aria-labelledby="wz-sbx" data-wizard-sandbox>
-                <h3 id="wz-sbx" className="text-[13px] font-semibold">{t("wizard.groupSandbox")}</h3>
+                <h3 id="wz-sbx" className="text-ui font-semibold">{t("wizard.groupSandbox")}</h3>
                 <p className="mb-2 text-xs text-muted-foreground">{t("wizard.groupSandboxDesc")}</p>
                 <div className="grid gap-2 sm:grid-cols-2">
                   {sandboxes.map((c) => <ChoiceCard key={c.id} c={c} on={pid === c.id} onPick={() => setPid(c.id)} info={sbxInfo(c.id)} />)}
@@ -240,9 +240,9 @@ export function ConnectProviderWizard({ providers, open, onOpenChange, initial }
             <div className="flex items-start gap-3">
               <ProviderLogo id={p.id} info={info} />
               <div className="min-w-0">
-                <p className="text-[13px] text-muted-foreground">{t("wizard.tokenFor", { name: p.name })}</p>
+                <p className="text-ui text-muted-foreground">{t("wizard.tokenFor", { name: p.name })}</p>
                 {(info?.docs || p.docs) && (
-                  <a href={info?.docs || p.docs} target="_blank" rel="noreferrer" className="mt-0.5 inline-flex items-center gap-1 text-[12.5px] text-primary hover:underline" data-wizard-docs>
+                  <a href={info?.docs || p.docs} target="_blank" rel="noreferrer" className="mt-0.5 inline-flex items-center gap-1 text-xs text-primary hover:underline" data-wizard-docs>
                     <BookOpen className="size-3.5" />{ts("docs")}<ExternalLink className="size-3" />
                   </a>
                 )}
@@ -267,12 +267,12 @@ export function ConnectProviderWizard({ providers, open, onOpenChange, initial }
               <Input type="password" autoComplete="off" value={token} onChange={(e) => { setToken(e.target.value); setVal(null); }} placeholder={p.connected ? t("wizard.keepToken") : t("wizard.paste")} className="font-mono" aria-label={t("wizard.tokenFor", { name: p.name })} />
             )}
             {val && !val.ok && (
-              <div className="flex items-start gap-2 rounded-md border border-st-error/30 bg-st-error/5 p-3 text-[13px]" role="alert">
+              <div className="flex items-start gap-2 rounded-md border border-st-error/30 bg-st-error/5 p-3 text-ui" role="alert">
                 <XCircle className="mt-0.5 size-4 shrink-0 text-st-error" />
                 <div className="min-w-0">
                   <p className="font-medium text-st-error">{val.error}</p>
                   {val.hint && <p className="mt-0.5 text-muted-foreground">{val.hint}</p>}
-                  {val.error_class && <p className="mt-0.5 font-mono text-[11.5px] text-muted-foreground">{t("wizard.errClass", { cls: val.error_class, ms: Math.round(val.latency_ms) })}</p>}
+                  {val.error_class && <p className="mt-0.5 font-mono text-xs text-muted-foreground">{t("wizard.errClass", { cls: val.error_class, ms: Math.round(val.latency_ms) })}</p>}
                 </div>
               </div>
             )}
@@ -280,7 +280,7 @@ export function ConnectProviderWizard({ providers, open, onOpenChange, initial }
         )}
 
         {step === 2 && p && val?.ok && (
-          <div className="flex min-w-0 flex-col gap-3 text-[13px]">
+          <div className="flex min-w-0 flex-col gap-3 text-ui">
             <p className="flex items-center gap-1.5 text-st-running"><CheckCircle2 className="size-4" /> {t("wizard.valid", { ms: Math.round(val.latency_ms) })}</p>
             {info && <p className="text-xs text-muted-foreground">{t("wizard.sandboxBilling")}</p>}
             <div>
@@ -297,8 +297,8 @@ export function ConnectProviderWizard({ providers, open, onOpenChange, initial }
                       <TR key={`${o.sku}-${o.region}`}>
                         <TD><Mono>{o.sku}</Mono></TD><TD><Mono>{o.region}</Mono></TD>
                         <TD className="whitespace-nowrap"><Mono className="text-muted-foreground">{o.cpu}c · {mb(o.ram_mb)} · {o.disk_gb}G</Mono></TD>
-                        <TD className="font-mono text-[13px]">{usd(o.price_hour)}</TD>
-                        {info && <TD className="whitespace-nowrap font-mono text-[12.5px]">{perSec(o.price_hour)}</TD>}
+                        <TD className="font-mono text-ui">{usd(o.price_hour)}</TD>
+                        {info && <TD className="whitespace-nowrap font-mono text-xs">{perSec(o.price_hour)}</TD>}
                       </TR>
                     ))}
                   </TBody>
@@ -355,9 +355,9 @@ function PrefsDialog({ h, open, onOpenChange }: { h: ProviderHealth; open: boole
 function Metric({ k, v, sub, warn }: { k: string; v: React.ReactNode; sub?: React.ReactNode; warn?: boolean }) {
   return (
     <div className="min-w-0">
-      <p className="truncate text-[11.5px] text-muted-foreground">{k}</p>
-      <p className={cn("font-mono text-[13px] tabular-nums", warn && "text-st-warning")}>{v}</p>
-      {sub && <p className="truncate text-[11px] text-muted-foreground">{sub}</p>}
+      <p className="truncate text-xs text-muted-foreground">{k}</p>
+      <p className={cn("font-mono text-ui tabular-nums", warn && "text-st-warning")}>{v}</p>
+      {sub && <p className="truncate text-2xs text-muted-foreground">{sub}</p>}
     </div>
   );
 }
@@ -388,7 +388,7 @@ function HealthCard({ h }: { h: ProviderHealth }) {
           <BreakerBadge state={br.state} />
         </div>
       </div>
-      {h.blocked && <p className="mt-2 flex items-start gap-1.5 text-[12.5px] text-st-warning"><ShieldAlert className="mt-0.5 size-3.5 shrink-0" /> <span className="min-w-0 break-words">{h.blocked}</span></p>}
+      {h.blocked && <p className="mt-2 flex items-start gap-1.5 text-xs text-st-warning"><ShieldAlert className="mt-0.5 size-3.5 shrink-0" /> <span className="min-w-0 break-words">{h.blocked}</span></p>}
 
       <div className="mt-3 grid grid-cols-2 gap-x-3 gap-y-2.5 sm:grid-cols-3">
         <Metric k={t("health.apiLatency")} v={`${ms(s.api_latency_p50_ms)}`} sub={t("health.p95", { v: ms(s.api_latency_p95_ms) })} warn={s.api_latency_p95_ms > 1000} />
@@ -400,7 +400,7 @@ function HealthCard({ h }: { h: ProviderHealth }) {
       </div>
 
       {(br.state !== "closed" || s.last_error) && (
-        <div className="mt-3 rounded-md border border-border bg-surface-2/40 p-2.5 text-[12.5px]">
+        <div className="mt-3 rounded-md border border-border bg-surface-2/40 p-2.5 text-xs">
           {br.state !== "closed" && (
             <p>{t("health.breakerInfo", { n: br.consecutive_failures, reason: br.last_reason || "—" })}{br.open_until && br.state === "open" ? ` · ${t("health.until", { time: relTime(br.open_until) })}` : ""}</p>
           )}
@@ -414,7 +414,7 @@ function HealthCard({ h }: { h: ProviderHealth }) {
       {h.score ? (
         <div className="mt-3 rounded-md border border-primary/25 bg-primary/5 p-2.5">
           <button type="button" className="flex w-full items-center justify-between gap-2 text-left" onClick={() => setWhy((x) => !x)} aria-expanded={why}>
-            <span className="min-w-0 text-[12.5px]">
+            <span className="min-w-0 text-xs">
               <span className="font-medium text-primary">{t("health.score")}</span>
               <span className="ml-1.5 text-muted-foreground"><Mono>{h.score.sku} · {h.score.region}</Mono></span>
             </span>
@@ -422,9 +422,9 @@ function HealthCard({ h }: { h: ProviderHealth }) {
           </button>
           {why && (
             <div className="mt-2 flex flex-col gap-2">
-              <p className="text-[11.5px] text-muted-foreground">{t("health.scoreHint")}</p>
+              <p className="text-xs text-muted-foreground">{t("health.scoreHint")}</p>
               <ScoreBreakdown breakdown={h.score.breakdown} />
-              {h.score.reasons.length > 0 && <ul className="list-disc pl-4 text-[12px] text-muted-foreground">{h.score.reasons.map((r) => <li key={r}>{r}</li>)}</ul>}
+              {h.score.reasons.length > 0 && <ul className="list-disc pl-4 text-xs text-muted-foreground">{h.score.reasons.map((r) => <li key={r}>{r}</li>)}</ul>}
             </div>
           )}
         </div>
@@ -458,7 +458,7 @@ export function ProviderHealthView() {
       <SectionTitle right={<span className="flex flex-wrap gap-1.5">{(["healthy", "degraded", "down", "unknown"] as const).filter((k) => counts[k]).map((k) => <Badge key={k} variant={STATUS_VARIANT[k]}>{t(`status.${k}`)} · {counts[k]}</Badge>)}</span>}>
         <span className="inline-flex items-center gap-1.5"><Activity className="size-4 text-muted-foreground" /> {t("health.title")}</span>
       </SectionTitle>
-      <p className="mb-3 max-w-3xl text-[13px] text-muted-foreground">{t("health.desc")}</p>
+      <p className="mb-3 max-w-3xl text-ui text-muted-foreground">{t("health.desc")}</p>
       <div className="mb-6 grid gap-3 md:grid-cols-2 xl:grid-cols-3">{rows.map((h) => <HealthCard key={h.provider.id} h={h} />)}</div>
     </>
   );
@@ -487,7 +487,7 @@ export function CatalogView() {
   return (
     <>
       <SectionTitle right={<span className="text-xs text-muted-foreground">{t("cat.generated", { time: relTime(data.generated_at), stale: seconds(data.stale_after_s) })}</span>}>{t("cat.title")}</SectionTitle>
-      <p className="mb-3 max-w-3xl text-[13px] text-muted-foreground">{t("cat.desc")}</p>
+      <p className="mb-3 max-w-3xl text-ui text-muted-foreground">{t("cat.desc")}</p>
       <div className="mb-3 flex flex-wrap gap-1.5" data-catalog-sources>
         {data.sources.map((s) => (
           <Badge key={`${s.provider}-${s.source}`} variant={s.stale ? "yellow" : "outline"} title={t("cat.sourceTitle", { n: s.count, time: relTime(s.fetched_at) })}>
@@ -499,7 +499,7 @@ export function CatalogView() {
       <div className="mb-3 flex flex-wrap gap-1.5" role="radiogroup" aria-label={t("cat.tier")} data-catalog-tier>
         {([["", t("cat.tierAll", { n: data.items.length })], ["vps", t("cat.tierVps", { n: data.items.length - nSbx })], ["sandbox", t("cat.tierSandbox", { n: nSbx })]] as const).map(([k, label]) => (
           <button key={k || "all"} type="button" role="radio" aria-checked={tier === k} onClick={() => { setTier(k); setProv(""); }}
-            className={cn("rounded-full border px-2.5 py-1 text-[12.5px]", tier === k ? "border-primary/50 bg-primary/15 text-primary" : "border-border text-muted-foreground hover:text-foreground")}>
+            className={cn("rounded-full border px-2.5 py-1 text-xs", tier === k ? "border-primary/50 bg-primary/15 text-primary" : "border-border text-muted-foreground hover:text-foreground")}>
             {label}
           </button>
         ))}
@@ -508,7 +508,7 @@ export function CatalogView() {
         <Select value={prov} onChange={(e) => setProv(e.target.value)} aria-label={tc("provider")} className="sm:w-40"><option value="">{t("cat.allProviders")}</option>{provs.map((p) => <option key={p} value={p}>{p}</option>)}</Select>
         <Select value={arch} onChange={(e) => setArch(e.target.value)} aria-label={t("cat.arch")} className="sm:w-32"><option value="">{t("cat.anyArch")}</option><option value="amd64">amd64</option><option value="arm64">arm64</option></Select>
         <Select value={minCpu} onChange={(e) => setMinCpu(Number(e.target.value))} aria-label={t("cat.minCpu")} className="sm:w-36"><option value={0}>{t("cat.anyCpu")}</option>{[2, 4, 8].map((n) => <option key={n} value={n}>≥ {n} vCPU</option>)}</Select>
-        <label className="col-span-2 flex items-center gap-2 text-[13px] text-muted-foreground"><Switch checked={usable} onCheckedChange={setUsable} aria-label={t("cat.usableOnly")} /> {t("cat.usableOnly")}</label>
+        <label className="col-span-2 flex items-center gap-2 text-ui text-muted-foreground"><Switch checked={usable} onCheckedChange={setUsable} aria-label={t("cat.usableOnly")} /> {t("cat.usableOnly")}</label>
       </div>
       {items.length === 0 ? <Empty title={t("cat.empty")} /> : (
         <Card>
@@ -527,16 +527,16 @@ export function CatalogView() {
                   <TD className="whitespace-nowrap"><Mono>{i.sku}</Mono></TD>
                   <TD className="whitespace-nowrap"><Mono>{i.region}</Mono></TD>
                   <TD className="whitespace-nowrap"><Mono className="text-muted-foreground">{i.cpu}c · {mb(i.ram_mb)} · {i.disk_gb}G · {i.arch}</Mono></TD>
-                  <TD className="whitespace-nowrap font-mono text-[13px]">
+                  <TD className="whitespace-nowrap font-mono text-ui">
                     {usd(i.price_hour)}
-                    {i.feed_price_hour != null && <span className="ml-1 text-[11px] text-muted-foreground line-through" title={t("cat.feedPrice")}>{usd(i.feed_price_hour)}</span>}
-                    {groupOf(i) === "sandbox" && <span className="block text-[11px] text-muted-foreground" data-per-second>{perSec(i.price_hour)}</span>}
+                    {i.feed_price_hour != null && <span className="ml-1 text-2xs text-muted-foreground line-through" title={t("cat.feedPrice")}>{usd(i.feed_price_hour)}</span>}
+                    {groupOf(i) === "sandbox" && <span className="block text-2xs text-muted-foreground" data-per-second>{perSec(i.price_hour)}</span>}
                   </TD>
-                  <TD className="hidden font-mono text-[13px] md:table-cell">{groupOf(i) === "sandbox" ? <span className="text-muted-foreground" title={t("cat.perSecondHint")}>—</span> : usd(i.price_month, 2)}</TD>
+                  <TD className="hidden font-mono text-ui md:table-cell">{groupOf(i) === "sandbox" ? <span className="text-muted-foreground" title={t("cat.perSecondHint")}>—</span> : usd(i.price_month, 2)}</TD>
                   <TD className="whitespace-nowrap">{i.price_source === "sandbox-pricing" ? <Badge variant={i.confidence === "estimated" ? "yellow" : "outline"} title={t("cat.adapterPriceHint")}>{i.confidence === "estimated" ? t("cat.estimated") : t("cat.adapterPrice")}</Badge> : <Badge variant={i.price_source.endsWith("-api") ? "blue" : "outline"}>{i.price_source.endsWith("-api") ? t("cat.live") : t("cat.feed")}</Badge>}</TD>
-                  <TD className="hidden whitespace-nowrap text-[12.5px] lg:table-cell">{relTime(i.fetched_at)}{i.stale && <Badge variant="yellow" className="ml-1">{t("cat.stale")}</Badge>}</TD>
+                  <TD className="hidden whitespace-nowrap text-xs lg:table-cell">{relTime(i.fetched_at)}{i.stale && <Badge variant="yellow" className="ml-1">{t("cat.stale")}</Badge>}</TD>
                   <TD className="max-w-[16rem]">
-                    {i.usable ? <HealthBadge status={i.health} /> : <span className="block truncate text-[12px] text-st-warning" title={i.blocked ?? t("cat.notConnected")}>{i.blocked ?? t("cat.notConnected")}</span>}
+                    {i.usable ? <HealthBadge status={i.health} /> : <span className="block truncate text-xs text-st-warning" title={i.blocked ?? t("cat.notConnected")}>{i.blocked ?? t("cat.notConnected")}</span>}
                   </TD>
                 </TR>
               ))}

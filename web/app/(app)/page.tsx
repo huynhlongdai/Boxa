@@ -98,13 +98,13 @@ export default function OverviewPage() {
                         <Link href={`/boxes/${task.box_id}`} className="group flex items-center gap-3">
                           <span className="w-4 text-xs text-muted-foreground">{i + 1}</span>
                           <div className="min-w-0 flex-1">
-                            <p className="truncate font-mono text-[13px] group-hover:text-primary">{task.slug}</p>
+                            <p className="truncate font-mono text-ui group-hover:text-primary">{task.slug}</p>
                             <p className="text-xs text-muted-foreground">{task.agent_name}</p>
                             <div className="mt-1.5 h-1 rounded-full bg-surface-2">
                               <div className="h-1 rounded-full bg-primary/70" style={{ width: `${(task.cost_usd / max) * 100}%` }} />
                             </div>
                           </div>
-                          <span className="font-mono text-[13px]">{usd(task.cost_usd)}</span>
+                          <span className="font-mono text-ui">{usd(task.cost_usd)}</span>
                         </Link>
                       </li>
                     );
@@ -123,7 +123,7 @@ export default function OverviewPage() {
       <Card className="mt-4">
         <CardHeader className="flex-row items-center justify-between space-y-0">
           <CardTitle>{t("cost7d")}</CardTitle>
-          <Link href="/costs" className="shrink-0 text-[13px] text-primary hover:underline">{t("details")}</Link>
+          <Link href="/costs" className="shrink-0 text-ui text-primary hover:underline">{t("details")}</Link>
         </CardHeader>
         <CardContent>{data ? <StackedCostChart data={data.cost_7d} height={260} /> : <Skeleton className="h-[260px]" />}</CardContent>
       </Card>

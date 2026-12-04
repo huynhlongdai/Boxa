@@ -30,14 +30,14 @@ export function LocaleSelect({ className, compact }: { className?: string; compa
   const t = useTranslations("locale");
   const { change, pending } = useSwitchLocale();
   return (
-    <label className={cn("relative flex items-center gap-1.5 text-[12px] text-muted-foreground", className)} title={t("label")}>
+    <label className={cn("relative flex items-center gap-1.5 text-xs text-muted-foreground", className)} title={t("label")}>
       <Languages className={cn("size-4 shrink-0", pending && "animate-pulse")} />
       <select
         aria-label={t("label")}
         value={locale}
         onChange={(e) => change(e.target.value as Locale)}
         className={cn(
-          "cursor-pointer appearance-none bg-transparent text-[12px] text-muted-foreground outline-none hover:text-foreground",
+          "cursor-pointer appearance-none bg-transparent text-xs text-muted-foreground outline-none hover:text-foreground",
           compact ? "absolute inset-0 opacity-0" : "pr-1",
         )}
       >
@@ -69,7 +69,7 @@ export function LocaleGrid({ className, onChanged }: { className?: string; onCha
             onChanged?.();
           }}
           className={cn(
-            "flex items-center justify-center gap-1.5 rounded-lg border px-3 py-2 text-[13px] transition-colors",
+            "flex items-center justify-center gap-1.5 rounded-lg border px-3 py-2 text-ui transition-colors",
             locale === l ? "border-primary/50 bg-primary/10 text-primary" : "border-border bg-background hover:bg-surface-2/60",
           )}
         >

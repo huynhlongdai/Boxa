@@ -27,7 +27,7 @@ function Logo({ compact }: { compact?: boolean }) {
       <span className="grid size-7 place-items-center rounded-md bg-primary/15 text-primary">
         <BoxIcon className="size-4" />
       </span>
-      {!compact && <span className="text-[15px]">Boxmes</span>}
+      {!compact && <span className="text-base">Boxmes</span>}
     </Link>
   );
 }
@@ -36,10 +36,10 @@ function LiveIndicator({ compact }: { compact?: boolean }) {
   const { connected, session } = useLive();
   const t = useTranslations("shell");
   return (
-    <div className="flex items-center gap-2 text-[11.5px] text-muted-foreground" title={connected ? t("liveTitle") : t("pollingTitle")}>
+    <div className="flex items-center gap-2 text-xs text-muted-foreground" title={connected ? t("liveTitle") : t("pollingTitle")}>
       <Dot tone={connected ? "green" : "yellow"} pulse={connected} />
       {!compact && <span className="whitespace-nowrap">{connected ? t("live") : t("polling")}</span>}
-      {session?.mock && <span className="rounded border border-st-warning/40 px-1 font-mono text-[10px] text-st-warning">MOCK</span>}
+      {session?.mock && <span className="rounded border border-st-warning/40 px-1 font-mono text-2xs text-st-warning">MOCK</span>}
     </div>
   );
 }
@@ -51,7 +51,7 @@ function MaintenanceBanner() {
   const t = useTranslations("shell");
   if (!data?.maintenance.enabled) return null;
   return (
-    <div className="flex items-center gap-2 border-b border-st-warning/30 bg-st-warning/10 px-4 py-2 text-[13px] text-st-warning">
+    <div className="flex items-center gap-2 border-b border-st-warning/30 bg-st-warning/10 px-4 py-2 text-ui text-st-warning">
       <Wrench className="size-4 shrink-0" />
       <span className="shrink-0 font-medium">{t("maintenance")}</span>
       <span className="text-st-warning/90">{data.maintenance.message}</span>
@@ -67,7 +67,7 @@ function SpendPill() {
   if (!data) return null;
   const p = data.budget_day ? (data.spent_today / data.budget_day) * 100 : 0;
   return (
-    <Link href="/costs" className="hidden items-center gap-1.5 rounded-md border border-border px-2 py-1 font-mono text-[12px] sm:flex">
+    <Link href="/costs" className="hidden items-center gap-1.5 rounded-md border border-border px-2 py-1 font-mono text-xs sm:flex">
       <span className={cn(p >= 100 ? "text-st-error" : p >= 80 ? "text-st-warning" : "text-foreground")}>{usd(data.spent_today)}</span>
       <span className="whitespace-nowrap text-muted-foreground">{t("spentToday", { budget: usd(data.budget_day) })}</span>
     </Link>
@@ -89,10 +89,10 @@ function BoxesSubNav() {
         <div key={r.region} className="flex flex-col gap-0.5">
           <Link
             href={`/boxes?region=${r.region}`}
-            className={cn("flex h-7 items-center justify-between gap-2 rounded px-2 text-[12.5px]", region === r.region && !location ? "bg-surface-2 text-foreground" : "text-muted-foreground hover:text-foreground")}
+            className={cn("flex h-7 items-center justify-between gap-2 rounded px-2 text-xs", region === r.region && !location ? "bg-surface-2 text-foreground" : "text-muted-foreground hover:text-foreground")}
           >
             <span className="truncate">{lf.region(r.region)}</span>
-            <span className="font-mono text-[11px]">{r.total}</span>
+            <span className="font-mono text-2xs">{r.total}</span>
           </Link>
           {data.items
             .filter((l) => l.region === r.region)
@@ -101,10 +101,10 @@ function BoxesSubNav() {
                 key={l.site}
                 href={`/boxes?location=${encodeURIComponent(l.site)}`}
                 title={lf.place(l)}
-                className={cn("ml-2 flex h-6 items-center justify-between gap-2 rounded px-2 text-[12px]", location === l.site ? "bg-surface-2 text-foreground" : "text-muted-foreground hover:text-foreground")}
+                className={cn("ml-2 flex h-6 items-center justify-between gap-2 rounded px-2 text-xs", location === l.site ? "bg-surface-2 text-foreground" : "text-muted-foreground hover:text-foreground")}
               >
                 <span className="truncate">› {lf.short(l)}</span>
-                <span className="font-mono text-[10.5px]">{l.total}</span>
+                <span className="font-mono text-2xs">{l.total}</span>
               </Link>
             ))}
         </div>
@@ -120,7 +120,7 @@ function SideLink({ n, pathname, pending, label, soonLabel }: { n: NavItem; path
       <span title={`${label} · ${soonLabel}`} className="flex h-9 cursor-not-allowed items-center justify-center gap-2.5 rounded-md px-2.5 text-sm text-muted-foreground/50 lg:justify-start">
         <n.icon className="size-[18px] shrink-0" />
         <span className="hidden truncate lg:inline">{label}</span>
-        <span className="ml-auto hidden rounded border border-border px-1 text-[10px] lg:inline">{soonLabel}</span>
+        <span className="ml-auto hidden rounded border border-border px-1 text-2xs lg:inline">{soonLabel}</span>
       </span>
     );
   }
@@ -136,7 +136,7 @@ function SideLink({ n, pathname, pending, label, soonLabel }: { n: NavItem; path
       <n.icon className="size-[18px] shrink-0" />
       <span className="hidden truncate lg:inline">{label}</span>
       {n.key === "approvals" && pending > 0 && (
-        <span className="absolute right-1 top-1 grid min-w-4 place-items-center rounded-full bg-st-warning px-1 text-[10px] font-semibold text-black lg:static lg:ml-auto">
+        <span className="absolute right-1 top-1 grid min-w-4 place-items-center rounded-full bg-st-warning px-1 text-2xs font-semibold text-st-on-warning lg:static lg:ml-auto">
           {pending}
         </span>
       )}
@@ -170,12 +170,12 @@ export function Shell({ children }: { children: React.ReactNode }) {
         <div className="px-2 lg:px-3">
           <button
             onClick={palette.open}
-            className="flex h-9 w-full items-center justify-center gap-2 rounded-md border border-border bg-background px-2.5 text-[13px] text-muted-foreground hover:text-foreground lg:justify-start"
+            className="flex h-9 w-full items-center justify-center gap-2 rounded-md border border-border bg-background px-2.5 text-ui text-muted-foreground hover:text-foreground lg:justify-start"
             aria-label={ts("openPalette")}
           >
             <Search className="size-4" />
             <span className="hidden truncate lg:inline">{ts("searchPlaceholder")}</span>
-            <kbd className="ml-auto hidden rounded border border-border px-1 font-mono text-[10px] lg:inline">⌘K</kbd>
+            <kbd className="ml-auto hidden rounded border border-border px-1 font-mono text-2xs lg:inline">⌘K</kbd>
           </button>
         </div>
         <nav className="mt-3 flex flex-1 flex-col gap-0.5 overflow-y-auto px-2 pb-2 lg:px-3" aria-label={ts("mainNav")}>
@@ -185,7 +185,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
             return (
               <div key={g.key ?? `g${gi}`} className={cn("flex flex-col gap-0.5", gi > 0 && "mt-2")}>
                 {g.key ? (
-                  <p className="hidden px-2.5 pb-0.5 pt-1 text-[10.5px] font-semibold uppercase tracking-wider text-muted-foreground/70 lg:block">{tn(`groups.${g.key}`)}</p>
+                  <p className="hidden px-2.5 pb-0.5 pt-1 text-2xs font-semibold uppercase tracking-wider text-muted-foreground/70 lg:block">{tn(`groups.${g.key}`)}</p>
                 ) : gi > 0 ? (
                   <div className="mx-2 mb-1 hidden h-px bg-border lg:block" />
                 ) : null}
@@ -205,7 +205,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
         </nav>
         <div className="flex flex-col gap-2 border-t border-border p-3">
           <PlanCard />
-          <Link href="/onboarding" className="hidden items-center gap-2 text-[13px] text-muted-foreground hover:text-foreground lg:flex">
+          <Link href="/onboarding" className="hidden items-center gap-2 text-ui text-muted-foreground hover:text-foreground lg:flex">
             <Rocket className="size-4" /> {tn("onboarding")}
           </Link>
           <span className="hidden lg:block"><LocaleSelect /></span>
@@ -249,17 +249,17 @@ export function Shell({ children }: { children: React.ReactNode }) {
         {NAV.filter((n) => n.mobileTab && show(n)).slice(0, 4).map((n) => {
           const active = isActive(pathname, n.href);
           return (
-            <Link key={n.href} href={n.href} className={cn("relative flex h-14 flex-col items-center justify-center gap-0.5 text-[10.5px]", active ? "text-primary" : "text-muted-foreground")}>
+            <Link key={n.href} href={n.href} className={cn("relative flex h-14 flex-col items-center justify-center gap-0.5 text-2xs", active ? "text-primary" : "text-muted-foreground")}>
               <n.icon className="size-5" />
               <span className="max-w-full truncate px-1">{tn(n.key)}</span>
               {n.key === "approvals" && pending > 0 && (
-                <span className="absolute right-[22%] top-1.5 grid min-w-4 place-items-center rounded-full bg-st-warning px-1 text-[10px] font-semibold text-black">{pending}</span>
+                <span className="absolute right-[22%] top-1.5 grid min-w-4 place-items-center rounded-full bg-st-warning px-1 text-2xs font-semibold text-st-on-warning">{pending}</span>
               )}
             </Link>
           );
         })}
         <DialogPrimitive.Root open={moreOpen} onOpenChange={setMoreOpen}>
-          <DialogPrimitive.Trigger className={cn("flex h-14 flex-col items-center justify-center gap-0.5 text-[10.5px]", moreActive ? "text-primary" : "text-muted-foreground")}>
+          <DialogPrimitive.Trigger className={cn("flex h-14 flex-col items-center justify-center gap-0.5 text-2xs", moreActive ? "text-primary" : "text-muted-foreground")}>
             <MoreHorizontal className="size-5" />
             <span className="max-w-full truncate px-1">{tn("more")}</span>
           </DialogPrimitive.Trigger>
@@ -272,7 +272,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
                   href={n.href}
                   onClick={() => setMoreOpen(false)}
                   className={cn(
-                    "flex flex-col items-center gap-1.5 rounded-lg border border-border p-3 text-[12.5px]",
+                    "flex flex-col items-center gap-1.5 rounded-lg border border-border p-3 text-xs",
                     isActive(pathname, n.href) ? "border-primary/50 bg-primary/10 text-primary" : "bg-background",
                   )}
                 >
@@ -280,14 +280,14 @@ export function Shell({ children }: { children: React.ReactNode }) {
                   <span className="text-center leading-tight">{n.label}</span>
                 </Link>
               ))}
-              <button onClick={() => { setMoreOpen(false); palette.open(); }} className="flex flex-col items-center gap-1.5 rounded-lg border border-border bg-background p-3 text-[12.5px]">
+              <button onClick={() => { setMoreOpen(false); palette.open(); }} className="flex flex-col items-center gap-1.5 rounded-lg border border-border bg-background p-3 text-xs">
                 <CmdIcon className="size-5" /> <span className="text-center leading-tight">{tn("palette")}</span>
               </button>
-              <button onClick={logout} className="flex flex-col items-center gap-1.5 rounded-lg border border-border bg-background p-3 text-[12.5px] text-muted-foreground">
+              <button onClick={logout} className="flex flex-col items-center gap-1.5 rounded-lg border border-border bg-background p-3 text-xs text-muted-foreground">
                 <LogOut className="size-5" /> <span className="text-center leading-tight">{tn("logout")}</span>
               </button>
             </div>
-            <p className="mb-2 mt-4 flex items-center gap-1.5 text-[12.5px] font-medium text-muted-foreground"><Languages className="size-4" /> {ts("language")}</p>
+            <p className="mb-2 mt-4 flex items-center gap-1.5 text-xs font-medium text-muted-foreground"><Languages className="size-4" /> {ts("language")}</p>
             <LocaleGrid onChanged={() => setMoreOpen(false)} />
           </SheetContent>
         </DialogPrimitive.Root>

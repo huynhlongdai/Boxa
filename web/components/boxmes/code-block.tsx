@@ -49,10 +49,10 @@ export function CodeBlock({ code, language, className, maxHeight = 360 }: { code
   return (
     <div className={cn("relative overflow-hidden rounded-md border border-border bg-background", className)}>
       <div className="flex items-center justify-between border-b border-border px-3 py-1.5">
-        <span className="font-mono text-[11px] uppercase tracking-wide text-muted-foreground">{language ?? "text"}</span>
+        <span className="font-mono text-2xs uppercase tracking-wide text-muted-foreground">{language ?? "text"}</span>
         <CopyButton text={code} />
       </div>
-      <pre className="overflow-auto p-3 font-mono text-[12.5px] leading-relaxed text-foreground/90" style={{ maxHeight }}>
+      <pre className="overflow-auto p-3 font-mono text-xs leading-relaxed text-foreground/90" style={{ maxHeight }}>
         <code>{code}</code>
       </pre>
     </div>

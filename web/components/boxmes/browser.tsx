@@ -57,11 +57,11 @@ function StatusCard({ box, state, onSession }: { box: Box; state: BrowserState; 
         <CardTitle className="flex items-center gap-2"><Dot tone={state.running ? "green" : "gray"} pulse={state.clients > 0} /> {state.running ? t("running") : t("stopped")}</CardTitle>
         <CardDescription>{t("statusDesc", { idle: Math.round(state.idle_stop_s / 60) })}</CardDescription>
       </CardHeader>
-      <CardContent className="flex flex-col gap-3 text-[13px]" data-testid="browser-status">
+      <CardContent className="flex flex-col gap-3 text-ui" data-testid="browser-status">
         <dl className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-3 gap-y-1.5">
           <dt className="text-muted-foreground">{t("version")}</dt><dd><Mono>{ver || "—"}</Mono></dd>
           <dt className="text-muted-foreground">{t("mode")}</dt><dd>{state.running ? (state.headless ? t("headless") : t("onDesktop")) : "—"}</dd>
-          <dt className="text-muted-foreground">{t("binary")}</dt><dd><Mono className="break-all text-[12px]">{state.binary || "—"}</Mono></dd>
+          <dt className="text-muted-foreground">{t("binary")}</dt><dd><Mono className="break-all text-xs">{state.binary || "—"}</Mono></dd>
           <dt className="text-muted-foreground">{t("clients")}</dt><dd>{state.clients}</dd>
           <dt className="text-muted-foreground">{t("port")}</dt><dd><Mono>127.0.0.1:{state.port}</Mono></dd>
         </dl>
@@ -108,7 +108,7 @@ function EndpointCard({ sess }: { sess: BrowserSession }) {
           <div key={k} className="flex flex-col gap-1">
             <span className="text-xs text-muted-foreground">{t(k as "cdpUrl" | "httpUrl" | "coreUrl")}</span>
             <div className="flex items-center gap-2 rounded-md border border-border bg-background px-2.5 py-1.5">
-              <code className="min-w-0 flex-1 overflow-x-auto whitespace-nowrap font-mono text-[12px]">{v}</code>
+              <code className="min-w-0 flex-1 overflow-x-auto whitespace-nowrap font-mono text-xs">{v}</code>
               <CopyButton text={v} />
             </div>
           </div>
@@ -154,7 +154,7 @@ export function BrowserTab({ box }: { box: Box }) {
   if (!data) return <LoadingRows />;
   return (
     <div className="flex flex-col gap-4" data-testid="browser-panel">
-      <p className="flex items-center gap-2 text-[13px] text-muted-foreground"><Globe className="size-4" /> {t("intro")}</p>
+      <p className="flex items-center gap-2 text-ui text-muted-foreground"><Globe className="size-4" /> {t("intro")}</p>
       <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-2 [&>*]:min-w-0">
         <div className="flex min-w-0 flex-col gap-4">
           <StatusCard box={box} state={data} onSession={setSess} />

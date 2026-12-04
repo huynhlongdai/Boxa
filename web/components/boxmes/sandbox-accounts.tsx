@@ -37,7 +37,7 @@ export function SandboxAccountsPanel({ provider }: { provider: string }) {
   const templateApi = detail?.capabilities ? !!detail.capabilities.template_api : TEMPLATE_API.has(provider);
   return (
     <div data-sandbox-accounts={provider}>
-      <p className="mb-3 max-w-3xl text-[13px] text-muted-foreground">{t("sbx.desc")}</p>
+      <p className="mb-3 max-w-3xl text-ui text-muted-foreground">{t("sbx.desc")}</p>
       <SectionTitle right={<span className="text-xs text-muted-foreground">{t("sbx.strategy", { s: t(`strategy.${data.strategy || "drain_first"}`) })}</span>}>{t("sbx.accountsTitle")}</SectionTitle>
       {data.accounts.length === 0 ? <Empty title={t("noAccounts")} desc={t("noAccountsDesc")} /> : (
         <Card className="relative mb-6 overflow-x-auto">
@@ -84,16 +84,16 @@ function SandboxRow({ r, onOpen }: { r: SandboxAccountRow; onOpen: () => void })
         {r.concurrent_limit ? (
           <span className="flex flex-col gap-1" data-concurrency={Math.round(pct)}>
             <Progress value={pct} warnAt={80} dangerAt={95} />
-            <span className="text-[11.5px] text-muted-foreground">
+            <span className="text-xs text-muted-foreground">
               <span className="font-mono text-foreground">{used}/{r.concurrent_limit}</span>
               {r.in_flight > 0 && ` · ${t("sbx.inFlight", { n: r.in_flight })}`}
               {r.limit_group && r.group_running !== r.running && ` · ${t("sbx.ownRunning", { n: r.running })}`}
               {r.concurrent_source === "learned" && <Badge variant="yellow" className="ml-1" title={t("sbx.learnedHint")}>{t("learned")}</Badge>}
             </span>
           </span>
-        ) : <span className="text-[12px] text-muted-foreground">{t("sbx.runningNoLimit", { n: used })}</span>}
+        ) : <span className="text-xs text-muted-foreground">{t("sbx.runningNoLimit", { n: used })}</span>}
       </TD>
-      <TD className="hidden whitespace-nowrap font-mono text-[12px] md:table-cell">
+      <TD className="hidden whitespace-nowrap font-mono text-xs md:table-cell">
         {r.create_per_sec ? <span className={cn(r.creates_last_sec >= r.create_per_sec && "text-st-warning")}>{r.creates_last_sec}/{r.create_per_sec} {t("sbx.perSec")}</span> : null}
         {r.create_per_sec && r.create_per_min ? <br /> : null}
         {r.create_per_min ? <span className={cn(r.creates_last_min >= r.create_per_min && "text-st-warning")}>{r.creates_last_min}/{r.create_per_min} {t("sbx.perMin")}</span> : null}
@@ -101,13 +101,13 @@ function SandboxRow({ r, onOpen }: { r: SandboxAccountRow; onOpen: () => void })
       </TD>
       <TD className="whitespace-nowrap">
         <span className="flex flex-col">
-          <span className="font-mono text-[13px]">{money(r.balance_effective)}</span>
-          {r.credit_expires_at && <span title={r.credit_expires_at} className={cn("text-[11.5px]", creditDays !== null && creditDays <= 3 ? "text-st-error" : creditDays !== null && creditDays <= 14 ? "text-st-warning" : "text-muted-foreground")}>{t("sbx.creditExpires", { time: relTime(r.credit_expires_at) })}</span>}
+          <span className="font-mono text-ui">{money(r.balance_effective)}</span>
+          {r.credit_expires_at && <span title={r.credit_expires_at} className={cn("text-xs", creditDays !== null && creditDays <= 3 ? "text-st-error" : creditDays !== null && creditDays <= 14 ? "text-st-warning" : "text-muted-foreground")}>{t("sbx.creditExpires", { time: relTime(r.credit_expires_at) })}</span>}
         </span>
       </TD>
       <TD className="hidden lg:table-cell">
-        {r.scope_problems?.length ? r.scope_problems.map((p) => <p key={p} className="flex items-start gap-1 text-[12px] text-st-error"><AlertTriangle className="mt-0.5 size-3 shrink-0" />{p}</p>)
-          : r.scopes.length ? <span className="text-[12px] text-muted-foreground">{r.scopes.join(", ")}</span> : <span className="text-muted-foreground">—</span>}
+        {r.scope_problems?.length ? r.scope_problems.map((p) => <p key={p} className="flex items-start gap-1 text-xs text-st-error"><AlertTriangle className="mt-0.5 size-3 shrink-0" />{p}</p>)
+          : r.scopes.length ? <span className="text-xs text-muted-foreground">{r.scopes.join(", ")}</span> : <span className="text-muted-foreground">—</span>}
       </TD>
     </TR>
   );
@@ -138,7 +138,7 @@ function TemplateMatrix({ provider, view, templateApi }: { provider: string; vie
       <p className="mb-2 flex flex-wrap gap-3 text-xs text-muted-foreground">
         {(Object.keys(CELL) as TemplateAvailability[]).map((k) => <span key={k} className="inline-flex items-center gap-1"><span className={CELL[k].cls}>{CELL[k].icon}</span>{t(`tpl.${k}`)}</span>)}
       </p>
-      {!templateApi && <p className="mb-2 text-[13px] text-muted-foreground">{t("sbx.noTemplateApi")}</p>}
+      {!templateApi && <p className="mb-2 text-ui text-muted-foreground">{t("sbx.noTemplateApi")}</p>}
       {view.templates.length === 0 || view.accounts.length === 0 ? <Empty title={t("sbx.noTemplates")} /> : (
         <Card className="relative overflow-x-auto">
           <Table>
@@ -148,7 +148,7 @@ function TemplateMatrix({ provider, view, templateApi }: { provider: string; vie
                 {view.accounts.map((a) => (
                   <TH key={a.id} className="min-w-[8rem] align-top">
                     <span className="block font-medium text-foreground">{a.label}</span>
-                    <span className="block text-[11px] font-normal">{a.templates_synced_at ? t("sbx.syncedAt", { time: relTime(a.templates_synced_at) }) : t("sbx.neverSynced")}</span>
+                    <span className="block text-2xs font-normal">{a.templates_synced_at ? t("sbx.syncedAt", { time: relTime(a.templates_synced_at) }) : t("sbx.neverSynced")}</span>
                     <span className="mt-1 flex gap-1">
                       {templateApi && <Button size="xs" variant="ghost" className="h-6 px-1.5" disabled={!!pending} onClick={() => sync(a.id)} data-sync-account={a.id}><RefreshCw className="size-3" /> {t("sbx.sync")}</Button>}
                       {Object.values(a.templates).includes("missing") && <Button size="xs" variant="ghost" className="h-6 px-1.5" disabled={!!pending} onClick={() => forget(a.id)} title={t("sbx.forgetHint")}><Eraser className="size-3" /> {t("sbx.forget")}</Button>}
@@ -168,7 +168,7 @@ function TemplateMatrix({ provider, view, templateApi }: { provider: string; vie
                       const v = a.templates[tp] ?? "unknown";
                       return (
                         <TD key={a.id} title={t(`tplHint.${v}`)}>
-                          <span className={cn("inline-flex items-center gap-1 text-[12px]", CELL[v].cls)}>{CELL[v].icon}<span className="sr-only sm:not-sr-only">{t(`tpl.${v}`)}</span></span>
+                          <span className={cn("inline-flex items-center gap-1 text-xs", CELL[v].cls)}>{CELL[v].icon}<span className="sr-only sm:not-sr-only">{t(`tpl.${v}`)}</span></span>
                         </TD>
                       );
                     })}
@@ -197,10 +197,10 @@ export function SandboxAccountsSection() {
     <div className="mb-8" data-sandbox-accounts-section>
       <SectionTitle right={
         <div className="flex items-center gap-2">
-          <Select value={cur} onChange={(e) => setSel(e.target.value)} aria-label={t("sbx.pickProvider")} className="h-8 w-auto text-[13px]">
+          <Select value={cur} onChange={(e) => setSel(e.target.value)} aria-label={t("sbx.pickProvider")} className="h-8 w-auto text-ui">
             {sbx.map((r) => <option key={r.id} value={r.id}>{r.name} ({r.accounts_total})</option>)}
           </Select>
-          <Link href={`/infra/providers/${encodeURIComponent(cur)}?tab=sandbox`} className="text-[13px] text-primary hover:underline">{t("sbx.openDetail")}</Link>
+          <Link href={`/infra/providers/${encodeURIComponent(cur)}?tab=sandbox`} className="text-ui text-primary hover:underline">{t("sbx.openDetail")}</Link>
         </div>
       }>{t("sbx.sectionTitle")}</SectionTitle>
       {cur && <SandboxAccountsPanel key={cur} provider={cur} />}

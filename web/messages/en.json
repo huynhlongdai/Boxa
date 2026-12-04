@@ -1000,7 +1000,8 @@
     "maintenance": "Maintenance:",
     "spentToday": "/ {budget} today",
     "language": "Language",
-    "mainNav": "Main navigation"
+    "mainNav": "Main navigation",
+    "skipToContent": "Skip to content"
   },
   "status": {
     "box": {
@@ -3242,5 +3243,11 @@
     "next": "Next",
     "create": "Create box",
     "creating": "Creating {slug}"
+  },
+  "theme": {
+    "label": "Theme",
+    "light": "Light",
+    "dark": "Dark",
+    "system": "System"
   }
 }

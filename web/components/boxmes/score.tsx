@@ -24,7 +24,7 @@ export function ScoreBreakdown({ breakdown, className }: { breakdown: Record<str
       {FACTORS.filter((f) => breakdown[f]).map((f) => {
         const c = breakdown[f];
         return (
-          <div key={f} className="grid grid-cols-[minmax(0,6.5rem)_1fr_auto] items-center gap-2 text-[12px]">
+          <div key={f} className="grid grid-cols-[minmax(0,6.5rem)_1fr_auto] items-center gap-2 text-xs">
             <span className="truncate text-muted-foreground" title={t(`help.${f}`)}>{t(`f.${f}`)}</span>
             <div className="relative h-1.5 min-w-0 overflow-hidden rounded-full bg-surface-2">
               <div className={cn("absolute inset-y-0 left-0 rounded-full", c.score >= 75 ? "bg-st-running" : c.score >= 50 ? "bg-st-warning" : "bg-st-error")} style={{ width: `${Math.max(2, Math.min(100, c.score))}%` }} />
@@ -32,7 +32,7 @@ export function ScoreBreakdown({ breakdown, className }: { breakdown: Record<str
             <span className="whitespace-nowrap text-right font-mono tabular-nums">
               {Math.round(c.score)} <span className="text-muted-foreground">× {Math.round(c.weight * 100)}%</span>
             </span>
-            <span className="col-span-3 -mt-1 truncate pl-0 text-[11px] text-muted-foreground sm:col-start-2 sm:col-span-2"><Mono>{c.value}</Mono></span>
+            <span className="col-span-3 -mt-1 truncate pl-0 text-2xs text-muted-foreground sm:col-start-2 sm:col-span-2"><Mono>{c.value}</Mono></span>
           </div>
         );
       })}

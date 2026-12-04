@@ -40,7 +40,7 @@ export function YamlEditor({ value, onChange, onValidated, readOnly, minRows = 1
   return (
     <div className="flex flex-col gap-2">
       <div className="flex overflow-hidden rounded-md border border-border bg-background focus-within:ring-2 focus-within:ring-ring">
-        <div ref={gutter} className="select-none overflow-hidden border-r border-border bg-surface py-2 text-right font-mono text-[12.5px] leading-[1.6] text-muted-foreground" aria-hidden style={{ height: `${rows * 1.6 * 12.5 + 16}px` }}>
+        <div ref={gutter} className="select-none overflow-hidden border-r border-border bg-surface py-2 text-right font-mono text-xs leading-[1.6] text-muted-foreground" aria-hidden style={{ height: `${rows * 1.6 * 12.5 + 16}px` }}>
           {Array.from({ length: rows }).map((_, i) => (
             <div key={i} className={cn("px-2", errLines.has(i + 1) && "bg-st-error/15 text-st-error")}>{i + 1}</div>
           ))}
@@ -52,12 +52,12 @@ export function YamlEditor({ value, onChange, onValidated, readOnly, minRows = 1
           readOnly={readOnly}
           spellCheck={false}
           rows={rows}
-          className="w-full resize-none overflow-auto whitespace-pre bg-transparent px-3 py-2 font-mono text-[12.5px] leading-[1.6] outline-none"
+          className="w-full resize-none overflow-auto whitespace-pre bg-transparent px-3 py-2 font-mono text-xs leading-[1.6] outline-none"
           aria-label="box.yaml"
         />
       </div>
       {!readOnly && (
-        <div className="min-h-5 text-[13px]">
+        <div className="min-h-5 text-ui">
           {checking ? (
             <span className="text-muted-foreground">{t("checking")}</span>
           ) : result?.ok ? (

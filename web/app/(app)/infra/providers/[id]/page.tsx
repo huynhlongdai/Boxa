@@ -30,7 +30,7 @@ function Inner() {
   const tab = tabs.includes(raw) ? raw : "accounts";
   return (
     <>
-      <Link href="/infra" className="mb-3 inline-flex items-center gap-1 text-[13px] text-muted-foreground hover:text-foreground">
+      <Link href="/infra" className="mb-3 inline-flex items-center gap-1 text-ui text-muted-foreground hover:text-foreground">
         <ArrowLeft className="size-4" /> {t("back")}
       </Link>
       {error ? <ErrorBox error={error} retry={() => mutate()} /> : !data ? <LoadingRows rows={4} /> : (

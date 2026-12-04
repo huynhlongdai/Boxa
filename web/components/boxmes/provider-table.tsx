@@ -59,7 +59,7 @@ export function ViewToggle({ mode, onChange }: { mode: "table" | "cards"; onChan
     <span className="inline-flex rounded-md border border-border p-0.5" role="group" aria-label={t("view")} data-view-toggle>
       {(["table", "cards"] as const).map((v) => (
         <button key={v} type="button" aria-pressed={mode === v} onClick={() => onChange(v)}
-          className={cn("inline-flex h-7 items-center gap-1 rounded px-2 text-[12.5px]", mode === v ? "bg-surface-2 font-medium text-foreground" : "text-muted-foreground hover:text-foreground")}>
+          className={cn("inline-flex h-7 items-center gap-1 rounded px-2 text-xs", mode === v ? "bg-surface-2 font-medium text-foreground" : "text-muted-foreground hover:text-foreground")}>
           {v === "table" ? <Rows3 className="size-3.5" /> : <LayoutGrid className="size-3.5" />}{t(`viewMode.${v}`)}
         </button>
       ))}
@@ -69,11 +69,11 @@ export function ViewToggle({ mode, onChange }: { mode: "table" | "cards"; onChan
 
 function AccountChips({ r }: { r: AdminProviderRow }) {
   const t = useTranslations("ptable");
-  if (r.accounts_total === 0) return <span className="text-[12.5px] text-muted-foreground">{t("noKeys")}</span>;
+  if (r.accounts_total === 0) return <span className="text-xs text-muted-foreground">{t("noKeys")}</span>;
   const broken = r.accounts_broken ?? 0;
   const disabled = r.accounts_disabled ?? 0;
   const warn = Math.max(0, r.accounts_degraded - broken);
-  const chip = "inline-flex items-center rounded border px-1.5 py-px text-[11.5px] font-medium leading-4";
+  const chip = "inline-flex items-center rounded border px-1.5 py-px text-xs font-medium leading-4";
   return (
     <span className="inline-flex flex-nowrap items-center gap-1 whitespace-nowrap" data-account-chips>
       <span className={cn(chip, "border-border text-foreground")} title={t("chip.totalHint")}>{t("chip.total", { n: r.accounts_total })}</span>
@@ -91,18 +91,18 @@ function Usage({ r }: { r: AdminProviderRow }) {
   if (r.group === "sandbox") {
     const used = r.slots_used ?? 0;
     const lim = r.slots_limit ?? 0;
-    if (!lim) return <span className="whitespace-nowrap text-[12.5px] text-muted-foreground">{t("slotsNoLimit", { n: used })}</span>;
+    if (!lim) return <span className="whitespace-nowrap text-xs text-muted-foreground">{t("slotsNoLimit", { n: used })}</span>;
     return (
       <span className="flex w-28 flex-col gap-1" title={r.slots_partial ? t("slotsPartial") : undefined}>
         <Progress value={(used / lim) * 100} warnAt={80} dangerAt={95} />
-        <span className="font-mono text-[11.5px] text-muted-foreground">{t("slots", { used, limit: lim })}{r.slots_partial ? "+" : ""}</span>
+        <span className="font-mono text-xs text-muted-foreground">{t("slots", { used, limit: lim })}{r.slots_partial ? "+" : ""}</span>
       </span>
     );
   }
   return (
-    <span className="flex flex-col text-[12.5px]">
+    <span className="flex flex-col text-xs">
       <span className="whitespace-nowrap">{t("hosts", { n: r.hosts_live })} · {t("boxes", { n: r.boxes_live })}</span>
-      {r.max_limit_pct > 0 && <span className={cn("font-mono text-[11.5px]", r.max_limit_pct >= 95 ? "text-st-error" : r.max_limit_pct >= 80 ? "text-st-warning" : "text-muted-foreground")}>{t("limitPct", { n: Math.round(r.max_limit_pct) })}</span>}
+      {r.max_limit_pct > 0 && <span className={cn("font-mono text-xs", r.max_limit_pct >= 95 ? "text-st-error" : r.max_limit_pct >= 80 ? "text-st-warning" : "text-muted-foreground")}>{t("limitPct", { n: Math.round(r.max_limit_pct) })}</span>}
     </span>
   );
 }
@@ -114,10 +114,10 @@ function BalanceCell({ r }: { r: AdminProviderRow }) {
   if (r.balance_usd === undefined && !credit) return <span className="text-muted-foreground">—</span>;
   return (
     <span className="flex flex-col">
-      {r.balance_usd !== undefined && <span className="font-mono text-[13px]">{money(r.balance_usd)}</span>}
-      {Object.entries(r.balance_by_currency ?? {}).filter(([c]) => c !== "USD").map(([c, v]) => <span key={c} className="font-mono text-[11px] text-muted-foreground">{money(v, c)}</span>)}
-      {credit > 0 && <span className="text-[11px] text-muted-foreground">{t("creditOf", { amount: money(credit) })}</span>}
-      <span className="text-[11.5px]"><Runway days={r.runway_days} /></span>
+      {r.balance_usd !== undefined && <span className="font-mono text-ui">{money(r.balance_usd)}</span>}
+      {Object.entries(r.balance_by_currency ?? {}).filter(([c]) => c !== "USD").map(([c, v]) => <span key={c} className="font-mono text-2xs text-muted-foreground">{money(v, c)}</span>)}
+      {credit > 0 && <span className="text-2xs text-muted-foreground">{t("creditOf", { amount: money(credit) })}</span>}
+      <span className="text-xs"><Runway days={r.runway_days} /></span>
     </span>
   );
 }
@@ -152,19 +152,19 @@ export function ProviderAccountsTable({ kind = "all", lockKind = false, toolbar 
       <div className="mb-3 flex flex-wrap items-center gap-2">
         <div className="relative">
           <Search className="pointer-events-none absolute left-2 top-1/2 size-3.5 -translate-y-1/2 text-muted-foreground" />
-          <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder={t("search")} aria-label={t("search")} className="h-8 w-48 pl-7 text-[13px]" data-provider-search />
+          <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder={t("search")} aria-label={t("search")} className="h-8 w-48 pl-7 text-ui" data-provider-search />
         </div>
         {!lockKind && (
-          <Select value={group} onChange={(e) => setGroup(e.target.value as ProviderKind)} aria-label={tp("filterGroup")} className="h-8 w-auto text-[13px]" data-provider-kind>
+          <Select value={group} onChange={(e) => setGroup(e.target.value as ProviderKind)} aria-label={tp("filterGroup")} className="h-8 w-auto text-ui" data-provider-kind>
             <option value="all">{tp("groupAll")}</option>
             <option value="vps">{tp("groupVps")}</option>
             <option value="sandbox">{tp("groupSandbox")}</option>
           </Select>
         )}
-        <Select value={status} onChange={(e) => setStatus(e.target.value as StatusFilter)} aria-label={t("statusFilter")} className="h-8 w-auto text-[13px]" data-provider-status>
+        <Select value={status} onChange={(e) => setStatus(e.target.value as StatusFilter)} aria-label={t("statusFilter")} className="h-8 w-auto text-ui" data-provider-status>
           {(["all", "ok", "attention", "error", "unconfigured"] as const).map((s) => <option key={s} value={s}>{t(`state.${s}`)}</option>)}
         </Select>
-        <span className="text-[12.5px] text-muted-foreground">{t("countLine", { configured: counts.configured, total: counts.all })}</span>
+        <span className="text-xs text-muted-foreground">{t("countLine", { configured: counts.configured, total: counts.all })}</span>
         <span className="ml-auto flex items-center gap-2">{toolbar}</span>
       </div>
       <Card className="relative mb-6 overflow-x-auto">
@@ -186,7 +186,7 @@ export function ProviderAccountsTable({ kind = "all", lockKind = false, toolbar 
           </THead>
           <TBody>
             {rows.length === 0 ? (
-              <TR><TD colSpan={cols + 1} className="py-6 text-center text-[13px] text-muted-foreground">{t("empty")}</TD></TR>
+              <TR><TD colSpan={cols + 1} className="py-6 text-center text-ui text-muted-foreground">{t("empty")}</TD></TR>
             ) : rows.map((r) => (
               <ProviderTableRow key={r.id} r={r} sandboxCols={sandbox} cols={cols + 1} open={!!open[r.id]}
                 onToggle={() => setOpen((o) => ({ ...o, [r.id]: !o[r.id] }))} onAdd={() => setAdding(r)} />
@@ -218,10 +218,10 @@ function ProviderTableRow({ r, sandboxCols, cols, open, onToggle, onAdd }: { r: 
         </TD>
         <TD className="whitespace-nowrap">
           <button type="button" onClick={onToggle} className="inline-flex items-center gap-2 text-left">
-            <ProviderLogo id={r.id} className="size-7 rounded text-[9px]" />
+            <ProviderLogo id={r.id} className="size-7 rounded text-2xs" letters={2} />
             <span className="flex flex-col">
               <span className="font-medium leading-tight">{r.name}</span>
-              <span className="mt-0.5 flex items-center gap-1 text-[11px] text-muted-foreground" title={t("col.type")}>
+              <span className="mt-0.5 flex items-center gap-1 text-2xs text-muted-foreground" title={t("col.type")}>
                 <span className={r.group === "sandbox" ? "text-st-provisioning" : ""}>{r.group === "sandbox" ? tp("groupSandbox") : tp("groupVps")}</span> · <span className="font-mono">{r.tier}</span>
               </span>
             </span>
@@ -230,7 +230,7 @@ function ProviderTableRow({ r, sandboxCols, cols, open, onToggle, onAdd }: { r: 
         <TD>
           <span className="flex flex-col items-start gap-1 whitespace-nowrap">
             <Badge variant={STATE_TONE[st]}>{t(`state.${st}`)}</Badge>
-            {r.open_alerts > 0 && <span className="text-[11px] text-st-warning" title={tp("col.alerts")}>{t("alertsN", { n: r.open_alerts })}</span>}
+            {r.open_alerts > 0 && <span className="text-2xs text-st-warning" title={tp("col.alerts")}>{t("alertsN", { n: r.open_alerts })}</span>}
           </span>
         </TD>
         <TD><AccountChips r={r} /></TD>
@@ -238,19 +238,19 @@ function ProviderTableRow({ r, sandboxCols, cols, open, onToggle, onAdd }: { r: 
         <TD className="hidden max-w-[11rem] 2xl:table-cell">
           {r.primary_account ? (
             <span className="flex flex-col">
-              <span className="truncate text-[13px]" title={r.primary_account.label}>{r.primary_account.label}</span>
-              <span className="text-[11px] text-muted-foreground">#{r.primary_account.priority}</span>
+              <span className="truncate text-ui" title={r.primary_account.label}>{r.primary_account.label}</span>
+              <span className="text-2xs text-muted-foreground">#{r.primary_account.priority}</span>
             </span>
           ) : <span className="text-muted-foreground">—</span>}
         </TD>
         <TD><BalanceCell r={r} /></TD>
         <TD><Usage r={r} /></TD>
         {sandboxCols && (
-          <TD className="hidden whitespace-nowrap text-[12.5px] lg:table-cell">
+          <TD className="hidden whitespace-nowrap text-xs lg:table-cell">
             {r.templates_known ? <>{t("templatesN", { n: r.templates_known })}{r.templates_missing ? <Badge variant="red" className="ml-1" title={t("templatesMissingHint")}>{t("templatesMissing", { n: r.templates_missing })}</Badge> : null}</> : <span className="text-muted-foreground">—</span>}
           </TD>
         )}
-        <TD className="hidden whitespace-nowrap text-[12.5px] text-muted-foreground 2xl:table-cell">{r.last_check_at ? relTime(r.last_check_at) : "—"}</TD>
+        <TD className="hidden whitespace-nowrap text-xs text-muted-foreground 2xl:table-cell">{r.last_check_at ? relTime(r.last_check_at) : "—"}</TD>
         <TD className={cn("sticky right-0 whitespace-nowrap text-right", open ? "bg-surface-2" : "bg-card")}>
           <span className="inline-flex items-center gap-1.5">
             <Button size="xs" variant={unconfigured ? "default" : "outline"} onClick={onAdd} data-add-key={r.id} title={unconfigured ? t("connect") : t("addKey")}>
@@ -335,16 +335,16 @@ export function AccountsSubTable({ provider, name, sandbox, onAdd, compact = tru
   return (
     <div data-accounts-subtable={provider}>
       <div className="mb-2 flex flex-wrap items-center gap-2">
-        <p className="text-[13px] font-medium">{t("keysOf", { name, n: accounts.length })}</p>
-        <span className="text-[12px] text-muted-foreground">{t("rotationHint", { s: tp(`strategy.${data.strategy_config?.effective_strategy ?? data.strategy}`) })}</span>
+        <p className="text-ui font-medium">{t("keysOf", { name, n: accounts.length })}</p>
+        <span className="text-xs text-muted-foreground">{t("rotationHint", { s: tp(`strategy.${data.strategy_config?.effective_strategy ?? data.strategy}`) })}</span>
         <span className="ml-auto flex items-center gap-2">
-          {sandbox && compact && <Link href={`/infra/providers/${encodeURIComponent(provider)}?tab=sandbox`} className="text-[12.5px] text-primary hover:underline" data-template-matrix-link>{t("templateMatrix")}</Link>}
-          {compact && <Link href={`/infra/providers/${encodeURIComponent(provider)}`} className="text-[12.5px] text-primary hover:underline">{t("openDetail")}</Link>}
+          {sandbox && compact && <Link href={`/infra/providers/${encodeURIComponent(provider)}?tab=sandbox`} className="text-xs text-primary hover:underline" data-template-matrix-link>{t("templateMatrix")}</Link>}
+          {compact && <Link href={`/infra/providers/${encodeURIComponent(provider)}`} className="text-xs text-primary hover:underline">{t("openDetail")}</Link>}
           <Button size="xs" onClick={add} data-add-key-inline={provider}><Plus /> {t("addKey")}</Button>
         </span>
       </div>
       {accounts.length === 0 ? (
-        <div className="rounded-md border border-dashed border-border px-4 py-5 text-center text-[13px] text-muted-foreground">
+        <div className="rounded-md border border-dashed border-border px-4 py-5 text-center text-ui text-muted-foreground">
           <p>{t("noKeysLong", { name })}</p>
           <Button size="sm" className="mt-2" onClick={add}><Plus /> {t("addKey")}</Button>
         </div>
@@ -380,38 +380,38 @@ export function AccountsSubTable({ provider, name, sandbox, onAdd, compact = tru
                   <TR key={a.id} data-key-row={a.id} data-key-status={a.status}>
                     <TD className="whitespace-nowrap">
                       <span className="inline-flex items-center gap-0.5">
-                        <span className="w-7 font-mono text-[12.5px]">#{a.priority}</span>
+                        <span className="w-7 font-mono text-xs">#{a.priority}</span>
                         <Button size="xs" variant="ghost" className="size-6 p-0" disabled={i === 0 || !!pending} onClick={() => move(i, -1)} aria-label={t("moveUp", { label: a.label })} data-move-up={a.id}><ArrowUp className="size-3.5" /></Button>
                         <Button size="xs" variant="ghost" className="size-6 p-0" disabled={i === accounts.length - 1 || !!pending} onClick={() => move(i, 1)} aria-label={t("moveDown", { label: a.label })}><ArrowDown className="size-3.5" /></Button>
                       </span>
                     </TD>
                     <TD className="min-w-[9rem]">
-                      <button type="button" className="text-left text-[13px] font-medium hover:underline" onClick={() => setEditId(a.id)}>{a.label}</button>
-                      <span className="mt-0.5 flex flex-wrap items-center gap-1 text-[11px] text-muted-foreground">
+                      <button type="button" className="text-left text-ui font-medium hover:underline" onClick={() => setEditId(a.id)}>{a.label}</button>
+                      <span className="mt-0.5 flex flex-wrap items-center gap-1 text-2xs text-muted-foreground">
                         {a.id === primaryId && <Badge variant="green" title={t("primaryHint")}><Star className="size-3" />{t("primary")}</Badge>}
                         {a.credential_source === "env" && <Badge variant="outline" title={tp("envHint")}>env</Badge>}
-                        {a.external_id && <Mono className="text-[11px]">{a.external_id}</Mono>}
+                        {a.external_id && <Mono className="text-2xs">{a.external_id}</Mono>}
                         {a.limit_group && <span className="2xl:hidden" title={tp("limitGroupHint")}>· {tp("limitGroupTag", { g: a.limit_group })}</span>}
                       </span>
                     </TD>
-                    <TD className="hidden whitespace-nowrap xl:table-cell"><span title={a.key_fingerprint}><Mono className="text-[11.5px] text-muted-foreground">{maskFp(a.key_fingerprint)}</Mono></span></TD>
+                    <TD className="hidden whitespace-nowrap xl:table-cell"><span title={a.key_fingerprint}><Mono className="text-xs text-muted-foreground">{maskFp(a.key_fingerprint)}</Mono></span></TD>
                     <TD>
                       <span title={err || undefined} className="inline-flex flex-col">
                         <AccountStatusChip status={a.status} reason={err} cooldownUntil={a.cooldown_until} />
-                        {err && a.status !== "active" && <span className="mt-0.5 line-clamp-1 max-w-[12rem] text-[11px] text-muted-foreground">{err}</span>}
+                        {err && a.status !== "active" && <span className="mt-0.5 line-clamp-1 max-w-[12rem] text-2xs text-muted-foreground">{err}</span>}
                       </span>
                     </TD>
                     <TD className="whitespace-nowrap">
                       {a.credit_remaining !== undefined && a.balance === undefined ? (
-                        <span className="flex flex-col"><span className="font-mono text-[13px]">{money(s?.balance_effective ?? a.credit_remaining, a.currency)}</span>
-                          {a.credit_total ? <span className="text-[11px] text-muted-foreground">{t("ofTotal", { total: money(a.credit_total, a.currency) })}</span> : null}</span>
-                      ) : s?.balance_effective !== undefined ? <span className="font-mono text-[13px]">{money(s.balance_effective, a.currency)}</span> : <span className="text-muted-foreground">—</span>}
+                        <span className="flex flex-col"><span className="font-mono text-ui">{money(s?.balance_effective ?? a.credit_remaining, a.currency)}</span>
+                          {a.credit_total ? <span className="text-2xs text-muted-foreground">{t("ofTotal", { total: money(a.credit_total, a.currency) })}</span> : null}</span>
+                      ) : s?.balance_effective !== undefined ? <span className="font-mono text-ui">{money(s.balance_effective, a.currency)}</span> : <span className="text-muted-foreground">—</span>}
                     </TD>
                     <TD className="hidden sm:table-cell"><Runway days={s?.runway_days} /></TD>
                     <TD className="hidden lg:table-cell"><Expiry iso={soonest} /></TD>
-                    <TD className="whitespace-nowrap text-[12.5px]">
+                    <TD className="whitespace-nowrap text-xs">
                       {sandbox ? (lim ? (
-                        <span className="flex w-24 flex-col gap-1"><Progress value={(used / lim) * 100} warnAt={80} dangerAt={95} /><span className="font-mono text-[11px] text-muted-foreground">{used}/{lim}</span></span>
+                        <span className="flex w-24 flex-col gap-1"><Progress value={(used / lim) * 100} warnAt={80} dangerAt={95} /><span className="font-mono text-2xs text-muted-foreground">{used}/{lim}</span></span>
                       ) : <span className="text-muted-foreground">{t("slotsNoLimit", { n: used })}</span>) : t("hosts", { n: s?.hosts_live ?? 0 })}
                     </TD>
                     <TD className="hidden 2xl:table-cell">
@@ -421,7 +421,7 @@ export function AccountsSubTable({ provider, name, sandbox, onAdd, compact = tru
                         {!a.limit_group && !a.billing_group && <span className="text-muted-foreground">—</span>}
                       </span>
                     </TD>
-                    <TD className="hidden whitespace-nowrap text-[12px] text-muted-foreground 2xl:table-cell" title={a.last_ok_at ? dateTime(a.last_ok_at) : undefined}>{a.last_ok_at ? relTime(a.last_ok_at) : "—"}</TD>
+                    <TD className="hidden whitespace-nowrap text-xs text-muted-foreground 2xl:table-cell" title={a.last_ok_at ? dateTime(a.last_ok_at) : undefined}>{a.last_ok_at ? relTime(a.last_ok_at) : "—"}</TD>
                     <TD className="sticky right-0 whitespace-nowrap bg-background text-right">
                       <span className="inline-flex flex-nowrap justify-end gap-1" data-key-actions>
                         <Button size="xs" variant="outline" disabled={busy || archived} onClick={() => test(a)} title={tp("action.test")} data-test-key={a.id}><RefreshCw className={cn(busy && pending?.startsWith("test") && "animate-spin")} /><span className="hidden 2xl:inline">{tp("action.test")}</span></Button>

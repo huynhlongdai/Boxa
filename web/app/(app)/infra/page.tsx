@@ -75,7 +75,7 @@ function ProviderCard({ p }: { p: Provider }) {
         {p.token_source === "env" && <Badge variant="outline" title={t("envTokenHint")}>{t("envToken")}</Badge>}
         {p.implemented === false && <Badge variant="yellow">{t("feedOnly")}</Badge>}
       </div>
-      {p.error && <p className="mt-2 text-[12.5px] text-st-error">{p.error}</p>}
+      {p.error && <p className="mt-2 text-xs text-st-error">{p.error}</p>}
       <p className="mt-2 text-xs text-muted-foreground">{t("lastCheck", { time: relTime(p.last_check_at) })}</p>
       {p.id !== "local" && <Regions id={p.id} />}
       <div className="mt-auto pt-3">
@@ -103,7 +103,7 @@ function ProviderCard({ p }: { p: Provider }) {
 
 function Bar({ label, v }: { label: string; v: number }) {
   return (
-    <div className="flex items-center gap-2 text-[12px]">
+    <div className="flex items-center gap-2 text-xs">
       <span className="w-12 shrink-0 truncate text-muted-foreground">{label}</span>
       <Progress value={v} warnAt={75} dangerAt={92} className="flex-1" />
       <span className="w-9 text-right font-mono">{v}%</span>
@@ -132,7 +132,7 @@ function AddHostDialog({ offers, providers }: { offers: Offer[]; providers: Prov
         <Select value={sel} onChange={(e) => setSel(Number(e.target.value))}>
           {choices.map((c, i) => <option key={`${c.provider}-${c.sku}-${c.region}`} value={i}>{c.provider} · {c.sku} · {c.region} — {tc("perMonth", { price: usd(c.price_month, 2) })}</option>)}
         </Select>
-        {o && <p className="text-[13px] text-muted-foreground"><Mono>{o.cpu} vCPU · {mb(o.ram_mb)} · {o.disk_gb} GB</Mono> · <ConfidenceBadge c={o.confidence} /></p>}
+        {o && <p className="text-ui text-muted-foreground"><Mono>{o.cpu} vCPU · {mb(o.ram_mb)} · {o.disk_gb} GB</Mono> · <ConfidenceBadge c={o.confidence} /></p>}
         <DialogFooter>
           <Button variant="ghost" onClick={() => setOpen(false)}>{tc("cancel")}</Button>
           <Button disabled={!o || !!pending} onClick={async () => {
@@ -169,7 +169,7 @@ function ProvidersTab() {
       <>
       {pe ? <ErrorBox error={pe} /> : !providers ? <LoadingRows rows={2} /> : (
         <>
-          <p className="mb-3 flex flex-wrap items-center gap-1.5 text-[13px] text-muted-foreground">
+          <p className="mb-3 flex flex-wrap items-center gap-1.5 text-ui text-muted-foreground">
             <span>{t("chainTitle")}</span>
             <Badge variant="green">{t("chainPool")}</Badge>
             {[...providers.items].filter((p) => p.chain_rank).sort((a, b) => (a.chain_rank ?? 0) - (b.chain_rank ?? 0)).map((p) => (
@@ -179,20 +179,20 @@ function ProvidersTab() {
               </React.Fragment>
             ))}
           </p>
-          <h3 className="mb-2 text-[13px] font-semibold">{t("groupVps")}</h3>
+          <h3 className="mb-2 text-ui font-semibold">{t("groupVps")}</h3>
           <div className="mb-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {vps.map((p) => <ProviderCard key={p.id} p={p} />)}
           </div>
           {sbx.length > 0 && (
             <div className="mb-6 rounded-lg border border-border p-3" data-sandbox-summary>
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <h3 className="text-[13px] font-semibold">{t("groupSandbox")}</h3>
-                <Link href="/infra?s=sandbox" className="text-[13px] text-primary hover:underline">{t("sandboxAll", { n: sbx.length })}</Link>
+                <h3 className="text-ui font-semibold">{t("groupSandbox")}</h3>
+                <Link href="/infra?s=sandbox" className="text-ui text-primary hover:underline">{t("sandboxAll", { n: sbx.length })}</Link>
               </div>
               <div className="mt-2 flex flex-wrap gap-2">
                 {sbx.map((p) => (
-                  <span key={p.id} className="inline-flex items-center gap-1.5 rounded-md border border-border px-2 py-1 text-[12.5px]">
-                    <ProviderLogo id={p.id} className="size-5 rounded text-[8.5px]" />{p.name}
+                  <span key={p.id} className="inline-flex items-center gap-1.5 rounded-md border border-border px-2 py-1 text-xs">
+                    <ProviderLogo id={p.id} className="size-5 rounded text-2xs" letters={2} />{p.name}
                     {p.connected ? <Badge variant="green">{t("on")}</Badge> : null}
                     <VerificationBadge v={p.verification} />
                   </span>
@@ -210,7 +210,7 @@ function ProvidersTab() {
       <div className="mb-6"><ApprovalList filter={(a) => a.type === "pool_expand" || a.type === "host_down"} emptyText={t("noExpansion")} /></div>
 
       <SectionTitle right={providers && offers && <AddHostDialog offers={offers.items} providers={providers.items} />}>
-        {t("hosts")} <span className="ml-1 text-[13px] font-normal text-muted-foreground">{t("poolMonth", { price: usd(poolMonth, 2) })}</span>
+        {t("hosts")} <span className="ml-1 text-ui font-normal text-muted-foreground">{t("poolMonth", { price: usd(poolMonth, 2) })}</span>
       </SectionTitle>
       {he ? <ErrorBox error={he} retry={() => mh()} /> : !hosts ? <LoadingRows /> : (
         <div className="mb-6 grid gap-3 md:grid-cols-2 xl:grid-cols-3">
@@ -266,10 +266,10 @@ function ProvidersTab() {
                 <TD><Mono>{o.sku}</Mono></TD>
                 <TD><Mono>{o.region}</Mono></TD>
                 <TD className="whitespace-nowrap"><Mono className="text-muted-foreground">{o.cpu}c · {mb(o.ram_mb)} · {o.disk_gb}G</Mono></TD>
-                <TD className="font-mono text-[13px] font-medium">{usd(o.price_hour / o.cpu, 5)}</TD>
-                <TD className="font-mono text-[13px]">{usd(o.price_hour)}</TD>
-                <TD className="font-mono text-[13px]">{usd(o.price_month, 2)}</TD>
-                <TD className="hidden text-[13px] text-muted-foreground lg:table-cell">{o.min_billing_minutes >= 43200 ? t("oneMonth") : unit(o.min_billing_minutes, "minute")}</TD>
+                <TD className="font-mono text-ui font-medium">{usd(o.price_hour / o.cpu, 5)}</TD>
+                <TD className="font-mono text-ui">{usd(o.price_hour)}</TD>
+                <TD className="font-mono text-ui">{usd(o.price_month, 2)}</TD>
+                <TD className="hidden text-ui text-muted-foreground lg:table-cell">{o.min_billing_minutes >= 43200 ? t("oneMonth") : unit(o.min_billing_minutes, "minute")}</TD>
                 <TD><ConfidenceBadge c={o.confidence} /></TD>
               </TR>
             ))}
@@ -289,8 +289,8 @@ function SandboxTab() {
   const t = useTranslations("ptable");
   return (
     <>
-      <SectionTitle right={<span className="flex items-center gap-2"><ViewToggle mode={view} onChange={setView} /><Link href="/infra/adapters" className="text-[13px] text-primary hover:underline">{t("customAdapter")}</Link></span>}>{t("sandboxTitle")}</SectionTitle>
-      <p className="mb-3 max-w-3xl text-[13px] text-muted-foreground">{t("sandboxDesc")}</p>
+      <SectionTitle right={<span className="flex items-center gap-2"><ViewToggle mode={view} onChange={setView} /><Link href="/infra/adapters" className="text-ui text-primary hover:underline">{t("customAdapter")}</Link></span>}>{t("sandboxTitle")}</SectionTitle>
+      <p className="mb-3 max-w-3xl text-ui text-muted-foreground">{t("sandboxDesc")}</p>
       {view === "table" ? <ProviderAccountsTable kind="sandbox" lockKind /> : (
         <>
           <SandboxAccountsSection />

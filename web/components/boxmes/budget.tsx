@@ -9,7 +9,7 @@ export function MoneyBudget({ spent, budget, className }: { spent: number; budge
   const { usd } = useFmt();
   const p = budget ? pct(spent, budget) : 0;
   return (
-    <span className={cn("tabular font-mono text-[12.5px]", className)}>
+    <span className={cn("tabular font-mono text-xs", className)}>
       <span className={cn("whitespace-nowrap", p >= 100 ? "text-st-error" : p >= 80 ? "text-st-warning" : "text-foreground")}>{usd(spent)}</span>
       <span className="text-muted-foreground"> / <span className="whitespace-nowrap">{budget ? usd(budget) : "∞"}</span></span>
     </span>
@@ -41,7 +41,7 @@ export function KpiCard({
   const p = spent !== undefined && budget ? pct(spent, budget) : null;
   return (
     <Card className="flex min-w-0 flex-col gap-2 p-4">
-      <div className="flex items-start justify-between gap-2 text-[13px] text-muted-foreground">
+      <div className="flex items-start justify-between gap-2 text-ui text-muted-foreground">
         <span className="min-w-0">{label}</span>
         <span className="shrink-0 text-muted-foreground/70 [&_svg]:size-4">{icon}</span>
       </div>

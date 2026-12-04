@@ -66,11 +66,11 @@ export function SnippetViewer({ agentId, agentName, kind: initialKind, apiKey, k
   return (
     <div className="flex flex-col gap-2">
       <div className="flex flex-wrap items-center gap-2">
-        <span className="text-[12.5px] text-muted-foreground">{tw("snippetFor")}</span>
-        <Select value={kind} onChange={(e) => { const k = e.target.value; setKind(k); const ki = kindInfo(k, kinds); setTab(ki.transports[0]?.startsWith("mcp") ? "mcp" : ((ki.transports[0] as Tab) ?? "rest")); }} className="h-8 w-auto min-w-0 max-w-full text-[13px]" aria-label={tw("snippetFor")}>
+        <span className="text-xs text-muted-foreground">{tw("snippetFor")}</span>
+        <Select value={kind} onChange={(e) => { const k = e.target.value; setKind(k); const ki = kindInfo(k, kinds); setTab(ki.transports[0]?.startsWith("mcp") ? "mcp" : ((ki.transports[0] as Tab) ?? "rest")); }} className="h-8 w-auto min-w-0 max-w-full text-ui" aria-label={tw("snippetFor")}>
           {kinds.map((k) => <option key={k.id} value={k.id}>{k.name}</option>)}
         </Select>
-        {info.doc_url && <a href={info.doc_url} target="_blank" rel="noreferrer" className="text-[12.5px] text-primary hover:underline">{t("docs")} ↗</a>}
+        {info.doc_url && <a href={info.doc_url} target="_blank" rel="noreferrer" className="text-xs text-primary hover:underline">{t("docs")} ↗</a>}
       </div>
       <div className="no-scrollbar -mx-1 flex gap-1 overflow-x-auto px-1" role="tablist">
         {TABS.map((tb) => {
@@ -84,16 +84,16 @@ export function SnippetViewer({ agentId, agentName, kind: initialKind, apiKey, k
         })}
       </div>
       {tab === "mcp" && (
-        <div className="flex items-center gap-1 text-[12px]">
+        <div className="flex items-center gap-1 text-xs">
           <span className="mr-1 text-muted-foreground">{t("mcpVariant")}</span>
           {(["mcp-http", "mcp-stdio"] as const).map((v) => (
-            <Button key={v} size="xs" variant={mcpVariant === v ? "outline" : "ghost"} className="h-6 font-mono text-[11.5px]" onClick={() => setMcpVariant(v)}>{v}</Button>
+            <Button key={v} size="xs" variant={mcpVariant === v ? "outline" : "ghost"} className="h-6 font-mono text-xs" onClick={() => setMcpVariant(v)}>{v}</Button>
           ))}
         </div>
       )}
       <div className="flex flex-wrap items-center gap-2">
         <Badge variant={native ? "green" : "outline"}>{native ? t("supported") : t("generic")}</Badge>
-        {!native && <span className="text-[12px] text-muted-foreground">{t("genericHint", { kind: info.name })}</span>}
+        {!native && <span className="text-xs text-muted-foreground">{t("genericHint", { kind: info.name })}</span>}
       </div>
       {snippet ? <CodeBlock code={code} language={snippet.language} /> : <div className="h-40 animate-pulse rounded-md bg-surface-2" />}
     </div>

@@ -18,7 +18,7 @@ export const buttonVariants = cva(
       },
       size: {
         default: "h-9 px-4",
-        sm: "h-8 px-3 text-[13px]",
+        sm: "h-8 px-3 text-ui",
         xs: "h-7 px-2 text-xs",
         lg: "h-11 px-6 text-base",
         icon: "h-9 w-9",

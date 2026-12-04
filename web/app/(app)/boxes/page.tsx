@@ -33,7 +33,7 @@ function Chip({ active, onClick, children, title }: { active: boolean; onClick: 
       title={title}
       aria-pressed={active}
       className={cn(
-        "inline-flex h-7 shrink-0 items-center gap-1.5 rounded-full border px-2.5 text-[12.5px] transition-colors",
+        "inline-flex h-7 shrink-0 items-center gap-1.5 rounded-full border px-2.5 text-xs transition-colors",
         active ? "border-primary/60 bg-primary/15 text-primary" : "border-border text-muted-foreground hover:text-foreground",
       )}
     >
@@ -132,10 +132,10 @@ function BoxesInner() {
         <div className="mb-3 flex flex-col gap-2" data-location-chips>
           <div className="no-scrollbar -mx-1 flex items-center gap-1.5 overflow-x-auto px-1">
             <MapPin className="size-4 shrink-0 text-muted-foreground" aria-label={t("location")} />
-            <Chip active={!f.region && !f.location} onClick={() => setMany({ region: "", location: "" })}>{t("allLocations")} <span className="font-mono text-[11px]">{locs?.total.total ?? 0}</span></Chip>
+            <Chip active={!f.region && !f.location} onClick={() => setMany({ region: "", location: "" })}>{t("allLocations")} <span className="font-mono text-2xs">{locs?.total.total ?? 0}</span></Chip>
             {regions.map((r) => (
               <Chip key={r.region} active={activeRegion === r.region && !f.location} onClick={() => setMany({ region: r.region, location: "" })}>
-                {lf.region(r.region)} <span className="font-mono text-[11px]">{r.total}</span>
+                {lf.region(r.region)} <span className="font-mono text-2xs">{r.total}</span>
               </Chip>
             ))}
           </div>
@@ -143,7 +143,7 @@ function BoxesInner() {
             <div className="no-scrollbar -mx-1 flex items-center gap-1.5 overflow-x-auto px-1 pl-6">
               {sites.map((l) => (
                 <Chip key={l.site} active={f.location === l.site} title={lf.place(l)} onClick={() => setMany({ location: f.location === l.site ? "" : l.site, region: f.location === l.site ? activeRegion : "" })}>
-                  {lf.short(l)} <span className="font-mono text-[11px]">{l.total}</span>
+                  {lf.short(l)} <span className="font-mono text-2xs">{l.total}</span>
                 </Chip>
               ))}
             </div>
@@ -192,23 +192,23 @@ function BoxesInner() {
                   <React.Fragment key={g.key}>
                   {g.title !== null && (
                     <TR className="bg-surface-2/40 hover:bg-surface-2/40" data-group={g.key}>
-                      <TD colSpan={8} className="py-2 text-[13px]">{g.title}</TD>
+                      <TD colSpan={8} className="py-2 text-ui">{g.title}</TD>
                     </TR>
                   )}
                   {g.boxes.map((b) => (
                   <TR key={b.id}>
                     <TD>
-                      <Link href={`/boxes/${b.id}`} className="font-mono text-[13px] hover:text-primary">{b.slug}</Link>
-                      <div className="font-mono text-[11px] text-muted-foreground">{b.id}</div>
+                      <Link href={`/boxes/${b.id}`} className="font-mono text-ui hover:text-primary">{b.slug}</Link>
+                      <div className="font-mono text-2xs text-muted-foreground">{b.id}</div>
                     </TD>
-                    <TD className="text-[13px]">{b.agent_name}</TD>
+                    <TD className="text-ui">{b.agent_name}</TD>
                     <TD><BoxStatusChip status={b.status} /></TD>
                     <TD>
                       <Mono>{b.provider}</Mono> <span className="text-muted-foreground">/</span> <Mono className="text-muted-foreground">{b.region}</Mono>
-                      {b.location && <div className="text-[11.5px] text-muted-foreground">{lf.region(b.location.region)} · {lf.short(b.location)}</div>}
+                      {b.location && <div className="text-xs text-muted-foreground">{lf.region(b.location.region)} · {lf.short(b.location)}</div>}
                     </TD>
                     <TD><LifecycleBadge lc={b.lifecycle} /></TD>
-                    <TD className="whitespace-nowrap text-[13px] text-muted-foreground">{b.status === "running" ? since(b.created_at) : "—"}</TD>
+                    <TD className="whitespace-nowrap text-ui text-muted-foreground">{b.status === "running" ? since(b.created_at) : "—"}</TD>
                     <TD className="min-w-[140px]">
                       <MoneyBudget spent={b.spent_usd} budget={b.budget_usd} />
                       <BudgetBar spent={b.spent_usd} budget={b.budget_usd} className="mt-1" />
@@ -225,7 +225,7 @@ function BoxesInner() {
           <div className="flex flex-col gap-2.5 md:hidden">
             {groups.map((g) => (
               <React.Fragment key={g.key}>
-              {g.title !== null && <div className="mt-1 px-1 text-[12.5px]">{g.title}</div>}
+              {g.title !== null && <div className="mt-1 px-1 text-xs">{g.title}</div>}
               {g.boxes.map((b) => (
               <Card key={b.id} className="p-3.5">
                 <div className="flex items-start justify-between gap-2">

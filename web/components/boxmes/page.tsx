@@ -19,7 +19,7 @@ export function PageHeader({ title, desc, actions, className }: { title: React.R
 export function SectionTitle({ children, right, className }: { children: React.ReactNode; right?: React.ReactNode; className?: string }) {
   return (
     <div className={cn("mb-3 flex flex-wrap items-center justify-between gap-2", className)}>
-      <h2 className="text-[15px] font-semibold">{children}</h2>
+      <h2 className="text-base font-semibold">{children}</h2>
       {right}
     </div>
   );
@@ -30,7 +30,7 @@ export function Empty({ title, desc, action }: { title: string; desc?: string; a
     <div className="flex flex-col items-center justify-center gap-2 rounded-lg border border-dashed border-border px-6 py-10 text-center">
       <Inbox className="size-6 text-muted-foreground" />
       <p className="text-sm font-medium">{title}</p>
-      {desc && <p className="max-w-sm text-[13px] text-muted-foreground">{desc}</p>}
+      {desc && <p className="max-w-sm text-ui text-muted-foreground">{desc}</p>}
       {action}
     </div>
   );
@@ -46,10 +46,10 @@ export function ErrorBox({ error, retry }: { error: unknown; retry?: () => void 
       <div className="min-w-0 flex-1">
         <p className="font-medium text-st-error">{t("loadError")}</p>
         <p className="mt-0.5 break-words text-muted-foreground">{msg}</p>
-        {hint && <p className="mt-0.5 break-words text-[13px] text-muted-foreground/80">{hint}</p>}
+        {hint && <p className="mt-0.5 break-words text-ui text-muted-foreground/80">{hint}</p>}
       </div>
       {retry && (
-        <button className="shrink-0 text-[13px] text-primary hover:underline" onClick={retry}>
+        <button className="shrink-0 text-ui text-primary hover:underline" onClick={retry}>
           {t("reload")}
         </button>
       )}

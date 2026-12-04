@@ -56,7 +56,7 @@ function Trend({ v }: { v?: number }) {
   const down = v < 0;
   const Icon = down ? TrendingDown : TrendingUp;
   return (
-    <span className={cn("inline-flex items-center gap-1 font-mono text-[12.5px]", down ? "text-st-warning" : "text-st-running")}>
+    <span className={cn("inline-flex items-center gap-1 font-mono text-xs", down ? "text-st-warning" : "text-st-running")}>
       <Icon className="size-3.5" />{t("trendPerDay", { n: Math.round(v * 100) / 100 })}
     </span>
   );
@@ -128,7 +128,7 @@ export function AccountBalanceChart({ provider, account }: { provider: string; a
   return (
     <div className="border-t border-border pt-3" data-balance-chart={account.id}>
       <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
-        <p className="flex flex-wrap items-center gap-1.5 text-[13px] font-medium">
+        <p className="flex flex-wrap items-center gap-1.5 text-ui font-medium">
           {t("title")}
           {data && <Badge variant="outline">{data.balance_api ? t("sourceApi") : t(`source.${data.source}`)}</Badge>}
           {data?.stale && <BalanceStaleBadge a={{ balance_stale: true, balance_error: data.balance_error, balance_at: data.balance_at }} />}
@@ -136,7 +136,7 @@ export function AccountBalanceChart({ provider, account }: { provider: string; a
         <WindowPicker value={days} onChange={setDays} />
       </div>
       {error ? <ErrorBox error={error} retry={() => mutate()} /> : !data ? <LoadingRows rows={2} /> : rows.length === 0 ? (
-        <p className="rounded-md border border-dashed border-border px-3 py-6 text-center text-[13px] text-muted-foreground">
+        <p className="rounded-md border border-dashed border-border px-3 py-6 text-center text-ui text-muted-foreground">
           {data.balance_api ? t("emptyApi", { min: Math.round(data.interval_s / 60) }) : t("emptyManual")}
         </p>
       ) : (
@@ -153,14 +153,14 @@ export function AccountBalanceChart({ provider, account }: { provider: string; a
               <Line yAxisId="burn" type="stepAfter" dataKey="burn" name={t("burn")} stroke={BURN} dot={false} strokeWidth={1.2} strokeOpacity={0.8} isAnimationActive={false} />
             </ComposedChart>
           </ResponsiveContainer>
-          <dl className="mt-2 grid grid-cols-2 gap-x-3 gap-y-1 text-[12.5px] sm:grid-cols-4">
+          <dl className="mt-2 grid grid-cols-2 gap-x-3 gap-y-1 text-xs sm:grid-cols-4">
             <div><dt className="text-muted-foreground">{t("spent")}</dt><dd className="font-mono">{money(data.spent, data.currency)}</dd></div>
             <div><dt className="text-muted-foreground">{t("topUps")}</dt><dd className="font-mono">{data.top_ups ? money(data.top_ups, data.currency) : "—"}</dd></div>
             <div><dt className="text-muted-foreground">{t("runwayTrend")}</dt><dd><Trend v={data.runway_trend_per_day} /></dd></div>
             <div><dt className="text-muted-foreground">{t("polled")}</dt><dd title={dateTime(data.polled_at)}>{data.balance_api ? relTime(data.polled_at) : "—"}</dd></div>
           </dl>
-          {data.stale && data.balance_error && <p className="mt-2 break-words text-[12.5px] text-st-warning">{t("staleLine", { error: data.balance_error, time: relTime(data.balance_at) })}</p>}
-          {data.balance_api && <p className="mt-1 text-[11.5px] text-muted-foreground">{t("apiNote", { min: Math.round(data.interval_s / 60) })}</p>}
+          {data.stale && data.balance_error && <p className="mt-2 break-words text-xs text-st-warning">{t("staleLine", { error: data.balance_error, time: relTime(data.balance_at) })}</p>}
+          {data.balance_api && <p className="mt-1 text-xs text-muted-foreground">{t("apiNote", { min: Math.round(data.interval_s / 60) })}</p>}
         </>
       )}
     </div>
@@ -197,7 +197,7 @@ export function ProviderRunwayTrend({ provider }: { provider: string }) {
           </LineChart>
         </ResponsiveContainer>
       </div>
-      <p className="text-[11.5px] text-muted-foreground sm:max-w-[13rem]">{t("burnNow", { v: usd(last.burn_per_hour_usd, 2) })} · {t("accountsN", { n: last.accounts })}</p>
+      <p className="text-xs text-muted-foreground sm:max-w-[13rem]">{t("burnNow", { v: usd(last.burn_per_hour_usd, 2) })} · {t("accountsN", { n: last.accounts })}</p>
     </Card>
   );
 }

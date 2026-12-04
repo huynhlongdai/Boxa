@@ -62,7 +62,7 @@ function StorageForm({ initial }: { initial: StorageView }) {
             </Field>
           </>
         ) : (
-          <p className="self-end text-[13px] text-muted-foreground">{t("localDesc")}</p>
+          <p className="self-end text-ui text-muted-foreground">{t("localDesc")}</p>
         )}
         <p className="text-xs text-muted-foreground md:col-span-2">{t("retentionNote", { keep: initial.keep_snapshots, days: initial.snapshot_retention_days || "∞" })}</p>
         <div className="flex flex-wrap gap-2 md:col-span-2">

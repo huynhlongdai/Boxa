@@ -55,12 +55,12 @@ export default function AgentsPage() {
               <TBody>
                 {data.items.map((a) => (
                   <TR key={a.id}>
-                    <TD><Link href={`/agents/${a.id}`} className="font-mono text-[13px] hover:text-primary">{a.name}</Link></TD>
+                    <TD><Link href={`/agents/${a.id}`} className="font-mono text-ui hover:text-primary">{a.name}</Link></TD>
                     <TD><Badge variant="outline" className="font-mono">{a.kind}</Badge></TD>
-                    <TD className="font-mono text-[13px]">{a.box_count}</TD>
+                    <TD className="font-mono text-ui">{a.box_count}</TD>
                     <TD className="min-w-[150px]"><MoneyBudget spent={a.spent_today_usd} budget={a.budget_day_usd} /><BudgetBar spent={a.spent_today_usd} budget={a.budget_day_usd} className="mt-1" /></TD>
                     <TD className="min-w-[150px]"><MoneyBudget spent={a.spent_month_usd} budget={a.budget_month_usd} /><BudgetBar spent={a.spent_month_usd} budget={a.budget_month_usd} className="mt-1" /></TD>
-                    <TD className="whitespace-nowrap text-[13px] text-muted-foreground">{relTime(a.last_call_at)}</TD>
+                    <TD className="whitespace-nowrap text-ui text-muted-foreground">{relTime(a.last_call_at)}</TD>
                   </TR>
                 ))}
               </TBody>

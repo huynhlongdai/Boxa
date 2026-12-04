@@ -2,39 +2,98 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Boxmes design tokens — direction A "Control plane" (web/DESIGN.md §2).
+   Mọi màu là bộ ba HSL dùng qua Tailwind (bg-background, text-st-error…); component không dùng hex thô.
+   :root = sáng, .dark = tối. Theme do script trong app/layout.tsx đặt trước khi vẽ (light | dark | system). */
 @layer base {
-  :root,
-  .dark {
-    /* Dark mode mặc định — bảng màu theo mockup Boxmes */
-    --background: 220 13% 4%;      /* #0a0b0d */
-    --foreground: 220 14% 92%;     /* #e8eaee */
-    --surface: 216 16% 9%;         /* #13161b */
-    --surface-2: 216 17% 13%;      /* #1b1f26 */
-    --card: 216 16% 9%;
-    --card-foreground: 220 14% 92%;
-    --popover: 216 16% 10%;
-    --popover-foreground: 220 14% 92%;
-    --primary: 217 91% 64%;        /* #4f8ff7 */
+  :root {
+    --background: 0 0% 100%;          /* #FFFFFF */
+    --foreground: 220 13% 9%;         /* #14161A */
+    --surface: 220 20% 97%;           /* #F7F8FA */
+    --surface-2: 220 14% 94%;         /* #EEF0F3 */
+    --card: 0 0% 100%;
+    --card-foreground: 220 13% 9%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 220 13% 9%;
+    --primary: 221 83% 53%;           /* #2563EB — nhãn trắng 5.2:1 */
     --primary-foreground: 0 0% 100%;
-    --muted: 216 17% 13%;
-    --muted-foreground: 216 10% 65%;
-    --accent: 216 17% 13%;
-    --accent-foreground: 220 14% 92%;
-    --destructive: 358 85% 64%;    /* #f1555b */
+    --link: 221 83% 53%;
+    --muted: 220 14% 94%;
+    --muted-foreground: 220 10% 40%;  /* #5B6270 — 6.1:1 trên trắng */
+    --accent: 220 14% 94%;
+    --accent-foreground: 220 13% 9%;
+    --destructive: 0 72% 42%;         /* #B91C1C */
     --destructive-foreground: 0 0% 100%;
-    --border: 216 13% 18%;         /* #262b33 */
-    --input: 216 13% 22%;
-    --ring: 217 91% 64%;
+    --border: 220 14% 90%;            /* #E3E6EB */
+    --input: 216 14% 85%;             /* #D3D8DF */
+    --ring: 221 83% 53%;
+    --overlay: 220 20% 10%;
+
+    /* Trạng thái (chữ trên nền trắng ≥ 4.5:1) */
+    --st-running: 142 72% 29%;        /* #15803D */
+    --st-sleeping: 220 10% 40%;       /* #5B6270 */
+    --st-provisioning: 221 83% 53%;   /* #2563EB */
+    --st-warning: 26 90% 37%;         /* #B45309 */
+    --st-error: 0 72% 42%;            /* #B91C1C */
+    --st-snapshot: 263 70% 50%;       /* #6D28D9 */
+    --st-on-warning: 0 0% 100%;       /* chữ trên nền warning đặc (đếm "Cần anh") */
+
+    /* Chuyển động */
+    --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+    --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+    --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+    --dur-fast: 120ms;
+    --dur-base: 180ms;
+    --dur-slow: 280ms;
   }
+  .dark {
+    --background: 222 18% 7%;         /* #0E1014 */
+    --foreground: 225 15% 92%;        /* #E7E9EE — 15.7:1 */
+    --surface: 220 16% 10%;           /* #16191F */
+    --surface-2: 220 17% 14%;         /* #1D2129 */
+    --card: 220 16% 10%;
+    --card-foreground: 225 15% 92%;
+    --popover: 220 16% 11%;
+    --popover-foreground: 225 15% 92%;
+    --primary: 217 91% 64%;           /* #4F8FF7 — nhãn tối #0B1220 5.9:1 */
+    --primary-foreground: 220 48% 9%; /* #0B1220 */
+    --link: 218 100% 72%;             /* #6EA2FF — 7.5:1 */
+    --muted: 220 17% 14%;
+    --muted-foreground: 218 11% 65%;  /* #9BA3AF — 7.5:1 */
+    --accent: 220 17% 14%;
+    --accent-foreground: 225 15% 92%;
+    --destructive: 358 85% 64%;       /* #F1555B */
+    --destructive-foreground: 357 44% 7%;
+    --border: 222 13% 18%;            /* #262A33 */
+    --input: 220 12% 22%;             /* #30353F */
+    --ring: 217 91% 64%;
+    --overlay: 222 30% 3%;
+
+    --st-running: 142 71% 45%;        /* #22C55E */
+    --st-sleeping: 218 8% 59%;        /* #8B93A1 */
+    --st-provisioning: 217 91% 64%;   /* #4F8FF7 */
+    --st-warning: 38 91% 55%;         /* #F5A524 */
+    --st-error: 358 85% 64%;          /* #F1555B */
+    --st-snapshot: 255 92% 76%;       /* #A78BFA */
+    --st-on-warning: 220 48% 9%;
+  }
+
   * {
     @apply border-border;
   }
   html {
+    color-scheme: light;
+    -webkit-tap-highlight-color: transparent;
+  }
+  html.dark {
     color-scheme: dark;
   }
   body {
     @apply bg-background text-foreground antialiased;
-    font-feature-settings: "ss01", "cv11";
+    font-feature-settings: "cv11", "ss03";
+  }
+  ::selection {
+    background: hsl(var(--primary) / 0.28);
   }
   /* Typography tiếng Việt: tiêu đề cân dòng, đoạn văn tránh dòng mồ côi; không tự gạch nối giữa từ ghép */
   h1, h2, h3, h4, .text-balance {
@@ -61,6 +120,41 @@
   code, kbd, pre, .font-mono {
     font-variant-ligatures: none;
   }
+  /* select gốc: nền/chữ rõ ràng theo theme (WIG) */
+  select, option {
+    background-color: hsl(var(--background));
+    color: hsl(var(--foreground));
+  }
+  /* Thanh cuộn theo theme */
+  * {
+    scrollbar-color: hsl(var(--border)) transparent;
+  }
+  a {
+    text-underline-offset: 3px;
+  }
+
+  /* Giảm chuyển động: tắt nhấp nháy/quay/vào cảnh; giữ thay đổi trạng thái tức thời */
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+    .animate-ping, .animate-pulse {
+      animation: none !important;
+    }
+  }
+}
+
+@layer components {
+  /* Liên kết bỏ qua điều hướng (a11y) */
+  .skip-link {
+    @apply sr-only;
+  }
+  .skip-link:focus {
+    @apply not-sr-only fixed left-3 top-3 z-[100] rounded-md bg-primary px-3 py-2 text-ui font-medium text-primary-foreground;
+  }
 }
 
 @layer utilities {
@@ -70,6 +164,7 @@
   /* Gom một cụm từ không cho xuống dòng giữa chừng */
   .ph { display: inline-block; }
   @media (max-width: 550px) { .ph { display: inline; } }
+  .ease-out-token { transition-timing-function: var(--ease-out); }
 }
 
 /* xterm */
@@ -78,7 +173,7 @@
 
 /* cmdk */
 [cmdk-group-heading] {
-  @apply px-2 pb-1 pt-2 text-[11px] font-medium uppercase tracking-wide text-muted-foreground;
+  @apply px-2 pb-1 pt-2 text-xs font-medium text-muted-foreground;
 }
 [cmdk-item][data-selected="true"] {
   @apply bg-surface-2;

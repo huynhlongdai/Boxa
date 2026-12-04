@@ -49,9 +49,9 @@ function NewKeyDialog({ agent }: { agent: Agent }) {
           </>
         ) : (
           <div className="rounded-lg border border-st-warning/40 bg-st-warning/5 p-3">
-            <p className="flex items-center gap-1.5 text-[13px] font-medium text-st-warning"><AlertTriangle className="size-4 shrink-0" /> {t("onceCopy")}</p>
+            <p className="flex items-center gap-1.5 text-ui font-medium text-st-warning"><AlertTriangle className="size-4 shrink-0" /> {t("onceCopy")}</p>
             <div className="mt-2 flex items-center gap-2">
-              <code className="min-w-0 flex-1 truncate rounded border border-border bg-background px-2 py-1.5 font-mono text-[13px]">{created.key}</code>
+              <code className="min-w-0 flex-1 truncate rounded border border-border bg-background px-2 py-1.5 font-mono text-ui">{created.key}</code>
               <CopyButton text={created.key ?? ""} label={tc("copyKey")} />
             </div>
           </div>
@@ -77,11 +77,11 @@ function PolicyForm({ agent }: { agent: Agent }) {
         <CardHeader><CardTitle>{t("budget")}</CardTitle></CardHeader>
         <CardContent className="flex flex-col gap-4">
           <div>
-            <div className="mb-1 flex justify-between text-[13px]"><span className="text-muted-foreground">{t("todayShort")}</span><MoneyBudget spent={agent.spent_today_usd} budget={agent.budget_day_usd} /></div>
+            <div className="mb-1 flex justify-between text-ui"><span className="text-muted-foreground">{t("todayShort")}</span><MoneyBudget spent={agent.spent_today_usd} budget={agent.budget_day_usd} /></div>
             <BudgetBar spent={agent.spent_today_usd} budget={agent.budget_day_usd} />
           </div>
           <div>
-            <div className="mb-1 flex justify-between text-[13px]"><span className="text-muted-foreground">{t("monthShort")}</span><MoneyBudget spent={agent.spent_month_usd} budget={agent.budget_month_usd} /></div>
+            <div className="mb-1 flex justify-between text-ui"><span className="text-muted-foreground">{t("monthShort")}</span><MoneyBudget spent={agent.spent_month_usd} budget={agent.budget_month_usd} /></div>
             <BudgetBar spent={agent.spent_month_usd} budget={agent.budget_month_usd} />
           </div>
           <div className="grid grid-cols-2 gap-3">
@@ -127,11 +127,11 @@ export default function AgentDetailPage() {
 
   return (
     <>
-      <Link href="/agents" className="mb-3 inline-flex items-center gap-1 text-[13px] text-muted-foreground hover:text-foreground"><ArrowLeft className="size-4" /> {t("back")}</Link>
+      <Link href="/agents" className="mb-3 inline-flex items-center gap-1 text-ui text-muted-foreground hover:text-foreground"><ArrowLeft className="size-4" /> {t("back")}</Link>
       <div className="mb-5 flex flex-wrap items-center gap-2">
         <h1 className="break-all font-mono text-xl font-semibold">{agent.name}</h1>
         <Badge variant="outline" className="font-mono">{agent.kind}</Badge>
-        <span className="text-[13px] text-muted-foreground">{t("meta", { created: relTime(agent.created_at), last: relTime(agent.last_call_at) })}</span>
+        <span className="text-ui text-muted-foreground">{t("meta", { created: relTime(agent.created_at), last: relTime(agent.last_call_at) })}</span>
       </div>
 
       <div className="mb-4 grid grid-cols-2 gap-3 lg:grid-cols-4">
@@ -155,10 +155,10 @@ export default function AgentDetailPage() {
               <TBody>
                 {myKeys.map((k) => (
                   <TR key={k.id}>
-                    <TD className="text-[13px]">{k.name}</TD>
+                    <TD className="text-ui">{k.name}</TD>
                     <TD><Mono>{k.prefix}…</Mono></TD>
                     <TD className="hidden sm:table-cell"><div className="flex flex-wrap gap-1">{k.scopes.map((s) => <Badge key={s} variant="outline" className="font-mono">{s}</Badge>)}</div></TD>
-                    <TD className="text-[13px] text-muted-foreground">{relTime(k.last_used_at)}</TD>
+                    <TD className="text-ui text-muted-foreground">{relTime(k.last_used_at)}</TD>
                     <TD className="text-right">
                       {k.revoked_at ? <Badge variant="gray">{t("revokedAgo", { time: relTime(k.revoked_at) })}</Badge> : (
                         <ConfirmButton size="xs" variant="outline" destructive title={t("revokeTitle", { prefix: k.prefix })} desc={t("revokeDesc")} confirmLabel={t("revoke")}
@@ -178,7 +178,7 @@ export default function AgentDetailPage() {
       <Card className="mt-4">
         <CardHeader>
           <CardTitle className="flex items-center gap-2"><Cable className="size-4" /> {t("connect")}</CardTitle>
-          <p className="text-[13px] text-muted-foreground">{t("connectDesc")}</p>
+          <p className="text-ui text-muted-foreground">{t("connectDesc")}</p>
         </CardHeader>
         <CardContent><SnippetViewer agentId={agent.id} agentName={agent.name} kind={agent.kind} kinds={kinds} /></CardContent>
       </Card>
@@ -190,7 +190,7 @@ export default function AgentDetailPage() {
             <ul className="divide-y divide-border">
               {boxes.items.map((b) => (
                 <li key={b.id} className="flex flex-wrap items-center gap-2 py-2.5">
-                  <Link href={`/boxes/${b.id}`} className="font-mono text-[13px] hover:text-primary">{b.slug}</Link>
+                  <Link href={`/boxes/${b.id}`} className="font-mono text-ui hover:text-primary">{b.slug}</Link>
                   <BoxStatusChip status={b.status} />
                   <Mono className="text-muted-foreground">{b.provider}/{b.region}</Mono>
                   <span className="ml-auto flex items-center gap-3 text-xs text-muted-foreground">

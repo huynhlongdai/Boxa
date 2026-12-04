@@ -1000,7 +1000,8 @@
     "maintenance": "Đang bảo trì:",
     "spentToday": "/ {budget} hôm nay",
     "language": "Ngôn ngữ",
-    "mainNav": "Điều hướng chính"
+    "mainNav": "Điều hướng chính",
+    "skipToContent": "Bỏ qua tới nội dung"
   },
   "status": {
     "box": {
@@ -3242,5 +3243,11 @@
     "next": "Tiếp",
     "create": "Tạo box",
     "creating": "Đang tạo {slug}"
+  },
+  "theme": {
+    "label": "Giao diện",
+    "light": "Sáng",
+    "dark": "Tối",
+    "system": "Theo hệ thống"
   }
 }

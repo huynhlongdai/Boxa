@@ -87,17 +87,17 @@ function AuditTable() {
             <TBody>
               {rows.map((e) => (
                 <TR key={e.id}>
-                  <TD className="whitespace-nowrap text-[13px] text-muted-foreground" title={e.ts}>{f.dateTime(e.ts)}</TD>
+                  <TD className="whitespace-nowrap text-ui text-muted-foreground" title={e.ts}>{f.dateTime(e.ts)}</TD>
                   <TD className="max-w-[220px]">
                     <Badge variant={KIND_TONE[e.actor_kind] ?? "outline"}>{t(`kind.${KINDS.includes(e.actor_kind) ? e.actor_kind : "other"}`)}</Badge>
-                    <span className="ml-1.5 break-all text-[13px]">{e.actor_label || e.actor}</span>
+                    <span className="ml-1.5 break-all text-ui">{e.actor_label || e.actor}</span>
                   </TD>
                   <TD className="whitespace-nowrap"><Mono className="text-xs">{e.ip || "—"}</Mono></TD>
                   <TD className="min-w-[220px]">
                     <Mono className="text-xs">{e.type}</Mono>
-                    <p className="mt-0.5 text-[13px] text-muted-foreground">{e.message}</p>
+                    <p className="mt-0.5 text-ui text-muted-foreground">{e.message}</p>
                   </TD>
-                  <TD className="whitespace-nowrap text-[13px]">{e.target ? <><span className="text-muted-foreground">{e.target.kind}</span> <Mono className="text-xs">{e.target.id}</Mono></> : "—"}</TD>
+                  <TD className="whitespace-nowrap text-ui">{e.target ? <><span className="text-muted-foreground">{e.target.kind}</span> <Mono className="text-xs">{e.target.id}</Mono></> : "—"}</TD>
                   <TD><Badge variant={e.outcome === "failure" ? "red" : "green"}>{t(`outcome.${e.outcome === "failure" ? "failure" : "success"}`)}</Badge></TD>
                 </TR>
               ))}

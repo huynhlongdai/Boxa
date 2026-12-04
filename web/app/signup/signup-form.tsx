@@ -41,9 +41,9 @@ function Waitlist({ initialEmail }: { initialEmail: string }) {
   const [busy, setBusy] = React.useState(false);
   return (
     <div className="flex flex-col gap-3">
-      <p className="text-[13px] text-muted-foreground">{t("closedDesc")}</p>
+      <p className="text-ui text-muted-foreground">{t("closedDesc")}</p>
       {pos !== null ? (
-        <p className="flex items-center gap-2 rounded-md border border-st-running/30 bg-st-running/10 px-3 py-2 text-[13px] text-st-running"><Check className="size-4" /> {t("waitlistJoined", { position: pos })}</p>
+        <p className="flex items-center gap-2 rounded-md border border-st-running/30 bg-st-running/10 px-3 py-2 text-ui text-st-running"><Check className="size-4" /> {t("waitlistJoined", { position: pos })}</p>
       ) : (
         <form
           className="flex flex-col gap-3"
@@ -144,7 +144,7 @@ export function SignupForm() {
                   <span key={i} className={cn("h-1 rounded-full", i < st ? (st <= 1 ? "bg-st-error" : st === 2 ? "bg-st-warning" : "bg-st-running") : "bg-surface-2")} />
                 ))}
               </div>
-              <span className="w-20 text-right text-[11.5px] text-muted-foreground">{password ? t(`strength.${st}` as "strength.0") : ""}</span>
+              <span className="w-20 text-right text-xs text-muted-foreground">{password ? t(`strength.${st}` as "strength.0") : ""}</span>
             </div>
             <Field label={t("name")}>
               <Input autoComplete="name" value={name} onChange={(e) => setName(e.target.value)} maxLength={80} />
@@ -159,7 +159,7 @@ export function SignupForm() {
                 <Input value={code} onChange={(e) => setCode(e.target.value.trim())} required className="font-mono" autoComplete="off" />
               </Field>
             )}
-            <label className="flex items-start gap-2 text-[13px]">
+            <label className="flex items-start gap-2 text-ui">
               <input type="checkbox" checked={terms} onChange={(e) => setTerms(e.target.checked)} className="mt-0.5 size-4 accent-primary" />
               <span>{t("terms")}</span>
             </label>
@@ -172,7 +172,7 @@ export function SignupForm() {
             <Button type="submit" disabled={busy || !email.trim() || password.length < minLen || !terms || (needCode && !code)}>
               <UserPlus /> {busy ? t("creating") : wsInvite ? t("submitInvite") : t("submit")}
             </Button>
-            <p className="text-center text-[13px] text-muted-foreground">
+            <p className="text-center text-ui text-muted-foreground">
               {t("haveAccount")} <Link href={loginHref} className="text-primary hover:underline">{t("loginLink")}</Link>
             </p>
           </form>
@@ -184,11 +184,11 @@ export function SignupForm() {
             <span className="mt-0.5 grid size-6 shrink-0 place-items-center rounded-full bg-primary/15 text-primary"><Check className="size-3.5" /></span>
             <div className="min-w-0">
               <p className="text-sm font-medium">{t(`benefits.${k}`)}</p>
-              <p className="text-[13px] text-muted-foreground">{t(`benefits.${k}Desc`)}</p>
+              <p className="text-ui text-muted-foreground">{t(`benefits.${k}Desc`)}</p>
             </div>
           </div>
         ))}
-        <p className="rounded-md border border-border bg-surface px-3 py-2 font-mono text-[12.5px] text-muted-foreground">{t("priceExample")}</p>
+        <p className="rounded-md border border-border bg-surface px-3 py-2 font-mono text-xs text-muted-foreground">{t("priceExample")}</p>
       </div>
     </div>
   );

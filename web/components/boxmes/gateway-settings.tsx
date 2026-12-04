@@ -43,7 +43,7 @@ export function GatewaySettingsCard({ value, onChange }: { value: GatewaySetting
           </Select>
         </Field>
         {!g ? <Skeleton className="h-24 md:col-span-2" /> : (
-          <div className="grid gap-2 text-[13px] md:col-span-2">
+          <div className="grid gap-2 text-ui md:col-span-2">
             <div className="flex flex-wrap items-center gap-2"><span className="w-40 shrink-0 text-muted-foreground">{t("pattern")}</span><Mono className="break-all" data-testid="gateway-pattern">{g.url_pattern}</Mono></div>
             {g.label_pattern && <div className="flex flex-wrap items-center gap-2"><span className="w-40 shrink-0 text-muted-foreground">{t("labelPattern")}</span><Mono className="break-all">{g.label_pattern}</Mono></div>}
             {g.alias_pattern && <div className="flex flex-wrap items-center gap-2"><span className="w-40 shrink-0 text-muted-foreground">{t("aliasPattern")}</span><Mono className="break-all text-muted-foreground">{g.alias_pattern}</Mono></div>}

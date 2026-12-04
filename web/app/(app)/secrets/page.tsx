@@ -35,11 +35,11 @@ function AddSecret({ agents }: { agents: Agent[] }) {
         <Field label={tc("name")} hint={t("nameHint")}><Input value={name} onChange={(e) => setName(e.target.value.toUpperCase().replace(/[^A-Z0-9_]/g, "_"))} placeholder="SHOPEE_COOKIE" className="font-mono" /></Field>
         <Field label={t("value")}><Textarea value={value} onChange={(e) => setValue(e.target.value)} className="font-mono" rows={3} autoComplete="off" spellCheck={false} /></Field>
         <div className="flex flex-col gap-1.5">
-          <span className="text-[13px] font-medium">{t("agents")}</span>
+          <span className="text-ui font-medium">{t("agents")}</span>
           <div className="flex flex-wrap gap-1.5">
             {agents.map((a) => (
               <button key={a.id} type="button" onClick={() => setSel((x) => (x.includes(a.id) ? x.filter((y) => y !== a.id) : [...x, a.id]))}
-                className={`rounded-full border px-2.5 py-1 font-mono text-[12px] ${sel.includes(a.id) ? "border-primary/60 bg-primary/15 text-primary" : "border-border text-muted-foreground"}`}>{a.name}</button>
+                className={`rounded-full border px-2.5 py-1 font-mono text-xs ${sel.includes(a.id) ? "border-primary/60 bg-primary/15 text-primary" : "border-border text-muted-foreground"}`}>{a.name}</button>
             ))}
           </div>
         </div>
@@ -87,7 +87,7 @@ export default function SecretsPage() {
   return (
     <>
       <PageHeader title={t("title")} desc={t("desc")} actions={<Can perm={PERMS.secretsWrite}><AddSecret agents={agents?.items ?? []} /></Can>} />
-      <p className="mb-4 flex items-center gap-1.5 text-[13px] text-muted-foreground"><EyeOff className="size-4 shrink-0" /> <span>{t.rich("hint", { mono: (c) => <span className="font-mono">{c}</span> })}</span></p>
+      <p className="mb-4 flex items-center gap-1.5 text-ui text-muted-foreground"><EyeOff className="size-4 shrink-0" /> <span>{t.rich("hint", { mono: (c) => <span className="font-mono">{c}</span> })}</span></p>
       {error ? <ErrorBox error={error} retry={() => mutate()} /> : !data ? <LoadingRows /> : !data.items.length ? <Empty title={t("empty")} /> : (
         <Card>
           <Table>
@@ -95,10 +95,10 @@ export default function SecretsPage() {
             <TBody>
               {data.items.map((s) => (
                 <TR key={s.name}>
-                  <TD><Mono>{s.name}</Mono><div className="font-mono text-[11px] text-muted-foreground">••••••••</div></TD>
+                  <TD><Mono>{s.name}</Mono><div className="font-mono text-2xs text-muted-foreground">••••••••</div></TD>
                   <TD><div className="flex flex-wrap gap-1">{s.agents.length ? s.agents.map((a) => <Badge key={a} variant="outline" className="font-mono">{name(a)}</Badge>) : <span className="text-xs text-muted-foreground">{t("unassigned")}</span>}</div></TD>
-                  <TD className="hidden whitespace-nowrap text-[13px] text-muted-foreground md:table-cell">{dateTime(s.created_at)}</TD>
-                  <TD className="whitespace-nowrap text-[13px] text-muted-foreground">{s.rotated_at ? relTime(s.rotated_at) : t("never")}</TD>
+                  <TD className="hidden whitespace-nowrap text-ui text-muted-foreground md:table-cell">{dateTime(s.created_at)}</TD>
+                  <TD className="whitespace-nowrap text-ui text-muted-foreground">{s.rotated_at ? relTime(s.rotated_at) : t("never")}</TD>
                   <TD>
                     <div className="flex justify-end gap-1">
                       <Can perm={PERMS.secretsWrite}>

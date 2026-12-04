@@ -73,7 +73,7 @@ export function useCheckout() {
 function Stat({ label, value, sub, className }: { label: string; value: React.ReactNode; sub?: React.ReactNode; className?: string }) {
   return (
     <div className={cn("flex min-w-0 flex-col gap-1 rounded-md border border-border p-3", className)}>
-      <span className="text-[12.5px] text-muted-foreground">{label}</span>
+      <span className="text-xs text-muted-foreground">{label}</span>
       <span className="font-mono text-lg leading-tight">{value}</span>
       {sub && <span className="text-xs text-muted-foreground">{sub}</span>}
     </div>
@@ -88,7 +88,7 @@ function BillingDisabled() {
       <CardContent className="flex flex-col items-center gap-2 px-6 py-12 text-center">
         <Power className="size-7 text-muted-foreground" />
         <p className="text-sm font-medium">{t("disabledTitle")}</p>
-        <p className="max-w-md text-[13px] text-muted-foreground">{t("disabledDesc")}</p>
+        <p className="max-w-md text-ui text-muted-foreground">{t("disabledDesc")}</p>
         <div className="mt-2 flex flex-wrap justify-center gap-2">
           <Button asChild size="sm" variant="outline"><Link href="/costs">{t("seeCosts")}</Link></Button>
           <Button asChild size="sm" variant="ghost"><Link href="/settings?tab=plan">{t("seePlanTab")}</Link></Button>
@@ -106,7 +106,7 @@ function NotBillable({ plan }: { plan: string }) {
       <CardContent className="flex flex-col items-center gap-2 px-6 py-12 text-center">
         <ShieldCheck className="size-7 text-st-running" />
         <p className="text-sm font-medium">{t("notBillableTitle", { plan: planLabel(plan) })}</p>
-        <p className="max-w-md text-[13px] text-muted-foreground">{t("notBillableDesc")}</p>
+        <p className="max-w-md text-ui text-muted-foreground">{t("notBillableDesc")}</p>
       </CardContent>
     </Card>
   );
@@ -118,13 +118,13 @@ function Banners({ b }: { b: BillingView }) {
   return (
     <>
       {!b.provider_ready && (
-        <div className="flex items-start gap-2 rounded-lg border border-st-warning/30 bg-st-warning/5 p-3 text-[13px]" data-billing-provider-note>
+        <div className="flex items-start gap-2 rounded-lg border border-st-warning/30 bg-st-warning/5 p-3 text-ui" data-billing-provider-note>
           <AlertTriangle className="mt-0.5 size-4 shrink-0 text-st-warning" />
           <span className="min-w-0"><span className="font-medium text-st-warning">{t("providerNotReady")}</span>{b.provider_note && <span className="block break-words text-muted-foreground">{b.provider_note}</span>}</span>
         </div>
       )}
       {b.payment_required ? (
-        <div className="flex items-start gap-2 rounded-lg border border-st-error/30 bg-st-error/5 p-3 text-[13px]" data-billing-empty>
+        <div className="flex items-start gap-2 rounded-lg border border-st-error/30 bg-st-error/5 p-3 text-ui" data-billing-empty>
           <AlertTriangle className="mt-0.5 size-4 shrink-0 text-st-error" />
           <span className="min-w-0">
             <span className="font-medium text-st-error">{t("emptyTitle")}</span>
@@ -133,7 +133,7 @@ function Banners({ b }: { b: BillingView }) {
           </span>
         </div>
       ) : b.low_balance ? (
-        <div className="flex items-start gap-2 rounded-lg border border-st-warning/30 bg-st-warning/5 p-3 text-[13px]" data-billing-low>
+        <div className="flex items-start gap-2 rounded-lg border border-st-warning/30 bg-st-warning/5 p-3 text-ui" data-billing-low>
           <AlertTriangle className="mt-0.5 size-4 shrink-0 text-st-warning" />
           <span className="min-w-0"><span className="font-medium text-st-warning">{t("lowTitle")}</span><span className="block text-muted-foreground">{t("lowDesc", { threshold: f.usd(creditsToUsd(b.low_balance_threshold_credits), 2) })}</span></span>
         </div>
@@ -161,7 +161,7 @@ function BalanceCard({ b }: { b: BillingView }) {
             <p className={cn("font-mono text-4xl font-semibold tracking-tight", balanceTone(b))} data-balance-usd={b.balance_usd}>{f.usd(b.balance_usd, 2)}</p>
             <p className="mt-1 font-mono text-xs text-muted-foreground">{t("credits", { n: f.num(b.balance_credits, 0) })}</p>
           </div>
-          <div className="pb-1 text-[13px]" data-runway>
+          <div className="pb-1 text-ui" data-runway>
             {b.runway_days !== undefined && b.runway_days !== null ? (
               <span className={cn("font-medium", b.runway_days < 3 ? "text-st-warning" : "text-foreground")}>{t("runway", { days: f.num(b.runway_days, b.runway_days < 10 ? 1 : 0) })}</span>
             ) : (
@@ -177,7 +177,7 @@ function BalanceCard({ b }: { b: BillingView }) {
           <Stat label={t("autoTopup")} value={b.auto_topup.enabled ? t("on") : t("off")} sub={b.auto_topup.enabled ? t("autoSummary", { amount: f.usd(b.auto_topup.amount_usd, 2), threshold: f.usd(b.auto_topup.threshold_usd, 2) }) : undefined} />
         </div>
         <div className="flex flex-col gap-1.5 rounded-md border border-border p-3" data-tier={tier.unlocked ? "unlocked" : "locked"}>
-          <span className="flex flex-wrap items-center justify-between gap-2 text-[13px]">
+          <span className="flex flex-wrap items-center justify-between gap-2 text-ui">
             <span className="flex items-center gap-1.5 font-medium"><Globe className="size-3.5" /> {t("tierTitle")}</span>
             {tier.unlocked || tier.public_url ? <Badge variant="green">{t("tierUnlocked")}</Badge> : <Badge variant="gray"><Lock className="size-3" /> {t("tierLocked")}</Badge>}
           </span>
@@ -217,8 +217,8 @@ function PacksCard({ b, canWrite }: { b: BillingView; canWrite: boolean }) {
               className="flex flex-col items-start gap-0.5 rounded-md border border-border bg-background px-3 py-2.5 text-left transition-colors hover:border-primary/60 hover:bg-primary/5 disabled:cursor-not-allowed disabled:opacity-50"
             >
               <span className="font-mono text-lg font-semibold">{f.usd(p.usd, 0)}</span>
-              <span className="font-mono text-[11.5px] text-muted-foreground">{t("credits", { n: f.num(p.credits, 0) })}</span>
-              {pending === `checkout-${p.id}` && <span className="text-[11px] text-primary">{t("opening")}</span>}
+              <span className="font-mono text-xs text-muted-foreground">{t("credits", { n: f.num(p.credits, 0) })}</span>
+              {pending === `checkout-${p.id}` && <span className="text-2xs text-primary">{t("opening")}</span>}
             </button>
           ))}
         </div>
@@ -297,7 +297,7 @@ function AutoTopupCard({ b, canWrite }: { b: BillingView; canWrite: boolean }) {
         <CardDescription>{t("autoDesc")}</CardDescription>
       </CardHeader>
       <CardContent className="flex flex-col gap-4">
-        <label className="flex items-center justify-between gap-3 rounded-md border border-border px-3 py-2.5 text-[13px]">
+        <label className="flex items-center justify-between gap-3 rounded-md border border-border px-3 py-2.5 text-ui">
           <span className="min-w-0">{t("autoEnable")}<span className="block text-xs text-muted-foreground">{t("autoEnableHint")}</span></span>
           <Switch checked={enabled} disabled={!canWrite} onCheckedChange={setEnabled} aria-label={t("autoEnable")} />
         </label>
@@ -360,15 +360,15 @@ function TransactionsCard() {
             <TBody>
               {data.items.map((x) => (
                 <TR key={x.id} data-tx={x.type}>
-                  <TD className="whitespace-nowrap text-[13px] text-muted-foreground">{f.dateTime(x.ts)}</TD>
+                  <TD className="whitespace-nowrap text-ui text-muted-foreground">{f.dateTime(x.ts)}</TD>
                   <TD><Badge variant={TX_TONE[x.type] ?? "outline"}>{label(x.type)}</Badge></TD>
-                  <TD className={cn("whitespace-nowrap text-right font-mono text-[13px]", x.amount_credits > 0 ? "text-st-running" : x.amount_credits < 0 ? "text-foreground" : "text-muted-foreground")}>
+                  <TD className={cn("whitespace-nowrap text-right font-mono text-ui", x.amount_credits > 0 ? "text-st-running" : x.amount_credits < 0 ? "text-foreground" : "text-muted-foreground")}>
                     {x.amount_credits > 0 ? "+" : ""}{f.usd(creditsToUsd(x.amount_credits), 2)}
                   </TD>
-                  <TD className="hidden whitespace-nowrap text-right font-mono text-[13px] text-muted-foreground sm:table-cell">{f.usd(creditsToUsd(x.balance_after), 2)}</TD>
-                  <TD className="hidden max-w-[320px] text-[12.5px] text-muted-foreground md:table-cell">
+                  <TD className="hidden whitespace-nowrap text-right font-mono text-ui text-muted-foreground sm:table-cell">{f.usd(creditsToUsd(x.balance_after), 2)}</TD>
+                  <TD className="hidden max-w-[320px] text-xs text-muted-foreground md:table-cell">
                     <span className="break-words">{x.note || x.ref || "—"}</span>
-                    {x.type === "grant" && x.remaining_credits !== undefined && <span className="block font-mono text-[11px]">{t("grantLeft", { usd: f.usd(creditsToUsd(x.remaining_credits), 2) })}{x.expires_at ? ` · ${t("expires", { time: f.dateTime(x.expires_at) })}` : ""}</span>}
+                    {x.type === "grant" && x.remaining_credits !== undefined && <span className="block font-mono text-2xs">{t("grantLeft", { usd: f.usd(creditsToUsd(x.remaining_credits), 2) })}{x.expires_at ? ` · ${t("expires", { time: f.dateTime(x.expires_at) })}` : ""}</span>}
                   </TD>
                 </TR>
               ))}
@@ -422,11 +422,11 @@ function InvoicesCard({ b, canWrite }: { b: BillingView; canWrite: boolean }) {
             <TBody>
               {data.items.map((i) => (
                 <TR key={i.id}>
-                  <TD className="whitespace-nowrap text-[13px] text-muted-foreground">{f.dateTime(i.created_at)}</TD>
-                  <TD className="text-[13px]"><span className="font-mono">{i.number || i.provider_ref}</span>{i.description && <span className="block text-xs text-muted-foreground">{i.description}</span>}</TD>
-                  <TD className="whitespace-nowrap text-right font-mono text-[13px]">{money(i)}</TD>
+                  <TD className="whitespace-nowrap text-ui text-muted-foreground">{f.dateTime(i.created_at)}</TD>
+                  <TD className="text-ui"><span className="font-mono">{i.number || i.provider_ref}</span>{i.description && <span className="block text-xs text-muted-foreground">{i.description}</span>}</TD>
+                  <TD className="whitespace-nowrap text-right font-mono text-ui">{money(i)}</TD>
                   <TD><Badge variant={i.status === "paid" ? "green" : i.status.includes("refund") ? "yellow" : "gray"}>{st(i.status)}</Badge></TD>
-                  <TD className="text-right">{i.url ? <a href={i.url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-[13px] text-primary hover:underline">PDF <ExternalLink className="size-3" /></a> : <span className="text-muted-foreground">—</span>}</TD>
+                  <TD className="text-right">{i.url ? <a href={i.url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-ui text-primary hover:underline">PDF <ExternalLink className="size-3" /></a> : <span className="text-muted-foreground">—</span>}</TD>
                 </TR>
               ))}
             </TBody>
@@ -489,7 +489,7 @@ export function BalanceChip() {
       data-balance-chip={b.payment_required ? "empty" : b.low_balance ? "low" : "ok"}
       title={t("chipTitle")}
       className={cn(
-        "flex items-center gap-1.5 rounded-md border px-2 py-1 font-mono text-[12px]",
+        "flex items-center gap-1.5 rounded-md border px-2 py-1 font-mono text-xs",
         b.payment_required ? "border-st-error/40 bg-st-error/10" : b.low_balance ? "border-st-warning/40 bg-st-warning/10" : "border-border",
       )}
     >

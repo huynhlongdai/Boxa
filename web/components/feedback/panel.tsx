@@ -227,7 +227,7 @@ export function FeedbackPanel({ initialShot, captureFailed, onClose }: { initial
               <Annotator key={cur.id} shot={cur} tool={tool} onChange={setStrokes} />
             </>
           ) : (
-            <div className="grid h-28 place-items-center rounded-md border border-dashed border-border text-[13px] text-muted-foreground">{t("noImages")}</div>
+            <div className="grid h-28 place-items-center rounded-md border border-dashed border-border text-ui text-muted-foreground">{t("noImages")}</div>
           )}
           <div className="flex flex-wrap items-center gap-2">
             {shots.map((s, i) => (
@@ -257,7 +257,7 @@ export function FeedbackPanel({ initialShot, captureFailed, onClose }: { initial
                 e.target.value = "";
               }}
             />
-            <span className="text-[12px] text-muted-foreground">{t("pasteHint", { n: shots.length, max: MAX_IMAGES })}</span>
+            <span className="text-xs text-muted-foreground">{t("pasteHint", { n: shots.length, max: MAX_IMAGES })}</span>
           </div>
         </div>
 
@@ -276,11 +276,11 @@ export function FeedbackPanel({ initialShot, captureFailed, onClose }: { initial
         <Field label={t("body")}>
           <Textarea value={body} onChange={(e) => setBody(e.target.value)} placeholder={t("bodyPh")} rows={4} maxLength={10000} data-feedback-body />
         </Field>
-        <details className="rounded-md border border-border px-3 py-2 text-[12.5px] text-muted-foreground">
+        <details className="rounded-md border border-border px-3 py-2 text-xs text-muted-foreground">
           <summary className="cursor-pointer select-none">
             {t("context")} · {t("contextSummary", { route: context.route ?? "", viewport: context.viewport ?? "", errors: nErr, fetches: nFail })}
           </summary>
-          <pre className="mt-2 max-h-48 overflow-auto whitespace-pre-wrap break-all font-mono text-[11px]">{JSON.stringify(context, null, 2)}</pre>
+          <pre className="mt-2 max-h-48 overflow-auto whitespace-pre-wrap break-all font-mono text-2xs">{JSON.stringify(context, null, 2)}</pre>
         </details>
 
         <DialogFooter>
