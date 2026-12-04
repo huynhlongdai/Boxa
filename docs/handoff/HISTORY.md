@@ -218,3 +218,6 @@ Phần 1 là các mốc và quyết định quan trọng, có giải thích lý 
 - Render: `mgr-gw-pro` (core, trả phí, đĩa bền) + `mgr-web` deploy `77dd986`; trước deploy đã kéo góp ý (1 báo cáo test, `done`). `mgr-gw` cũ đã suspend.
 - Kiểm live (chỉ đọc, phiên admin key, headless Chrome, dừng 62 s, không 429): /infra?s=providers 18 provider, /infra?s=sandbox 12, mở hàng E2B/Novita/Prized thấy key `auth_failed` kèm lỗi 401; trang chi tiết E2B có bảng key; 0 lỗi client. **Phát hiện:** key env của E2B, Novita và Prized có **cùng vân tay** `1241936d…` (không có đuôi → giá trị < 12 ký tự) → nhiều khả năng cả ba biến `E2B_API_KEY` / `NOVITA_API_KEY` / `PRIZED_API_KEY` trên Render đang chứa cùng một giá trị giữ chỗ, nên cả ba bị 401. Chủ dự án cần dán key thật (qua "+ Thêm API key" hoặc env).
 
+
+## 2026-12-04 — web: nút chép từ khoá xác nhận (góp ý fb_5qkkx7het5a6)
+- `679e9ab`: component dùng chung `TypeToConfirm` (components/boxmes/confirm.tsx) — từ khoá font-mono + select-all, nút Copy một chạm ("Đã chép", có fallback execCommand), ô nhập không chặn dán. Áp dụng cho mọi hộp thoại gõ-để-xác-nhận: xoá box, secret, host (ConfirmButton), xoá API key nhà cung cấp/sandbox (provider-accounts), dừng khẩn cấp bước 2 (DUNG). Deploy chỉ `mgr-web`.
