@@ -3,6 +3,12 @@
 // nên key không bao giờ nằm trong JS phía client.
 import { normalizeResponse, normLint } from "./normalize";
 import type {
+  BulkInviteResult,
+  EmailInvitesResult,
+  PlatformInvite,
+  PlatformInviteInput,
+  WaitlistInviteRow,
+  WaitlistStatus,
   CurrentWorkspace,
   InvitePreview,
   Me,
@@ -321,6 +327,14 @@ export const paths = {
   billingInvoices: "/billing/invoices",
   adminWorkspaces: "/admin/workspaces",
   adminAbuse: "/admin/abuse/reports",
+  // v2.4 growth (M17): mã mời theo chiến dịch, waitlist, funnel (admin nền tảng), giới thiệu (người dùng), waitlist công khai
+  adminInvites: "/admin/invites",
+  adminWaitlist: (sort?: "joined" | "referrals") => `/admin/waitlist${qs({ sort })}`,
+  growthFunnel: (f?: { campaign?: string; channel?: string; from?: string; to?: string }) => `/admin/growth/funnel${qs(f)}`,
+  growthCampaigns: (f?: { from?: string; to?: string }) => `/admin/growth/campaigns${qs(f)}`,
+  growthReferrals: "/admin/growth/referrals?limit=50",
+  referralsMe: "/referrals/me",
+  waitlistMe: (token: string) => `/waitlist/me${qs({ token })}`,
   // v2.4 hộp thư góp ý (admin nền tảng)
   adminFeedback: (f?: { status?: string; limit?: number; offset?: number }) => `/admin/feedback${qs(f)}`,
   adminFeedbackOne: (id: string) => `/admin/feedback/${encodeURIComponent(id)}`,
@@ -458,6 +472,16 @@ export const api = {
   rotateWebhookSecret: (id: string) => http.post<WebhookCreated>(`${paths.webhook(id)}/rotate-secret`),
   testWebhook: (id: string, event?: string) => http.post<WebhookDelivery>(`${paths.webhook(id)}/test`, event ? { event } : {}),
   redeliverWebhook: (deliveryId: string) => http.post<WebhookDelivery>(`/webhooks/deliveries/${encodeURIComponent(deliveryId)}/redeliver`),
+  // ---- v2.4 growth (M17) ----
+  createPlatformInvite: (body: PlatformInviteInput) => http.post<PlatformInvite>(paths.adminInvites, body),
+  bulkInvites: (body: { count: number; campaign?: string; channel?: string; max_uses?: number; expires_in_hours?: number; note?: string }) => http.post<BulkInviteResult>("/admin/invites/bulk", body),
+  emailInvites: (body: { text?: string; emails?: string[]; campaign?: string; channel?: string; expires_in_hours?: number; note?: string }) => http.post<EmailInvitesResult>("/admin/invites/email", body),
+  deletePlatformInvite: (id: string) => http.del<{ ok: boolean }>(`${paths.adminInvites}/${encodeURIComponent(id)}`),
+  inviteWaitlist: (body: { emails?: string[]; count?: number; sort?: "joined" | "referrals"; expires_in_hours?: number; campaign?: string; channel?: string }) =>
+    http.post<List<WaitlistInviteRow>>("/admin/waitlist/invite", body),
+  deleteWaitlist: (email: string) => http.del<{ ok: boolean }>(`/admin/waitlist/${encodeURIComponent(email)}`),
+  joinWaitlist: (body: { email: string; note?: string; ref?: string; utm_source?: string; utm_medium?: string; utm_campaign?: string }) => http.post<WaitlistStatus>("/waitlist", body),
+  waitlistMe: (token: string) => http.get<WaitlistStatus>(paths.waitlistMe(token)),
   // ---- v2.4 góp ý trong app ----
   submitFeedback: (body: FeedbackInput) => http.post<FeedbackReceipt>("/feedback", body),
   adminPatchFeedback: (id: string, patch: { status?: FeedbackStatus; note?: string }) => http.patch<Feedback>(paths.adminFeedbackOne(id), patch),

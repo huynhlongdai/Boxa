@@ -1,5 +1,5 @@
 "use client";
-// Khu "Quản trị nền tảng" (PA): /infra, /infra/providers/[id], /infra/adapters, /admin, /admin/feedback.
+// Khu "Quản trị nền tảng" (PA): /infra, /infra/providers/[id], /infra/adapters, /admin, /admin/growth, /admin/feedback.
 // Đây là công cụ của người vận hành Boxmes, không phải tính năng của workspace khách: một lối vào riêng ở đáy rail,
 // dải tiêu đề + tab con dùng chung, breadcrumb "Quản trị nền tảng / …" và dấu "Chế độ quản trị nền tảng" trên top bar.
 // Người không phải quản trị nền tảng vào thẳng URL → trang 403 rõ ràng (Core cũng từ chối mọi API /admin/*).

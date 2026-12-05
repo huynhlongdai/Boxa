@@ -1924,3 +1924,40 @@ export interface FeedbackReceipt {
   status: FeedbackStatus;
   images: number;
 }
+
+// ---- v2.4 growth (M17): mã mời theo chiến dịch, waitlist, giới thiệu bạn bè, funnel (docs/api-contract-v1.md "v2.4 growth") ----
+export interface InviteStats { signed_up: number; verified: number; first_box: number; paid: number }
+export interface PlatformInvite {
+  id: string; code: string; max_uses: number; uses: number; expires_at: string | null; note: string; created_by: string; created_at: string;
+  campaign: string; channel: string; redemptions?: number; stats?: InviteStats;
+}
+export interface PlatformInviteInput { code?: string; max_uses?: number; expires_in_hours?: number; note?: string; email?: string; campaign?: string; channel?: string }
+export interface BulkInviteResult { count: number; codes: PlatformInvite[] }
+export interface EmailInviteRow { email: string; code?: string; invite_id?: string; link?: string; sent: boolean; error?: string }
+export interface EmailInvitesResult { email_configured: boolean; email_not_configured: boolean; created: number; sent: number; results: EmailInviteRow[] }
+export interface WaitlistEntry {
+  id: string; email: string; note: string; created_at: string; ref_code?: string; referred_code?: string;
+  utm_source?: string; utm_medium?: string; utm_campaign?: string; invited_at?: string | null; referrals: number; position?: number;
+}
+export interface WaitlistInviteRow { email: string; code?: string; invite_id?: string; sent?: boolean; email_not_configured?: boolean; error?: string }
+export interface WaitlistStatus {
+  ok: boolean; email: string; position?: number; total?: number; token?: string; ref_code?: string; share_url?: string;
+  referrals: number; invited: boolean; joined_at?: string;
+}
+export type FunnelKey = "issued" | "signed_up" | "verified" | "first_box" | "retained_7d" | "paid";
+export const FUNNEL_KEYS: FunnelKey[] = ["issued", "signed_up", "verified", "first_box", "retained_7d", "paid"];
+export interface GrowthFunnel {
+  campaign?: string; channel?: string; from?: string; to?: string; codes: number; seats: number; redeemed: number; waitlist_joined: number; referred: number;
+  stages: { key: FunnelKey; count: number; eligible?: number }[];
+}
+export interface CampaignRow {
+  campaign: string; channel: string; codes: number; seats: number; redeemed: number; waitlist_joined: number; signed_up: number; verified: number;
+  first_box: number; retained_7d: number; eligible_7d: number; paid: number; last_signup_at?: string; created_at?: string;
+}
+export interface ReferrerRow { user_id: string; email: string; code?: string; signed_up: number; waitlist_joins: number; paid: number; rewarded: number; rejected: number; earned_credits: number; earned_usd: number }
+export type RewardStatus = "granted" | "rejected" | "capped";
+export interface ReferredUser { email: string; joined_at: string; verified: boolean; paid: boolean; reward?: RewardStatus; credits?: number }
+export interface ReferralView {
+  code: string; link: string; waitlist_link: string; signed_up: number; paid: number; rewarded: number; earned_credits: number; earned_usd: number;
+  referrer_usd: number; referee_usd: number; credit_days: number; max_rewards: number; enabled: boolean; referred: ReferredUser[];
+}

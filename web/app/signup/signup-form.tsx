@@ -1,7 +1,8 @@
 "use client";
 // Đăng ký (spec §3.1): email · mật khẩu (thanh độ mạnh) · tên · tên workspace · mã mời (khi signup_mode=invite) · đồng ý điều khoản.
-// ?invite=<mã mời> tự điền mã; ?workspace_invite=<token>&email= khi đến từ lời mời workspace (/invite/<token>):
+// ?invite=<mã mời> hoặc ?code=<mã mời> (v2.4) tự điền mã; ?workspace_invite=<token>&email= khi đến từ lời mời workspace (/invite/<token>):
 // tài khoản vào thẳng workspace đó, không cần mã mời, không tạo workspace riêng.
+// v2.4 (M17): ?ref=<mã giới thiệu> + utm_source/utm_medium/utm_campaign đi kèm lần đăng ký; chế độ mời có lối sang /waitlist.
 import * as React from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -33,12 +34,35 @@ function suggestWorkspace(email: string) {
   return (base ?? "").replace(/[^a-zA-Z0-9-]+/g, "-").replace(/^-+|-+$/g, "").toLowerCase().slice(0, 40);
 }
 
+const UTM = ["utm_source", "utm_medium", "utm_campaign"] as const;
+
+/** ?ref= + utm_* của link hiện tại (chuyển tiếp sang /waitlist và gửi kèm lần đăng ký). */
+function useAttribution() {
+  const sp = useSearchParams();
+  return React.useMemo(() => {
+    const out: Record<string, string> = {};
+    const ref = (sp.get("ref") ?? "").trim();
+    if (ref) out.ref = ref;
+    for (const k of UTM) {
+      const v = (sp.get(k) ?? "").trim();
+      if (v) out[k] = v;
+    }
+    return out;
+  }, [sp]);
+}
+
+function waitlistHref(attr: Record<string, string>, email: string) {
+  const q = new URLSearchParams({ ...attr, ...(email.trim() ? { email: email.trim() } : {}) });
+  return q.size ? `/waitlist?${q.toString()}` : "/waitlist";
+}
+
 function Waitlist({ initialEmail }: { initialEmail: string }) {
   const t = useTranslations("signup");
   const [email, setEmail] = React.useState(initialEmail);
   const [pos, setPos] = React.useState<number | null>(null);
   const [err, setErr] = React.useState<string | null>(null);
   const [busy, setBusy] = React.useState(false);
+  const attr = useAttribution();
   return (
     <div className="flex flex-col gap-3">
       <p className="text-ui text-muted-foreground">{t("closedDesc")}</p>
@@ -52,7 +76,7 @@ function Waitlist({ initialEmail }: { initialEmail: string }) {
             setBusy(true);
             setErr(null);
             try {
-              const r = await http.post<{ position?: number }>("/waitlist", { email });
+              const r = await http.post<{ position?: number }>("/waitlist", { email, ...attr });
               setPos(r.position ?? 0);
             } catch (x) {
               setErr(x instanceof ApiError ? [x.message, x.hint].filter(Boolean).join(" — ") : String(x));
@@ -66,6 +90,7 @@ function Waitlist({ initialEmail }: { initialEmail: string }) {
           <Button type="submit" disabled={busy || !email.trim()}><ListPlus /> {t("joinWaitlist")}</Button>
         </form>
       )}
+      <Link href={waitlistHref(attr, email)} className="font-mono text-ui text-link hover:underline" data-signup-waitlist>{t("waitlistPage")} ▸</Link>
     </div>
   );
 }
@@ -82,7 +107,8 @@ export function SignupForm() {
   const [name, setName] = React.useState("");
   const [workspace, setWorkspace] = React.useState("");
   const [wsTouched, setWsTouched] = React.useState(false);
-  const [code, setCode] = React.useState(sp.get("invite") ?? "");
+  const [code, setCode] = React.useState((sp.get("code") ?? sp.get("invite") ?? "").trim());
+  const attr = useAttribution();
   const [terms, setTerms] = React.useState(false);
   const [err, setErr] = React.useState<ApiError | string | null>(null);
   const [busy, setBusy] = React.useState(false);
@@ -109,6 +135,7 @@ export function SignupForm() {
         name,
         ...(wsInvite ? { workspace_invite: wsInvite } : { workspace: wsName }),
         ...(needCode ? { invite_code: code } : {}),
+        ...attr,
       });
       router.push(next);
       router.refresh();
@@ -156,8 +183,16 @@ export function SignupForm() {
             )}
             {needCode && (
               <Field label={t("inviteCode")} hint={t("inviteCodeHint")}>
-                <Input value={code} onChange={(e) => setCode(e.target.value.trim())} required className="font-mono" autoComplete="off" />
+                <Input value={code} onChange={(e) => setCode(e.target.value.trim())} required className="font-mono" autoComplete="off" data-signup-code />
               </Field>
+            )}
+            {needCode && !code && (
+              <p className="-mt-2 text-ui text-muted-foreground">
+                {t("noCode")} <Link href={waitlistHref(attr, email)} className="text-link hover:underline" data-signup-waitlist>{t("waitlistPage")} ▸</Link>
+              </p>
+            )}
+            {attr.ref && !wsInvite && (
+              <p className="-mt-1 font-mono text-xs text-failover" data-signup-ref><span aria-hidden>◇ </span>{t("referredBy", { code: attr.ref })}</p>
             )}
             <label className="flex items-start gap-2 text-ui">
               <input type="checkbox" checked={terms} onChange={(e) => setTerms(e.target.checked)} className="mt-0.5 size-4 accent-primary" />
@@ -166,7 +201,11 @@ export function SignupForm() {
             {err && (
               <FormError>
                 {typeof err === "string" ? err : [err.message, err.hint].filter(Boolean).join(" — ")}
-                {codeError && <span className="mt-1 block">{t("codeWaitlist")}</span>}
+                {codeError && (
+                  <span className="mt-1 block">
+                    {t("codeWaitlist")} <Link href={waitlistHref(attr, email)} className="text-link hover:underline">{t("waitlistPage")} ▸</Link>
+                  </span>
+                )}
               </FormError>
             )}
             <Button type="submit" disabled={busy || !email.trim() || password.length < minLen || !terms || (needCode && !code)}>

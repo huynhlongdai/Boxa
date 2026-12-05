@@ -1,7 +1,7 @@
 "use client";
-// Cài đặt (v2.0, spec §14): tab Chung (workspace) · Thành viên · Thanh toán (v2.1) · Gói & hạn mức · Webhooks (v2.2 M19) · Hệ thống (cấu hình toàn instance, chỉ quản trị nền tảng).
+// Cài đặt (v2.0, spec §14): tab Chung (workspace) · Thành viên · Thanh toán (v2.1) · Gói & hạn mức · Webhooks (v2.2 M19) · Giới thiệu bạn bè (v2.4 M17) · Hệ thống (cấu hình toàn instance, chỉ quản trị nền tảng).
 import * as React from "react";
-import { Building2, CreditCard, Gauge, Globe, Languages, Network, PiggyBank, Recycle, Save, Server, Users, Webhook } from "lucide-react";
+import { Building2, CreditCard, Gauge, Gift, Globe, Languages, Network, PiggyBank, Recycle, Save, Server, Users, Webhook } from "lucide-react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { api, paths } from "@/lib/api";
@@ -14,6 +14,7 @@ import { MembersTab } from "@/components/boxmes/members";
 import { PlanUsageTab } from "@/components/boxmes/plan-usage";
 import { BillingTab } from "@/components/boxmes/billing";
 import { WebhooksTab } from "@/components/boxmes/webhooks";
+import { ReferralsTab } from "@/components/boxmes/referrals";
 import { usePlanLabel, useRoleLabel } from "@/components/boxmes/workspace";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -185,7 +186,7 @@ function GeneralTab() {
   );
 }
 
-const TABS = ["general", "members", "billing", "plan", "webhooks", "instance"] as const;
+const TABS = ["general", "members", "billing", "plan", "webhooks", "referrals", "instance"] as const;
 type Tab = (typeof TABS)[number];
 
 export function SettingsTabs({ fixedTab }: { fixedTab?: Tab }) {
@@ -197,8 +198,8 @@ export function SettingsTabs({ fixedTab }: { fixedTab?: Tab }) {
   const q = sp.get("tab");
   const tab: Tab = fixedTab && pathname !== "/settings" && !q ? fixedTab : TABS.includes(q as Tab) ? (q as Tab) : "general";
   // v2.1: tab Thanh toán có URL riêng /settings/billing (đích của billing_url trong PAYMENT_REQUIRED và mục sidebar).
-  // v2.2: tab Webhooks có URL riêng /settings/webhooks.
-  const go = (v: string) => router.replace(v === "general" ? "/settings" : v === "billing" || v === "webhooks" ? `/settings/${v}` : `/settings?tab=${v}`, { scroll: false });
+  // v2.2: tab Webhooks có URL riêng /settings/webhooks. v2.4 (M17): Giới thiệu bạn bè ở /settings/referrals.
+  const go = (v: string) => router.replace(v === "general" ? "/settings" : v === "billing" || v === "webhooks" || v === "referrals" ? `/settings/${v}` : `/settings?tab=${v}`, { scroll: false });
   return (
     <>
       <PageHeader title={t("title")} desc={t("descV2")} />
@@ -209,6 +210,7 @@ export function SettingsTabs({ fixedTab }: { fixedTab?: Tab }) {
           <TabsTrigger value="billing"><CreditCard /> {t("tabBilling")}</TabsTrigger>
           <TabsTrigger value="plan"><Gauge /> {t("tabPlan")}</TabsTrigger>
           {(can(PERMS.webhooks) || tab === "webhooks") && <TabsTrigger value="webhooks" data-settings-webhooks><Webhook /> {t("tabWebhooks")}</TabsTrigger>}
+          <TabsTrigger value="referrals" data-settings-referrals><Gift /> {t("tabReferrals")}</TabsTrigger>
           {session && platformAdmin && <TabsTrigger value="instance"><Server /> {t("tabInstance")}</TabsTrigger>}
         </TabsList>
         <TabsContent value="general"><GeneralTab /></TabsContent>
@@ -216,6 +218,7 @@ export function SettingsTabs({ fixedTab }: { fixedTab?: Tab }) {
         <TabsContent value="billing"><BillingTab /></TabsContent>
         <TabsContent value="plan"><PlanUsageTab /></TabsContent>
         <TabsContent value="webhooks"><WebhooksTab /></TabsContent>
+        <TabsContent value="referrals">{tab === "referrals" ? <ReferralsTab /> : null}</TabsContent>
         <TabsContent value="instance">{platformAdmin ? <InstanceSettings /> : null}</TabsContent>
       </Tabs>
     </>

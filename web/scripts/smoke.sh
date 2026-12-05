@@ -47,7 +47,7 @@ check_page() {
   ok "[$l] 200 $path"
 }
 
-ROUTES="/ /boxes /boxes/box_7f3a91 /boxes/box_7f3a91?tab=logs /boxes/box_a9d054?tab=ports /boxes/box_5e2b70?tab=ports /boxes/box_a9d054?tab=access /boxes/box_a9d054?tab=terminal /boxes/box_51be07?tab=terminal /recommend /infra?s=health /infra?s=catalog /infra?s=speed /infra?s=mesh /infra?s=sandbox /infra?s=providers /infra/providers/hetzner /infra/providers/e2b?tab=sandbox /infra/providers/runpod /infra/adapters /boxes/box_5e2b70 /agents /agents/agt_kecon /costs /infra /templates /secrets /settings /settings/billing /settings/webhooks /audit /approvals /admin?s=workspaces /admin/feedback /developers /onboarding /login /forgot-password /reset-password?token=t /verify-email?token=t /abuse"
+ROUTES="/ /boxes /boxes/box_7f3a91 /boxes/box_7f3a91?tab=logs /boxes/box_a9d054?tab=ports /boxes/box_5e2b70?tab=ports /boxes/box_a9d054?tab=access /boxes/box_a9d054?tab=terminal /boxes/box_51be07?tab=terminal /recommend /infra?s=health /infra?s=catalog /infra?s=speed /infra?s=mesh /infra?s=sandbox /infra?s=providers /infra/providers/hetzner /infra/providers/e2b?tab=sandbox /infra/providers/runpod /infra/adapters /boxes/box_5e2b70 /agents /agents/agt_kecon /costs /infra /templates /secrets /settings /settings/billing /settings/webhooks /audit /approvals /admin?s=workspaces /admin/feedback /admin/growth /settings/referrals /developers /onboarding /login /forgot-password /reset-password?token=t /verify-email?token=t /abuse"
 
 echo "== Trang × ngôn ngữ (cookie boxmes_locale)"
 for l in $LOCALES; do
@@ -58,7 +58,7 @@ check /khong-ton-tai 404
 echo "== Landing marketing (/welcome = trang chủ cho khách chưa đăng nhập, /pricing)"
 declare -A MKWORD=([vi]="Bắt đầu miễn phí" [en]="Start free" [zh]="免费开始" [ja]="無料で始める")
 for l in $LOCALES; do
-  for r in /welcome /pricing; do
+  for r in /welcome /pricing /waitlist; do
     body=$(curl -s -w '\n__CODE__%{http_code}' -b "boxmes_locale=$l" "$BASE$r")
     code="${body##*__CODE__}"
     if [ "$code" = "200" ] && grep -q "<html lang=\"$l\"" <<<"$body" && grep -qF "${MKWORD[$l]}" <<<"$body"; then ok "[$l] 200 $r"; else bad "[$l] $code $r (thiếu lang/CTA)"; fi
@@ -520,6 +520,37 @@ hti=$(grep -rls "skipAutoScale" .next/static/chunks | xargs -r -n1 basename | he
 shared=$(node -e 'const fs=require("fs");const a=[];for(const f of ["./.next/build-manifest.json","./.next/app-build-manifest.json"]){if(!fs.existsSync(f))continue;const m=JSON.parse(fs.readFileSync(f,"utf8"));a.push(...(m.rootMainFiles||[]));for(const v of Object.values(m.pages||{}))a.push(...v)}console.log([...new Set(a)].join(" "))')
 leak=0; for f in $hti; do grep -qF "$f" <<<"$shared" && leak=1; done
 [ -n "$hti" ] && [ $leak = 0 ] && ok "html-to-image tách chunk riêng, không nằm trong entry nào (nạp lười)" || bad "html-to-image: chunk=[$hti] leak=$leak"
+
+echo "== v2.4 growth (M17): mã mời chiến dịch, waitlist công khai, giới thiệu, funnel"
+for l in $LOCALES; do
+  body=$(curl -s -w '\n__CODE__%{http_code}' -b "boxmes_locale=$l" "$BASE/waitlist?ref=RNGOC77&utm_source=x&utm_campaign=launch-week")
+  [ "${body##*__CODE__}" = "200" ] && grep -q 'mk-waitlist-title' <<<"$body" && ok "[$l] 200 /waitlist?ref=&utm_*" || bad "[$l] /waitlist ${body##*__CODE__}"
+done
+for q in "invite=BOXMES-AAAA-BBBB" "code=BOXMES-AAAA-BBBB&ref=RANH9ZX&utm_source=x"; do check "/signup?$q"; done
+WLT=$(jx POST waitlist '{"email":"smoke-wl@example.com","note":"smoke","ref":"RNGOC77","utm_source":"X","utm_campaign":"Launch Week"}' 'j.token')
+expect "POST /waitlist (token, vị trí, share_url)" "$(jx POST waitlist '{"email":"smoke-wl@example.com"}' '(j.token||"").startsWith("wlt_")+"|"+(j.position>0)+"|"+(j.share_url||"").includes("/waitlist?ref=")+"|"+j.email.includes("***")')" "true|true|true|true"
+expect "token cũ hết hiệu lực sau lần join lại → 404" "$(jx GET "waitlist/me?token=$WLT" - 'j.error?j.error.code:"ok"')" "NOT_FOUND"
+WLT=$(jx POST waitlist '{"email":"smoke-wl@example.com"}' 'j.token')
+expect "GET /waitlist/me?token=" "$(jx GET "waitlist/me?token=$WLT" - 'j.ok+"|"+(j.token===undefined)+"|"+typeof j.referrals+"|"+j.invited')" "true|true|number|false"
+expect "POST /waitlist email sai → 400" "$(jx POST waitlist '{"email":"khong-phai-email"}' 'j.error.code')" "INVALID"
+expect "GET /referrals/me" "$(jx GET referrals/me - 'j.link.includes("ref="+j.code)+"|"+j.waitlist_link.includes("/waitlist?ref=")+"|"+j.referrer_usd+"|"+j.max_rewards+"|"+Array.isArray(j.referred)')" "true|true|5|20|true"
+expect "GET /admin/growth/funnel (6 bước đúng thứ tự)" "$(jx GET admin/growth/funnel - 'j.stages.map(s=>s.key).join(",")+"|"+(j.stages[0].count>=j.stages[1].count)+"|"+(j.stages[4].eligible>=0)')" "issued,signed_up,verified,first_box,retained_7d,paid|true|true"
+expect "funnel lọc campaign=launch-week" "$(jx GET 'admin/growth/funnel?campaign=launch-week' - 'j.campaign+"|"+(j.codes>0)')" "launch-week|true"
+expect "GET /admin/growth/campaigns" "$(jx GET admin/growth/campaigns - '(j.items.length>0)+"|"+j.items.every(r=>"campaign" in r&&"channel" in r&&"eligible_7d" in r)')" "true|true"
+expect "GET /admin/growth/referrals" "$(jx GET admin/growth/referrals?limit=50 - '(j.items.length>0)+"|"+(typeof j.items[0].earned_usd)')" "true|number"
+expect "POST /admin/invites (campaign + channel chuẩn hoá)" "$(jx POST admin/invites '{"campaign":"Smoke Camp","channel":"X","max_uses":3}' 'j.campaign+"|"+j.channel+"|"+j.max_uses')" "smoke-camp|x|3"
+expect "POST /admin/invites/bulk count=5" "$(jx POST admin/invites/bulk '{"count":5,"campaign":"smoke-bulk"}' 'j.count+"|"+new Set(j.codes.map(c=>c.code)).size+"|"+j.codes.every(c=>c.campaign==="smoke-bulk")')" "5|5|true"
+expect "POST /admin/invites/bulk count=0 → 400" "$(jx POST admin/invites/bulk '{"count":0}' 'j.error.code')" "INVALID"
+expect "POST /admin/invites/email (chưa cấu hình mail → trả mã)" "$(jx POST admin/invites/email '{"text":"a@x.dev, b@x.dev\nsai","campaign":"partners"}' 'j.email_not_configured+"|"+j.created+"|"+j.sent+"|"+j.results.filter(r=>r.code&&r.link).length+"|"+j.results.filter(r=>r.error).length')" "true|2|0|2|1"
+expect "GET /admin/waitlist?sort=referrals" "$(jx GET 'admin/waitlist?sort=referrals' - 'j.items.every((e,i,a)=>!i||a[i-1].referrals>=e.referrals)+"|"+(j.items[0].position>0)')" "true|true"
+expect "POST /admin/waitlist/invite top 2 theo giới thiệu" "$(jx POST admin/waitlist/invite '{"count":2,"sort":"referrals"}' 'j.items.length+"|"+j.items.every(r=>r.code&&r.email_not_configured)')" "2|true"
+expect "người đã mời không bị mời lại" "$(jx POST admin/waitlist/invite '{"count":100}' 'j.items.length<'"$(jx GET admin/waitlist - 'j.items.length')")" "true"
+SIGN=$(curl -s -X POST "$BASE/api/auth/signup" -H 'content-type: application/json' -H "origin: $BASE" -d '{"email":"s@x.dev","password":"0123456789Ab","ref":"RANH9ZX","utm_source":"x","utm_medium":"social","utm_campaign":"launch-week"}' | head -c 80)
+grep -q '"ok":true' <<<"$SIGN" && ok "POST /api/auth/signup nhận ref + utm_*" || bad "signup ref/utm: $SIGN"
+for l in $LOCALES; do
+  node -e 'const m=require("./messages/'$l'.json");const g=m.growth;process.exit(m.nav.growth&&m.settings.tabReferrals&&m.signup.waitlistPage&&m.signup.referredBy.includes("{code}")&&g.admin.mailOff.includes("{n}")&&g.admin.stage.retained_7d&&g.referrals.terms.includes("{usd}")&&g.referrals.terms.includes("{max}")&&g.waitlist.ofTotal.includes("{total}")&&g.share.copy?0:1)' && ok "[$l] chuỗi growth.* v2.4" || bad "[$l] thiếu chuỗi growth"
+done
+grep -rqs "data-growth-funnel" .next/static/chunks && grep -rqs "data-waitlist-form" .next/static/chunks && grep -rqs "data-referrals" .next/static/chunks && ok "bundle có /admin/growth + /waitlist + Cài đặt › Giới thiệu" || bad "bundle thiếu UI growth"
 
 echo "== Lỗi được dịch theo ngôn ngữ (code không đổi)"
 declare -A NF=([vi]="Không tìm thấy" [en]="not found" [zh]="未找到" [ja]="見つかりません")

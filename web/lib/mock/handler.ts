@@ -19,6 +19,7 @@ import { handleV21, type Ctx21 } from "./v21";
 import { handleTrust } from "./v22trust";
 import { handleHooks } from "./v22hooks";
 import { handleFeedback } from "./v24feedback";
+import { handleGrowth } from "./v24growth";
 import { mockQuota, mockSetPlan, mockWorkspaceInfo } from "./v20";
 
 type G = typeof globalThis & { __boxmesMock?: MockState };
@@ -468,6 +469,9 @@ export function handleMock(method: string, segs: string[], q: URLSearchParams, b
   // ---- v2.4: hộp thư góp ý trong app ----
   const vf = handleFeedback({ ok, list, err: (st, code, key, params) => err(st, code, key, params) }, M, segs, q, body);
   if (vf) return vf;
+  // ---- v2.4 growth (M17): mã mời chiến dịch, waitlist công khai, giới thiệu, funnel — trước v2.0 (waitlist/invites cũ) ----
+  const vg = handleGrowth({ ok, list, err: (st, code, key, params) => err(st, code, key, params) }, M, segs, q, body);
+  if (vg) return vg;
   const v21 = handleV21(billingCtx(s), M, segs, q, body);
   if (v21) return v21;
 

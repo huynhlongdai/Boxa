@@ -1,4 +1,4 @@
-// Đăng ký (v2.0): POST /v1/auth/signup của Core {email, password, name?, invite_code?, workspace?, workspace_invite?}.
+// Đăng ký (v2.0): POST /v1/auth/signup của Core {email, password, name?, invite_code?, workspace?, workspace_invite?, ref?, utm_*? (v2.4)}.
 // Thành công → token phiên vào cookie HttpOnly; trình duyệt nhận {ok, user, workspace, role}.
 import { NextRequest } from "next/server";
 import { isMock } from "@/lib/server/config";
@@ -7,7 +7,8 @@ import { requestLocale } from "@/i18n/server-locale";
 
 export const dynamic = "force-dynamic";
 
-const FIELDS = ["email", "password", "name", "invite_code", "workspace", "workspace_invite"] as const;
+// v2.4 (M17): + ref (mã giới thiệu ?ref=) và utm_source/utm_medium/utm_campaign của link đăng ký.
+const FIELDS = ["email", "password", "name", "invite_code", "workspace", "workspace_invite", "ref", "utm_source", "utm_medium", "utm_campaign"] as const;
 
 export async function POST(req: NextRequest) {
   const locale = await requestLocale();

@@ -1,4 +1,4 @@
-import { Bell, Bot, MessageSquareWarning, Boxes, Cable, CreditCard, Database, FileCode2, KeyRound, LayoutDashboard, ScrollText, Server, Settings, ShieldCheck, Wallet, Wand2, type LucideIcon } from "lucide-react";
+import { Bell, Bot, MessageSquareWarning, Boxes, Cable, CreditCard, Database, FileCode2, KeyRound, LayoutDashboard, ScrollText, Server, Settings, ShieldCheck, TrendingUp, Wallet, Wand2, type LucideIcon } from "lucide-react";
 import { PERMS, type Perm } from "@/lib/types";
 
 /** Khoá dịch trong namespace "nav". */
@@ -18,7 +18,8 @@ export type NavKey =
   | "settings"
   | "audit"
   | "admin"
-  | "feedback";
+  | "feedback"
+  | "growth";
 
 /** Khoá dịch nhóm sidebar (namespace "nav.groups"); null = không tiêu đề. */
 export type NavGroupKey = "ops" | "resources" | "money" | "integrations" | "platform";
@@ -91,6 +92,8 @@ export const NAV_GROUPS: NavGroup[] = [
     items: [
       { href: "/infra", key: "infra", icon: Server, platform: true },
       { href: "/admin", key: "admin", icon: ShieldCheck, platform: true },
+      // v2.4 (M17): mã mời theo chiến dịch, waitlist, giới thiệu, funnel
+      { href: "/admin/growth", key: "growth", icon: TrendingUp, platform: true },
       // v2.4: hộp thư góp ý từ widget trong app (công cụ tạm cho dev)
       { href: "/admin/feedback", key: "feedback", icon: MessageSquareWarning, platform: true },
     ],
@@ -123,6 +126,6 @@ export function visibleNav(item: NavItem, can: (p: Perm) => boolean, platformAdm
 
 export function isActive(pathname: string, href: string) {
   if (href === "/settings") return pathname === "/settings" || (pathname.startsWith("/settings/") && !pathname.startsWith("/settings/billing"));
-  if (href === "/admin") return pathname === "/admin" || (pathname.startsWith("/admin/") && !pathname.startsWith("/admin/feedback"));
+  if (href === "/admin") return pathname === "/admin" || (pathname.startsWith("/admin/") && !pathname.startsWith("/admin/feedback") && !pathname.startsWith("/admin/growth"));
   return href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(`${href}/`);
 }

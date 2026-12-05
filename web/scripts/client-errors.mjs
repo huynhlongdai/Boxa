@@ -6,7 +6,7 @@
 const pwPath = process.env.PLAYWRIGHT_CORE || "playwright-core";
 const { chromium } = await import(pwPath).catch(() => import("playwright"));
 const base = process.env.BASE || "http://localhost:3199";
-const routes = (process.env.ROUTES || "/infra,/infra?s=providers,/infra?s=sandbox,/infra?s=health,/infra?s=catalog,/infra?s=speed,/infra?s=mesh,/infra/adapters,/infra/providers/hetzner,/infra/providers/e2b,/infra/providers/e2b?tab=sandbox,/infra/providers/e2b?tab=alerts,/infra/providers/daytona?tab=sandbox").split(",");
+const routes = (process.env.ROUTES || "/infra,/infra?s=providers,/infra?s=sandbox,/infra?s=health,/infra?s=catalog,/infra?s=speed,/infra?s=mesh,/infra/adapters,/infra/providers/hetzner,/infra/providers/e2b,/infra/providers/e2b?tab=sandbox,/infra/providers/e2b?tab=alerts,/infra/providers/daytona?tab=sandbox,/admin/growth,/waitlist,/waitlist?ref=RNGOC77&utm_source=x,/settings/referrals,/signup?code=BOXMES-AAAA-BBBB&ref=RANH9ZX").split(",");
 const wait = +(process.env.WAIT_MS || 2500);
 const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined, headless: true, args: ["--no-sandbox", "--disable-dev-shm-usage", "--disable-gpu"] });
 const page = await browser.newPage();
