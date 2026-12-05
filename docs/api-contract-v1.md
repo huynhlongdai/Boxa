@@ -669,3 +669,43 @@ Behaviour changes, no field changes:
 - A sandbox create that fails at the provider (every account/region refused) now closes its host row as `deleted` instead of leaving a `down` row in `GET /v1/hosts` forever (nothing exists at the provider: no `provider_ref`). The `host.create_failed` event is unchanged.
 - Deleting a sandbox box tears its single-box host down even when the provider answers `409` "state change in progress" (Daytona, right after the sandbox was used): the delete is retried with backoff for up to 90 s. A box deleted while it was still provisioning also tears down the sandbox host it got.
 
+
+## v2.4 growth (M17, 2026-12-05) — invite campaigns, referrals, public waitlist, funnel
+
+Owner-approved 2026-12-05. Migration `010_growth.sql` (additive: `ADD COLUMN` on `invite_codes`, `waitlist`, `users` + tables `referral_codes`, `signup_attribution`, `referral_rewards`). `GET /v1/health` gains `schema` (newest applied migration file).
+
+### Attribution input
+`POST /v1/auth/signup` and `POST /v1/waitlist` accept `ref` (referral code from `?ref=`), `utm_source`, `utm_medium`, `utm_campaign` (normalised: lower case, `[a-z0-9-_.]`, ≤ 60). A sign-up's campaign is its invite code's campaign, else `utm_campaign`; its channel is the code's channel, else `utm_source`, else `referral` when a `ref` was given. A waitlist entry's first-touch UTM / `ref` carry over to the account, and the entry's share code becomes the account's referral code (earlier sign-ups with that code are re-pointed to the new account). The sign-up IP is stored only as a salted SHA-256 prefix.
+
+### Objects
+- `InviteCode` gains `campaign`, `channel`; `GET /v1/admin/invites` items gain `stats: {signed_up, verified, first_box, paid}`.
+- `WaitlistStatus`: `{ok, email (masked except in the existing-account answer), position?, total?, token? (join answer only, "wlt_…"), ref_code?, share_url?, referrals, invited, joined_at?}`.
+- `WaitlistEntry` (admin) gains `ref_code, referred_code, utm_source, utm_medium, utm_campaign, invited_at, referrals, position`.
+- `ReferralView`: `{code, link, waitlist_link, signed_up, paid, rewarded, earned_credits, earned_usd, referrer_usd, referee_usd, credit_days, max_rewards, enabled, referred: [{email (masked), joined_at, verified, paid, reward?: granted|rejected|capped, credits?}]}`.
+- `User` gains `referred_by` (user id).
+
+### Endpoints
+| Method | Path | Body → Response |
+|---|---|---|
+| POST | `/v1/waitlist` | `{email, note?, ref?, utm_*?}` → 201 `WaitlistStatus` (a repeat join issues a new token; the old link stops working; with mail configured a `waitlist_joined` mail carries the status + share links) |
+| GET | `/v1/waitlist/me?token=` | no auth → `WaitlistStatus`; unknown token → 404 `NOT_FOUND` |
+| GET | `/v1/referrals/me` | signed-in user (API keys → 401) → `ReferralView` (code created on first call) |
+| POST | `/v1/admin/invites` | gains `campaign`, `channel` (invalid → 400) |
+| POST | `/v1/admin/invites/bulk` | `{count 1..1000, campaign?, channel?, max_uses?, expires_in_hours?, note?}` → 201 `{count, codes: [InviteCode]}` |
+| POST | `/v1/admin/invites/email` | `{emails?: [string], text?: string (pasted list), campaign?, channel?, expires_in_hours? (default 336), note?}` → `{email_configured, email_not_configured, created, sent, results: [{email, code?, invite_id?, link?, sent, error?}]}`; ≤ 500 addresses; never fails for a missing mail transport |
+| GET | `/v1/admin/waitlist?sort=joined\|referrals` | entries with position + referral counts |
+| POST | `/v1/admin/waitlist/invite` | gains `sort`, `campaign` (default `waitlist`), `channel` (default `waitlist`); `count` takes the first N **not yet invited**; items gain `sent`, `email_not_configured`; entries get `invited_at` |
+| GET | `/v1/admin/growth/funnel?campaign=&channel=&from=&to=` | → `{campaign?, channel?, from?, to?, codes, seats, redeemed, waitlist_joined, referred, stages: [{key: issued\|signed_up\|verified\|first_box\|retained_7d\|paid, count, eligible?}]}` |
+| GET | `/v1/admin/growth/campaigns?from=&to=` | → `{items: [{campaign, channel, codes, seats, redeemed, waitlist_joined, signed_up, verified, first_box, retained_7d, eligible_7d, paid, last_signup_at?, created_at?}]}` |
+| GET | `/v1/admin/growth/referrals?limit=` | → `{items: [{user_id, email, code?, signed_up, waitlist_joins, paid, rewarded, rejected, earned_credits, earned_usd}]}` (default 50, max 500) |
+
+Funnel semantics: `issued` = sum of `max_uses` of the codes created in the range (matching the filters); `signed_up` = accounts (platform admins excluded) created in the range; `verified` = email verified; `first_box` = an owned workspace has at least one box row (any state); `retained_7d` = activity at least 7 days after sign-up (a newer session, or an event by a user / key / agent in an owned workspace), `eligible` = accounts at least 7 days old; `paid` = an owned workspace has lifetime paid top-ups > 0. `campaign=none` / `channel=none` select the empty value. `from` / `to`: `YYYY-MM-DD` (UTC; `to` inclusive) or RFC 3339; anything else → 400 `INVALID`.
+
+### Referral rewards
+Decided once per referee, on its first completed paid top-up (`order.paid` webhook / fake checkout, or an admin credit with `type: topup`): `granted` (a `grant` credit of `BOXMES_REFERRAL_REFERRER_USD`, default **$5**, to the referrer's oldest owned workspace; optional `BOXMES_REFERRAL_REFEREE_USD`, default 0, to the referee), or `rejected` (`self_referral` — same user, same mailbox after folding `+tags` and gmail dots, or the referrer's own workspace; `same_ip` — same hashed sign-up IP; `disposable_email` — M18 list), or `capped` (`BOXMES_REFERRAL_MAX_REWARDS`, default 20 granted rewards per referrer). Credit expiry: `BOXMES_REFERRAL_CREDIT_DAYS`, default `BOXMES_BILLING_FREE_CREDIT_DAYS` (same policy as promo credit). Needs billing on; `BOXMES_REFERRALS=off` disables rewards only. Events: `referral.rewarded`, `referral.rejected`, `billing.granted`. In invite mode a referral code does not replace an invite code unless `BOXMES_REFERRAL_ADMITS=on` (then up to `BOXMES_REFERRAL_MAX_REWARDS` referred sign-ups per referrer).
+
+### Web routes
+`/waitlist` (public; `?ref=`, `?token=`, UTM), `/signup?code=|invite=&ref=&utm_*=`, Settings › Referrals, platform admin › Growth (`/admin/growth`).
+
+### SDKs (v2.4)
+Python: `join_waitlist`, `waitlist_status`, `my_referrals`, `platform_invites`, `create_platform_invite`, `bulk_invites`, `email_invites`, `admin_waitlist`, `invite_waitlist`, `remove_from_waitlist`, `growth_funnel`, `growth_campaigns`, `growth_referrals`. TypeScript: the same in camelCase.
