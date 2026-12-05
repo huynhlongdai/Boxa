@@ -88,7 +88,7 @@ function FunnelPanel({ filter, setFilter, campaigns }: { filter: Filter; setFilt
       </div>
       {error ? <ErrorBox error={error} retry={() => mutate()} /> : !data ? <LoadingRows rows={6} /> : (
         <>
-          <dl className="grid grid-cols-2 border border-border sm:grid-cols-5" data-growth-strip>
+          <dl className="grid grid-cols-2 gap-px border border-border bg-border sm:grid-cols-5" data-growth-strip>
             {([
               ["codes", data.codes],
               ["seats", data.seats],
@@ -96,7 +96,7 @@ function FunnelPanel({ filter, setFilter, campaigns }: { filter: Filter; setFilt
               ["waitlistJoined", data.waitlist_joined],
               ["referred", data.referred],
             ] as const).map(([k, v], i) => (
-              <div key={k} className={cn("px-3 py-2.5", i > 0 && "border-t border-border sm:border-l sm:border-t-0", i === 1 && "border-l border-t-0")}>
+              <div key={k} className={cn("bg-background px-3 py-2.5", i === 4 && "col-span-2 sm:col-span-1")}>
                 <dt className="lbl">{t(`strip.${k}`)}</dt>
                 <dd className="mt-0.5 font-display text-xl font-semibold">{f.num(v)}</dd>
               </div>
@@ -113,15 +113,15 @@ function FunnelPanel({ filter, setFilter, campaigns }: { filter: Filter; setFilt
               const conv = k === "retained_7d" ? pct(s.count, s.eligible ?? 0) : i > 0 ? pct(s.count, k === "signed_up" ? top : prev) : null;
               const tone = k === "paid" ? "bg-save" : k === "issued" ? "bg-sleep/70" : "bg-live-fill";
               return (
-                <li key={k} className="grid grid-cols-[8.5rem_minmax(0,1fr)_7.5rem] items-center gap-3 text-ui sm:grid-cols-[10rem_minmax(0,1fr)_8.5rem]">
-                  <span className="flex items-center gap-2 truncate">
+                <li key={k} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-1 text-ui sm:grid-cols-[10rem_minmax(0,1fr)_8.5rem]">
+                  <span className="col-start-1 row-start-1 flex items-center gap-2 truncate">
                     <span aria-hidden className="font-mono text-2xs text-muted-foreground">{String(i + 1).padStart(2, "0")}</span>
                     {t(`stage.${k}`)}
                   </span>
-                  <span className="relative h-5 border border-border bg-background" aria-hidden>
+                  <span className="relative col-span-2 row-start-2 h-4 border border-border bg-background sm:col-span-1 sm:col-start-2 sm:row-start-1 sm:h-5" aria-hidden>
                     <span className={cn("absolute inset-y-0 left-0", tone)} style={{ width: `${Math.min(100, w)}%` }} />
                   </span>
-                  <span className="flex items-baseline justify-end gap-2 font-mono">
+                  <span className="col-start-2 row-start-1 flex items-baseline justify-end gap-2 font-mono sm:col-start-3">
                     <b className="text-foreground">{f.num(s.count)}</b>
                     <span className="w-14 text-right text-xs text-muted-foreground" title={k === "retained_7d" ? t("eligibleHint", { n: s.eligible ?? 0 }) : undefined}>
                       {conv === null ? "" : `${f.num(conv, 1)}%`}
