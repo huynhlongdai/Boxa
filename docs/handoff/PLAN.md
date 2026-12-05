@@ -1,10 +1,15 @@
-# Kế hoạch tiếp theo — Boxmes (2026-12-04)
+# Kế hoạch tiếp theo — Boxmes (2026-12-05)
 
 Thứ tự ưu tiên do lộ trình spec v1.0 §7 + quyết định §9 quyết định. Mỗi việc có **tiêu chí xong**. Việc chưa có chủ dự án duyệt thì ghi "(cần duyệt)". Khi nhận một việc: ghi tên agent + ngày bên cạnh, xong thì đánh ✅ và thêm dòng vào `HISTORY.md`.
 
 ## Ngay bây giờ (đang chờ chủ dự án)
 
 0. **Chủ dự án chạy thật và test sandbox** bằng key của mình (`docker compose up` + `boxmes-core sandbox-check`). Agent nhận bảng PASS/FAIL → sửa adapter theo lỗi thật. Đây là việc ưu tiên số 1 khi có kết quả.
+
+## Web — thiết kế "Trạm điều phối" (Dispatch)
+
+- ✅ Hark (web agent) 2026-12-05: token, component, shell, trang chính, auth + onboarding + Developers, landing + pricing (`c177de7`…`ce64baf`, `web/DESIGN.md`), đã deploy `mgr-web`.
+- Còn: làm lại bố cục Templates, Secrets, Settings (các tab), Admin, Audit theo Panel/RegionLane (bỏ card còn sót); rà biểu đồ theo token; số đo thật cho landing nếu muốn hiện số failover/Reaper (cần một endpoint thống kê công khai — chưa có, cần duyệt).
 
 ## P0 — trước khi nhận tiền người lạ (checklist spec §7)
 
