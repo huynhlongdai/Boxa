@@ -110,6 +110,12 @@ type Capabilities struct {
 	MaxCPU       float64 `json:"max_cpu" yaml:"max_cpu"`
 	MaxRAMMB     int     `json:"max_ram_mb" yaml:"max_ram_mb"`
 	Isolation    string  `json:"isolation" yaml:"isolation"` // microvm | gvisor | container | vm
+	// Root (v2.5) is the privilege of the default sandbox user in the default
+	// template: root | sudo (passwordless) | none | "" (not known). "none"
+	// means packages cannot be installed at run time, so on-demand features
+	// that install them (the desktop's Xvfb + x11vnc) need a template image
+	// that already has them.
+	Root string `json:"root,omitempty" yaml:"root"`
 }
 
 // Pricing is per-second pricing of a running sandbox (USD).

@@ -567,6 +567,10 @@ func (m *Manager) setStatus(ctx context.Context, b *model.Box, status, actor, ms
 
 func (m *Manager) decorateBox(ctx context.Context, b *model.Box) *model.Box {
 	b.Location = m.boxLocation(ctx, b) // v2.0
+	// v2.5: can the box run a desktop (known before anyone clicks)
+	if fs := m.DesktopSupport(b); fs != nil {
+		b.Capabilities = &model.BoxCapabilities{Desktop: fs}
+	}
 	if b.Ports == nil {
 		b.Ports = []int{}
 	}

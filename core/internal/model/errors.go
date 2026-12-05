@@ -21,12 +21,13 @@ const (
 	ErrInternal       = "INTERNAL"
 	// ErrQuotaExceeded (QUOTA_EXCEEDED, v2.0) is declared in quota.go,
 	// ErrPaymentRequired (PAYMENT_REQUIRED, v2.1) in billing.go,
-	// ErrEmailUnverified (EMAIL_UNVERIFIED, v2.2) in trust.go.
+	// ErrEmailUnverified (EMAIL_UNVERIFIED, v2.2) in trust.go,
+	// ErrDesktopUnsupported (DESKTOP_UNSUPPORTED, v2.5) in desktop.go.
 )
 
 // Codes lists every error code with its HTTP status (served by GET /v1/errors).
 var Codes = []string{ErrBudgetExceeded, ErrNoCapacity, ErrProviderFailed, ErrBoxSleeping, ErrTimeout,
-	ErrPolicyDenied, ErrNotFound, ErrUnauthorized, ErrInvalid, ErrRateLimited, ErrInternal, ErrQuotaExceeded, ErrPaymentRequired, ErrEmailUnverified}
+	ErrPolicyDenied, ErrNotFound, ErrUnauthorized, ErrInvalid, ErrRateLimited, ErrInternal, ErrQuotaExceeded, ErrPaymentRequired, ErrEmailUnverified, ErrDesktopUnsupported}
 
 // APIError is the canonical error returned to agents. Message/Hint are English
 // at creation; the gateway localizes them (i18n) from Format/Args at write time.
@@ -88,6 +89,8 @@ func statusFor(code string) int {
 		return http.StatusServiceUnavailable
 	case ErrBoxSleeping:
 		return http.StatusConflict
+	case ErrDesktopUnsupported:
+		return http.StatusUnprocessableEntity
 	case ErrTimeout:
 		return http.StatusGatewayTimeout
 	case ErrPolicyDenied, ErrQuotaExceeded, ErrEmailUnverified:
@@ -105,20 +108,21 @@ func statusFor(code string) int {
 }
 
 var defaultHints = map[string]string{
-	ErrBudgetExceeded:  "Budget is used up; ask the operator to raise the agent budget or wait for the next period.",
-	ErrNoCapacity:      "No host has room for this spec; retry with a smaller spec or ask the operator to add a host.",
-	ErrProviderFailed:  "The cloud provider failed; retry in a minute or choose another provider.",
-	ErrBoxSleeping:     "The box is sleeping; call wake (POST /boxes/:id/wake) and retry.",
-	ErrTimeout:         "The operation took too long; use async=true for long commands and poll the job.",
-	ErrPolicyDenied:    "Your agent policy does not allow this; ask the operator to change the policy.",
-	ErrNotFound:        "Check the id; list your boxes with GET /boxes.",
-	ErrUnauthorized:    "Send a valid API key as 'Authorization: Bearer <key>' with the required scope.",
-	ErrInvalid:         "Fix the request fields described in the message and retry.",
-	ErrRateLimited:     "Slow down and retry after retry_after_s seconds.",
-	ErrInternal:        "Unexpected server error; retry once, then report it to the operator.",
-	ErrQuotaExceeded:   "Your workspace plan does not allow this; free capacity (sleep or delete boxes) or upgrade the plan.",
-	ErrPaymentRequired: "The workspace has no credit left; top up (POST /v1/billing/checkout) or turn on auto top-up, then retry.",
-	ErrEmailUnverified: "Open the link in the verification email (resend: POST /v1/auth/verify-email/resend), then retry.",
+	ErrBudgetExceeded:     "Budget is used up; ask the operator to raise the agent budget or wait for the next period.",
+	ErrNoCapacity:         "No host has room for this spec; retry with a smaller spec or ask the operator to add a host.",
+	ErrProviderFailed:     "The cloud provider failed; retry in a minute or choose another provider.",
+	ErrBoxSleeping:        "The box is sleeping; call wake (POST /boxes/:id/wake) and retry.",
+	ErrTimeout:            "The operation took too long; use async=true for long commands and poll the job.",
+	ErrPolicyDenied:       "Your agent policy does not allow this; ask the operator to change the policy.",
+	ErrNotFound:           "Check the id; list your boxes with GET /boxes.",
+	ErrUnauthorized:       "Send a valid API key as 'Authorization: Bearer <key>' with the required scope.",
+	ErrInvalid:            "Fix the request fields described in the message and retry.",
+	ErrRateLimited:        "Slow down and retry after retry_after_s seconds.",
+	ErrInternal:           "Unexpected server error; retry once, then report it to the operator.",
+	ErrQuotaExceeded:      "Your workspace plan does not allow this; free capacity (sleep or delete boxes) or upgrade the plan.",
+	ErrPaymentRequired:    "The workspace has no credit left; top up (POST /v1/billing/checkout) or turn on auto top-up, then retry.",
+	ErrEmailUnverified:    "Open the link in the verification email (resend: POST /v1/auth/verify-email/resend), then retry.",
+	ErrDesktopUnsupported: "This box cannot run a desktop; create the box on a provider with root/sudo (a VPS, E2B or Daytona) or from a template image with xvfb + x11vnc preinstalled.",
 }
 
 // E builds an APIError with the default hint for the code.

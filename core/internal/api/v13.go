@@ -66,6 +66,8 @@ func nextForError(code string) []string {
 		return []string{"GET /v1/workspaces/current/usage", "box_list(status=\"running\")  # then box_sleep / box_down unused boxes", "GET /v1/plans"}
 	case model.ErrPaymentRequired:
 		return []string{"GET /v1/billing", "POST /v1/billing/checkout {\"pack\":\"20\"}"}
+	case model.ErrDesktopUnsupported:
+		return []string{"box_up(provider=<one of error.details.alternatives>, ...)  # a box that can run a desktop", "box_templates()  # or a template image with xvfb + x11vnc preinstalled"}
 	case model.ErrEmailUnverified:
 		return []string{"ask the workspace owner to open the verification email", "POST /v1/auth/verify-email/resend"}
 	}

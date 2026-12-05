@@ -29,6 +29,17 @@ export interface Box {
   subdomain?: string; port_labels?: Record<string, string>;
   /** v2.0: owning workspace and where the box runs (absent until placed) */
   workspace_id?: string; location?: BoxLocation;
+  /** v2.5: on-demand features the box can run (absent until placed); desktop unsupported → POST /desktop answers 422 DESKTOP_UNSUPPORTED */
+  capabilities?: { desktop?: FeatureSupport };
+}
+
+/** v2.5: whether a box can run an on-demand feature. */
+export interface FeatureSupport {
+  supported: boolean;
+  reason?: "preinstalled" | "installable" | "no_root" | "no_package_manager" | "install_off" | (string & {});
+  source?: "provider" | "probe";
+  /** only on GET /boxes/{id}/desktop and the error's details: providers of this deployment that can run a desktop */
+  alternatives?: string[];
 }
 
 export interface ExecResult {

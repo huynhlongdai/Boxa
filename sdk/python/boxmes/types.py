@@ -51,6 +51,20 @@ class Box(TypedDict, total=False):
     port_labels: Dict[str, str]
     workspace_id: str  # v2.0
     location: "BoxLocation"  # v2.0, null until placed
+    capabilities: "BoxCapabilities"  # v2.5, null until placed
+
+
+class FeatureSupport(TypedDict, total=False):
+    """v2.5: can the box run an on-demand feature (``Box.capabilities.desktop``)."""
+
+    supported: bool
+    reason: str  # preinstalled | installable | no_root | no_package_manager | install_off
+    source: str  # provider | probe
+    alternatives: List[str]  # only on GET /boxes/{id}/desktop and the 422 error
+
+
+class BoxCapabilities(TypedDict, total=False):
+    desktop: FeatureSupport
 
 
 class ExecResult(TypedDict, total=False):

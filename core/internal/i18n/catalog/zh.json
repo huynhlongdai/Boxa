@@ -233,7 +233,10 @@
   "Compress the image (JPEG or WebP) and retry.": "压缩图片（JPEG 或 WebP）后重试。",
   "Drop requirements.provider to let Boxmes pick, or check the provider's keys in Infrastructure (GET /v1/recommend shows why each option was rejected).": "去掉 requirements.provider 让 Boxmes 自动选择，或在基础设施中检查该提供商的密钥（GET /v1/recommend 会说明每个选项被排除的原因）。",
   "Pick another region of this provider (or enable the region in the provider console); Boxmes tries the provider's other regions.": "请选择该提供商的其他区域（或在提供商控制台启用该区域）；Boxmes 会尝试该提供商的其他区域。",
-  "Join the waitlist again (POST /v1/waitlist) to get a new status link; an account that already signed up is no longer on the list.": "重新加入候补名单（POST /v1/waitlist）以获取新的状态链接；已注册的账号不再在名单中。"
+  "Join the waitlist again (POST /v1/waitlist) to get a new status link; an account that already signed up is no longer on the list.": "重新加入候补名单（POST /v1/waitlist）以获取新的状态链接；已注册的账号不再在名单中。",
+  "Create the box on a provider with a desktop (a VPS, or a sandbox with root/sudo such as E2B or Daytona), or use a template image with xvfb + x11vnc preinstalled. Terminal, files and ports of this box still work.": "请在支持桌面的提供商上创建 box（VPS，或有 root/sudo 的沙箱，如 E2B、Daytona），或使用预装 xvfb + x11vnc 的模板镜像。此 box 的终端、文件和端口仍可正常使用。",
+  "Use a template image with xvfb + x11vnc preinstalled, or ask the operator to allow installs (BOXMES_BROWSER_INSTALL=auto).": "请使用预装 xvfb + x11vnc 的模板镜像，或请运维人员允许安装软件包（BOXMES_BROWSER_INSTALL=auto）。",
+  "This box cannot run a desktop; create the box on a provider with root/sudo (a VPS, E2B or Daytona) or from a template image with xvfb + x11vnc preinstalled.": "此 box 无法运行桌面；请在有 root/sudo 的提供商（VPS、E2B 或 Daytona）上创建 box，或使用预装 xvfb + x11vnc 的模板镜像。"
  },
  "msg": {
   "%s bootstrap exit %d: %s": "%s 引导命令退出码 %d：%s",
@@ -594,7 +597,19 @@
   "waitlist entry not found": "未找到候补名单条目",
   "at most 500 addresses per batch": "每批最多 500 个地址",
   "%s may only use letters, digits, - _ .": "%s 只能使用字母、数字、- _ .",
-  "dates must be YYYY-MM-DD or RFC 3339, got %q": "日期必须为 YYYY-MM-DD 或 RFC 3339 格式，收到 %q"
+  "dates must be YYYY-MM-DD or RFC 3339, got %q": "日期必须为 YYYY-MM-DD 或 RFC 3339 格式，收到 %q",
+  "box %s cannot run a desktop: no root or sudo to install Xvfb + x11vnc, and its image has none": "box %s 无法运行桌面：没有 root 或 sudo 权限来安装 Xvfb + x11vnc，镜像中也没有预装",
+  "box %s cannot run a desktop: it has no package manager (apt-get, apk, dnf) to install Xvfb + x11vnc": "box %s 无法运行桌面：没有用于安装 Xvfb + x11vnc 的包管理器（apt-get、apk、dnf）",
+  "box %s cannot run a desktop: Xvfb + x11vnc are not in its image and installs are turned off": "box %s 无法运行桌面：镜像中没有 Xvfb + x11vnc，且已关闭软件包安装",
+  "the in-box script exited %d": "box 内脚本退出，代码 %d",
+  "could not install Xvfb + x11vnc in the box": "无法在 box 中安装 Xvfb + x11vnc",
+  "Xvfb + x11vnc are not in the box and installs are turned off": "box 中没有 Xvfb + x11vnc，且已关闭软件包安装",
+  "Xvfb did not start in the box": "Xvfb 未能在 box 中启动",
+  "the VNC server did not start in the box": "VNC 服务器未能在 box 中启动",
+  "Chromium is not in the box and installs are turned off": "box 中没有 Chromium，且已关闭软件包安装",
+  "could not install Chromium in the box": "无法在 box 中安装 Chromium",
+  "Chromium is installed but system libraries are missing and there is no root/sudo to install them": "已安装 Chromium，但缺少系统库，且没有 root/sudo 权限来安装",
+  "the browser did not start in the box": "浏览器未能在 box 中启动"
  },
  "text": {
   "agentsmd.budget_box": "本盒子 $%.2f",

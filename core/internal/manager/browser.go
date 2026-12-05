@@ -21,6 +21,7 @@ import (
 	"strconv"
 	"strings"
 	"sync"
+	"sync/atomic"
 	"time"
 
 	"boxmes/core/internal/hostlink"
@@ -58,6 +59,7 @@ type boxAddons struct {
 	desktopStarted time.Time
 	desktopLast    time.Time
 	desktopWatch   bool
+	desktopCap     atomic.Pointer[desktopCapCache] // v2.5: last probe (desktopcaps.go)
 }
 
 func (m *Manager) addonsOf(boxID string) *boxAddons {
@@ -131,14 +133,7 @@ func (m *Manager) addonScript(ctx context.Context, peer *hostlink.Peer, boxID, s
 	}
 	kv := parseKV(out.String())
 	if kv["error"] != "" || code != 0 {
-		msg := kv["error"]
-		if msg == "" {
-			msg = fmt.Sprintf("script exited %d: %s", code, strings.TrimSpace(trunc200(stderr)))
-		}
-		if d := strings.TrimSpace(kv["detail"]); d != "" {
-			msg += " (" + trunc200(d) + ")"
-		}
-		return kv, model.EH(model.ErrProviderFailed, "Check that the box can install packages (apt with root/sudo, or npx), or install chromium / xvfb x11vnc in the box image.", "%s", msg)
+		return kv, addonError(kv, code, stderr) // v2.5: localized, script output in details
 	}
 	return kv, nil
 }

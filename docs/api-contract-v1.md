@@ -709,3 +709,17 @@ Decided once per referee, on its first completed paid top-up (`order.paid` webho
 
 ### SDKs (v2.4)
 Python: `join_waitlist`, `waitlist_status`, `my_referrals`, `platform_invites`, `create_platform_invite`, `bulk_invites`, `email_invites`, `admin_waitlist`, `invite_waitlist`, `remove_from_waitlist`, `growth_funnel`, `growth_campaigns`, `growth_referrals`. TypeScript: the same in camelCase.
+
+## v2.5 desktop capability (2026-12-05) — `capabilities.desktop`, `DESKTOP_UNSUPPORTED`
+
+Additive. Why: on a Prized sandbox (no root, no passwordless sudo) `POST /v1/boxes/{id}/desktop` tried to install Xvfb + x11vnc and failed late with `503 PROVIDER_FAILED`, a raw English script line as the message and "Boxmes already fails over / retry after" as next steps, none of which helps.
+
+- **`Box.capabilities`** (filled on read, absent until the box is placed): `{desktop: FeatureSupport}`.
+  `FeatureSupport {supported: bool, reason?: "preinstalled" | "installable" | "no_root" | "no_package_manager" | "install_off", source?: "provider" | "probe", alternatives?: string[]}`.
+  `source: "provider"` comes from the provider (sandbox capability `root`: `root | sudo | none`; servers and pool hosts are root) until the running box is probed; `source: "probe"` is the result of a check inside the box (Xvfb + x11vnc or Xvnc present, or a VNC server already listening → `preinstalled`; root / passwordless sudo; `apt-get | apk | dnf`), cached 5 min.
+- **`GET /v1/boxes/{id}/desktop`** → `DesktopState` gains `capability` (FeatureSupport, probed when the box runs; works on exec-only T3 sandboxes too). When unsupported it carries `alternatives`: connected providers of this deployment whose boxes can run a desktop (servers / pool hosts, sandbox providers with `root` = `root` or `sudo`), the box's own provider excluded.
+- **`POST /v1/boxes/{id}/desktop`** on a box that cannot run one → **422 `DESKTOP_UNSUPPORTED`** up front (no wake, no install attempt, the viewer ticket is revoked). `message` / `hint` are localized (Accept-Language). `details {feature: "desktop", reason, source, provider, template, alternatives}`; `next` suggests `box_up(provider="<alternative>", …)` and `box_templates()`; no `retry_after_s`. A box whose cached verdict is unsupported is re-probed on each POST, so installing Xvfb + x11vnc in the image (or starting a VNC server) makes it work again.
+- **`GET /v1/sandbox/providers`**: `capabilities.root` (`root | sudo | none`, omitted when unknown). Known: `prized` none, `e2b` sudo, `daytona` sudo.
+- **Browser / desktop script failures** (still `PROVIDER_FAILED`) now have fixed, localized messages ("could not install Xvfb + x11vnc in the box", "Xvfb did not start in the box", "could not install Chromium in the box", …); the script's own output moves to `details.detail`, and `next` points at the in-box install log instead of "Boxmes already fails over".
+- New error code in `GET /v1/errors`: `DESKTOP_UNSUPPORTED` (422, not retryable).
+- SDKs: `Box.capabilities` / `FeatureSupport` types (TS, Python).

@@ -41,6 +41,8 @@ type DesktopState struct {
 	Port      int    `json:"port"`
 	Browser   bool   `json:"browser_on_desktop"`
 	Note      string `json:"note,omitempty"`
+	// v2.5: can this box run a desktop at all (with alternatives when not)
+	Capability *model.FeatureSupport `json:"capability,omitempty"`
 }
 
 // EnsureDesktop starts the desktop when its VNC server does not run. When a
@@ -71,6 +73,13 @@ func (m *Manager) EnsureDesktop(ctx context.Context, b *model.Box, peer *hostlin
 	defer cancel()
 	kv, err := m.addonScript(cctx, peer, b.ID, desktopStart, []string{"VPORT=" + strconv.Itoa(m.VNCPort()), "DISP=" + strconv.Itoa(desktopDisplay), "W=" + strconv.Itoa(w), "H=" + strconv.Itoa(h)})
 	if err != nil {
+		// v2.5: missing Xvfb/x11vnc that cannot be installed is a property of
+		// the box, not a provider failure
+		if desktopInstallFailed(kv) {
+			if fs := m.probeDesktopSupport(ctx, b, true); fs != nil && !fs.Supported {
+				return nil, m.desktopUnsupported(ctx, b, fs)
+			}
+		}
 		return nil, err
 	}
 	st := &DesktopState{BoxID: b.ID, Running: true, Display: kv["display"], VNC: kv["vnc"], WM: kv["wm"], Port: m.VNCPort(), IdleStopS: int(m.desktopIdle().Seconds())}
@@ -153,6 +162,17 @@ func (m *Manager) OpenDesktop(ctx context.Context, p *Principal, ref string, in 
 	if err != nil {
 		return nil, err
 	}
+	// v2.5: refuse up front (no wake, no install attempt) when the box cannot
+	// run a desktop; a cached "unsupported" is re-checked in case the image
+	// got Xvfb + x11vnc since
+	fs := m.cachedDesktopSupport(b.ID)
+	if fs == nil || !fs.Supported {
+		fs = m.probeDesktopSupport(ctx, b, true)
+	}
+	if fs != nil && !fs.Supported {
+		m.RevokeTicket(ctx, p, b.ID, t.ID)
+		return nil, m.desktopUnsupported(ctx, b, fs)
+	}
 	b, peer, err := m.AccessLink(ctx, b)
 	if err != nil {
 		return nil, err
@@ -187,6 +207,16 @@ func (m *Manager) DesktopStatus(ctx context.Context, p *Principal, ref string) (
 		return nil, err
 	}
 	st := &DesktopState{BoxID: b.ID, Port: m.VNCPort(), IdleStopS: int(m.desktopIdle().Seconds()), Viewers: m.LiveAccess(b.ID)["vnc"], Shares: m.activeShares(ctx, b.ID)}
+	// v2.5: known before anyone presses start (probe cached 5 min)
+	if fs := m.probeDesktopSupport(ctx, b, false); fs != nil {
+		c := *fs
+		if !c.Supported {
+			c.Alternatives = m.desktopAlternatives(ctx, b.Provider)
+			st.Capability = &c
+			return st, nil
+		}
+		st.Capability = &c
+	}
 	peer, ok := m.linkPeer(b)
 	if b.Status != model.StatusRunning || !ok {
 		st.Note = "box is " + b.Status + "; POST /v1/boxes/{id}/desktop wakes it and starts the desktop"

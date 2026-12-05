@@ -42,7 +42,7 @@ func sandboxCaps(info sandbox.Info) map[string]any {
 	c := info.Caps
 	return map[string]any{"tier": info.Tier, "adapter": info.Adapter, "verification": info.Verification, "docs": info.Docs,
 		"background": c.Background, "pause": c.Pause, "snapshot": c.Snapshot, "fork": c.Fork, "ports": c.Ports, "pty": c.PTY,
-		"files": c.Files, "gpu": c.GPU, "boot_ms": c.BootMS, "max_lifetime_s": c.MaxLifetimeS, "isolation": c.Isolation,
+		"files": c.Files, "gpu": c.GPU, "root": c.Root, "boot_ms": c.BootMS, "max_lifetime_s": c.MaxLifetimeS, "isolation": c.Isolation,
 		"billing": "per_second", "cpu_second_usd": info.Pricing.CPUSecond, "gb_second_usd": info.Pricing.GBSecond,
 		"price_confidence": info.Pricing.Confidence, "price_source": info.Pricing.Source}
 }

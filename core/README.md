@@ -1322,3 +1322,14 @@ Chủ dự án duyệt 2026-12-05. Hợp đồng API: `docs/api-contract-v1.md` 
 SDK: Python `join_waitlist`, `waitlist_status`, `my_referrals`, `platform_invites`, `create_platform_invite`, `bulk_invites`, `email_invites`, `admin_waitlist`, `invite_waitlist`, `remove_from_waitlist`, `growth_funnel`, `growth_campaigns`, `growth_referrals`; TS cùng tên dạng camelCase.
 
 Còn thiếu (P2 theo spec): bot Discord, webhook social, tự hạ hạn mức trial khi đạt mục tiêu; funnel tính trong bộ nhớ từ toàn bộ user (đủ cho vài nghìn tài khoản, chưa có bảng tổng hợp); "retained 7 ngày" là xấp xỉ (phiên mới hoặc sự kiện API), xem dashboard không tạo sự kiện.
+
+## 33. v2.5 Desktop: biết trước box nào chạy được (`DESKTOP_UNSUPPORTED`, sửa lỗi 2026-12-05)
+
+Sự cố: box Prized (T3, chỉ exec) bấm "Bật desktop và kết nối" → toast tiếng Anh "could not install Xvfb + x11vnc (needs apt/apk/dnf with root or sudo)", mã `PROVIDER_FAILED`, gợi ý "Boxmes already fails over / retry after" — sai hướng: Prized không có root/sudo nên **không bao giờ** cài được Xvfb + x11vnc; thử lại hay chuyển provider đều vô ích.
+
+- Mỗi box có `capabilities.desktop {supported, reason, source}`. Trước khi probe: theo provider (`sandbox.Capabilities.Root`: `prized` = `none`, `e2b`/`daytona` = `sudo`; VPS/pool = root). Khi box chạy: `GET /v1/boxes/{id}/desktop` probe trong box qua exec (có Xvfb/x11vnc/Xvnc hoặc VNC đang nghe? root/sudo? apt-get/apk/dnf?), cache 5 phút; `capability.alternatives` = provider đã kết nối của bản triển khai này chạy được desktop.
+- `POST /v1/boxes/{id}/desktop` trên box không chạy được → **422 `DESKTOP_UNSUPPORTED`** ngay (không đánh thức, không cài thử), thông báo/hint đã dịch vi/zh/ja, `details.reason/alternatives`, `next` gợi ý `box_up(provider=…)` / `box_templates()`. Box đã bị đánh dấu "không" vẫn được probe lại mỗi lần POST (cài Xvfb vào image là chạy được).
+- Lỗi script browser/desktop (vẫn `PROVIDER_FAILED`) nay có câu cố định đã dịch; output thô của script chuyển sang `details.detail`; `next` chỉ tới `install.log` thay vì "fails over".
+- Cách khắc phục cho người dùng: tạo box trên VPS, E2B hoặc Daytona (có sudo), hoặc template image đã cài sẵn `xvfb x11vnc` (vd. template desktop của E2B). Terminal, file, port của box Prized vẫn dùng bình thường.
+- Test: `e2e.TestDesktopCapability`, `manager.TestDesktopFromProbe`, `manager.TestAddonErrorLocalized`. Hợp đồng: `docs/api-contract-v1.md` "v2.5 desktop capability".
+- Web: tab Màn hình đọc `capabilities.desktop` / `capability` → khi không hỗ trợ thì khoá nút "Bật desktop", hiện trạng thái trống giải thích + nút "Tạo box có desktop" (luồng tạo box chọn sẵn provider có desktop); lỗi desktop hiện ngay trong khung màn hình, không bị toast che.

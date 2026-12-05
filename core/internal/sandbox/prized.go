@@ -36,7 +36,8 @@ func NewPrized(c *http.Client, base string) *Prized {
 	p.info = Info{ID: "prized", Name: "Prized Sandboxes", Tier: "T2", Adapter: "native", Verification: VerifiedLive,
 		VerifiedNote: "Full lifecycle verified live on the free tier on 2026-10-27: create (wait=running) ~3.8 s, exec ~50-200 ms, file put/get, pause/resume, fork, delete; also boxmes-core box up/exec/down end to end. Deploy test 2026-10-27: no preview URL (ports report kind none), sleep/wake ~0.3 s, T3 snapshot ~0.32 s, restore ~0.79 s, clone via native fork ~1.2 s.",
 		Docs:         "https://prized.dev/docs/sandboxes-api", Website: "https://prized.dev/sandboxes", Initials: "PZ", Color: "#7c5cff",
-		Caps:    Capabilities{Background: true, Pause: true, Fork: true, Files: true, BootMS: 4000, MaxLifetimeS: 7 * 24 * 3600, MaxCPU: 32, MaxRAMMB: 131072, Isolation: "microvm"},
+		// Root none: live 2026-12-05 (prized-base-v1) has no root and no passwordless sudo, so apt/apk/dnf cannot install Xvfb/x11vnc.
+		Caps:    Capabilities{Background: true, Pause: true, Fork: true, Files: true, BootMS: 4000, MaxLifetimeS: 7 * 24 * 3600, MaxCPU: 32, MaxRAMMB: 131072, Isolation: "microvm", Root: "none"},
 		Pricing: Pricing{CPUSecond: 0.04 / 3600, GBSecond: 0.0125 / 3600, DiskGBSecond: 0.0001 / 3600, Source: "https://prized.dev/docs/billing#sandboxes", Confidence: "docs", Note: "per second, no minimum; paused = storage only"},
 		// Disk is adjustable (10-128 GiB, $0.0001/GB-h). Sizes ask for 20 GiB so
 		// they fit the coding-agent profile (disk 20); with 10 GiB only the

@@ -103,6 +103,8 @@ type Box struct {
 	ForwardPorts []int `json:"forward_ports,omitempty"`
 	// v2.0: where the box runs (filled on read from provider/region/host).
 	Location *BoxLocation `json:"location,omitempty"`
+	// v2.5: on-demand features the box can run (filled on read).
+	Capabilities *BoxCapabilities `json:"capabilities,omitempty"`
 }
 
 // Exposure is how one port of a box is reachable from the internet when the

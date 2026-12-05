@@ -41,7 +41,8 @@ func NewDaytona(c *http.Client, base string) *Daytona {
 	d.info = Info{ID: "daytona", Name: "Daytona", Tier: "T2", Adapter: "native", Verification: VerifiedDocs,
 		VerifiedNote: "From Daytona's published OpenAPI (docs/openapi.json, docs/toolbox-openapi.json); toolbox URL = toolboxProxyUrl + '/' + sandboxId as in the official TS SDK. Re-checked 2026-11-29 against the live spec https://app.daytona.io/api-json: base https://app.daytona.io/api, Authorization: Bearer <key>, optional X-Daytona-Organization-ID; create sends no cpu/memory/disk (refused next to a snapshot: the snapshot sets the size); GET /snapshots is page/limit paginated {items,total,page,totalPages}, GET /sandbox is cursor paginated {items,nextCursor}.",
 		Docs:         "https://www.daytona.io/docs/en/tools/api/", Website: "https://www.daytona.io", Initials: "DT", Color: "#0f62fe",
-		Caps:    Capabilities{Background: true, Pause: true, Snapshot: true, Fork: true, Ports: true, PTY: true, Files: true, GPU: true, BootMS: 1000, MaxCPU: 4, MaxRAMMB: 8192, Isolation: "container"},
+		// Root sudo: the default image runs as `daytona` with passwordless sudo.
+		Caps:    Capabilities{Background: true, Pause: true, Snapshot: true, Fork: true, Ports: true, PTY: true, Files: true, GPU: true, BootMS: 1000, MaxCPU: 4, MaxRAMMB: 8192, Isolation: "container", Root: "sudo"},
 		Pricing: Pricing{CPUSecond: 0.000014, GBSecond: 0.0000045, DiskGBSecond: 0.00000003, Source: "https://www.daytona.io/pricing", Confidence: "estimated", Note: "published per-second rates (pricing page renders client-side; not re-fetched)"},
 		// Daytona sizes a sandbox through its snapshot and answers 400 "Cannot
 		// specify Sandbox resources when using a snapshot" when cpu/memory/disk

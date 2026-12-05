@@ -233,7 +233,10 @@
   "Compress the image (JPEG or WebP) and retry.": "Nén ảnh (JPEG hoặc WebP) rồi thử lại.",
   "Drop requirements.provider to let Boxmes pick, or check the provider's keys in Infrastructure (GET /v1/recommend shows why each option was rejected).": "Bỏ requirements.provider để Boxmes tự chọn, hoặc kiểm tra key của provider ở Hạ tầng (GET /v1/recommend cho biết vì sao từng phương án bị loại).",
   "Pick another region of this provider (or enable the region in the provider console); Boxmes tries the provider's other regions.": "Chọn vùng khác của provider này (hoặc bật vùng đó trong console của provider); Boxmes thử các vùng khác của provider.",
-  "Join the waitlist again (POST /v1/waitlist) to get a new status link; an account that already signed up is no longer on the list.": "Đăng ký lại danh sách chờ (POST /v1/waitlist) để nhận đường dẫn trạng thái mới; tài khoản đã đăng ký không còn trong danh sách."
+  "Join the waitlist again (POST /v1/waitlist) to get a new status link; an account that already signed up is no longer on the list.": "Đăng ký lại danh sách chờ (POST /v1/waitlist) để nhận đường dẫn trạng thái mới; tài khoản đã đăng ký không còn trong danh sách.",
+  "Create the box on a provider with a desktop (a VPS, or a sandbox with root/sudo such as E2B or Daytona), or use a template image with xvfb + x11vnc preinstalled. Terminal, files and ports of this box still work.": "Tạo box trên nhà cung cấp có desktop (VPS, hoặc sandbox có root/sudo như E2B hay Daytona), hoặc dùng template image đã cài sẵn xvfb + x11vnc. Terminal, file và port của box này vẫn dùng bình thường.",
+  "Use a template image with xvfb + x11vnc preinstalled, or ask the operator to allow installs (BOXMES_BROWSER_INSTALL=auto).": "Dùng template image đã cài sẵn xvfb + x11vnc, hoặc nhờ người vận hành cho phép cài gói (BOXMES_BROWSER_INSTALL=auto).",
+  "This box cannot run a desktop; create the box on a provider with root/sudo (a VPS, E2B or Daytona) or from a template image with xvfb + x11vnc preinstalled.": "Box này không chạy được desktop; tạo box trên nhà cung cấp có root/sudo (VPS, E2B hoặc Daytona) hoặc từ template image đã cài sẵn xvfb + x11vnc."
  },
  "msg": {
   "%s bootstrap exit %d: %s": "%s: lệnh khởi động thoát với mã %d: %s",
@@ -594,7 +597,19 @@
   "waitlist entry not found": "không tìm thấy mục trong danh sách chờ",
   "at most 500 addresses per batch": "tối đa 500 địa chỉ mỗi lần",
   "%s may only use letters, digits, - _ .": "%s chỉ được dùng chữ, số, - _ .",
-  "dates must be YYYY-MM-DD or RFC 3339, got %q": "ngày phải theo dạng YYYY-MM-DD hoặc RFC 3339, nhận được %q"
+  "dates must be YYYY-MM-DD or RFC 3339, got %q": "ngày phải theo dạng YYYY-MM-DD hoặc RFC 3339, nhận được %q",
+  "box %s cannot run a desktop: no root or sudo to install Xvfb + x11vnc, and its image has none": "Box %s không chạy được desktop: không có quyền root hay sudo để cài Xvfb + x11vnc, và image của box cũng không có sẵn",
+  "box %s cannot run a desktop: it has no package manager (apt-get, apk, dnf) to install Xvfb + x11vnc": "Box %s không chạy được desktop: không có trình quản lý gói (apt-get, apk, dnf) để cài Xvfb + x11vnc",
+  "box %s cannot run a desktop: Xvfb + x11vnc are not in its image and installs are turned off": "Box %s không chạy được desktop: image không có Xvfb + x11vnc và việc cài gói đang bị tắt",
+  "the in-box script exited %d": "Script trong box thoát với mã %d",
+  "could not install Xvfb + x11vnc in the box": "Không cài được Xvfb + x11vnc trong box",
+  "Xvfb + x11vnc are not in the box and installs are turned off": "Box không có Xvfb + x11vnc và việc cài gói đang bị tắt",
+  "Xvfb did not start in the box": "Xvfb không khởi động được trong box",
+  "the VNC server did not start in the box": "VNC server không khởi động được trong box",
+  "Chromium is not in the box and installs are turned off": "Box không có Chromium và việc cài gói đang bị tắt",
+  "could not install Chromium in the box": "Không cài được Chromium trong box",
+  "Chromium is installed but system libraries are missing and there is no root/sudo to install them": "Đã có Chromium nhưng thiếu thư viện hệ thống và không có root/sudo để cài",
+  "the browser did not start in the box": "Trình duyệt không khởi động được trong box"
  },
  "text": {
   "agentsmd.budget_box": "$%.2f cho box này",
