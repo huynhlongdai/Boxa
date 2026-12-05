@@ -251,3 +251,7 @@ Phần 1 là các mốc và quyết định quan trọng, có giải thích lý 
 - Trước deploy: `FEEDBACK_STATUS=all scripts/feedback-pull.sh` → 2 báo cáo, cả hai đã `done`, không có góp ý mở. Deploy chỉ `mgr-web` (`dep-dc9nhmou01pc73aoea3g`, live ~09:40 +07; kiểm live /welcome + /pricing ở vi + en), không đụng core.
 - Còn: Templates / Secrets / Settings / Admin / Audit mới qua token (chưa làm lại bố cục); chữ caption rail "TỔNG QUAN" sát mép rail 68 px; biểu đồ Recharts chưa rà hết theo token mới.
 
+
+## 2026-12-05 — web: tách "Quản trị nền tảng" khỏi app workspace
+- Góp ý chủ dự án: "Hạ tầng" trên rail chính trông như tính năng của khách. `6246615`: bỏ Hạ tầng khỏi rail; một lối vào duy nhất "Quản trị nền tảng" ở đáy rail (trên Cài đặt, vạch ngăn + dấu `PA` vermilion, chỉ PA thấy). /infra, /infra/providers/[id], /infra/adapters, /admin, /admin/feedback giữ URL, dùng chung `PlatformArea` (`components/boxmes/platform.tsx`): dải "PA · QUẢN TRỊ NỀN TẢNG" + tab con Hạ tầng · Hệ thống & người dùng · Góp ý, breadcrumb "Quản trị nền tảng / …", pill "▲ CHẾ ĐỘ QUẢN TRỊ NỀN TẢNG"; người thường → trang 403 có nút về Tổng quan. ⌘K và sheet "Thêm" mobile có nhóm riêng "Quản trị nền tảng". /admin đổi tên hiển thị thành "Hệ thống & người dùng". Tổng quan đã rà: không link khách vào /infra.
+- Kiểm: i18n 3210 × 4, tsc, eslint, build, smoke 577/577, client-errors 10 route. Ảnh `research/ui-inspo/live/admin-*.png`. Feedback-pull trước deploy: 2 báo cáo, đều `done`. Deploy chỉ `mgr-web` (`dep-dc9o2gd9el5s73f28ni0`).
