@@ -1,10 +1,10 @@
 "use client";
 import { Bar, BarChart, CartesianGrid, Cell, Legend, Pie, PieChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { useTranslations } from "next-intl";
-import { AGENT_COLORS } from "@/lib/utils";
+import { AGENT_COLORS, CHART } from "@/lib/utils";
 import { useFmt } from "@/lib/format";
 
-const axis = { stroke: "#5b6472", fontSize: 11, tickLine: false, axisLine: false } as const;
+const axis = { stroke: CHART.axis, fontSize: 11, tickLine: false, axisLine: false } as const;
 
 function TipBox({ active, payload, label, title }: { active?: boolean; payload?: { name: string; value: number; color: string }[]; label?: string; title?: (l: string) => string }) {
   const t = useTranslations("charts");
@@ -40,13 +40,13 @@ export function StackedCostChart({ data: raw, height = 240 }: { data: { date: st
   return (
     <ResponsiveContainer width="100%" height={height}>
       <BarChart data={rows} margin={{ top: 8, right: 4, left: -8, bottom: 0 }}>
-        <CartesianGrid stroke="#262b33" vertical={false} />
+        <CartesianGrid stroke={CHART.grid} vertical={false} />
         <XAxis dataKey="date" tickFormatter={(v: string) => shortDate(v)} {...axis} />
         <YAxis tickFormatter={(v: number) => usd(v, 2)} width={60} {...axis} />
-        <Tooltip cursor={{ fill: "rgba(255,255,255,0.04)" }} content={<TipBox title={(l) => t("day", { date: shortDate(l) })} />} />
+        <Tooltip cursor={{ fill: CHART.cursor }} content={<TipBox title={(l) => t("day", { date: shortDate(l) })} />} />
         <Legend iconType="square" iconSize={8} wrapperStyle={{ fontSize: 11, paddingTop: 6 }} />
         {agents.map((a, i) => (
-          <Bar key={a} dataKey={a} stackId="c" fill={AGENT_COLORS[i % AGENT_COLORS.length]} radius={i === agents.length - 1 ? [3, 3, 0, 0] : 0} maxBarSize={36} />
+          <Bar key={a} dataKey={a} stackId="c" fill={AGENT_COLORS[i % AGENT_COLORS.length]} radius={0} maxBarSize={36} />
         ))}
       </BarChart>
     </ResponsiveContainer>
@@ -59,11 +59,11 @@ export function HBarChart({ data, height = 200 }: { data: { name: string; value:
   return (
     <ResponsiveContainer width="100%" height={height}>
       <BarChart data={data} layout="vertical" margin={{ top: 0, right: 12, left: 8, bottom: 0 }}>
-        <CartesianGrid stroke="#262b33" horizontal={false} />
+        <CartesianGrid stroke={CHART.grid} horizontal={false} />
         <XAxis type="number" tickFormatter={(v: number) => usd(v, 2)} {...axis} />
         <YAxis type="category" dataKey="name" width={84} {...axis} />
-        <Tooltip cursor={{ fill: "rgba(255,255,255,0.04)" }} content={<TipBox />} />
-        <Bar dataKey="value" name={t("cost")} radius={[0, 3, 3, 0]} maxBarSize={22}>
+        <Tooltip cursor={{ fill: CHART.cursor }} content={<TipBox />} />
+        <Bar dataKey="value" name={t("cost")} radius={0} maxBarSize={22}>
           {data.map((_, i) => (
             <Cell key={i} fill={AGENT_COLORS[i % AGENT_COLORS.length]} />
           ))}
@@ -83,7 +83,7 @@ export function DonutChart({ data, height = 200 }: { data: { name: string; value
           ))}
         </Pie>
         <Tooltip content={<TipBox />} />
-        <Legend iconType="circle" iconSize={8} wrapperStyle={{ fontSize: 11 }} />
+        <Legend iconType="square" iconSize={8} wrapperStyle={{ fontSize: 11 }} />
       </PieChart>
     </ResponsiveContainer>
   );

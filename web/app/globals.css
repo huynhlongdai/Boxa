@@ -2,41 +2,55 @@
 @tailwind components;
 @tailwind utilities;
 
-/* Boxmes design tokens — direction A "Control plane" (web/DESIGN.md §2).
-   Mọi màu là bộ ba HSL dùng qua Tailwind (bg-background, text-st-error…); component không dùng hex thô.
-   :root = sáng, .dark = tối. Theme do script trong app/layout.tsx đặt trước khi vẽ (light | dark | system). */
+/* Boxmes design tokens — "Trạm điều phối" / Dispatch (web/DESIGN.md §2).
+   Mọi màu là bộ ba HSL dùng qua Tailwind (bg-background, text-live…); component không dùng hex thô.
+   :root = giấy ấm (sáng), .dark = đen ấm (mặc định). Theme do script trong app/layout.tsx đặt trước khi vẽ. */
 @layer base {
   :root {
-    --background: 0 0% 100%;          /* #FFFFFF */
-    --foreground: 220 13% 9%;         /* #14161A */
-    --surface: 220 20% 97%;           /* #F7F8FA */
-    --surface-2: 220 14% 94%;         /* #EEF0F3 */
-    --card: 0 0% 100%;
-    --card-foreground: 220 13% 9%;
-    --popover: 0 0% 100%;
-    --popover-foreground: 220 13% 9%;
-    --primary: 221 83% 53%;           /* #2563EB — nhãn trắng 5.2:1 */
-    --primary-foreground: 0 0% 100%;
-    --link: 221 83% 53%;
-    --muted: 220 14% 94%;
-    --muted-foreground: 220 10% 40%;  /* #5B6270 — 6.1:1 trên trắng */
-    --accent: 220 14% 94%;
-    --accent-foreground: 220 13% 9%;
-    --destructive: 0 72% 42%;         /* #B91C1C */
+    --background: 42 35% 93%;         /* #F3EFE6 giấy */
+    --foreground: 40 20% 9%;          /* #1B1812 mực — 15.4:1 */
+    --surface: 40 30% 88%;            /* #EAE4D8 */
+    --surface-2: 41 27% 84%;          /* #E1DACB */
+    --raised: 41 27% 84%;
+    --card: 40 30% 90%;
+    --card-foreground: 40 20% 9%;
+    --popover: 42 35% 95%;
+    --popover-foreground: 40 20% 9%;
+    --primary: 40 100% 44%;           /* #E09600 hổ phách đậm — nhãn mực 7.2:1 */
+    --primary-foreground: 40 20% 9%;
+    --link: 36 100% 27%;              /* #8A5200 — 5.6:1 */
+    --muted: 41 27% 84%;
+    --muted-foreground: 37 12% 33%;   /* #5F574A — 6.2:1 */
+    --accent: 41 27% 84%;
+    --accent-foreground: 40 20% 9%;
+    --destructive: 11 76% 43%;        /* #C2381A */
     --destructive-foreground: 0 0% 100%;
-    --border: 220 14% 90%;            /* #E3E6EB */
-    --input: 216 14% 85%;             /* #D3D8DF */
-    --ring: 221 83% 53%;
-    --overlay: 220 20% 10%;
+    --border: 40 25% 76%;             /* #D2C8B4 */
+    --border-strong: 40 20% 68%;      /* #BDB29C */
+    --input: 40 20% 68%;
+    --ring: 40 100% 44%;
+    --overlay: 40 20% 9%;
 
-    /* Trạng thái (chữ trên nền trắng ≥ 4.5:1) */
-    --st-running: 142 72% 29%;        /* #15803D */
-    --st-sleeping: 220 10% 40%;       /* #5B6270 */
-    --st-provisioning: 221 83% 53%;   /* #2563EB */
-    --st-warning: 26 90% 37%;         /* #B45309 */
-    --st-error: 0 72% 42%;            /* #B91C1C */
-    --st-snapshot: 263 70% 50%;       /* #6D28D9 */
-    --st-on-warning: 0 0% 100%;       /* chữ trên nền warning đặc (đếm "Cần anh") */
+    /* Tín hiệu (chữ trên giấy ≥ 4.5:1) */
+    --live: 35 100% 30%;              /* #9A5B00 hổ phách — chạy / trực tiếp / thương hiệu */
+    --live-fill: 40 100% 44%;         /* khối đặc (ô vuông, thanh) */
+    --sleep: 234 64% 56%;             /* #4655D6 chàm — ngủ / Reaper */
+    --save: 145 61% 30%;              /* #1E7A45 bạc hà — tiết kiệm */
+    --alert: 11 76% 43%;              /* #C2381A son — lỗi / vượt ngân sách */
+    --failover: 193 77% 31%;          /* #12708A lam — failover / thông tin */
+    --snapshot: 263 70% 50%;          /* #6D28D9 */
+    --on-live: 40 20% 9%;
+
+    /* Bảng màu biểu đồ (thứ tự cố định theo agent) */
+    --chart-1: 40 100% 44%;
+    --chart-2: 234 64% 56%;
+    --chart-3: 193 77% 31%;
+    --chart-4: 145 61% 30%;
+    --chart-5: 11 76% 43%;
+    --chart-6: 263 70% 50%;
+    --chart-7: 37 12% 45%;
+    --chart-grid: 40 25% 80%;
+    --chart-axis: 37 12% 38%;
 
     /* Chuyển động */
     --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
@@ -47,35 +61,48 @@
     --dur-slow: 280ms;
   }
   .dark {
-    --background: 222 18% 7%;         /* #0E1014 */
-    --foreground: 225 15% 92%;        /* #E7E9EE — 15.7:1 */
-    --surface: 220 16% 10%;           /* #16191F */
-    --surface-2: 220 17% 14%;         /* #1D2129 */
-    --card: 220 16% 10%;
-    --card-foreground: 225 15% 92%;
-    --popover: 220 16% 11%;
-    --popover-foreground: 225 15% 92%;
-    --primary: 217 91% 64%;           /* #4F8FF7 — nhãn tối #0B1220 5.9:1 */
-    --primary-foreground: 220 48% 9%; /* #0B1220 */
-    --link: 218 100% 72%;             /* #6EA2FF — 7.5:1 */
-    --muted: 220 17% 14%;
-    --muted-foreground: 218 11% 65%;  /* #9BA3AF — 7.5:1 */
-    --accent: 220 17% 14%;
-    --accent-foreground: 225 15% 92%;
-    --destructive: 358 85% 64%;       /* #F1555B */
-    --destructive-foreground: 357 44% 7%;
-    --border: 222 13% 18%;            /* #262A33 */
-    --input: 220 12% 22%;             /* #30353F */
-    --ring: 217 91% 64%;
-    --overlay: 222 30% 3%;
+    --background: 40 13% 5%;          /* #0D0C0A đen ấm */
+    --foreground: 42 39% 88%;         /* #EDE6D6 — 15.7:1 */
+    --surface: 43 19% 7%;             /* #16140F panel */
+    --surface-2: 40 17% 10%;          /* #1F1C16 nổi / hover */
+    --raised: 40 17% 10%;
+    --card: 43 19% 7%;
+    --card-foreground: 42 39% 88%;
+    --popover: 40 17% 9%;
+    --popover-foreground: 42 39% 88%;
+    --primary: 39 100% 56%;           /* #FFB020 hổ phách — nhãn #1A1203 10:1 */
+    --primary-foreground: 39 79% 6%;
+    --link: 39 100% 65%;              /* #FFC04D */
+    --muted: 40 17% 10%;
+    --muted-foreground: 38 11% 56%;   /* #9A9182 — 6.3:1 */
+    --accent: 40 17% 10%;
+    --accent-foreground: 42 39% 88%;
+    --destructive: 10 100% 61%;       /* #FF5B3A */
+    --destructive-foreground: 10 79% 6%;
+    --border: 42 15% 13%;             /* #26231C */
+    --border-strong: 40 15% 16%;      /* #2E2A22 */
+    --input: 40 18% 19%;              /* #3A3428 */
+    --ring: 39 100% 56%;
+    --overlay: 30 11% 3%;
 
-    --st-running: 142 71% 45%;        /* #22C55E */
-    --st-sleeping: 218 8% 59%;        /* #8B93A1 */
-    --st-provisioning: 217 91% 64%;   /* #4F8FF7 */
-    --st-warning: 38 91% 55%;         /* #F5A524 */
-    --st-error: 358 85% 64%;          /* #F1555B */
-    --st-snapshot: 255 92% 76%;       /* #A78BFA */
-    --st-on-warning: 220 48% 9%;
+    --live: 39 100% 56%;              /* #FFB020 */
+    --live-fill: 39 100% 56%;
+    --sleep: 233 100% 74%;            /* #7C8CFF */
+    --save: 141 61% 69%;              /* #7EE0A1 */
+    --alert: 10 100% 61%;             /* #FF5B3A */
+    --failover: 191 68% 62%;          /* #5CC8E0 */
+    --snapshot: 260 100% 83%;         /* #C4A7FF */
+    --on-live: 39 79% 6%;
+
+    --chart-1: 39 100% 56%;
+    --chart-2: 233 100% 74%;
+    --chart-3: 191 68% 62%;
+    --chart-4: 141 61% 69%;
+    --chart-5: 10 100% 61%;
+    --chart-6: 260 100% 83%;
+    --chart-7: 38 11% 56%;
+    --chart-grid: 42 15% 15%;
+    --chart-axis: 38 10% 44%;
   }
 
   * {
@@ -90,10 +117,10 @@
   }
   body {
     @apply bg-background text-foreground antialiased;
-    font-feature-settings: "cv11", "ss03";
+    font-variant-numeric: tabular-nums;
   }
   ::selection {
-    background: hsl(var(--primary) / 0.28);
+    background: hsl(var(--primary) / 0.32);
   }
   /* Typography tiếng Việt: tiêu đề cân dòng, đoạn văn tránh dòng mồ côi; không tự gạch nối giữa từ ghép */
   h1, h2, h3, h4, .text-balance {
@@ -158,6 +185,13 @@
 }
 
 @layer utilities {
+  /* Nhãn hệ thống: mono, chữ hoa, giãn chữ (sàn 11px) */
+  .lbl { font-family: var(--font-mono), ui-monospace, monospace; font-size: 11px; line-height: 16px; letter-spacing: 0.14em; text-transform: uppercase; color: hsl(var(--muted-foreground)); }
+  /* Panel có góc đánh dấu (khung thiết bị) */
+  .panel { position: relative; border: 1px solid hsl(var(--border)); background: linear-gradient(180deg, hsl(var(--surface)), hsl(var(--background) / 0.6)); }
+  .glow-live { box-shadow: 0 0 10px hsl(var(--live) / 0.55); }
+  .text-glow { text-shadow: 0 0 8px currentColor; }
+
   .no-scrollbar::-webkit-scrollbar { display: none; }
   .no-scrollbar { scrollbar-width: none; }
   .tabular { font-variant-numeric: tabular-nums; }

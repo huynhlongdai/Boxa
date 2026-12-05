@@ -18,4 +18,16 @@ export function pct(part: number, whole: number): number {
 
 // Định dạng theo ngôn ngữ (tiền, ngày, thời lượng…) nằm ở lib/format.ts (hook useFmt).
 
-export const AGENT_COLORS = ["#4f8ff7", "#22c55e", "#f5a524", "#c084fc", "#f472b6", "#2dd4bf", "#fb923c"];
+/** Màu biểu đồ theo token (DESIGN.md §2 — chart-1…7, đổi theo theme). Dùng được trong thuộc tính SVG và style. */
+export const AGENT_COLORS = [1, 2, 3, 4, 5, 6, 7].map((i) => `hsl(var(--chart-${i}))`);
+export const CHART = {
+  grid: "hsl(var(--chart-grid))",
+  axis: "hsl(var(--chart-axis))",
+  live: "hsl(var(--live))",
+  sleep: "hsl(var(--sleep))",
+  save: "hsl(var(--save))",
+  alert: "hsl(var(--alert))",
+  failover: "hsl(var(--failover))",
+  snapshot: "hsl(var(--snapshot))",
+  cursor: "hsl(var(--foreground) / 0.05)",
+} as const;

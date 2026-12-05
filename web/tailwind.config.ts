@@ -3,16 +3,20 @@ import animate from "tailwindcss-animate";
 
 const hsl = (v: string) => `hsl(var(--${v}) / <alpha-value>)`;
 
-// Direction A "Control plane" — xem web/DESIGN.md. Màu là biến CSS (sáng/tối) ở app/globals.css.
+// "Trạm điều phối" / Dispatch — xem web/DESIGN.md. Màu là biến CSS (giấy ấm / đen ấm) ở app/globals.css.
 const config: Config = {
   darkMode: "class",
   content: ["./app/**/*.{ts,tsx}", "./components/**/*.{ts,tsx}", "./lib/**/*.{ts,tsx}"],
   theme: {
     extend: {
       fontFamily: {
-        // Inter (next/font, có subset vietnamese) cho UI; CJK rơi về font hệ thống (PingFang/Hiragino/Noto/YaHei/Meiryo)
-        sans: ["var(--font-inter)", "Inter", "ui-sans-serif", "system-ui", '"PingFang SC"', '"Hiragino Sans"', '"Hiragino Kaku Gothic ProN"', '"Noto Sans CJK SC"', '"Noto Sans JP"', '"Microsoft YaHei"', "Meiryo", "sans-serif"],
-        // JetBrains Mono chỉ cho code / ID / lệnh / key
+        // Be Vietnam Pro (next/font, subset vietnamese) cho UI/thân bài; CJK rơi về font hệ thống
+        sans: ["var(--font-body)", '"Be Vietnam Pro"', "ui-sans-serif", "system-ui", '"PingFang SC"', '"Hiragino Sans"', '"Hiragino Kaku Gothic ProN"', '"Noto Sans CJK SC"', '"Noto Sans JP"', '"Microsoft YaHei"', "Meiryo", "sans-serif"],
+        // Space Grotesk: tiêu đề app + số lớn
+        display: ["var(--font-display)", '"Space Grotesk"', "var(--font-body)", "ui-sans-serif", "system-ui", '"PingFang SC"', '"Hiragino Sans"', '"Noto Sans CJK SC"', "sans-serif"],
+        // Big Shoulders Display: tiêu đề landing (chỉ nạp ở layout marketing)
+        poster: ["var(--font-poster)", '"Big Shoulders Display"', "var(--font-display)", "Impact", "sans-serif"],
+        // JetBrains Mono: dữ liệu — ID, số, tiền, vùng, nhãn hệ thống, thanh trạng thái
         mono: ["var(--font-mono)", '"JetBrains Mono"', "ui-monospace", "SFMono-Regular", "Menlo", "monospace"],
       },
       // Thang chữ cố định (không dùng text-[Npx]); sàn 11px.
@@ -32,6 +36,8 @@ const config: Config = {
         input: hsl("input"),
         ring: hsl("ring"),
         background: hsl("background"),
+        raised: hsl("raised"),
+        "border-strong": hsl("border-strong"),
         foreground: hsl("foreground"),
         overlay: hsl("overlay"),
         link: hsl("link"),
@@ -42,20 +48,28 @@ const config: Config = {
         destructive: { DEFAULT: hsl("destructive"), foreground: hsl("destructive-foreground") },
         card: { DEFAULT: hsl("card"), foreground: hsl("card-foreground") },
         popover: { DEFAULT: hsl("popover"), foreground: hsl("popover-foreground") },
-        // Trạng thái theo vai trò (đổi theo theme); không bao giờ là tín hiệu duy nhất — luôn kèm icon/nhãn.
+        // Năm tín hiệu Dispatch: hổ phách (chạy/trực tiếp), chàm (ngủ/Reaper), bạc hà (tiết kiệm), son (lỗi), lam (failover).
+        live: { DEFAULT: hsl("live"), fill: hsl("live-fill"), foreground: hsl("on-live") },
+        sleep: hsl("sleep"),
+        save: hsl("save"),
+        alert: hsl("alert"),
+        failover: hsl("failover"),
+        // Trạng thái theo vai trò (bí danh cũ, trỏ vào tín hiệu); không bao giờ là tín hiệu duy nhất — luôn kèm glyph/nhãn.
         st: {
-          running: hsl("st-running"),
-          sleeping: hsl("st-sleeping"),
-          provisioning: hsl("st-provisioning"),
-          warning: hsl("st-warning"),
-          error: hsl("st-error"),
-          snapshot: hsl("st-snapshot"),
-          "on-warning": hsl("st-on-warning"),
+          running: hsl("live"),
+          sleeping: hsl("sleep"),
+          provisioning: hsl("failover"),
+          warning: hsl("live"),
+          error: hsl("alert"),
+          snapshot: hsl("snapshot"),
+          "on-warning": hsl("on-live"),
         },
-        // Tiền theo vai trò: trong ngân sách / ≥80% / ≥100%
-        money: { ok: hsl("st-running"), warn: hsl("st-warning"), over: hsl("st-error") },
+        // Tiền: trong ngân sách (hổ phách) / ≥80% (hổ phách) / ≥100% (son) / tiết kiệm (bạc hà)
+        money: { ok: hsl("live"), warn: hsl("live"), over: hsl("alert"), save: hsl("save") },
+        chart: { 1: hsl("chart-1"), 2: hsl("chart-2"), 3: hsl("chart-3"), 4: hsl("chart-4"), 5: hsl("chart-5"), 6: hsl("chart-6"), 7: hsl("chart-7"), grid: hsl("chart-grid"), axis: hsl("chart-axis") },
       },
-      borderRadius: { lg: "10px", md: "8px", sm: "6px" },
+      // Góc gần vuông — thiết bị, không phải bong bóng
+      borderRadius: { xl: "6px", "2xl": "8px", lg: "4px", md: "3px", sm: "2px" },
       transitionTimingFunction: {
         out: "var(--ease-out)",
         "in-out": "var(--ease-in-out)",

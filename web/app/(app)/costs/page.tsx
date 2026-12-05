@@ -6,7 +6,7 @@ import { useTranslations } from "next-intl";
 import { paths, type CostFilters } from "@/lib/api";
 import { useApi } from "@/lib/hooks";
 import type { Agent, Box, CostsResponse, List, Overview, Suggestion } from "@/lib/types";
-import { AGENT_COLORS } from "@/lib/utils";
+import { AGENT_COLORS, CHART } from "@/lib/utils";
 import { useFmt } from "@/lib/format";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -58,7 +58,7 @@ export default function CostsPage() {
           {ov ? <StackedCostChart data={ov.cost_7d} /> : <Skeleton className="h-[240px]" />}
         </Section>
         <Section id="pool-burst" title={t("poolVsBurst")}>
-          {data ? <DonutChart data={[{ name: t("poolLegend"), value: data.summary.pool_usd, color: "#22c55e" }, { name: t("burstLegend"), value: data.summary.burst_usd, color: "#f5a524" }]} /> : <Skeleton className="h-[200px]" />}
+          {data ? <DonutChart data={[{ name: t("poolLegend"), value: data.summary.pool_usd, color: CHART.live }, { name: t("burstLegend"), value: data.summary.burst_usd, color: CHART.failover }]} /> : <Skeleton className="h-[200px]" />}
         </Section>
       </div>
 

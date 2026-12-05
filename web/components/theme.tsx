@@ -1,5 +1,5 @@
 "use client";
-// Theme sáng / tối / theo hệ thống (DESIGN.md §4). Lưu ở localStorage["boxmes-theme"]; script THEME_SCRIPT trong
+// Theme tối (mặc định) / giấy ấm / theo hệ thống (DESIGN.md §5). Lưu ở localStorage["boxmes-theme"]; script THEME_SCRIPT trong
 // app/layout.tsx áp class trước khi vẽ để không nháy. Provider giữ đồng bộ khi đổi và khi hệ thống đổi.
 import * as React from "react";
 import { useTranslations } from "next-intl";
@@ -9,17 +9,17 @@ import { cn } from "@/lib/utils";
 
 export type ThemePref = "light" | "dark" | "system";
 export const THEME_KEY = "boxmes-theme";
-const META = { light: "#FFFFFF", dark: "#0E1014" } as const;
+const META = { light: "#F3EFE6", dark: "#0D0C0A" } as const;
 
 /** Chạy inline trong <head> trước khi vẽ: đặt class + color-scheme + meta theme-color. */
-export const THEME_SCRIPT = `(function(){try{var p=localStorage.getItem("${THEME_KEY}");if(p!=="light"&&p!=="dark")p="system";var d=p==="dark"||(p==="system"&&matchMedia("(prefers-color-scheme: dark)").matches);var e=document.documentElement;e.classList.toggle("dark",d);e.classList.toggle("light",!d);e.style.colorScheme=d?"dark":"light";document.querySelectorAll('meta[name="theme-color"]').forEach(function(m){m.setAttribute("content",d?"${META.dark}":"${META.light}")})}catch(_){}})();`;
+export const THEME_SCRIPT = `(function(){try{var p=localStorage.getItem("${THEME_KEY}");if(p!=="light"&&p!=="dark"&&p!=="system")p="dark";var d=p==="dark"||(p==="system"&&matchMedia("(prefers-color-scheme: dark)").matches);var e=document.documentElement;e.classList.toggle("dark",d);e.classList.toggle("light",!d);e.style.colorScheme=d?"dark":"light";document.querySelectorAll('meta[name="theme-color"]').forEach(function(m){m.setAttribute("content",d?"${META.dark}":"${META.light}")})}catch(_){}})();`;
 
 interface Ctx {
   pref: ThemePref;
   resolved: "light" | "dark";
   setPref: (p: ThemePref) => void;
 }
-const ThemeCtx = React.createContext<Ctx>({ pref: "system", resolved: "dark", setPref: () => {} });
+const ThemeCtx = React.createContext<Ctx>({ pref: "dark", resolved: "dark", setPref: () => {} });
 
 function apply(resolved: "light" | "dark") {
   const e = document.documentElement;
@@ -30,17 +30,17 @@ function apply(resolved: "light" | "dark") {
 }
 
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
-  const [pref, setPrefState] = React.useState<ThemePref>("system");
+  const [pref, setPrefState] = React.useState<ThemePref>("dark");
   const [sysDark, setSysDark] = React.useState(true);
   React.useEffect(() => {
     const v = localStorage.getItem(THEME_KEY);
-    if (v === "light" || v === "dark") setPrefState(v);
+    if (v === "light" || v === "dark" || v === "system") setPrefState(v);
     const mq = matchMedia("(prefers-color-scheme: dark)");
     setSysDark(mq.matches);
     const on = (e: MediaQueryListEvent) => setSysDark(e.matches);
     mq.addEventListener("change", on);
     const onStorage = (e: StorageEvent) => {
-      if (e.key === THEME_KEY) setPrefState(e.newValue === "light" || e.newValue === "dark" ? e.newValue : "system");
+      if (e.key === THEME_KEY) setPrefState(e.newValue === "light" || e.newValue === "dark" || e.newValue === "system" ? e.newValue : "dark");
     };
     window.addEventListener("storage", onStorage);
     return () => {
@@ -53,7 +53,7 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
   const setPref = React.useCallback((p: ThemePref) => {
     setPrefState(p);
     try {
-      if (p === "system") localStorage.removeItem(THEME_KEY);
+      if (p === "dark") localStorage.removeItem(THEME_KEY);
       else localStorage.setItem(THEME_KEY, p);
     } catch {}
   }, []);

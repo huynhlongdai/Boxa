@@ -104,7 +104,7 @@ export function BoxTerminal({ box }: { box: Box }) {
         cursorBlink: true,
         convertEol: session.mock,
         scrollback: 5000,
-        theme: { background: "#0a0b0d", foreground: "#e8eaee", cursor: "#4f8ff7", selectionBackground: "#4f8ff744", green: "#22c55e", red: "#f1555b", yellow: "#f5a524", blue: "#4f8ff7" },
+        theme: { background: "#0A0908", foreground: "#EDE6D6", cursor: "#FFB020", selectionBackground: "#FFB02044", green: "#7EE0A1", red: "#FF5B3A", yellow: "#FFB020", blue: "#7C8CFF", cyan: "#5CC8E0" },
       });
       fit = new FitAddon();
       term.loadAddon(fit);

@@ -11,16 +11,16 @@ import { useApi } from "@/lib/hooks";
 import { useFmt } from "@/lib/format";
 import { TIME_ZONE } from "@/i18n/config";
 import type { BalanceHistory, BalancePoint, ProviderAccount, ProviderBalanceHistory } from "@/lib/types";
-import { AGENT_COLORS, cn } from "@/lib/utils";
+import { CHART, cn } from "@/lib/utils";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { ErrorBox, LoadingRows } from "@/components/boxmes/page";
 
-const axis = { stroke: "#5b6472", fontSize: 11, tickLine: false, axisLine: false } as const;
-const BAL = AGENT_COLORS[0];
-const BURN = "#a78bfa"; // tím: tách khỏi vàng của đoạn "cũ"
-const STALE = "#f59e0b";
+const axis = { stroke: CHART.axis, fontSize: 11, tickLine: false, axisLine: false } as const;
+const BAL = CHART.live;
+const BURN = CHART.sleep; // chàm: tách khỏi hổ phách của số dư
+const STALE = CHART.alert; // son: đoạn đọc lỗi / runway < 7 ngày
 const WINDOWS = [1, 7, 30, 90] as const;
 const MAX_POINTS = 240;
 
@@ -143,7 +143,7 @@ export function AccountBalanceChart({ provider, account }: { provider: string; a
         <>
           <ResponsiveContainer width="100%" height={180}>
             <ComposedChart data={rows} margin={{ top: 6, right: 0, left: -6, bottom: 0 }}>
-              <CartesianGrid stroke="#262b33" vertical={false} />
+              <CartesianGrid stroke={CHART.grid} vertical={false} />
               <XAxis dataKey="ts" tickFormatter={fmtTick} minTickGap={28} {...axis} />
               <YAxis yAxisId="bal" tickFormatter={(v: number) => money(v, data.currency)} width={64} {...axis} />
               <YAxis yAxisId="burn" orientation="right" tickFormatter={(v: number) => usd(v, 2)} width={44} {...axis} />
