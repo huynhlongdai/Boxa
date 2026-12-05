@@ -18,6 +18,9 @@ const (
 
 	TokenPurposeVerify = "verify"
 	TokenPurposeReset  = "reset"
+	// TokenPurposeVerifyCode is the 6-digit code mailed next to the verify
+	// link (fix review1, 2026-12-05); its hash is bound to the user id.
+	TokenPurposeVerifyCode = "verify_code"
 
 	DefaultWorkspaceID   = "ws_default"
 	DefaultWorkspaceName = "default"

@@ -236,7 +236,11 @@
   "Join the waitlist again (POST /v1/waitlist) to get a new status link; an account that already signed up is no longer on the list.": "重新加入候补名单（POST /v1/waitlist）以获取新的状态链接；已注册的账号不再在名单中。",
   "Create the box on a provider with a desktop (a VPS, or a sandbox with root/sudo such as E2B or Daytona), or use a template image with xvfb + x11vnc preinstalled. Terminal, files and ports of this box still work.": "请在支持桌面的提供商上创建 box（VPS，或有 root/sudo 的沙箱，如 E2B、Daytona），或使用预装 xvfb + x11vnc 的模板镜像。此 box 的终端、文件和端口仍可正常使用。",
   "Use a template image with xvfb + x11vnc preinstalled, or ask the operator to allow installs (BOXMES_BROWSER_INSTALL=auto).": "请使用预装 xvfb + x11vnc 的模板镜像，或请运维人员允许安装软件包（BOXMES_BROWSER_INSTALL=auto）。",
-  "This box cannot run a desktop; create the box on a provider with root/sudo (a VPS, E2B or Daytona) or from a template image with xvfb + x11vnc preinstalled.": "此 box 无法运行桌面；请在有 root/sudo 的提供商（VPS、E2B 或 Daytona）上创建 box，或使用预装 xvfb + x11vnc 的模板镜像。"
+  "This box cannot run a desktop; create the box on a provider with root/sudo (a VPS, E2B or Daytona) or from a template image with xvfb + x11vnc preinstalled.": "此 box 无法运行桌面；请在有 root/sudo 的提供商（VPS、E2B 或 Daytona）上创建 box，或使用预装 xvfb + x11vnc 的模板镜像。",
+  "Nothing to do: verification is not required on this instance.": "无需操作：此实例不要求验证邮箱。",
+  "Request a new code (POST /v1/auth/verify-email/resend).": "请重新获取验证码（POST /v1/auth/verify-email/resend）。",
+  "Check the code in the latest verification email, or request a new one.": "请核对最新验证邮件中的验证码，或重新获取。",
+  "Enter the 6 digits from the verification email.": "请输入验证邮件中的 6 位数字。"
  },
  "msg": {
   "%s bootstrap exit %d: %s": "%s 引导命令退出码 %d：%s",
@@ -609,7 +613,12 @@
   "Chromium is not in the box and installs are turned off": "box 中没有 Chromium，且已关闭软件包安装",
   "could not install Chromium in the box": "无法在 box 中安装 Chromium",
   "Chromium is installed but system libraries are missing and there is no root/sudo to install them": "已安装 Chromium，但缺少系统库，且没有 root/sudo 权限来安装",
-  "the browser did not start in the box": "浏览器未能在 box 中启动"
+  "the browser did not start in the box": "浏览器未能在 box 中启动",
+  "verification code must be 6 digits": "验证码必须为 6 位数字",
+  "verification code is wrong or expired": "验证码错误或已过期",
+  "a verification email was sent recently; retry in %d s": "验证邮件刚刚已发送；请 %d 秒后重试",
+  "this instance cannot send email": "此实例无法发送邮件",
+  "too many wrong codes; this code no longer works": "错误次数过多；此验证码已失效"
  },
  "text": {
   "agentsmd.budget_box": "本盒子 $%.2f",
@@ -741,7 +750,7 @@
   "trust.suspended_body": "工作区 %s 已被 Boxmes 运营方暂停：%s\n\n正在运行的 box 已休眠，且无法创建新 box。如认为有误，请回复此邮件或联系运营方。",
   "mail.footer": "\n\n— Boxmes",
   "mail.verify.subject": "确认您的邮箱",
-  "mail.verify.body": "打开此链接以确认您的 Boxmes 邮箱地址（48 小时内有效）：\n\n%s\n\n如果您没有注册，请忽略此邮件。",
+  "mail.verify.body": "打开此链接以确认您的 Boxmes 邮箱地址（48 小时内有效）：\n\n%s\n\n或在 Boxmes 控制台中输入此验证码：%s\n\n如果您没有注册，请忽略此邮件。",
   "mail.reset.subject": "重置密码",
   "mail.reset.body": "有人请求重置您的 Boxmes 账户密码。请在 1 小时内打开此链接设置新密码：\n\n%s\n\n如果不是您本人操作，请忽略此邮件，您的密码不会改变。",
   "mail.welcome.subject": "欢迎使用 Boxmes",

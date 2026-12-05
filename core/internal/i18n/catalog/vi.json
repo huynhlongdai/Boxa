@@ -236,7 +236,11 @@
   "Join the waitlist again (POST /v1/waitlist) to get a new status link; an account that already signed up is no longer on the list.": "Đăng ký lại danh sách chờ (POST /v1/waitlist) để nhận đường dẫn trạng thái mới; tài khoản đã đăng ký không còn trong danh sách.",
   "Create the box on a provider with a desktop (a VPS, or a sandbox with root/sudo such as E2B or Daytona), or use a template image with xvfb + x11vnc preinstalled. Terminal, files and ports of this box still work.": "Tạo box trên nhà cung cấp có desktop (VPS, hoặc sandbox có root/sudo như E2B hay Daytona), hoặc dùng template image đã cài sẵn xvfb + x11vnc. Terminal, file và port của box này vẫn dùng bình thường.",
   "Use a template image with xvfb + x11vnc preinstalled, or ask the operator to allow installs (BOXMES_BROWSER_INSTALL=auto).": "Dùng template image đã cài sẵn xvfb + x11vnc, hoặc nhờ người vận hành cho phép cài gói (BOXMES_BROWSER_INSTALL=auto).",
-  "This box cannot run a desktop; create the box on a provider with root/sudo (a VPS, E2B or Daytona) or from a template image with xvfb + x11vnc preinstalled.": "Box này không chạy được desktop; tạo box trên nhà cung cấp có root/sudo (VPS, E2B hoặc Daytona) hoặc từ template image đã cài sẵn xvfb + x11vnc."
+  "This box cannot run a desktop; create the box on a provider with root/sudo (a VPS, E2B or Daytona) or from a template image with xvfb + x11vnc preinstalled.": "Box này không chạy được desktop; tạo box trên nhà cung cấp có root/sudo (VPS, E2B hoặc Daytona) hoặc từ template image đã cài sẵn xvfb + x11vnc.",
+  "Nothing to do: verification is not required on this instance.": "Không cần làm gì: máy chủ này không yêu cầu xác minh email.",
+  "Request a new code (POST /v1/auth/verify-email/resend).": "Hãy yêu cầu mã mới (POST /v1/auth/verify-email/resend).",
+  "Check the code in the latest verification email, or request a new one.": "Kiểm tra mã trong email xác minh mới nhất, hoặc yêu cầu mã mới.",
+  "Enter the 6 digits from the verification email.": "Nhập 6 chữ số trong email xác minh."
  },
  "msg": {
   "%s bootstrap exit %d: %s": "%s: lệnh khởi động thoát với mã %d: %s",
@@ -609,7 +613,12 @@
   "Chromium is not in the box and installs are turned off": "Box không có Chromium và việc cài gói đang bị tắt",
   "could not install Chromium in the box": "Không cài được Chromium trong box",
   "Chromium is installed but system libraries are missing and there is no root/sudo to install them": "Đã có Chromium nhưng thiếu thư viện hệ thống và không có root/sudo để cài",
-  "the browser did not start in the box": "Trình duyệt không khởi động được trong box"
+  "the browser did not start in the box": "Trình duyệt không khởi động được trong box",
+  "verification code must be 6 digits": "Mã xác minh phải gồm 6 chữ số",
+  "verification code is wrong or expired": "Mã xác minh sai hoặc đã hết hạn",
+  "a verification email was sent recently; retry in %d s": "Email xác minh vừa được gửi; thử lại sau %d giây",
+  "this instance cannot send email": "Máy chủ này chưa gửi được email",
+  "too many wrong codes; this code no longer works": "Nhập sai quá nhiều lần; mã này không còn dùng được"
  },
  "text": {
   "agentsmd.budget_box": "$%.2f cho box này",
@@ -741,7 +750,7 @@
   "trust.suspended_body": "Workspace %s đã bị người vận hành Boxmes tạm khoá: %s\n\nCác box đang chạy đã được cho ngủ và không tạo được box mới. Trả lời email này hoặc liên hệ người vận hành nếu anh/chị cho rằng đây là nhầm lẫn.",
   "mail.footer": "\n\n— Boxmes",
   "mail.verify.subject": "Xác nhận email của anh/chị",
-  "mail.verify.body": "Mở liên kết này để xác nhận địa chỉ email Boxmes (hiệu lực 48 giờ):\n\n%s\n\nNếu anh/chị không đăng ký, hãy bỏ qua email này.",
+  "mail.verify.body": "Mở liên kết này để xác nhận địa chỉ email Boxmes (hiệu lực 48 giờ):\n\n%s\n\nHoặc nhập mã này trong bảng điều khiển Boxmes: %s\n\nNếu anh/chị không đăng ký, hãy bỏ qua email này.",
   "mail.reset.subject": "Đặt lại mật khẩu",
   "mail.reset.body": "Có yêu cầu đặt lại mật khẩu tài khoản Boxmes của anh/chị. Mở liên kết này trong vòng 1 giờ để chọn mật khẩu mới:\n\n%s\n\nNếu không phải anh/chị, hãy bỏ qua email này; mật khẩu vẫn giữ nguyên.",
   "mail.welcome.subject": "Chào mừng đến với Boxmes",

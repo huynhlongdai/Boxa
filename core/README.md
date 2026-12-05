@@ -1333,3 +1333,11 @@ Sự cố: box Prized (T3, chỉ exec) bấm "Bật desktop và kết nối" →
 - Cách khắc phục cho người dùng: tạo box trên VPS, E2B hoặc Daytona (có sudo), hoặc template image đã cài sẵn `xvfb x11vnc` (vd. template desktop của E2B). Terminal, file, port của box Prized vẫn dùng bình thường.
 - Test: `e2e.TestDesktopCapability`, `manager.TestDesktopFromProbe`, `manager.TestAddonErrorLocalized`. Hợp đồng: `docs/api-contract-v1.md` "v2.5 desktop capability".
 - Web: tab Màn hình đọc `capabilities.desktop` / `capability` → khi không hỗ trợ thì khoá nút "Bật desktop", hiện trạng thái trống giải thích + nút "Tạo box có desktop" (luồng tạo box chọn sẵn provider có desktop); lỗi desktop hiện ngay trong khung màn hình, không bị toast che.
+
+## 34. v2.5 Sửa theo góp ý tester (2026-12-05): mã xác minh email, máy chủ không có mail, cỡ box, credit miễn phí
+
+- **Xác minh email:** email xác minh có cả link `<dashboard>/verify-email?token=…` lẫn **mã 6 số** (hiệu lực 48 giờ). Người dùng đã đăng nhập nhập mã bằng `POST /v1/auth/verify-email/code {code}`; sai 5 lần thì mã bị huỷ (link vẫn dùng được, gửi lại để có mã mới). `POST /v1/auth/verify-email/resend` có thời gian chờ 60 giây (429 + `retry_after_s`).
+- **Máy chủ chưa cấu hình mail** (Render hiện tại: không SMTP/Resend/hook): `GET /v1/auth/config` trả `email_verification: false`, không phát token/mã, không chặn tạo box vì email chưa xác minh (`EMAIL_UNVERIFIED` chỉ áp dụng khi gửi được mail); resend → 403 `email_not_configured`. Web ẩn banner "xác minh email".
+- **Cỡ box một nguồn sự thật:** mọi option của `/recommend` có `box_cpu/box_ram_mb/box_disk_gb` (sandbox = cỡ sandbox; pool/warm/VPS = giới hạn container theo yêu cầu). `cpu/ram_mb/disk_gb` vẫn là cỡ máy (pool = cả host). Box trên sandbox ghi cỡ thật của sandbox vào `spec`. Lỗi cũ: bước 3 "Nhỏ 1 GB", bước 4 hiện RAM của host/SKU (2 GB).
+- **Credit miễn phí $5 (M15):** ví + khoản tặng được tạo ngay khi đăng ký (trước đây khi đọc ví lần đầu). Chỉ khi bật `BOXMES_BILLING=on` — Render hiện **chưa bật** nên chưa có ví/credit.
+- Test: `e2e.TestReview1VerifyCode`, `TestReview1NoMailNoVerification`, `TestReview1FreeCreditAtSignup`, `TestReview1PoolBoxSize`, thêm kiểm cỡ trong `TestV14SandboxProviders`. Hợp đồng: "v2.5 review fixes".

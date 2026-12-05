@@ -296,7 +296,21 @@ func (m *Manager) buildOptions(ctx context.Context, b *model.Box, agent *model.A
 	if !anySandbox {
 		rej = append(rej, selector.Rejection{Kind: selector.KindSandbox, Reason: "no sandbox provider has a size that fits (or all are excluded by policy/region)"})
 	}
+	for i := range opts {
+		fillBoxSize(&opts[i], b.Spec)
+	}
 	return opts, rej
+}
+
+// fillBoxSize sets the resources the box gets on o: a sandbox is the box
+// (its catalog size), anything else runs the box as a container / VM with
+// the requested spec.
+func fillBoxSize(o *selector.Option, spec model.Spec) {
+	if o.Kind == selector.KindSandbox {
+		o.BoxCPU, o.BoxRAMMB, o.BoxDiskGB = o.CPU, o.RAMMB, o.DiskGB
+		return
+	}
+	o.BoxCPU, o.BoxRAMMB, o.BoxDiskGB = spec.CPU, spec.RAMMB, spec.DiskGB
 }
 
 // warmFits: entry on an allowed, non-excluded host, big enough for the box.

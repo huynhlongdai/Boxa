@@ -7,9 +7,11 @@ package manager
 
 import (
 	"context"
+	"crypto/rand"
 	"errors"
 	"fmt"
 	"log"
+	"math/big"
 	"net/mail"
 	"net/url"
 	"strings"
@@ -60,11 +62,15 @@ func (m *Manager) signupMode() string {
 func (m *Manager) AuthConfig(ctx context.Context) map[string]any {
 	users, _ := m.Store.ListUsers(ctx)
 	return map[string]any{
-		"signup_mode":        m.signupMode(),
-		"first_user":         len(users) == 0, // the next sign-up becomes platform admin
-		"min_password_len":   minPasswordLen,
-		"email_verification": true,
+		"signup_mode":      m.signupMode(),
+		"first_user":       len(users) == 0, // the next sign-up becomes platform admin
+		"min_password_len": minPasswordLen,
+		// Verification is only asked for when this instance can send mail
+		// (review1 2026-12-05): no mail → no nag, no box block.
+		"email_verification": m.mailConfigured(ctx),
 		"email_configured":   m.mailConfigured(ctx),
+		"verify_code":        true, // POST /v1/auth/verify-email/code {code}
+		"resend_cooldown_s":  m.resendCooldownS(),
 	}
 }
 
@@ -310,6 +316,13 @@ func (m *Manager) Signup(ctx context.Context, in SignupInput, ci ClientInfo) (*A
 	}
 	m.sendVerify(ctx, u)
 	m.signupDone(ci)
+	// M15: the one-time free credit lands at sign-up (not on the first wallet
+	// read), so the dashboard shows it right away (review1 2026-12-05).
+	if res.Workspace != nil && m.billable(ctx, res.Workspace.ID) {
+		if _, err := m.wallet(ctx, res.Workspace.ID); err != nil {
+			log.Printf("signup wallet for %s: %v", res.Workspace.ID, err)
+		}
+	}
 	m.EmitData(ctx, "user:"+u.ID, "", "", "user.signed_up", "user "+email+" signed up", nil, map[string]any{"invite": res.InviteCodeUsed, "platform_admin": res.First, "workspace_invite": res.WorkspaceInvite != nil,
 		"referred": res.ReferredBy != "", "utm_source": at.UTMSource, "utm_campaign": at.UTMCampaign})
 	if res.WorkspaceInvite != nil {
@@ -544,8 +557,11 @@ func (m *Manager) dashboardURL(path string, q url.Values) string {
 	return base + path + "?" + q.Encode()
 }
 
+// sendVerify mails the verify link (/verify-email?token=…) plus a 6-digit
+// code the user can type in the dashboard. Nothing is issued when this
+// instance cannot send mail (verification is then not required).
 func (m *Manager) sendVerify(ctx context.Context, u *model.User) {
-	if u.EmailVerified {
+	if u.EmailVerified || !m.mailConfigured(ctx) {
 		return
 	}
 	tok, err := m.newPasswordToken(ctx, u.ID, model.TokenPurposeVerify, verifyTokenTTL)
@@ -553,8 +569,52 @@ func (m *Manager) sendVerify(ctx context.Context, u *model.User) {
 		log.Printf("verify token for %s: %v", u.Email, err)
 		return
 	}
+	code, err := m.newVerifyCode(ctx, u.ID)
+	if err != nil {
+		log.Printf("verify code for %s: %v", u.Email, err)
+		return
+	}
+	m.verifyMu.Lock()
+	if m.verifySent == nil {
+		m.verifySent, m.verifyFails = map[string]time.Time{}, map[string]int{}
+	}
+	m.verifySent[u.ID] = time.Now()
+	delete(m.verifyFails, u.ID)
+	m.verifyMu.Unlock()
 	link := m.dashboardLink("/verify-email", tok)
-	m.mailUser(ctx, u, MailVerify, nil, link)
+	m.mailUser(ctx, u, MailVerify, nil, link, code)
+}
+
+func (m *Manager) resendCooldownS() int {
+	if c := m.Cfg.VerifyResendCooldown; c < 0 {
+		return 0
+	} else if c > 0 {
+		return int(c / time.Second)
+	}
+	return int(verifyResendCooldown / time.Second)
+}
+
+const (
+	verifyResendCooldown = 60 * time.Second
+	verifyCodeMaxFails   = 5
+)
+
+// verifyCodeHash binds a code to its user, so equal codes of two users never
+// collide in the token table.
+func verifyCodeHash(userID, code string) string {
+	return secret.Hash("verify_code:" + userID + ":" + code)
+}
+
+func (m *Manager) newVerifyCode(ctx context.Context, userID string) (string, error) {
+	m.Store.DeletePasswordTokens(ctx, userID, model.TokenPurposeVerifyCode)
+	n, err := rand.Int(rand.Reader, big.NewInt(1_000_000))
+	if err != nil {
+		return "", err
+	}
+	code := fmt.Sprintf("%06d", n.Int64())
+	now := time.Now().UTC()
+	t := &model.PasswordToken{ID: secret.ID("pwt"), UserID: userID, Purpose: model.TokenPurposeVerifyCode, TokenHash: verifyCodeHash(userID, code), ExpiresAt: now.Add(verifyTokenTTL), CreatedAt: now}
+	return code, m.Store.PutPasswordToken(ctx, t)
 }
 
 func (m *Manager) ResendVerify(ctx context.Context, p *Principal) error {
@@ -563,6 +623,22 @@ func (m *Manager) ResendVerify(ctx context.Context, p *Principal) error {
 	}
 	if p.User.EmailVerified {
 		return model.E(model.ErrInvalid, "email is already verified")
+	}
+	if !m.mailConfigured(ctx) {
+		e := model.EH(model.ErrPolicyDenied, "Nothing to do: verification is not required on this instance.", "this instance cannot send email")
+		e.Details = map[string]any{"reason": "email_not_configured"}
+		return e
+	}
+	m.verifyMu.Lock()
+	last := m.verifySent[p.User.ID]
+	m.verifyMu.Unlock()
+	cool := verifyResendCooldown
+	if m.Cfg.VerifyResendCooldown != 0 {
+		cool = m.Cfg.VerifyResendCooldown
+	}
+	if wait := cool - time.Since(last); !last.IsZero() && wait > 0 {
+		s := int(wait/time.Second) + 1
+		return model.E(model.ErrRateLimited, "a verification email was sent recently; retry in %d s", s).WithRetry(s)
 	}
 	m.sendVerify(ctx, p.User)
 	return nil
@@ -573,10 +649,68 @@ func (m *Manager) VerifyEmail(ctx context.Context, tok string) (*model.User, err
 	if err != nil {
 		return nil, err
 	}
+	return m.markVerified(ctx, u)
+}
+
+// VerifyEmailCode verifies the signed-in user's email with the 6-digit code
+// from the verification email. Five wrong codes burn the code (resend).
+func (m *Manager) VerifyEmailCode(ctx context.Context, p *Principal, code string) (*model.User, error) {
+	if err := requireUser(p); err != nil {
+		return nil, err
+	}
+	u, err := m.Store.GetUser(ctx, p.User.ID)
+	if err != nil {
+		return nil, err
+	}
+	if u.EmailVerified {
+		return u, nil
+	}
+	code = strings.Map(func(r rune) rune {
+		if r >= '0' && r <= '9' {
+			return r
+		}
+		return -1
+	}, code)
+	if len(code) != 6 {
+		return nil, model.EH(model.ErrInvalid, "Enter the 6 digits from the verification email.", "verification code must be 6 digits")
+	}
+	m.verifyMu.Lock()
+	fails := m.verifyFails[u.ID]
+	m.verifyMu.Unlock()
+	if fails >= verifyCodeMaxFails {
+		return nil, model.EH(model.ErrInvalid, "Request a new code (POST /v1/auth/verify-email/resend).", "too many wrong codes; this code no longer works")
+	}
+	t, err := m.Store.GetPasswordTokenByHash(ctx, verifyCodeHash(u.ID, code))
+	if err != nil || t.Purpose != model.TokenPurposeVerifyCode || t.UserID != u.ID || t.UsedAt != nil || time.Now().After(t.ExpiresAt) {
+		m.verifyMu.Lock()
+		if m.verifyFails == nil {
+			m.verifySent, m.verifyFails = map[string]time.Time{}, map[string]int{}
+		}
+		m.verifyFails[u.ID]++
+		n := m.verifyFails[u.ID]
+		m.verifyMu.Unlock()
+		if n >= verifyCodeMaxFails {
+			m.Store.DeletePasswordTokens(ctx, u.ID, model.TokenPurposeVerifyCode)
+		}
+		return nil, model.EH(model.ErrInvalid, "Check the code in the latest verification email, or request a new one.", "verification code is wrong or expired")
+	}
+	if err := m.Store.UsePasswordToken(ctx, t.ID, time.Now().UTC()); err != nil {
+		return nil, err
+	}
+	return m.markVerified(ctx, u)
+}
+
+func (m *Manager) markVerified(ctx context.Context, u *model.User) (*model.User, error) {
 	u.EmailVerified = true
 	if err := m.Store.PutUser(ctx, u); err != nil {
 		return nil, err
 	}
+	m.Store.DeletePasswordTokens(ctx, u.ID, model.TokenPurposeVerify)
+	m.Store.DeletePasswordTokens(ctx, u.ID, model.TokenPurposeVerifyCode)
+	m.verifyMu.Lock()
+	delete(m.verifyFails, u.ID)
+	delete(m.verifySent, u.ID)
+	m.verifyMu.Unlock()
 	m.Emit(ctx, "user:"+u.ID, "", "", "user.email_verified", u.Email+" verified", nil)
 	m.mailUser(ctx, u, MailWelcome, nil, m.dashboardURL("/", nil)) // v2.2 (M19)
 	return u, nil

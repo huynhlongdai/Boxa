@@ -273,7 +273,8 @@ func (m *Manager) signupDone(ci ClientInfo) {
 // checkVerified refuses new boxes while the workspace owner's email is not
 // verified.
 func (m *Manager) checkVerified(ctx context.Context, w *model.Workspace) error {
-	if !m.trustOn() || !m.Cfg.Trust.RequireVerified || w == nil || w.ID == model.DefaultWorkspaceID || w.OwnerUserID == "" {
+	// No mail transport → the user cannot receive the link, so never block.
+	if !m.trustOn() || !m.Cfg.Trust.RequireVerified || !m.mailConfigured(ctx) || w == nil || w.ID == model.DefaultWorkspaceID || w.OwnerUserID == "" {
 		return nil
 	}
 	u, err := m.Store.GetUser(ctx, w.OwnerUserID)
@@ -283,7 +284,7 @@ func (m *Manager) checkVerified(ctx context.Context, w *model.Workspace) error {
 	e := model.EH(model.ErrEmailUnverified, "Open the link in the verification email (resend: POST /v1/auth/verify-email/resend), then retry.",
 		"verify the workspace owner's email address before creating boxes")
 	e.Details = map[string]any{"reason": "email_unverified", "email": u.Email}
-	e.Next = []string{"POST /v1/auth/verify-email/resend", "POST /v1/auth/verify-email {token}"}
+	e.Next = []string{"POST /v1/auth/verify-email/resend", "POST /v1/auth/verify-email {token}", "POST /v1/auth/verify-email/code {code}"}
 	return e
 }
 

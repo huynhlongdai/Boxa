@@ -234,6 +234,8 @@ export interface ScoredOption {
   /** v1.4 */
   tier?: "T1" | "T2" | "T3"; fork?: boolean; pause?: boolean; ports?: boolean; gpu?: boolean; max_lifetime_h?: number;
   boot_ms?: number; verification?: string; strong_isolation?: boolean; min_billing_h?: number;
+  /** v2.5: the machine (pool/warm = whole host) vs what the box itself gets (show these) */
+  cpu?: number; ram_mb?: number; disk_gb?: number; box_cpu?: number; box_ram_mb?: number; box_disk_gb?: number;
 }
 
 export interface Recommendation {

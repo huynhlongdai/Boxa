@@ -236,7 +236,11 @@
   "Join the waitlist again (POST /v1/waitlist) to get a new status link; an account that already signed up is no longer on the list.": "もう一度ウェイトリストに登録すると（POST /v1/waitlist）新しい確認リンクが届きます。登録済みのアカウントはリストから外れています。",
   "Create the box on a provider with a desktop (a VPS, or a sandbox with root/sudo such as E2B or Daytona), or use a template image with xvfb + x11vnc preinstalled. Terminal, files and ports of this box still work.": "デスクトップに対応したプロバイダー（VPS、または E2B や Daytona など root/sudo のあるサンドボックス）で box を作成するか、xvfb + x11vnc をプリインストールしたテンプレートイメージを使ってください。この box のターミナル、ファイル、ポートは引き続き使えます。",
   "Use a template image with xvfb + x11vnc preinstalled, or ask the operator to allow installs (BOXMES_BROWSER_INSTALL=auto).": "xvfb + x11vnc をプリインストールしたテンプレートイメージを使うか、オペレーターにインストールを許可してもらってください（BOXMES_BROWSER_INSTALL=auto）。",
-  "This box cannot run a desktop; create the box on a provider with root/sudo (a VPS, E2B or Daytona) or from a template image with xvfb + x11vnc preinstalled.": "この box ではデスクトップを実行できません。root/sudo のあるプロバイダー（VPS、E2B、Daytona）で box を作成するか、xvfb + x11vnc をプリインストールしたテンプレートイメージを使ってください。"
+  "This box cannot run a desktop; create the box on a provider with root/sudo (a VPS, E2B or Daytona) or from a template image with xvfb + x11vnc preinstalled.": "この box ではデスクトップを実行できません。root/sudo のあるプロバイダー（VPS、E2B、Daytona）で box を作成するか、xvfb + x11vnc をプリインストールしたテンプレートイメージを使ってください。",
+  "Nothing to do: verification is not required on this instance.": "対応は不要です：このインスタンスではメール確認は必須ではありません。",
+  "Request a new code (POST /v1/auth/verify-email/resend).": "新しいコードをリクエストしてください（POST /v1/auth/verify-email/resend）。",
+  "Check the code in the latest verification email, or request a new one.": "最新の確認メールのコードを確認するか、新しいコードをリクエストしてください。",
+  "Enter the 6 digits from the verification email.": "確認メールに記載された 6 桁の数字を入力してください。"
  },
  "msg": {
   "%s bootstrap exit %d: %s": "%s のブートストラップが終了コード %d で失敗: %s",
@@ -609,7 +613,12 @@
   "Chromium is not in the box and installs are turned off": "box に Chromium がなく、インストールが無効になっています",
   "could not install Chromium in the box": "box に Chromium をインストールできませんでした",
   "Chromium is installed but system libraries are missing and there is no root/sudo to install them": "Chromium はありますがシステムライブラリが不足しており、インストールする root / sudo 権限がありません",
-  "the browser did not start in the box": "box でブラウザーが起動しませんでした"
+  "the browser did not start in the box": "box でブラウザーが起動しませんでした",
+  "verification code must be 6 digits": "確認コードは 6 桁の数字です",
+  "verification code is wrong or expired": "確認コードが間違っているか、期限切れです",
+  "a verification email was sent recently; retry in %d s": "確認メールは先ほど送信済みです。%d 秒後に再試行してください",
+  "this instance cannot send email": "このインスタンスはメールを送信できません",
+  "too many wrong codes; this code no longer works": "誤入力が多すぎるため、このコードは無効になりました"
  },
  "text": {
   "agentsmd.budget_box": "このボックスに $%.2f",
@@ -741,7 +750,7 @@
   "trust.suspended_body": "ワークスペース %s は Boxmes の運営者により停止されました：%s\n\n実行中の box はスリープされ、新しい box は作成できません。誤りと思われる場合はこのメールに返信するか運営者に連絡してください。",
   "mail.footer": "\n\n— Boxmes",
   "mail.verify.subject": "メールアドレスの確認",
-  "mail.verify.body": "このリンクを開いて Boxmes のメールアドレスを確認してください（48 時間有効）：\n\n%s\n\n登録していない場合は、このメールを無視してください。",
+  "mail.verify.body": "このリンクを開いて Boxmes のメールアドレスを確認してください（48 時間有効）：\n\n%s\n\nまたは Boxmes ダッシュボードでこのコードを入力してください：%s\n\n登録していない場合は、このメールを無視してください。",
   "mail.reset.subject": "パスワードの再設定",
   "mail.reset.body": "Boxmes アカウントのパスワード再設定がリクエストされました。1 時間以内にこのリンクを開いて新しいパスワードを設定してください：\n\n%s\n\n心当たりがない場合は、このメールを無視してください。パスワードは変更されません。",
   "mail.welcome.subject": "Boxmes へようこそ",

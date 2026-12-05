@@ -95,6 +95,7 @@ func waitLong(t *testing.T, ok func() bool, what string, d time.Duration) {
 func TestV222Webhooks(t *testing.T) {
 	mb := &mailbox{}
 	e := setupWith(t, func(c *manager.Config) {
+		c.VerifyResendCooldown = -1 // resends right after sign-up below
 		c.Mailer = mb.send
 		c.SignupMode = manager.SignupOpen
 		c.DefaultPlan = model.PlanPro

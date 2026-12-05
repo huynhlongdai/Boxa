@@ -398,6 +398,14 @@ func (m *Manager) provisionWithTemplate(id, baseTemplate string) {
 		}
 		b.HostID, b.Provider, b.Region = host.ID, host.Provider, host.Region
 		b.CostPerHour, b.Billing, b.PlacementReason = pl.CostPerHour, pl.Billing, pl.Reason
+		if pl.Offer != nil && pl.Billing == "sandbox" && pl.Offer.CPU > 0 && pl.Offer.RAMMB > 0 {
+			// the sandbox is the box: record its real size (review1: one source
+			// of truth for the dashboard's size step, confirm step and box page)
+			b.Spec.CPU, b.Spec.RAMMB = pl.Offer.CPU, pl.Offer.RAMMB
+			if pl.Offer.DiskGB > 0 {
+				b.Spec.DiskGB = pl.Offer.DiskGB
+			}
+		}
 		if pl.Isolation != "" {
 			b.Isolation = pl.Isolation
 		}

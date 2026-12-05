@@ -131,7 +131,7 @@
   "trust.suspended_body": "Workspace %s was suspended by the Boxmes operator: %s\n\nRunning boxes were put to sleep and new boxes are refused. Reply to this email or write to the operator if you think this is a mistake.",
   "mail.footer": "\n\n— Boxmes",
   "mail.verify.subject": "Confirm your email",
-  "mail.verify.body": "Confirm your Boxmes email address by opening this link (valid 48 hours):\n\n%s\n\nIf you did not sign up, ignore this email.",
+  "mail.verify.body": "Confirm your Boxmes email address by opening this link (valid 48 hours):\n\n%s\n\nOr enter this code in the Boxmes dashboard: %s\n\nIf you did not sign up, ignore this email.",
   "mail.reset.subject": "Reset your password",
   "mail.reset.body": "Someone asked to reset the password of your Boxmes account. Open this link within 1 hour to choose a new one:\n\n%s\n\nIf it was not you, ignore this email; your password stays the same.",
   "mail.welcome.subject": "Welcome to Boxmes",

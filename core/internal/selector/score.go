@@ -20,6 +20,12 @@ const (
 
 // Option is one way to satisfy the requirements, built by the manager from
 // live state (pool hosts, warm pool, offers, provider health).
+//
+// CPU/RAMMB/DiskGB describe the machine (pool/warm: the whole shared host);
+// BoxCPU/BoxRAMMB/BoxDiskGB are what the box itself gets — the sandbox size
+// for sandbox options, the requested container limits otherwise. Dashboards
+// show the Box* values (review1 2026-12-05: step 3 said 1 GB, step 4 showed
+// the host's 2 GB).
 type Option struct {
 	Kind             string   `json:"kind"`
 	Provider         string   `json:"provider"`
@@ -31,6 +37,9 @@ type Option struct {
 	CPU              float64  `json:"cpu"`
 	RAMMB            int      `json:"ram_mb"`
 	DiskGB           int      `json:"disk_gb"`
+	BoxCPU           float64  `json:"box_cpu"`
+	BoxRAMMB         int      `json:"box_ram_mb"`
+	BoxDiskGB        int      `json:"box_disk_gb"`
 	CostPerHour      float64  `json:"cost_per_hour"`
 	ExpectedTotalUSD float64  `json:"expected_total_usd"`
 	ETASeconds       float64  `json:"eta_seconds"`

@@ -113,6 +113,9 @@ type Config struct {
 	Feedback string
 	// v2.4 growth (M17): referral rewards (BOXMES_REFERRAL_*)
 	Growth GrowthConfig
+
+	// VerifyResendCooldown between verification emails per user (0 = 60 s, <0 = none; tests).
+	VerifyResendCooldown time.Duration
 }
 
 func (c *Config) defaults() {
@@ -206,6 +209,11 @@ type Manager struct {
 	lastObs map[string]*proto.ObserveResult
 	etaMu   sync.Mutex
 	etas    map[string][]float64 // "<host>|<template>" → recent cold create seconds
+
+	// email verification (review1): last send + wrong-code count per user
+	verifyMu    sync.Mutex
+	verifySent  map[string]time.Time
+	verifyFails map[string]int
 	// v1.7
 	app   appState
 	gw    gatewayState

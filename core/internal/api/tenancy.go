@@ -36,6 +36,7 @@ func (s *Server) routesTenancy(r chi.Router) {
 	r.Patch("/auth/me", s.patchMe)
 	r.Post("/auth/password", s.changePassword)
 	r.Post("/auth/verify-email/resend", s.resendVerify)
+	r.Post("/auth/verify-email/code", s.verifyEmailCode) // review1: code typed in the dashboard
 	r.Post("/auth/workspace", s.switchWorkspace)
 	r.Get("/workspaces", s.listMyWorkspaces)
 	// v2.0 workspaces, members, invites
@@ -190,6 +191,24 @@ func (s *Server) verifyEmail(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	u, err := s.M.VerifyEmail(r.Context(), in.Token)
+	if err != nil {
+		writeErr(w, r, err)
+		return
+	}
+	writeJSON(w, 200, map[string]any{"ok": true, "email": u.Email})
+}
+
+type verifyCodeReq struct {
+	Code string `json:"code"`
+}
+
+func (s *Server) verifyEmailCode(w http.ResponseWriter, r *http.Request) {
+	var in verifyCodeReq
+	if err := decode(r, &in); err != nil {
+		writeErr(w, r, err)
+		return
+	}
+	u, err := s.M.VerifyEmailCode(r.Context(), pr(r), in.Code)
 	if err != nil {
 		writeErr(w, r, err)
 		return

@@ -405,7 +405,7 @@ func (s *SQL) DeleteWaitlist(ctx context.Context, email string) error {
 // ---- password tokens ----
 
 func (s *SQL) PutPasswordToken(ctx context.Context, t *model.PasswordToken) error {
-	if t.Purpose != model.TokenPurposeVerify && t.Purpose != model.TokenPurposeReset {
+	if t.Purpose != model.TokenPurposeVerify && t.Purpose != model.TokenPurposeReset && t.Purpose != model.TokenPurposeVerifyCode {
 		return fmt.Errorf("bad token purpose %q", t.Purpose)
 	}
 	return s.exec(ctx, `INSERT INTO password_tokens(id, user_id, purpose, token_hash, expires_at, used_at, created_at) VALUES(?,?,?,?,?,?,?)

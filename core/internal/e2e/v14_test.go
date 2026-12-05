@@ -215,6 +215,10 @@ func TestV14SandboxProviders(t *testing.T) {
 		}
 	}
 	_ = sawE2B // E2B's base template (512 MB) is too small for 1 GB: it shows up under rejected
+	// review1: a sandbox is the box — the size shown is the sandbox size (1 GB asked, 2 GB SKU)
+	if rec.Pick.BoxCPU != 1 || rec.Pick.BoxRAMMB != 2048 || rec.Pick.BoxDiskGB != 10 {
+		t.Fatalf("sandbox pick box size %+v", rec.Pick.Option)
+	}
 	if !strings.Contains(strings.Join(rec.Pick.Reasons, " "), "own-kernel sandbox") {
 		t.Fatalf("reasons %v", rec.Pick.Reasons)
 	}
@@ -231,6 +235,9 @@ func TestV14SandboxProviders(t *testing.T) {
 	h, _ := e.m.Store.GetHost(e.ctx, got.HostID)
 	if got.Provider != "fakeshim" || h.Billing != "sandbox" || h.Driver != "shim" || got.Estimate == nil || got.Estimate.Kind != "sandbox" {
 		t.Fatalf("placed %+v host %+v", got, h)
+	}
+	if got.Spec.CPU != 1 || got.Spec.RAMMB != 2048 || got.Spec.DiskGB != 10 { // review1: box records the sandbox's real size
+		t.Fatalf("sandbox box spec %+v", got.Spec)
 	}
 	evs, _ := e.m.Store.ListEvents(e.ctx, store.EventFilter{BoxID: b.ID, Limit: 100})
 	failed := false

@@ -264,7 +264,8 @@ var ops = []op{
 	{Method: "GET", Path: "/v1/auth/me", Summary: "Signed-in user, current workspace and memberships", Tag: "auth", Resp: manager.MeView{}},
 	{Method: "PATCH", Path: "/v1/auth/me", Summary: "Update profile (name)", Tag: "auth", Req: manager.ProfileInput{}, Resp: model.User{}},
 	{Method: "POST", Path: "/v1/auth/password", Summary: "Change password (other sessions are signed out)", Tag: "auth", Req: manager.ChangePasswordInput{}},
-	{Method: "POST", Path: "/v1/auth/verify-email/resend", Summary: "Send the verification email again", Tag: "auth", Status: 202},
+	{Method: "POST", Path: "/v1/auth/verify-email/resend", Summary: "Send the verification email again (link + 6-digit code; 60 s cooldown, 403 when this instance cannot send mail)", Tag: "auth", Status: 202},
+	{Method: "POST", Path: "/v1/auth/verify-email/code", Summary: "Confirm the signed-in user's email with the 6-digit code from the verification email", Tag: "auth", Req: verifyCodeReq{}},
 	{Method: "POST", Path: "/v1/auth/workspace", Summary: "Switch the session's current workspace", Tag: "auth", Req: workspaceReq{}, Resp: manager.MeView{}},
 	{Method: "GET", Path: "/v1/workspaces", Summary: "Workspaces the user belongs to, with role", Tag: "auth", Resp: manager.WorkspaceView{}, List: true},
 	// v2.0 tenancy: workspaces, members, invites, plans
