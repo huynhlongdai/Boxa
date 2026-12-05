@@ -944,7 +944,9 @@
     "kpiNow": "Right now",
     "kpiToday": "Today",
     "kpiReaper": "Reaper · this month",
-    "perHour": "/h"
+    "perHour": "/h",
+    "noBudget": "No daily budget set",
+    "setBudget": "Set one"
   },
   "palette": {
     "title": "Command palette",
@@ -968,7 +970,8 @@
       "kill": "kill all|stop everything|emergency",
       "cost": "cost|spend|budget|today",
       "developers": "openapi mcp llms tools api agent sdk"
-    }
+    },
+    "costToastNoBudget": "Spent {spent} today — no daily budget set"
   },
   "secrets": {
     "title": "Secrets",
@@ -2229,7 +2232,8 @@
     "priceExample": "2 vCPU / 4 GB from $0.024/hour",
     "waitlistPage": "Join the waitlist",
     "noCode": "No invite code yet?",
-    "referredBy": "Referred with code {code}"
+    "referredBy": "Referred with code {code}",
+    "strengthLabel": "Password strength"
   },
   "invite": {
     "title": "Workspace invitation",
@@ -2292,7 +2296,7 @@
     "logoutAll": "Sign out everywhere",
     "suspendedBanner": "Workspace {name} is suspended: read-only, every write is refused. Contact the operator.",
     "noWorkspaceBanner": "You are not in any workspace. Create one or accept an invite.",
-    "verifyBanner": "Verify your email to use Boxmes fully.",
+    "verifyBanner": "Verify {email}: enter the 6-digit code from the email, or open the link in it.",
     "verifyResend": "Resend email",
     "verifySent": "Sent",
     "boxesOf": "{used}/{max} boxes",
@@ -2300,7 +2304,15 @@
     "forbiddenPlatform": "The Platform area is for platform admins only.",
     "forbiddenRole": "You need the {role} role to open this page.",
     "forbiddenYour": "Your current role in {name}: {role}. Ask a workspace owner.",
-    "forbiddenAsk": "Ask a workspace owner or the operator."
+    "forbiddenAsk": "Ask a workspace owner or the operator.",
+    "verifyCodeLabel": "6-digit verification code",
+    "verifyCodeSubmit": "Verify",
+    "verifyChecking": "Checking…",
+    "verifyDone": "Email verified.",
+    "verifyResendIn": "Resend in {s}s",
+    "verifySentTo": "A new email is on its way to {email} — check spam too.",
+    "verifyCodeHint": "The code is valid for 48 hours; each resend issues a new code.",
+    "verifyFailed": "Could not verify. Try again."
   },
   "quota": {
     "names": {
@@ -2797,8 +2809,12 @@
     "verifying": "Verifying…",
     "verified": "Your email is verified.",
     "verifiedEmail": "{email} is verified.",
-    "verifyResendHint": "The link may have expired or been used. Sign in and press \"Resend\" on the email verification banner.",
-    "toDashboard": "Go to the dashboard"
+    "verifyResendHint": "The link may have expired or been used. Sign in and enter the 6-digit code on the email verification banner, or press \"Resend email\".",
+    "toDashboard": "Go to the dashboard",
+    "verifyCodeIntro": "Enter the 6-digit code from the verification email (while signed in), or open the link in it.",
+    "verifyNeedLogin": "Not signed in?",
+    "toLogin": "Sign in",
+    "verifyNotRequired": "This server does not send email, so no email verification is needed — use Boxmes as usual."
   },
   "billing": {
     "checkoutDone": "Added {amount} ({credits} credits).",
@@ -3313,7 +3329,9 @@
     "back": "Back",
     "next": "Next",
     "create": "Create box",
-    "creating": "Creating {slug}"
+    "creating": "Creating {slug}",
+    "sumSizeBigger": "Larger than the size you picked ({asked}): the smallest size this placement offers.",
+    "atLeast": "at least"
   },
   "theme": {
     "label": "Theme",
@@ -3557,11 +3575,14 @@
     },
     "runway": {
       "label": "Credit runway",
-      "dayLabel": "Today's budget",
+      "dayLabel": "Daily budget",
       "left": "{usd} left",
       "noBurn": "no burn",
       "ofDay": "of {budget}",
-      "burn": "avg burn"
+      "burn": "avg burn",
+      "creditLeft": "{usd} credit left",
+      "noBudget": "Not set",
+      "setBudget": "Set a budget ▸"
     },
     "perHour": "/h",
     "span": {

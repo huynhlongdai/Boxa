@@ -944,7 +944,9 @@
     "kpiNow": "当前",
     "kpiToday": "今日",
     "kpiReaper": "Reaper · 本月",
-    "perHour": "/小时"
+    "perHour": "/小时",
+    "noBudget": "未设置每日预算",
+    "setBudget": "设置预算"
   },
   "palette": {
     "title": "命令面板",
@@ -968,7 +970,8 @@
       "kill": "紧急停止|全部停止",
       "cost": "费用|花费|预算|今日",
       "developers": "openapi mcp llms tools api agent sdk 开发者"
-    }
+    },
+    "costToastNoBudget": "今日已花费 {spent}——未设置每日预算"
   },
   "secrets": {
     "title": "密钥",
@@ -2229,7 +2232,8 @@
     "priceExample": "2 vCPU / 4 GB 低至 $0.024/小时",
     "waitlistPage": "加入候补名单",
     "noCode": "还没有邀请码？",
-    "referredBy": "推荐码 {code}"
+    "referredBy": "推荐码 {code}",
+    "strengthLabel": "密码强度"
   },
   "invite": {
     "title": "工作区邀请",
@@ -2292,15 +2296,23 @@
     "logoutAll": "在所有设备上退出",
     "suspendedBanner": "工作区 {name} 已停用：仅可查看，所有写操作都会被拒绝。请联系运维人员。",
     "noWorkspaceBanner": "你尚未加入任何工作区。请创建一个或接受邀请。",
-    "verifyBanner": "请验证邮箱以完整使用 Boxmes。",
-    "verifyResend": "重新发送",
+    "verifyBanner": "验证 {email}：输入邮件中的 6 位验证码，或点击邮件中的链接。",
+    "verifyResend": "重新发送邮件",
     "verifySent": "已发送",
     "boxesOf": "{used}/{max} 个 box",
     "boxesUnlimited": "{used} 个 box",
     "forbiddenPlatform": "平台区域仅限平台管理员。",
     "forbiddenRole": "你需要 {role} 角色才能打开此页面。",
     "forbiddenYour": "你在 {name} 中的当前角色：{role}。请联系工作区所有者。",
-    "forbiddenAsk": "请联系工作区所有者或运维人员。"
+    "forbiddenAsk": "请联系工作区所有者或运维人员。",
+    "verifyCodeLabel": "6 位验证码",
+    "verifyCodeSubmit": "验证",
+    "verifyChecking": "正在验证…",
+    "verifyDone": "邮箱已验证。",
+    "verifyResendIn": "{s} 秒后可重新发送",
+    "verifySentTo": "新邮件已发送至 {email}，请同时检查垃圾邮件。",
+    "verifyCodeHint": "验证码 48 小时内有效；每次重新发送都会生成新验证码。",
+    "verifyFailed": "验证失败，请重试。"
   },
   "quota": {
     "names": {
@@ -2797,8 +2809,12 @@
     "verifying": "验证中…",
     "verified": "邮箱已验证。",
     "verifiedEmail": "{email} 已验证。",
-    "verifyResendHint": "链接可能已过期或已使用。请登录后在邮箱验证横幅中点击“重新发送”。",
-    "toDashboard": "进入控制台"
+    "verifyResendHint": "链接可能已过期或已使用。请登录后在邮箱验证横幅中输入 6 位验证码，或点击“重新发送邮件”。",
+    "toDashboard": "进入控制台",
+    "verifyCodeIntro": "（登录状态下）输入验证邮件中的 6 位验证码，或打开邮件中的链接。",
+    "verifyNeedLogin": "尚未登录？",
+    "toLogin": "登录",
+    "verifyNotRequired": "此服务器不发送邮件，因此无需验证邮箱——可正常使用 Boxmes。"
   },
   "billing": {
     "checkoutDone": "已充值 {amount}（{credits} 点数）。",
@@ -3313,7 +3329,9 @@
     "back": "返回",
     "next": "下一步",
     "create": "创建 Box",
-    "creating": "正在创建 {slug}"
+    "creating": "正在创建 {slug}",
+    "sumSizeBigger": "大于所选规格（{asked}）：这是该位置提供的最小规格。",
+    "atLeast": "至少"
   },
   "theme": {
     "label": "主题",
@@ -3557,11 +3575,14 @@
     },
     "runway": {
       "label": "额度跑道",
-      "dayLabel": "今日预算",
+      "dayLabel": "每日预算",
       "left": "剩余 {usd}",
       "noBurn": "无消耗",
       "ofDay": "/ {budget}",
-      "burn": "平均消耗"
+      "burn": "平均消耗",
+      "creditLeft": "剩余 {usd} 额度",
+      "noBudget": "未设置",
+      "setBudget": "设置预算 ▸"
     },
     "perHour": "/小时",
     "span": {

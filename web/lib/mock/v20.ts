@@ -207,7 +207,7 @@ export function handleV20(s: MockState, c: Ctx, M: string, segs: string[], q: UR
   const owners = () => t.members.filter((m) => m.ws === t.current && m.role === "owner").length;
 
   if (p === "auth/me" && M === "GET") return c.ok(mockMe());
-  if (p === "auth/config" && M === "GET") return c.ok({ signup_mode: "open", first_user: false, min_password_len: 8, email_verification: true, email_configured: false });
+  if (p === "auth/config" && M === "GET") return c.ok({ signup_mode: "open", first_user: false, min_password_len: 8, email_verification: false, email_configured: false, verify_code: true, resend_cooldown_s: 60 });
   if (p === "auth/workspace" && M === "POST") {
     const id = String(body.workspace_id ?? "");
     if (!t.members.some((m) => m.ws === id && m.user === ME)) return c.err(404, "NOT_FOUND", "not_found", { what: `workspace ${id}` });
@@ -215,6 +215,13 @@ export function handleV20(s: MockState, c: Ctx, M: string, segs: string[], q: UR
     return c.ok(mockMe());
   }
   if (p === "auth/verify-email/resend" && M === "POST") return c.ok({ ok: true }, 202);
+  // v2.5 (review1): mã 6 số — "123456" đúng, còn lại sai
+  if (p === "auth/verify-email/code" && M === "POST") {
+    const code = String(body.code ?? "").replace(/\D/g, "");
+    if (code.length !== 6) return c.err(400, "INVALID", "v20_invalid", { what: "code (6 digits)" });
+    if (code !== "123456") return c.err(400, "INVALID", "v20_invalid", { what: "code" });
+    return c.ok({ ok: true, email: t.users[ME]?.email ?? "root@boxmes.local" });
+  }
   // quên / đặt lại mật khẩu, xác thực email (công khai). Token "bad"/"expired" mô phỏng link hỏng.
   if (p === "auth/password/forgot" && M === "POST") return c.ok({ ok: true }, 202);
   if (p === "auth/password/reset" && M === "POST") {

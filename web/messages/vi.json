@@ -944,7 +944,9 @@
     "kpiNow": "Lúc này",
     "kpiToday": "Hôm nay",
     "kpiReaper": "Reaper · tháng này",
-    "perHour": "/giờ"
+    "perHour": "/giờ",
+    "noBudget": "Chưa đặt ngân sách ngày",
+    "setBudget": "Đặt ngân sách"
   },
   "palette": {
     "title": "Bảng lệnh",
@@ -968,7 +970,8 @@
       "kill": "dừng khẩn cấp|dừng hết|tắt hết",
       "cost": "chi phí|chi phí hôm nay|tiền|ngân sách",
       "developers": "openapi mcp llms tools api agent sdk"
-    }
+    },
+    "costToastNoBudget": "Hôm nay đã chi {spent} — chưa đặt ngân sách ngày"
   },
   "secrets": {
     "title": "Secrets",
@@ -2229,7 +2232,8 @@
     "priceExample": "2 vCPU / 4 GB từ $0.024/giờ",
     "waitlistPage": "Vào danh sách chờ",
     "noCode": "Chưa có mã mời?",
-    "referredBy": "Được giới thiệu bằng mã {code}"
+    "referredBy": "Được giới thiệu bằng mã {code}",
+    "strengthLabel": "Độ mạnh mật khẩu"
   },
   "invite": {
     "title": "Lời mời vào workspace",
@@ -2292,7 +2296,7 @@
     "logoutAll": "Đăng xuất mọi nơi",
     "suspendedBanner": "Workspace {name} đang bị khoá: chỉ xem được, mọi thao tác ghi bị từ chối. Liên hệ người vận hành.",
     "noWorkspaceBanner": "Anh chưa thuộc workspace nào. Tạo workspace mới hoặc nhận lời mời.",
-    "verifyBanner": "Xác thực email để dùng đầy đủ Boxmes.",
+    "verifyBanner": "Xác minh email {email}: nhập mã 6 số trong thư, hoặc bấm link trong thư.",
     "verifyResend": "Gửi lại thư",
     "verifySent": "Đã gửi lại",
     "boxesOf": "{used}/{max} box",
@@ -2300,7 +2304,15 @@
     "forbiddenPlatform": "Khu Nền tảng chỉ dành cho quản trị nền tảng.",
     "forbiddenRole": "Anh cần vai trò {role} để mở trang này.",
     "forbiddenYour": "Vai trò hiện tại của anh ở {name}: {role}. Hỏi owner của workspace.",
-    "forbiddenAsk": "Hỏi owner của workspace hoặc người vận hành."
+    "forbiddenAsk": "Hỏi owner của workspace hoặc người vận hành.",
+    "verifyCodeLabel": "Mã xác minh 6 số",
+    "verifyCodeSubmit": "Xác minh",
+    "verifyChecking": "Đang kiểm tra…",
+    "verifyDone": "Đã xác minh email.",
+    "verifyResendIn": "Gửi lại sau {s} giây",
+    "verifySentTo": "Đã gửi thư mới tới {email} — kiểm tra cả mục thư rác.",
+    "verifyCodeHint": "Mã có hiệu lực 48 giờ; mỗi lần gửi lại sẽ có mã mới.",
+    "verifyFailed": "Không xác minh được. Thử lại."
   },
   "quota": {
     "names": {
@@ -2797,8 +2809,12 @@
     "verifying": "Đang xác thực…",
     "verified": "Email đã được xác thực.",
     "verifiedEmail": "Đã xác thực {email}.",
-    "verifyResendHint": "Link có thể đã hết hạn hoặc đã dùng. Đăng nhập rồi bấm \"Gửi lại\" ở dải thông báo xác thực email.",
-    "toDashboard": "Vào dashboard"
+    "verifyResendHint": "Link có thể đã hết hạn hoặc đã dùng. Đăng nhập rồi nhập mã 6 số ở dải thông báo xác minh email, hoặc bấm \"Gửi lại thư\".",
+    "toDashboard": "Vào dashboard",
+    "verifyCodeIntro": "Nhập mã 6 số trong email xác minh (đã đăng nhập), hoặc mở link trong thư.",
+    "verifyNeedLogin": "Chưa đăng nhập?",
+    "toLogin": "Đăng nhập",
+    "verifyNotRequired": "Máy chủ này chưa gửi email nên không cần xác minh email — anh/chị dùng Boxmes bình thường."
   },
   "billing": {
     "checkoutDone": "Đã nạp {amount} ({credits} credit).",
@@ -3313,7 +3329,9 @@
     "back": "Quay lại",
     "next": "Tiếp",
     "create": "Tạo box",
-    "creating": "Đang tạo {slug}"
+    "creating": "Đang tạo {slug}",
+    "sumSizeBigger": "Lớn hơn cỡ đã chọn ({asked}): đây là cỡ nhỏ nhất nơi đặt này có.",
+    "atLeast": "ít nhất"
   },
   "theme": {
     "label": "Giao diện",
@@ -3557,11 +3575,14 @@
     },
     "runway": {
       "label": "Đường băng credit",
-      "dayLabel": "Ngân sách hôm nay",
+      "dayLabel": "Ngân sách ngày",
       "left": "Còn {usd}",
       "noBurn": "không đốt",
       "ofDay": "/ {budget}",
-      "burn": "đốt TB"
+      "burn": "đốt TB",
+      "creditLeft": "Còn {usd} credit",
+      "noBudget": "Chưa đặt",
+      "setBudget": "Đặt ngân sách ▸"
     },
     "perHour": "/giờ",
     "span": {

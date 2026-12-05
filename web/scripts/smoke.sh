@@ -587,6 +587,25 @@ code=$(curl -s -o /dev/null -w '%{http_code}' -X POST "$BASE/api/boxmes/template
 sse=$(timeout 4 curl -sN "$BASE/api/boxmes/stream" | head -c 200)
 echo "$sse" | grep -q "overview.updated" && ok "SSE /stream" || bad "SSE"
 
+echo "== Review1 (2026-12-05): form đăng ký render sẵn, mã xác minh email, cỡ box một nguồn, ngân sách ngày"
+body=$(curl -s -b boxmes_locale=vi "$BASE/signup")
+for f in 'name="email"' 'autoComplete="email"' 'name="password"' 'autoComplete="new-password"' 'name="name"' 'autoComplete="name"' 'name="workspace"' 'autoComplete="organization"' 'name="invite_code"' 'data-signup-form' 'data-signup-terms'; do
+  f2=$(sed 's/autoComplete/autocomplete/' <<<"$f")
+  if grep -qF "$f" <<<"$body" || grep -qiF "$f2" <<<"$body"; then ok "/signup HTML đầu có $f"; else bad "/signup HTML đầu thiếu $f (form chỉ hiện sau khi hydrate?)"; fi
+done
+grep -q 'animate-pulse' <<<"$(sed -n '/data-signup-form/,$p' <<<"$body" | head -c 2000)" && bad "/signup còn skeleton trong form" || ok "/signup không còn skeleton chờ /auth/config"
+check_page vi "/verify-email"
+expect "auth/config email_verification (mock: không có mail)" "$(jx GET auth/config - 'j.email_verification+"|"+j.email_configured+"|"+j.verify_code+"|"+j.resend_cooldown_s')" "false|false|true|60"
+code=$(curl -s -o /dev/null -w '%{http_code}' -X POST -H "$J" "$BASE/api/boxmes/auth/verify-email/code" -d '{"code":"123 456"}'); [ "$code" = 200 ] && ok "verify-email/code đúng → 200" || bad "verify code $code"
+code=$(curl -s -o /dev/null -w '%{http_code}' -X POST -H "$J" "$BASE/api/boxmes/auth/verify-email/code" -d '{"code":"000000"}'); [ "$code" = 400 ] && ok "verify-email/code sai → 400" || bad "verify code sai $code"
+expect "recommend pool: box_ram_mb = yêu cầu (không phải RAM host)" "$(jx POST recommend '{"requirements":{"cpu":1,"ram_mb":1024,"disk_gb":3,"isolation":"container"}}' 'j.options.filter(o=>o.kind!=="sandbox").every(o=>o.box_ram_mb===1024&&o.box_cpu===1)+"|"+j.options.length')" "true|*"
+expect "recommend sandbox: box_* = cỡ sandbox" "$(jx POST recommend '{"requirements":{"cpu":1,"ram_mb":1024,"disk_gb":3,"isolation":"sandbox"}}' 'j.options.every(o=>o.box_ram_mb===o.ram_mb&&o.box_cpu===o.cpu)')" "true"
+grep -rqs "data-verify-code-form" .next/static/chunks && grep -rqs "data-no-budget" .next/static/chunks && grep -rqs "data-summary-size" .next/static/chunks && ok "bundle có form mã xác minh + 'chưa đặt ngân sách' + cỡ box bước 4" || bad "bundle thiếu UI review1"
+for l in $LOCALES; do
+  node -e 'const m=require("./messages/'$l'.json");const w=m.workspace,r=m.dispatch.runway;process.exit(w.verifyCodeLabel&&w.verifyResendIn.includes("{s}")&&w.verifyBanner.includes("{email}")&&r.creditLeft.includes("{usd}")&&r.noBudget&&m.overview.noBudget&&m.createFlow.sumSizeBigger.includes("{asked}")&&m.signup.strengthLabel&&m.authFlow.verifyCodeIntro?0:1)' && ok "[$l] chuỗi review1" || bad "[$l] thiếu chuỗi review1"
+done
+grep -qF '"dayLabel": "Ngân sách ngày"' messages/vi.json && ! grep -q "Today's budget" messages/vi.json && ok "[vi] không lọt 'Today's budget'" || bad "[vi] dayLabel"
+
 echo "== Lỗi phía client (tuỳ chọn: đặt CHROMIUM_PATH, cần playwright-core)"
 if [ -n "${CHROMIUM_PATH:-}" ]; then
   if out=$(BASE="$BASE" node scripts/client-errors.mjs 2>&1); then ok "không có client exception ($(grep -c '  ok ' <<<"$out") route)"; else bad "client exception:"; grep FAIL <<<"$out"; fi

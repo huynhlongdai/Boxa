@@ -224,7 +224,8 @@ export function RunwayGauge({ compact, className }: { compact?: boolean; classNa
   const { usd } = useFmt();
   const span = useSpan();
 
-  const billing = bill?.enabled ? bill : null;
+  // workspace unlimited (billable=false) không có ví → không hiện "Còn 0,00 $ credit" mà rơi về ngân sách ngày
+  const billing = bill?.enabled && bill.billable ? bill : null;
   let label: string;
   let value: string;
   let eta: string | null = null;
@@ -235,11 +236,17 @@ export function RunwayGauge({ compact, className }: { compact?: boolean; classNa
   if (billing) {
     hours = runwayHours(billing);
     label = t("runway.label");
-    value = t("runway.left", { usd: usd(billing.balance_usd, 2) });
+    value = t("runway.creditLeft", { usd: usd(billing.balance_usd, 2) });
     eta = hours === null ? t("runway.noBurn") : `≈ ${span(hours)}`;
     rate = billing.burn_usd_per_day > 0 ? `−${usd(billing.burn_usd_per_day / 24, 2)}${t("perHour")}` : null;
     tone = billing.payment_required || (hours !== null && hours < 24) ? "crit" : hours !== null && hours < 72 ? "low" : "ok";
     href = "/settings/billing";
+  } else if (ov && !(ov.budget_day > 0)) {
+    // review1: chưa đặt ngân sách ngày (tổng ngân sách agent = 0) → nói rõ + lối đặt, không hiện "$0.00 / $0.00"
+    label = t("runway.dayLabel");
+    value = t("runway.noBudget");
+    eta = t("runway.setBudget");
+    href = "/agents";
   } else if (ov) {
     const left = Math.max(0, ov.budget_day - ov.spent_today);
     label = t("runway.dayLabel");

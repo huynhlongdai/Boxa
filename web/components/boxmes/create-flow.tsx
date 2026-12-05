@@ -14,7 +14,7 @@ import { api, paths } from "@/lib/api";
 import { startsWith, useAction, useApi } from "@/lib/hooks";
 import { useFmt } from "@/lib/format";
 import { useSession } from "@/lib/session";
-import type { AdminProvidersView, Agent, Catalog, CatalogItem, Lifecycle, List, Provider, RecommendResult, Requirements, SandboxProvider, Template } from "@/lib/types";
+import type { AdminProvidersView, Agent, Catalog, CatalogItem, Lifecycle, List, Provider, RecommendOption, RecommendResult, Requirements, SandboxProvider, Template } from "@/lib/types";
 import { cn } from "@/lib/utils";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -73,6 +73,17 @@ export function sizeRows(kind: BoxKind, provider: string, region: string, offers
     const min = fit.length ? Math.min(...fit.map((o) => o.price_hour)) : undefined;
     return { key: z.id, cpu: z.cpu, ram_mb: z.ram_mb, disk_gb: z.disk_gb, price_hour: min, price_month: min !== undefined ? min * HOURS_MONTH : undefined, from: true };
   });
+}
+
+/**
+ * Cỡ box thật của một phương án /recommend (review1 2026-12-05: bước 3 "Nhỏ 1 GB" nhưng bước 4 hiện 2 GB của host/SKU).
+ * Một nguồn sự thật: box_* của core (sandbox = cỡ sandbox; pool/warm/VPS = giới hạn container theo yêu cầu);
+ * core cũ chưa có box_* → sandbox lấy cỡ SKU, còn lại lấy cỡ đã chọn ở bước 3.
+ */
+export function boxSizeOf(pick: Pick<RecommendOption, "kind" | "cpu" | "ram_mb" | "disk_gb" | "box_cpu" | "box_ram_mb" | "box_disk_gb">, asked: { cpu?: number; ram_mb?: number; disk_gb?: number } | undefined): { cpu: number; ram_mb: number; disk_gb: number } {
+  if (pick.box_ram_mb && pick.box_cpu) return { cpu: pick.box_cpu, ram_mb: pick.box_ram_mb, disk_gb: pick.box_disk_gb ?? 0 };
+  if (pick.kind === "sandbox" || !asked?.ram_mb) return { cpu: pick.cpu, ram_mb: pick.ram_mb, disk_gb: pick.disk_gb };
+  return { cpu: asked.cpu ?? pick.cpu, ram_mb: asked.ram_mb, disk_gb: asked.disk_gb ?? 0 };
 }
 
 /** Body POST /recommend và POST /boxes từ lựa chọn của luồng (giữ hợp đồng API cũ). */
@@ -211,6 +222,8 @@ export function CreateBoxDialog({ preset, trigger }: { preset?: { provider: stri
   }, [open, step, sig]);
 
   const pick = preview?.sig === sig ? preview.res?.pick ?? null : null;
+  const pickSize = pick ? boxSizeOf(pick, size) : null;
+  const bigger = Boolean(pickSize && size && (pickSize.ram_mb > size.ram_mb || pickSize.cpu > size.cpu));
   const pickRow = pick ? adminRow(pick.provider) : undefined;
   const hourly = pick?.cost_per_hour ?? size?.price_hour;
   const canNext = step === 1 || (step === 2 && (c.provider === "" ? shown.length > 0 || c.kind === "vps" : !!chosen)) || (step === 3 && !!size);
@@ -329,7 +342,7 @@ export function CreateBoxDialog({ preset, trigger }: { preset?: { provider: stri
                         <Mono className="text-xs">{z.price_hour !== undefined ? `${z.from ? t("from") + " " : ""}${usd(z.price_hour)}${t("perH")}` : "—"}</Mono>
                       </span>
                       <span className="mt-0.5 flex flex-wrap items-baseline justify-between gap-x-2 text-xs text-muted-foreground">
-                        <Mono className="whitespace-nowrap">{num(z.cpu, 1)} vCPU · {mb(z.ram_mb)}{z.disk_gb ? ` · ${z.disk_gb} GB` : ""}</Mono>
+                        <Mono className="whitespace-nowrap">{z.from && <span title={t("atLeast")}><span aria-hidden>≥ </span><span className="sr-only">{t("atLeast")} </span></span>}{num(z.cpu, 1)} vCPU · {mb(z.ram_mb)}{z.disk_gb ? ` · ${z.disk_gb} GB` : ""}</Mono>
                         {z.price_month !== undefined && <Mono className="whitespace-nowrap">≈ {usd(z.price_month, 2)}{t("perMo")}</Mono>}
                       </span>
                     </Choice>
@@ -374,7 +387,10 @@ export function CreateBoxDialog({ preset, trigger }: { preset?: { provider: stri
                     : <span className="text-st-error" data-no-placement>{preview.err ?? t("noPlacement")}</span>}
                 </dd>
                 <dt className="text-muted-foreground">{t("sumSize")}</dt>
-                <dd><span className="tabular">{pick ? `${num(pick.cpu, 1)} vCPU · ${mb(pick.ram_mb)} · ${pick.disk_gb} GB` : size ? `${num(size.cpu, 1)} vCPU · ${mb(size.ram_mb)}` : "—"}</span> · <Mono>{c.template}</Mono></dd>
+                <dd data-summary-size>
+                  <span className="tabular">{pickSize ? `${num(pickSize.cpu, 1)} vCPU · ${mb(pickSize.ram_mb)}${pickSize.disk_gb ? ` · ${pickSize.disk_gb} GB` : ""}` : size ? `${num(size.cpu, 1)} vCPU · ${mb(size.ram_mb)}${size.disk_gb ? ` · ${size.disk_gb} GB` : ""}` : "—"}</span> · <Mono>{c.template}</Mono>
+                  {bigger && size && <span className="block text-xs text-muted-foreground" data-summary-bigger>{t("sumSizeBigger", { asked: `${num(size.cpu, 1)} vCPU · ${mb(size.ram_mb)}` })}</span>}
+                </dd>
                 <dt className="text-muted-foreground">{t("sumCost")}</dt>
                 <dd data-summary-cost>
                   {hourly !== undefined ? (

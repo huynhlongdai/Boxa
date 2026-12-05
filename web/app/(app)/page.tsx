@@ -65,10 +65,17 @@ export default function OverviewPage() {
           </Kpi>
           <Kpi label={t("kpiToday")}>
             {data ? (
-              <>
-                <b className={cn("tabular font-display text-2xl font-semibold leading-none", dayPct >= 100 && "text-alert")}>{usd(data.spent_today, 2)}<small className="ml-1 font-mono text-xs font-normal text-muted-foreground">/ {usd(data.budget_day, 2)}</small></b>
-                <SpendBar spent={data.spent_today} budget={data.budget_day} />
-              </>
+              data.budget_day > 0 ? (
+                <>
+                  <b className={cn("tabular font-display text-2xl font-semibold leading-none", dayPct >= 100 && "text-alert")}>{usd(data.spent_today, 2)}<small className="ml-1 font-mono text-xs font-normal text-muted-foreground">/ {usd(data.budget_day, 2)}</small></b>
+                  <SpendBar spent={data.spent_today} budget={data.budget_day} />
+                </>
+              ) : (
+                <span className="flex flex-col gap-1" data-no-budget>
+                  <b className="tabular font-display text-2xl font-semibold leading-none">{usd(data.spent_today, 2)}</b>
+                  <span className="text-xs text-muted-foreground">{t("noBudget")} · <Link href="/agents" className="text-link hover:underline">{t("setBudget")}</Link></span>
+                </span>
+              )
             ) : <Skeleton className="h-6 w-24" />}
           </Kpi>
           <Kpi label={t("kpiReaper")}>

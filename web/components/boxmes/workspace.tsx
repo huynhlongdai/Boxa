@@ -7,8 +7,9 @@ import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { Building2, Check, ChevronsUpDown, Lock, LogOut, MailWarning, Plus, Settings, ShieldAlert, UserRound } from "lucide-react";
 import { toast } from "sonner";
-import { api, authPost, http, paths } from "@/lib/api";
+import { api, authPost, paths } from "@/lib/api";
 import { useApi } from "@/lib/hooks";
+import { VerifyCodeForm, useEmailVerification } from "@/components/verify-code";
 import { toastError } from "@/lib/error-toast";
 import { useSession, useSwitchWorkspace } from "@/lib/session";
 import type { Perm, WorkspaceUsage } from "@/lib/types";
@@ -197,9 +198,9 @@ export function UserMenu({ menuClassName }: { menuClassName?: string } = {}) {
 /** Banner toàn cục: workspace bị khoá (đỏ) > chưa thuộc workspace nào > email chưa xác thực. */
 export function WorkspaceBanners() {
   const t = useTranslations("workspace");
-  const { me, session } = useSession();
+  const { me, session, refresh } = useSession();
   const [creating, setCreating] = React.useState(false);
-  const [sent, setSent] = React.useState(false);
+  const verification = useEmailVerification();
   if (!session || session.mock || !me) return null;
   if (me.workspace?.status === "suspended") {
     return (
@@ -217,26 +218,12 @@ export function WorkspaceBanners() {
       </div>
     );
   }
-  if (me.user && !me.user.email_verified) {
+  if (me.user && !me.user.email_verified && verification.required) {
+    // review1: chỉ đòi xác minh khi core gửi được mail; nhập mã 6 số ngay tại đây (link trong thư vẫn dùng được)
     return (
-      <div className="flex flex-wrap items-center gap-2 border-b border-border bg-surface px-4 py-2 text-ui text-muted-foreground">
-        <MailWarning className="size-4 shrink-0 text-st-warning" /> <span className="min-w-0 flex-1">{t("verifyBanner")}</span>
-        <Button
-          size="xs"
-          variant="ghost"
-          disabled={sent}
-          onClick={async () => {
-            try {
-              await http.post("/auth/verify-email/resend");
-              setSent(true);
-              toast.success(t("verifySent"));
-            } catch (e) {
-              toastError(e);
-            }
-          }}
-        >
-          {sent ? t("verifySent") : t("verifyResend")}
-        </Button>
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-1 border-b border-border bg-surface px-4 py-2 text-ui text-muted-foreground" data-verify-banner>
+        <MailWarning className="size-4 shrink-0 text-st-warning" aria-hidden /> <span className="min-w-0">{t("verifyBanner", { email: me.user.email })}</span>
+        <VerifyCodeForm email={me.user.email} cooldownS={verification.cooldown} compact className="min-w-0 flex-1" onVerified={() => { toast.success(t("verifyDone")); void refresh(); }} />
       </div>
     );
   }

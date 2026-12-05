@@ -9,6 +9,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { CheckCircle2, KeyRound, Mail, MailCheck } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { AuthCardHeader, FormError } from "@/components/auth-ui";
+import { VerifyCodeForm, useEmailVerification } from "@/components/verify-code";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Field, Input } from "@/components/ui/input";
@@ -136,7 +137,9 @@ export function VerifyEmailView() {
   const t = useTranslations("authFlow");
   const sp = useSearchParams();
   const token = sp.get("token") ?? "";
-  const [state, setState] = React.useState<{ status: "idle" | "busy" | "ok" | "error"; email?: string; error?: string }>({ status: token ? "busy" : "error", error: token ? undefined : t("noToken") });
+  // review1: không có token (mở /verify-email trực tiếp) → nhập mã 6 số trong thư thay vì báo lỗi
+  const [state, setState] = React.useState<{ status: "idle" | "busy" | "ok" | "error"; email?: string; error?: string }>({ status: token ? "busy" : "idle" });
+  const verification = useEmailVerification();
   const started = React.useRef(false);
   React.useEffect(() => {
     if (!token || started.current) return;
@@ -148,7 +151,21 @@ export function VerifyEmailView() {
   return (
     <Card className="w-full min-w-0 max-w-sm break-words p-6" data-verify-email>
       <AuthCardHeader title={t("verifyTitle")} />
-      {state.status === "busy" && <p className="text-sm text-muted-foreground">{t("verifying")}</p>}
+      {state.status === "busy" && <p role="status" className="text-sm text-muted-foreground">{t("verifying")}</p>}
+      {state.status === "idle" && (
+        <div className="flex flex-col gap-3" data-verify-code-page>
+          {verification.required === false ? (
+            <p className="text-ui text-muted-foreground">{t("verifyNotRequired")}</p>
+          ) : (
+            <>
+              <p className="text-ui text-muted-foreground">{t("verifyCodeIntro")}</p>
+              <VerifyCodeForm cooldownS={verification.cooldown} onVerified={(email) => setState({ status: "ok", email })} />
+              <p className="text-xs text-muted-foreground">{t("verifyNeedLogin")} <Link href="/login?next=%2Fverify-email" className="text-primary hover:underline">{t("toLogin")}</Link></p>
+            </>
+          )}
+          <Button variant="outline" asChild><Link href="/">{t("toDashboard")}</Link></Button>
+        </div>
+      )}
       {state.status === "ok" && (
         <div className="flex flex-col gap-4">
           <p className="flex items-start gap-2 text-sm"><CheckCircle2 className="mt-0.5 size-4 shrink-0 text-st-running" />{state.email ? t("verifiedEmail", { email: state.email }) : t("verified")}</p>

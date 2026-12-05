@@ -144,11 +144,11 @@ export function CommandPaletteProvider({ children }: { children: React.ReactNode
                     <Command.Group heading={t("groupQuick")}>
                       <Command.Item value={`cost ${t("costToday")} ${costAliases}`} className={item} onSelect={() => {
                         close();
-                        if (ov) toast.info(t("costToast", { spent: usd(ov.spent_today), budget: usd(ov.budget_day) }));
+                        if (ov) toast.info(ov.budget_day > 0 ? t("costToast", { spent: usd(ov.spent_today), budget: usd(ov.budget_day) }) : t("costToastNoBudget", { spent: usd(ov.spent_today) }));
                         router.push("/costs");
                       }}>
                         <Wallet /> <span className="font-mono">{t("costToday")}</span>
-                        {ov && <span className={`${hint} tabular`}>{usd(ov.spent_today)} / {usd(ov.budget_day)}</span>}
+                        {ov && <span className={`${hint} tabular`}>{usd(ov.spent_today)}{ov.budget_day > 0 ? ` / ${usd(ov.budget_day)}` : ""}</span>}
                       </Command.Item>
                       <Command.Item value={`wake ${wakeAliases.join(" ")}`} className={item} onSelect={() => setQ("wake ")}>
                         <Sun /> <span className="font-mono">wake &lt;slug&gt;</span>

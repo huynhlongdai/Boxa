@@ -309,6 +309,7 @@ function createBox(s: MockState, body: Record<string, unknown>): MockResponse {
       cpu_used_pct: 0, ram_used_pct: 0, disk_used_pct: 0, box_count: 0, price_hour: pick.cost_per_hour, price_month: r4(pick.cost_per_hour * 730), billing: "sandbox",
       driver: pick.tier === "T3" ? "shim" : "sandbox", provider_ref: Math.random().toString(36).slice(2, 12), created_at: iso(Date.now()) });
     pick = { ...pick, host_id: s.hosts[s.hosts.length - 1].id };
+    if (!body.spec && typeof body.yaml !== "string") spec = { cpu: pick.cpu, ram_mb: pick.ram_mb, disk_gb: pick.disk_gb }; // review1: sandbox = cỡ sandbox (giống core)
   }
   const host = (pick?.host_id && s.hosts.find((h) => h.id === pick!.host_id)) || (s.hosts.find((h) => h.status === "ready" && h.billing === "pool" && agent.policy.providers.includes(h.provider)) ?? s.hosts.find((h) => h.status === "ready")!);
   const id = nextId(s, "box");

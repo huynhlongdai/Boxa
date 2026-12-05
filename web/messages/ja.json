@@ -944,7 +944,9 @@
     "kpiNow": "現在",
     "kpiToday": "本日",
     "kpiReaper": "Reaper · 今月",
-    "perHour": "/時"
+    "perHour": "/時",
+    "noBudget": "1 日の予算は未設定",
+    "setBudget": "予算を設定"
   },
   "palette": {
     "title": "コマンドパレット",
@@ -968,7 +970,8 @@
       "kill": "緊急停止|全部停止",
       "cost": "コスト|費用|予算|今日",
       "developers": "openapi mcp llms tools api agent sdk 開発者"
-    }
+    },
+    "costToastNoBudget": "本日の支出 {spent} — 1 日の予算は未設定"
   },
   "secrets": {
     "title": "シークレット",
@@ -2229,7 +2232,8 @@
     "priceExample": "2 vCPU / 4 GB で $0.024/時間から",
     "waitlistPage": "ウェイトリストに登録",
     "noCode": "招待コードがまだない？",
-    "referredBy": "紹介コード {code}"
+    "referredBy": "紹介コード {code}",
+    "strengthLabel": "パスワードの強度"
   },
   "invite": {
     "title": "ワークスペースへの招待",
@@ -2292,15 +2296,23 @@
     "logoutAll": "すべての端末からログアウト",
     "suspendedBanner": "ワークスペース {name} は停止中です：閲覧のみ可能で、書き込みはすべて拒否されます。運用者に連絡してください。",
     "noWorkspaceBanner": "どのワークスペースにも参加していません。作成するか招待を承諾してください。",
-    "verifyBanner": "Boxmes をすべて使うにはメールアドレスを確認してください。",
-    "verifyResend": "再送信",
+    "verifyBanner": "{email} を確認してください：メールの 6 桁のコードを入力するか、メール内のリンクを開いてください。",
+    "verifyResend": "メールを再送信",
     "verifySent": "送信しました",
     "boxesOf": "{used}/{max} box",
     "boxesUnlimited": "{used} box",
     "forbiddenPlatform": "プラットフォーム領域はプラットフォーム管理者専用です。",
     "forbiddenRole": "このページを開くには {role} ロールが必要です。",
     "forbiddenYour": "{name} での現在のロール：{role}。ワークスペースのオーナーに依頼してください。",
-    "forbiddenAsk": "ワークスペースのオーナーまたは運用者に依頼してください。"
+    "forbiddenAsk": "ワークスペースのオーナーまたは運用者に依頼してください。",
+    "verifyCodeLabel": "6 桁の確認コード",
+    "verifyCodeSubmit": "確認",
+    "verifyChecking": "確認中…",
+    "verifyDone": "メールアドレスを確認しました。",
+    "verifyResendIn": "{s} 秒後に再送信",
+    "verifySentTo": "{email} に新しいメールを送信しました。迷惑メールもご確認ください。",
+    "verifyCodeHint": "コードの有効期限は 48 時間です。再送信するたびに新しいコードが発行されます。",
+    "verifyFailed": "確認できませんでした。もう一度お試しください。"
   },
   "quota": {
     "names": {
@@ -2797,8 +2809,12 @@
     "verifying": "確認中…",
     "verified": "メールアドレスを確認しました。",
     "verifiedEmail": "{email} を確認しました。",
-    "verifyResendHint": "リンクの期限切れまたは使用済みの可能性があります。ログインしてメール確認バナーの「再送信」を押してください。",
-    "toDashboard": "ダッシュボードへ"
+    "verifyResendHint": "リンクの有効期限が切れたか、使用済みの可能性があります。ログインしてメール確認バナーで 6 桁のコードを入力するか、「メールを再送信」を押してください。",
+    "toDashboard": "ダッシュボードへ",
+    "verifyCodeIntro": "（ログインした状態で）確認メールの 6 桁のコードを入力するか、メール内のリンクを開いてください。",
+    "verifyNeedLogin": "ログインしていませんか？",
+    "toLogin": "ログイン",
+    "verifyNotRequired": "このサーバーはメールを送信しないため、メール確認は不要です。通常どおり Boxmes をご利用ください。"
   },
   "billing": {
     "checkoutDone": "{amount}（{credits} クレジット）をチャージしました。",
@@ -3313,7 +3329,9 @@
     "back": "戻る",
     "next": "次へ",
     "create": "Box を作成",
-    "creating": "{slug} を作成中"
+    "creating": "{slug} を作成中",
+    "sumSizeBigger": "選択したサイズ（{asked}）より大きい：この配置先で選べる最小サイズです。",
+    "atLeast": "最低"
   },
   "theme": {
     "label": "テーマ",
@@ -3557,11 +3575,14 @@
     },
     "runway": {
       "label": "クレジット残り時間",
-      "dayLabel": "本日の予算",
+      "dayLabel": "1 日の予算",
       "left": "残り {usd}",
       "noBurn": "消費なし",
       "ofDay": "/ {budget}",
-      "burn": "平均消費"
+      "burn": "平均消費",
+      "creditLeft": "残り {usd} クレジット",
+      "noBudget": "未設定",
+      "setBudget": "予算を設定 ▸"
     },
     "perHour": "/時",
     "span": {

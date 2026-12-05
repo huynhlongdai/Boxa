@@ -5,7 +5,7 @@
 // v2.4 (M17): ?ref=<mã giới thiệu> + utm_source/utm_medium/utm_campaign đi kèm lần đăng ký; chế độ mời có lối sang /waitlist.
 import * as React from "react";
 import Link from "next/link";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useRouter } from "next/navigation";
 import { Check, ListPlus, UserPlus } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
@@ -36,9 +36,13 @@ function suggestWorkspace(email: string) {
 
 const UTM = ["utm_source", "utm_medium", "utm_campaign"] as const;
 
+/** Tham số URL do page.tsx (server) truyền vào: form render đủ trường ngay trong HTML (không chờ hydrate / Suspense). */
+export type SignupParams = Record<string, string | undefined>;
+interface Params { get: (k: string) => string | null }
+const paramsOf = (p: SignupParams): Params => ({ get: (k) => (typeof p[k] === "string" ? (p[k] as string) : null) });
+
 /** ?ref= + utm_* của link hiện tại (chuyển tiếp sang /waitlist và gửi kèm lần đăng ký). */
-function useAttribution() {
-  const sp = useSearchParams();
+function useAttribution(sp: Params) {
   return React.useMemo(() => {
     const out: Record<string, string> = {};
     const ref = (sp.get("ref") ?? "").trim();
@@ -56,13 +60,12 @@ function waitlistHref(attr: Record<string, string>, email: string) {
   return q.size ? `/waitlist?${q.toString()}` : "/waitlist";
 }
 
-function Waitlist({ initialEmail }: { initialEmail: string }) {
+function Waitlist({ initialEmail, attr }: { initialEmail: string; attr: Record<string, string> }) {
   const t = useTranslations("signup");
   const [email, setEmail] = React.useState(initialEmail);
   const [pos, setPos] = React.useState<number | null>(null);
   const [err, setErr] = React.useState<string | null>(null);
   const [busy, setBusy] = React.useState(false);
-  const attr = useAttribution();
   return (
     <div className="flex flex-col gap-3">
       <p className="text-ui text-muted-foreground">{t("closedDesc")}</p>
@@ -85,7 +88,7 @@ function Waitlist({ initialEmail }: { initialEmail: string }) {
             }
           }}
         >
-          <Field label={t("email")}><Input type="email" required value={email} onChange={(e) => setEmail(e.target.value)} /></Field>
+          <Field label={t("email")}><Input type="email" name="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} /></Field>
           {err && <FormError>{err}</FormError>}
           <Button type="submit" disabled={busy || !email.trim()}><ListPlus /> {t("joinWaitlist")}</Button>
         </form>
@@ -95,32 +98,36 @@ function Waitlist({ initialEmail }: { initialEmail: string }) {
   );
 }
 
-export function SignupForm() {
+/** Mặc định của core (signup_mode=invite) cho tới khi GET /auth/config trả lời — form hiện đủ trường ngay từ đầu. */
+const DEFAULT_CFG: AuthConfig = { signup_mode: "invite", first_user: false, min_password_len: 8, email_verification: false, email_configured: false };
+
+export function SignupForm({ params = {} }: { params?: SignupParams }) {
   const t = useTranslations("signup");
   const router = useRouter();
-  const sp = useSearchParams();
+  const sp = React.useMemo(() => paramsOf(params), [params]);
   const wsInvite = sp.get("workspace_invite") ?? "";
   const next = safeNext(sp.get("next"), wsInvite ? "/" : "/onboarding");
-  const [cfg, setCfg] = React.useState<AuthConfig | null>(null);
+  const [cfg, setCfg] = React.useState<AuthConfig>(DEFAULT_CFG);
+  const [cfgLoaded, setCfgLoaded] = React.useState(false);
   const [email, setEmail] = React.useState(sp.get("email") ?? "");
   const [password, setPassword] = React.useState("");
   const [name, setName] = React.useState("");
   const [workspace, setWorkspace] = React.useState("");
   const [wsTouched, setWsTouched] = React.useState(false);
   const [code, setCode] = React.useState((sp.get("code") ?? sp.get("invite") ?? "").trim());
-  const attr = useAttribution();
+  const attr = useAttribution(sp);
   const [terms, setTerms] = React.useState(false);
   const [err, setErr] = React.useState<ApiError | string | null>(null);
   const [busy, setBusy] = React.useState(false);
 
   React.useEffect(() => {
-    http.get<AuthConfig>(paths.authConfig).then(setCfg).catch(() => setCfg({ signup_mode: "invite", first_user: false, min_password_len: 8, email_verification: true, email_configured: false }));
+    http.get<AuthConfig>(paths.authConfig).then(setCfg, () => undefined).finally(() => setCfgLoaded(true));
   }, []);
 
   // Khớp core (manager/tenancy.go minPasswordLen = 8): web không tự nâng mức tối thiểu.
-  const minLen = cfg?.min_password_len || 8;
-  const needCode = cfg?.signup_mode === "invite" && !cfg.first_user && !wsInvite;
-  const closed = cfg?.signup_mode === "closed" && !cfg.first_user && !wsInvite;
+  const minLen = cfg.min_password_len || 8;
+  const needCode = cfg.signup_mode === "invite" && !cfg.first_user && !wsInvite;
+  const closed = cfgLoaded && cfg.signup_mode === "closed" && !cfg.first_user && !wsInvite;
   const st = strength(password);
   const wsName = wsTouched ? workspace : suggestWorkspace(email);
 
@@ -152,38 +159,36 @@ export function SignupForm() {
   return (
     <div className="grid gap-6 md:grid-cols-[minmax(0,1fr)_minmax(0,0.85fr)]">
       <Card className="min-w-0 break-words p-6">
-        <AuthCardHeader title={wsInvite ? t("titleInvite") : t("title")} subtitle={cfg?.first_user ? t("firstUser") : t("subtitle")} />
-        {!cfg ? (
-          <div className="h-64 animate-pulse rounded-md bg-surface-2" />
-        ) : closed ? (
-          <Waitlist initialEmail={email} />
+        <AuthCardHeader title={wsInvite ? t("titleInvite") : t("title")} subtitle={cfg.first_user ? t("firstUser") : t("subtitle")} />
+        {closed ? (
+          <Waitlist initialEmail={email} attr={attr} />
         ) : (
-          <form onSubmit={submit} className="flex flex-col gap-4">
+          <form onSubmit={submit} className="flex flex-col gap-4" aria-label={wsInvite ? t("titleInvite") : t("title")} aria-busy={busy} data-signup-form>
             <Field label={t("email")} hint={wsInvite ? t("inviteEmailHint") : undefined}>
-              <Input type="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} readOnly={Boolean(wsInvite && sp.get("email"))} />
+              <Input type="email" name="email" autoComplete="email" inputMode="email" autoCapitalize="none" spellCheck={false} required value={email} onChange={(e) => setEmail(e.target.value)} readOnly={Boolean(wsInvite && sp.get("email"))} />
             </Field>
             <Field label={t("password")} hint={t("passwordHint", { n: minLen })}>
-              <Input type="password" autoComplete="new-password" required minLength={minLen} maxLength={72} value={password} onChange={(e) => setPassword(e.target.value)} />
+              <Input type="password" name="password" autoComplete="new-password" required minLength={minLen} maxLength={72} value={password} onChange={(e) => setPassword(e.target.value)} />
             </Field>
-            <div className="-mt-2 flex items-center gap-2" aria-hidden={!password}>
-              <div className="grid flex-1 grid-cols-4 gap-1">
+            <div className="-mt-2 flex items-center gap-2">
+              <div className="grid flex-1 grid-cols-4 gap-1" aria-hidden>
                 {[0, 1, 2, 3].map((i) => (
                   <span key={i} className={cn("h-1 rounded-full", i < st ? (st <= 1 ? "bg-st-error" : st === 2 ? "bg-st-warning" : "bg-st-running") : "bg-surface-2")} />
                 ))}
               </div>
-              <span className="w-20 text-right text-xs text-muted-foreground">{password ? t(`strength.${st}` as "strength.0") : ""}</span>
+              <span className="w-20 text-right text-xs text-muted-foreground" aria-live="polite">{password ? <><span className="sr-only">{t("strengthLabel")}: </span>{t(`strength.${st}` as "strength.0")}</> : ""}</span>
             </div>
             <Field label={t("name")}>
-              <Input autoComplete="name" value={name} onChange={(e) => setName(e.target.value)} maxLength={80} />
+              <Input name="name" autoComplete="name" value={name} onChange={(e) => setName(e.target.value)} maxLength={80} />
             </Field>
             {!wsInvite && (
               <Field label={t("workspace")} hint={t("workspaceHint")}>
-                <Input value={wsName} onChange={(e) => { setWsTouched(true); setWorkspace(e.target.value); }} maxLength={60} />
+                <Input name="workspace" autoComplete="organization" value={wsName} onChange={(e) => { setWsTouched(true); setWorkspace(e.target.value); }} maxLength={60} />
               </Field>
             )}
             {needCode && (
               <Field label={t("inviteCode")} hint={t("inviteCodeHint")}>
-                <Input value={code} onChange={(e) => setCode(e.target.value.trim())} required className="font-mono" autoComplete="off" data-signup-code />
+                <Input name="invite_code" value={code} onChange={(e) => setCode(e.target.value.trim())} required className="font-mono" autoComplete="off" autoCapitalize="characters" spellCheck={false} data-signup-code />
               </Field>
             )}
             {needCode && !code && (
@@ -195,7 +200,7 @@ export function SignupForm() {
               <p className="-mt-1 font-mono text-xs text-failover" data-signup-ref><span aria-hidden>◇ </span>{t("referredBy", { code: attr.ref })}</p>
             )}
             <label className="flex items-start gap-2 text-ui">
-              <input type="checkbox" checked={terms} onChange={(e) => setTerms(e.target.checked)} className="mt-0.5 size-4 accent-primary" />
+              <input type="checkbox" name="terms" required checked={terms} onChange={(e) => setTerms(e.target.checked)} className="mt-0.5 size-4 accent-primary" data-signup-terms />
               <span>{t("terms")}</span>
             </label>
             {err && (

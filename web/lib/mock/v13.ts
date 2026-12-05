@@ -282,7 +282,9 @@ export function recommend(s: MockState, L: Locale, body: { requirements?: Requir
     if (o.latency_ms < 80) reasons.push(mt(L, "r_near", { ms: o.latency_ms, loc }));
     if (o.health === "degraded") reasons.push(mt(L, "r_degraded", { provider: o.provider, rate: Math.round(o.reliability * 100) }));
     if (o.requires_approval) reasons.push(mt(L, "r_approval"));
-    return { ...o, rank: 0, score, breakdown: comp, reasons };
+    // v2.5 (review1): cỡ box thật — sandbox = cỡ sandbox, còn lại = giới hạn container theo yêu cầu (giống manager.fillBoxSize)
+    const box = o.kind === "sandbox" ? { box_cpu: o.cpu, box_ram_mb: o.ram_mb, box_disk_gb: o.disk_gb } : { box_cpu: cpu, box_ram_mb: ram, box_disk_gb: disk };
+    return { ...o, ...box, rank: 0, score, breakdown: comp, reasons };
   });
   scored.sort((a, b) => b.score - a.score);
   if (scored.length) {

@@ -843,6 +843,10 @@ export interface RecommendOption {
   boot_ms?: number;
   verification?: string;
   strong_isolation?: boolean;
+  /** v2.5 (review1): cỡ box thật trên option này — sandbox = cỡ sandbox, còn lại = giới hạn container theo yêu cầu. cpu/ram_mb/disk_gb là cỡ máy (pool = cả host). */
+  box_cpu?: number;
+  box_ram_mb?: number;
+  box_disk_gb?: number;
 }
 export interface Rejection {
   kind: string;
@@ -1509,6 +1513,9 @@ export interface AuthConfig {
   min_password_len: number;
   email_verification: boolean;
   email_configured: boolean;
+  /** v2.5: POST /auth/verify-email/code có sẵn; thời gian chờ giữa hai lần gửi lại (giây). */
+  verify_code?: boolean;
+  resend_cooldown_s?: number;
 }
 
 export interface Quota {
