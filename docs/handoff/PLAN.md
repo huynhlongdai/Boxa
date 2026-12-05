@@ -4,6 +4,8 @@ Thứ tự ưu tiên do lộ trình spec v1.0 §7 + quyết định §9 quyết 
 
 ## Ngay bây giờ (đang chờ chủ dự án)
 
+- **Chờ chủ dự án** (xem STATUS › Bàn giao): bật billing live, Resend, phạm vi trang Lịch sử sử dụng box, email để cấp admin nền tảng.
+- **Nên làm tiếp (không cần duyệt)**: bỏ vùng tài khoản không dùng được khỏi ranking `/recommend` (daytona/eu); đánh dấu tài khoản `failed` khi provider trả 403 fenced; kiểm tra năng lực CDP/Browser trước như desktop (`capabilities`).
 0. **Chủ dự án chạy thật và test sandbox** bằng key của mình (`docker compose up` + `boxmes-core sandbox-check`). Agent nhận bảng PASS/FAIL → sửa adapter theo lỗi thật. Đây là việc ưu tiên số 1 khi có kết quả.
 
 ## Web — thiết kế "Trạm điều phối" (Dispatch)
@@ -63,7 +65,7 @@ Thứ tự ưu tiên do lộ trình spec v1.0 §7 + quyết định §9 quyết 
 ## Cách làm một việc (quy trình chuẩn)
 
 1. Đọc mục spec liên quan + `STATUS.md` lỗ hổng vùng đó.
-2. Core + migration (số tiếp theo `010_…`) + OpenAPI + catalog i18n + e2e.
+2. Core + migration (số tiếp theo `011_…`) + OpenAPI + catalog i18n + e2e.
 3. Docs: `api-contract-v1.md` (en) + mục README mới (vi) + spec đánh dấu đã làm.
 4. SDK Python + TS, web + 4 ngôn ngữ, smoke.
 5. Chạy toàn bộ check (AGENTS.md §3), commit nhiều commit logic, push.
