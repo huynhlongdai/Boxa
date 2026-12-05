@@ -340,6 +340,39 @@ export interface AbuseReport {
   resolved_at?: string; resolved_by?: string; resolution?: string; note?: string;
 }
 
+/** v2.4 growth (M17). */
+export interface WaitlistStatus {
+  ok: boolean; email: string; position?: number; total?: number; token?: string; ref_code?: string; share_url?: string;
+  referrals: number; invited: boolean; joined_at?: string;
+}
+export interface ReferredUser { email: string; joined_at: string; verified: boolean; paid: boolean; reward?: "granted" | "rejected" | "capped"; credits?: number }
+export interface ReferralView {
+  code: string; link: string; waitlist_link: string; signed_up: number; paid: number; rewarded: number; earned_credits: number; earned_usd: number;
+  referrer_usd: number; referee_usd: number; credit_days: number; max_rewards: number; enabled: boolean; referred: ReferredUser[];
+}
+export interface InviteCode {
+  id: string; code: string; max_uses: number; uses: number; expires_at: string | null; note: string; created_by: string; created_at: string;
+  campaign: string; channel: string; redemptions?: number; stats?: { signed_up: number; verified: number; first_box: number; paid: number };
+}
+export interface WaitlistEntry {
+  id: string; email: string; note: string; created_at: string; ref_code?: string; referred_code?: string; utm_source?: string; utm_medium?: string;
+  utm_campaign?: string; invited_at?: string; referrals: number; position?: number;
+}
+export interface GrowthFunnel {
+  campaign?: string; channel?: string; from?: string; to?: string; codes: number; seats: number; redeemed: number; waitlist_joined: number; referred: number;
+  stages: { key: "issued" | "signed_up" | "verified" | "first_box" | "retained_7d" | "paid"; count: number; eligible?: number }[];
+}
+export interface CampaignRow {
+  campaign: string; channel: string; codes: number; seats: number; redeemed: number; waitlist_joined: number; signed_up: number; verified: number;
+  first_box: number; retained_7d: number; eligible_7d: number; paid: number; last_signup_at?: string; created_at?: string;
+}
+export interface ReferrerRow { user_id: string; email: string; code?: string; signed_up: number; waitlist_joins: number; paid: number; rewarded: number; rejected: number; earned_credits: number; earned_usd: number }
+export interface EmailInvitesResult {
+  email_configured: boolean; email_not_configured: boolean; created: number; sent: number;
+  results: { email: string; code?: string; invite_id?: string; link?: string; sent: boolean; error?: string }[];
+}
+export interface GrowthAttribution { ref?: string; utm_source?: string; utm_medium?: string; utm_campaign?: string }
+
 /** v2.4 in-app feedback inbox (temporary developer tool). */
 export type FeedbackKind = "bug" | "idea" | "request";
 export type FeedbackStatus = "new" | "in_progress" | "done";
@@ -750,6 +783,40 @@ export class Boxmes {
   resolveAbuseReport(id: string, input: { action: "dismiss" | "noted" | "sleep_box" | "terminate_box" | "suspend_workspace"; note?: string }) {
     return this.request<AbuseReport>("POST", `/admin/abuse/reports/${enc(id)}/resolve`, { body: input });
   }
+
+  // ---- v2.4 growth (M17): waitlist, referrals, invite campaigns, funnel ----
+  /** Join the waitlist (no auth): position, status token, share code + link. */
+  joinWaitlist(input: { email: string; note?: string } & GrowthAttribution) {
+    return this.request<WaitlistStatus>("POST", "/waitlist", { body: input });
+  }
+  /** Waitlist position by the status token of the join answer (no auth). */
+  waitlistStatus(token: string) { return this.request<WaitlistStatus>("GET", "/waitlist/me", { query: { token } }); }
+  /** Signed-in user: referral code, link, referred accounts and rewards. */
+  myReferrals() { return this.request<ReferralView>("GET", "/referrals/me"); }
+  /** Platform admin: invite codes with redemptions and per-code funnel stats. */
+  platformInvites() { return this.request<List<InviteCode>>("GET", "/admin/invites"); }
+  createPlatformInvite(input: { code?: string; max_uses?: number; expires_in_hours?: number; note?: string; email?: string; campaign?: string; channel?: string } = {}) {
+    return this.request<InviteCode>("POST", "/admin/invites", { body: input });
+  }
+  /** Platform admin: N codes (1..1000) for a campaign / channel. */
+  bulkInvites(input: { count: number; campaign?: string; channel?: string; max_uses?: number; expires_in_hours?: number; note?: string }) {
+    return this.request<{ count: number; codes: InviteCode[] }>("POST", "/admin/invites/bulk", { body: input });
+  }
+  /** Platform admin: one single-use code per address; without mail, codes come back with email_not_configured. */
+  emailInvites(input: { emails?: string[]; text?: string; campaign?: string; channel?: string; expires_in_hours?: number; note?: string }) {
+    return this.request<EmailInvitesResult>("POST", "/admin/invites/email", { body: input });
+  }
+  adminWaitlist(f: { sort?: "joined" | "referrals" } = {}) { return this.request<List<WaitlistEntry>>("GET", "/admin/waitlist", { query: f }); }
+  /** Platform admin: mail single-use codes to chosen waitlist emails or the first N not yet invited. */
+  inviteWaitlist(input: { emails?: string[]; count?: number; sort?: "joined" | "referrals"; expires_in_hours?: number; campaign?: string; channel?: string }) {
+    return this.request<List<{ email: string; code?: string; invite_id?: string; sent?: boolean; email_not_configured?: boolean; error?: string }>>("POST", "/admin/waitlist/invite", { body: input });
+  }
+  removeFromWaitlist(email: string) { return this.request<{ ok: boolean }>("DELETE", `/admin/waitlist/${enc(email)}`); }
+  growthFunnel(f: { campaign?: string; channel?: string; from?: string; to?: string } = {}) {
+    return this.request<GrowthFunnel>("GET", "/admin/growth/funnel", { query: f });
+  }
+  growthCampaigns(f: { from?: string; to?: string } = {}) { return this.request<List<CampaignRow>>("GET", "/admin/growth/campaigns", { query: f }); }
+  growthReferrals(f: { limit?: number } = {}) { return this.request<List<ReferrerRow>>("GET", "/admin/growth/referrals", { query: f }); }
 
   // ---- v2.4 in-app feedback inbox (temporary developer tool) ----
   /** Send a report (enabled per BOXMES_FEEDBACK; GET /auth/me says `feedback: true`). images: base64 (data: URL accepted), ≤ 3. */

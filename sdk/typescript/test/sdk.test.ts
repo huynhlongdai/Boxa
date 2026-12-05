@@ -675,6 +675,33 @@ test("v2.2 webhooks + audit routes (mocked fetch)", async () => {
   assert.deepEqual(calls[12].query, { type: "box.", format: "json" });
 });
 
+test("v2.4 growth routes (mocked fetch)", async () => {
+  const { calls, f } = mockFetch();
+  const bx = new Boxmes({ apiKey: "bxs_session", baseUrl: "http://core.test:9", fetch: f, maxRetries: 0 });
+  await bx.joinWaitlist({ email: "w@example.com", ref: "R7KQ2MX", utm_source: "x" });
+  await bx.waitlistStatus("wlt_abc");
+  await bx.myReferrals();
+  await bx.platformInvites();
+  await bx.createPlatformInvite({ campaign: "launch", channel: "x", max_uses: 5 });
+  await bx.bulkInvites({ count: 3, campaign: "launch" });
+  await bx.emailInvites({ text: "a@example.com, b@example.com" });
+  await bx.adminWaitlist({ sort: "referrals" });
+  await bx.inviteWaitlist({ count: 2, sort: "referrals" });
+  await bx.removeFromWaitlist("w@example.com");
+  await bx.growthFunnel({ campaign: "launch", from: "2026-12-01" });
+  await bx.growthCampaigns();
+  await bx.growthReferrals({ limit: 5 });
+  assert.deepEqual(calls.map((c) => `${c.method} ${c.path}`), [
+    "POST /v1/waitlist", "GET /v1/waitlist/me", "GET /v1/referrals/me", "GET /v1/admin/invites", "POST /v1/admin/invites", "POST /v1/admin/invites/bulk",
+    "POST /v1/admin/invites/email", "GET /v1/admin/waitlist", "POST /v1/admin/waitlist/invite", "DELETE /v1/admin/waitlist/w%40example.com",
+    "GET /v1/admin/growth/funnel", "GET /v1/admin/growth/campaigns", "GET /v1/admin/growth/referrals",
+  ]);
+  assert.deepEqual(calls[0].body, { email: "w@example.com", ref: "R7KQ2MX", utm_source: "x" });
+  assert.deepEqual(calls[1].query, { token: "wlt_abc" });
+  assert.deepEqual(calls[5].body, { count: 3, campaign: "launch" });
+  assert.deepEqual(calls[10].query, { campaign: "launch", from: "2026-12-01" });
+});
+
 test("v2.2 verifyWebhook", async () => {
   const { createHmac } = await import("node:crypto");
   const body = '{"id":"evt_1","type":"box.running"}';

@@ -781,6 +781,81 @@ class _Base:
         """Platform admin: reports with images as base64 → ``{exported_at, count, items}`` (back up before a redeploy)."""
         return self._call("GET", "/admin/feedback/export", params={"status": status, "since": since, "limit": limit, "offset": offset})
 
+    # -- v2.4 growth (M17): waitlist, referrals, invite campaigns, funnel ----
+    def join_waitlist(self, email: str, *, note: Optional[str] = None, ref: Optional[str] = None,
+                      utm_source: Optional[str] = None, utm_medium: Optional[str] = None,
+                      utm_campaign: Optional[str] = None) -> Dict[str, Any]:
+        """Join the waitlist (no auth) → ``{position, total, token, ref_code, share_url, referrals}``."""
+        return self._call("POST", "/waitlist", _clean({"email": email, "note": note, "ref": ref, "utm_source": utm_source,
+                                                       "utm_medium": utm_medium, "utm_campaign": utm_campaign}))
+
+    def waitlist_status(self, token: str) -> Dict[str, Any]:
+        """Waitlist position by the status token of the join answer (no auth)."""
+        return self._call("GET", "/waitlist/me", params={"token": token})
+
+    def my_referrals(self) -> Dict[str, Any]:
+        """Signed-in user: referral code, link, referred accounts and rewards."""
+        return self._call("GET", "/referrals/me")
+
+    def platform_invites(self) -> Dict[str, List[Dict[str, Any]]]:
+        """Platform admin: invite codes with redemptions and per-code funnel ``stats``."""
+        return self._call("GET", "/admin/invites")
+
+    def create_platform_invite(self, *, code: Optional[str] = None, max_uses: Optional[int] = None,
+                               expires_in_hours: Optional[int] = None, note: Optional[str] = None,
+                               email: Optional[str] = None, campaign: Optional[str] = None,
+                               channel: Optional[str] = None) -> Dict[str, Any]:
+        """Platform admin: one invite code (optionally mailed), tagged with a campaign / channel."""
+        return self._call("POST", "/admin/invites", _clean({"code": code, "max_uses": max_uses, "expires_in_hours": expires_in_hours,
+                                                            "note": note, "email": email, "campaign": campaign, "channel": channel}))
+
+    def bulk_invites(self, count: int, *, campaign: Optional[str] = None, channel: Optional[str] = None,
+                     max_uses: Optional[int] = None, expires_in_hours: Optional[int] = None,
+                     note: Optional[str] = None) -> Dict[str, Any]:
+        """Platform admin: N codes (1..1000) for a campaign → ``{count, codes}``."""
+        return self._call("POST", "/admin/invites/bulk", _clean({"count": count, "campaign": campaign, "channel": channel,
+                                                                 "max_uses": max_uses, "expires_in_hours": expires_in_hours, "note": note}))
+
+    def email_invites(self, emails: Union[Iterable[str], str], *, campaign: Optional[str] = None,
+                      channel: Optional[str] = None, expires_in_hours: Optional[int] = None,
+                      note: Optional[str] = None) -> Dict[str, Any]:
+        """Platform admin: one single-use code per address, mailed when a transport is configured
+        (otherwise ``email_not_configured: true`` and the codes are returned to hand out)."""
+        body: Dict[str, Any] = {"campaign": campaign, "channel": channel, "expires_in_hours": expires_in_hours, "note": note}
+        if isinstance(emails, str):
+            body["text"] = emails
+        else:
+            body["emails"] = list(emails)
+        return self._call("POST", "/admin/invites/email", _clean(body))
+
+    def admin_waitlist(self, *, sort: Optional[str] = None) -> Dict[str, List[Dict[str, Any]]]:
+        """Platform admin: waitlist with position + referral counts (sort ``joined`` | ``referrals``)."""
+        return self._call("GET", "/admin/waitlist", params={"sort": sort})
+
+    def invite_waitlist(self, *, emails: Optional[Iterable[str]] = None, count: Optional[int] = None,
+                        sort: Optional[str] = None, expires_in_hours: Optional[int] = None,
+                        campaign: Optional[str] = None, channel: Optional[str] = None) -> Dict[str, List[Dict[str, Any]]]:
+        """Platform admin: mail single-use codes to chosen waitlist emails or the first N not yet invited."""
+        return self._call("POST", "/admin/waitlist/invite", _clean({"emails": list(emails) if emails is not None else None, "count": count,
+                                                                    "sort": sort, "expires_in_hours": expires_in_hours,
+                                                                    "campaign": campaign, "channel": channel}))
+
+    def remove_from_waitlist(self, email: str) -> Dict[str, Any]:
+        return self._call("DELETE", f"/admin/waitlist/{_q(email)}")
+
+    def growth_funnel(self, *, campaign: Optional[str] = None, channel: Optional[str] = None,
+                      from_: Optional[str] = None, to: Optional[str] = None) -> Dict[str, Any]:
+        """Platform admin: issued → signed up → verified → first box → retained 7 days → paid."""
+        return self._call("GET", "/admin/growth/funnel", params={"campaign": campaign, "channel": channel, "from": from_, "to": to})
+
+    def growth_campaigns(self, *, from_: Optional[str] = None, to: Optional[str] = None) -> Dict[str, List[Dict[str, Any]]]:
+        """Platform admin: campaign × channel rows with funnel counts."""
+        return self._call("GET", "/admin/growth/campaigns", params={"from": from_, "to": to})
+
+    def growth_referrals(self, *, limit: Optional[int] = None) -> Dict[str, List[Dict[str, Any]]]:
+        """Platform admin: referral leaderboard."""
+        return self._call("GET", "/admin/growth/referrals", params={"limit": limit})
+
     # -- v2.2 customer webhooks (M19) ---------------------------------------
     def webhook_event_types(self) -> Dict[str, List[Dict[str, Any]]]:
         """Event types an endpoint can subscribe to (exact, ``"<group>.*"`` or ``"*"``)."""
@@ -1152,6 +1227,19 @@ class AsyncBoxmes(_Base):
         async def abuse_reports(self, *, status: Optional[str] = None, workspace_id: Optional[str] = None, limit: Optional[int] = None) -> Dict[str, List[Dict[str, Any]]]: ...
         async def abuse_report(self, report_id: str) -> Dict[str, Any]: ...
         async def resolve_abuse_report(self, report_id: str, action: str, note: Optional[str] = None) -> Dict[str, Any]: ...
+        async def join_waitlist(self, email: str, *, note: Optional[str] = None, ref: Optional[str] = None, utm_source: Optional[str] = None, utm_medium: Optional[str] = None, utm_campaign: Optional[str] = None) -> Dict[str, Any]: ...
+        async def waitlist_status(self, token: str) -> Dict[str, Any]: ...
+        async def my_referrals(self) -> Dict[str, Any]: ...
+        async def platform_invites(self) -> Dict[str, List[Dict[str, Any]]]: ...
+        async def create_platform_invite(self, *, code: Optional[str] = None, max_uses: Optional[int] = None, expires_in_hours: Optional[int] = None, note: Optional[str] = None, email: Optional[str] = None, campaign: Optional[str] = None, channel: Optional[str] = None) -> Dict[str, Any]: ...
+        async def bulk_invites(self, count: int, *, campaign: Optional[str] = None, channel: Optional[str] = None, max_uses: Optional[int] = None, expires_in_hours: Optional[int] = None, note: Optional[str] = None) -> Dict[str, Any]: ...
+        async def email_invites(self, emails: Union[Iterable[str], str], *, campaign: Optional[str] = None, channel: Optional[str] = None, expires_in_hours: Optional[int] = None, note: Optional[str] = None) -> Dict[str, Any]: ...
+        async def admin_waitlist(self, *, sort: Optional[str] = None) -> Dict[str, List[Dict[str, Any]]]: ...
+        async def invite_waitlist(self, *, emails: Optional[Iterable[str]] = None, count: Optional[int] = None, sort: Optional[str] = None, expires_in_hours: Optional[int] = None, campaign: Optional[str] = None, channel: Optional[str] = None) -> Dict[str, List[Dict[str, Any]]]: ...
+        async def remove_from_waitlist(self, email: str) -> Dict[str, Any]: ...
+        async def growth_funnel(self, *, campaign: Optional[str] = None, channel: Optional[str] = None, from_: Optional[str] = None, to: Optional[str] = None) -> Dict[str, Any]: ...
+        async def growth_campaigns(self, *, from_: Optional[str] = None, to: Optional[str] = None) -> Dict[str, List[Dict[str, Any]]]: ...
+        async def growth_referrals(self, *, limit: Optional[int] = None) -> Dict[str, List[Dict[str, Any]]]: ...
         async def export_audit(self, format: str = "csv", **filters: Any) -> str: ...
         async def webhook_event_types(self) -> Dict[str, List[Dict[str, Any]]]: ...
         async def list_webhooks(self) -> Dict[str, List[Dict[str, Any]]]: ...
