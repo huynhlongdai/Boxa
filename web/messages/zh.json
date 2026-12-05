@@ -647,7 +647,9 @@
       "PAYMENT_REQUIRED": "工作区点数钱包已用完（HTTP 402）——无法创建、派生、克隆、恢复或唤醒 box。",
       "PAYMENT_REQUIREDHint": "不要重试：请用户充值（error.details.billing_url）或开启自动充值；若密钥有 billing:write，可调用 POST /v1/billing/checkout。",
       "EMAIL_UNVERIFIED": "工作区所有者尚未验证邮箱（HTTP 403，实例开启了 BOXMES_TRUST）——无法创建新 box。",
-      "EMAIL_UNVERIFIEDHint": "不要重试：提醒用户打开验证邮件；POST /v1/auth/verify-email/resend 可重新发送。"
+      "EMAIL_UNVERIFIEDHint": "不要重试：提醒用户打开验证邮件；POST /v1/auth/verify-email/resend 可重新发送。",
+      "DESKTOP_UNSUPPORTED": "box 无法运行桌面（HTTP 422）：镜像中没有 Xvfb + x11vnc，也没有 root/sudo 或包管理器来安装（如 Prized 沙箱）。",
+      "DESKTOP_UNSUPPORTEDHint": "不要重试：在 error.details.alternatives 中的提供商上创建 box，或使用预装 xvfb + x11vnc 的模板镜像。"
     },
     "a2a": "A2A：把任务交给 Boxmes",
     "a2aDesc": "其他 agent 向 <mono>/a2a</mono> 发送 JSON-RPC：text part 是命令（附 <mono>metadata.box_id</mono>），带 <mono>tool</mono> + <mono>arguments</mono> 的 data part 可调用任意工具。命令的 task id 就是 job id。",
@@ -2116,7 +2118,27 @@
     "uses": "打开 {uses} 次 · {viewers} 人观看中",
     "revoke": "撤销",
     "revoked": "链接已撤销",
-    "sharesHint": "TTL 为 1 分钟至 24 小时。CLI：box desktop BOX --share --ttl 1h。"
+    "sharesHint": "TTL 为 1 分钟至 24 小时。CLI：box desktop BOX --share --ttl 1h。",
+    "unsupported": {
+      "title": "此 box 无法运行桌面",
+      "reason": {
+        "no_root": "{provider} 在 box 内不提供 root 或 sudo 权限，无法安装 Xvfb + x11vnc，box 镜像中也没有预装。",
+        "no_package_manager": "box 中没有用于安装 Xvfb + x11vnc 的包管理器（apt-get、apk、dnf），镜像中也没有预装。",
+        "install_off": "box 镜像中没有 Xvfb + x11vnc，且此 Boxmes 服务器已关闭软件包安装（BOXMES_BROWSER_INSTALL=off）。"
+      },
+      "sourceProvider": "依据提供商信息；box 运行后 Boxmes 会在 box 内再次检查。",
+      "sourceProbe": "已在 box 内检查。重试或自动切换提供商都无济于事。",
+      "create": "创建带桌面的 box",
+      "createOn": "在 {provider} 上创建 box",
+      "openTerminal": "打开终端",
+      "fix1Title": "在支持桌面的提供商上创建 box",
+      "fix1Here": "本系统可用：",
+      "fix1None": "尚未连接支持桌面的提供商（需要 VPS，或有 root/sudo 的沙箱，如 E2B、Daytona）。",
+      "connect": "连接提供商",
+      "fix2Title": "或使用自带桌面的模板镜像",
+      "fix2": "预装 xvfb + x11vnc 的镜像（如 E2B 的 desktop 模板）在任何 box 上都能启动，即使没有 root。",
+      "stillWorks": "此 box 的终端、文件和端口仍可正常使用。"
+    }
   },
   "browser": {
     "intro": "box 中的 Chromium，通过 Chrome DevTools Protocol 控制（Playwright、puppeteer、browser-use…）。Core 按需启动，空闲时自动停止。",

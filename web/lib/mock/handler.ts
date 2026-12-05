@@ -11,7 +11,7 @@ import { makeSnippet } from "../snippets";
 import { estimateFor, handleV13, recommend, resolveNeeds } from "./v13";
 import { handleV18 } from "./v18";
 import { handleV110 } from "./v110";
-import { accessP1, handleV111 } from "./v111";
+import { accessP1, desktopCapability, handleV111 } from "./v111";
 import { handleV17, hydrateV17 } from "./v17";
 import { boxLocation, handleV20 } from "./v20";
 import { handleV22 } from "./v22";
@@ -53,10 +53,11 @@ const NEXT: Partial<Record<ErrorCode, string[]>> = {
   TIMEOUT: ["box_exec(..., async=true) then box_job(job_id, wait_s=30)"],
   INVALID: ["GET /v1/openapi.json or box_templates() / GET /v1/profiles for valid values"],
   RATE_LIMITED: ["wait retry_after_s, then retry", "box_exec_batch(...)  # fewer round-trips"],
+  DESKTOP_UNSUPPORTED: ["box_up(provider=<one of error.details.alternatives>, ...)  # a box that can run a desktop", "box_templates()  # or a template image with xvfb + x11vnc preinstalled"],
 };
-const err = (status: number, code: ErrorCode, key: string, params: Record<string, string | number> = {}, extra: { retry_after_s?: number } = {}): MockResponse => ({
+const err = (status: number, code: ErrorCode, key: string, params: Record<string, string | number> = {}, extra: { retry_after_s?: number; details?: Record<string, unknown>; next?: string[] } = {}): MockResponse => ({
   status,
-  body: { error: { code, message: mt(L, key, params), hint: mt(L, `${key}_hint`, params), docs_url: `${DOCS}#${code.toLowerCase()}`, ...extra, ...(NEXT[code] ? { next: NEXT[code] } : {}) } },
+  body: { error: { code, message: mt(L, key, params), hint: mt(L, `${key}_hint`, params), docs_url: `${DOCS}#${code.toLowerCase()}`, ...extra, ...(extra.next ? {} : NEXT[code] ? { next: NEXT[code] } : {}) } },
   headers: extra.retry_after_s ? { "Retry-After": String(extra.retry_after_s) } : undefined,
 });
 const list = <T>(items: T[]) => ok({ items, next_cursor: null });
@@ -170,7 +171,8 @@ const EGRESS_RE = /^(\*\.)?([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}(:\
 function hydrateBox(s: MockState, b: MockState["boxes"][number]): Box {
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const { _ready_at, _taken_over, ...rest } = b;
-  return hydrateV17(b, { ...rest, egress: egressFor(s, b), spent_usd: sum(s.ledger.filter((l) => l.box_id === b.id)), location: boxLocation(b) });
+  const desktop = desktopCapability(b);
+  return hydrateV17(b, { ...rest, egress: egressFor(s, b), spent_usd: sum(s.ledger.filter((l) => l.box_id === b.id)), location: boxLocation(b), ...(desktop ? { capabilities: { desktop } } : {}) });
 }
 
 function hydrateHost(s: MockState, h: MockState["hosts"][number]): Host {
@@ -500,7 +502,7 @@ export function handleMock(method: string, segs: string[], q: URLSearchParams, b
 
   // ---- v1.11: browser (CDP), desktop (VNC) + share link, SSH certificate ----
   const v111ctx = {
-    ok, err: (st: number, code: ErrorCode, key: string, params?: Record<string, string | number>) => err(st, code, key, params),
+    ok, err: (st: number, code: ErrorCode, key: string, params?: Record<string, string | number>, extra?: { details?: Record<string, unknown>; next?: string[] }) => err(st, code, key, params, extra),
     hydrateBox: (b: MockState["boxes"][number]) => hydrateBox(s, b), pushEvent: (e: Partial<BoxmesEvent>) => pushEvent(s, e as Omit<BoxmesEvent, "id" | "ts">),
   };
   const v111 = handleV111(s, v111ctx, M, segs, body);

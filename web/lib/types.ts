@@ -14,9 +14,10 @@ export type ErrorCode =
   | "INTERNAL"
   | "QUOTA_EXCEEDED"
   | "PAYMENT_REQUIRED"
-  | "EMAIL_UNVERIFIED";
+  | "EMAIL_UNVERIFIED"
+  | "DESKTOP_UNSUPPORTED";
 
-export const ERROR_CODES: ErrorCode[] = ["BUDGET_EXCEEDED", "NO_CAPACITY", "PROVIDER_FAILED", "BOX_SLEEPING", "TIMEOUT", "POLICY_DENIED", "NOT_FOUND", "UNAUTHORIZED", "INVALID", "RATE_LIMITED", "INTERNAL", "QUOTA_EXCEEDED", "PAYMENT_REQUIRED", "EMAIL_UNVERIFIED"];
+export const ERROR_CODES: ErrorCode[] = ["BUDGET_EXCEEDED", "NO_CAPACITY", "PROVIDER_FAILED", "BOX_SLEEPING", "TIMEOUT", "POLICY_DENIED", "NOT_FOUND", "UNAUTHORIZED", "INVALID", "RATE_LIMITED", "INTERNAL", "QUOTA_EXCEEDED", "PAYMENT_REQUIRED", "EMAIL_UNVERIFIED", "DESKTOP_UNSUPPORTED"];
 
 /** v1.1: message/hint đã được Core dịch theo Accept-Language; code không đổi. */
 export interface ApiErrorBody {
@@ -1374,6 +1375,17 @@ export interface DesktopState {
   port: number;
   browser_on_desktop: boolean;
   note?: string;
+  /** v2.5: box này có chạy được desktop không (probe trong box khi chạy, không thì theo provider) + provider thay thế. */
+  capability?: FeatureSupport;
+}
+
+/** v2.5: box có chạy được một tính năng theo yêu cầu không (Box.capabilities.desktop, DesktopState.capability). */
+export interface FeatureSupport {
+  supported: boolean;
+  reason?: "preinstalled" | "installable" | "no_root" | "no_package_manager" | "install_off" | (string & {});
+  source?: "provider" | "probe";
+  /** chỉ có ở GET /boxes/{id}/desktop và lỗi DESKTOP_UNSUPPORTED: provider đã kết nối chạy được desktop. */
+  alternatives?: string[];
 }
 
 /** POST /boxes/{id}/desktop — ticket viewer một lần (60 s để mở). */
@@ -1629,6 +1641,8 @@ export interface Box {
   /** v2.0: nơi box chạy (suy từ provider + vùng/host). */
   location?: BoxLocation;
   workspace_id?: string;
+  /** v2.5: tính năng theo yêu cầu box chạy được (chưa đặt chỗ thì không có). */
+  capabilities?: { desktop?: FeatureSupport };
 }
 
 /** details của lỗi QUOTA_EXCEEDED (v2.0). */

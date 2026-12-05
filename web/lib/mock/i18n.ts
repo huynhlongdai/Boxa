@@ -4,6 +4,12 @@ import type { Locale } from "@/i18n/config";
 type Dict = Record<string, string>;
 
 const vi: Dict = {
+  v25_desktop_no_root: "Box {slug} không chạy được desktop: không có quyền root hay sudo để cài Xvfb + x11vnc, và image của box cũng không có sẵn",
+  v25_desktop_no_root_hint: "Tạo box trên nhà cung cấp có desktop (VPS, hoặc sandbox có root/sudo như E2B hay Daytona), hoặc dùng template image đã cài sẵn xvfb + x11vnc. Terminal, file và port của box này vẫn dùng bình thường.",
+  v25_desktop_no_package_manager: "Box {slug} không chạy được desktop: không có trình quản lý gói (apt-get, apk, dnf) để cài Xvfb + x11vnc",
+  v25_desktop_no_package_manager_hint: "Tạo box trên nhà cung cấp có desktop (VPS, hoặc sandbox có root/sudo như E2B hay Daytona), hoặc dùng template image đã cài sẵn xvfb + x11vnc. Terminal, file và port của box này vẫn dùng bình thường.",
+  v25_desktop_install_off: "Box {slug} không chạy được desktop: image không có Xvfb + x11vnc và việc cài gói đang bị tắt",
+  v25_desktop_install_off_hint: "Dùng template image đã cài sẵn xvfb + x11vnc, hoặc nhờ người vận hành cho phép cài gói (BOXMES_BROWSER_INSTALL=auto).",
   v24_fb_kind: "kind phải là một trong {kinds}",
   v24_fb_kind_hint: "bug | idea | request.",
   v24_fb_title: "cần có tiêu đề (title)",
@@ -193,6 +199,12 @@ const vi: Dict = {
 };
 
 const en: Dict = {
+  v25_desktop_no_root: "box {slug} cannot run a desktop: no root or sudo to install Xvfb + x11vnc, and its image has none",
+  v25_desktop_no_root_hint: "Create the box on a provider with a desktop (a VPS, or a sandbox with root/sudo such as E2B or Daytona), or use a template image with xvfb + x11vnc preinstalled. Terminal, files and ports of this box still work.",
+  v25_desktop_no_package_manager: "box {slug} cannot run a desktop: it has no package manager (apt-get, apk, dnf) to install Xvfb + x11vnc",
+  v25_desktop_no_package_manager_hint: "Create the box on a provider with a desktop (a VPS, or a sandbox with root/sudo such as E2B or Daytona), or use a template image with xvfb + x11vnc preinstalled. Terminal, files and ports of this box still work.",
+  v25_desktop_install_off: "box {slug} cannot run a desktop: Xvfb + x11vnc are not in its image and installs are turned off",
+  v25_desktop_install_off_hint: "Use a template image with xvfb + x11vnc preinstalled, or ask the operator to allow installs (BOXMES_BROWSER_INSTALL=auto).",
   v24_fb_kind: "kind must be one of {kinds}",
   v24_fb_kind_hint: "bug | idea | request.",
   v24_fb_title: "title is required",
@@ -379,6 +391,12 @@ const en: Dict = {
 };
 
 const zh: Dict = {
+  v25_desktop_no_root: "box {slug} 无法运行桌面：没有 root 或 sudo 权限来安装 Xvfb + x11vnc，镜像中也没有预装",
+  v25_desktop_no_root_hint: "请在支持桌面的提供商上创建 box（VPS，或有 root/sudo 的沙箱，如 E2B、Daytona），或使用预装 xvfb + x11vnc 的模板镜像。此 box 的终端、文件和端口仍可正常使用。",
+  v25_desktop_no_package_manager: "box {slug} 无法运行桌面：没有用于安装 Xvfb + x11vnc 的包管理器（apt-get、apk、dnf）",
+  v25_desktop_no_package_manager_hint: "请在支持桌面的提供商上创建 box（VPS，或有 root/sudo 的沙箱，如 E2B、Daytona），或使用预装 xvfb + x11vnc 的模板镜像。此 box 的终端、文件和端口仍可正常使用。",
+  v25_desktop_install_off: "box {slug} 无法运行桌面：镜像中没有 Xvfb + x11vnc，且已关闭软件包安装",
+  v25_desktop_install_off_hint: "请使用预装 xvfb + x11vnc 的模板镜像，或请运维人员允许安装软件包（BOXMES_BROWSER_INSTALL=auto）。",
   v24_fb_kind: "kind 必须是以下之一：{kinds}",
   v24_fb_kind_hint: "bug | idea | request。",
   v24_fb_title: "必须填写标题 (title)",
@@ -561,6 +579,12 @@ const zh: Dict = {
 };
 
 const ja: Dict = {
+  v25_desktop_no_root: "box {slug} ではデスクトップを実行できません：Xvfb + x11vnc をインストールする root / sudo 権限がなく、イメージにも含まれていません",
+  v25_desktop_no_root_hint: "デスクトップに対応したプロバイダー（VPS、または E2B や Daytona など root/sudo のあるサンドボックス）で box を作成するか、xvfb + x11vnc をプリインストールしたテンプレートイメージを使ってください。この box のターミナル、ファイル、ポートは引き続き使えます。",
+  v25_desktop_no_package_manager: "box {slug} ではデスクトップを実行できません：Xvfb + x11vnc をインストールするパッケージマネージャー（apt-get、apk、dnf）がありません",
+  v25_desktop_no_package_manager_hint: "デスクトップに対応したプロバイダー（VPS、または E2B や Daytona など root/sudo のあるサンドボックス）で box を作成するか、xvfb + x11vnc をプリインストールしたテンプレートイメージを使ってください。この box のターミナル、ファイル、ポートは引き続き使えます。",
+  v25_desktop_install_off: "box {slug} ではデスクトップを実行できません：イメージに Xvfb + x11vnc がなく、インストールが無効になっています",
+  v25_desktop_install_off_hint: "xvfb + x11vnc をプリインストールしたテンプレートイメージを使うか、オペレーターにインストールを許可してもらってください（BOXMES_BROWSER_INSTALL=auto）。",
   v24_fb_kind: "kind は次のいずれかである必要があります：{kinds}",
   v24_fb_kind_hint: "bug | idea | request。",
   v24_fb_title: "タイトル (title) は必須です",

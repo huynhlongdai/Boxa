@@ -647,7 +647,9 @@
       "PAYMENT_REQUIRED": "Ví credit của workspace đã hết (HTTP 402) — không tạo / fork / clone / restore / đánh thức box được.",
       "PAYMENT_REQUIREDHint": "Đừng thử lại: báo người dùng nạp credit (error.details.billing_url) hoặc bật tự nạp; POST /v1/billing/checkout nếu key có billing:write.",
       "EMAIL_UNVERIFIED": "Chủ workspace chưa xác thực email (HTTP 403, máy chủ bật BOXMES_TRUST) — không tạo box mới được.",
-      "EMAIL_UNVERIFIEDHint": "Đừng thử lại: báo người dùng mở email xác thực; POST /v1/auth/verify-email/resend để gửi lại."
+      "EMAIL_UNVERIFIEDHint": "Đừng thử lại: báo người dùng mở email xác thực; POST /v1/auth/verify-email/resend để gửi lại.",
+      "DESKTOP_UNSUPPORTED": "Box không chạy được desktop (HTTP 422): image không có Xvfb + x11vnc và không có root/sudo hay trình quản lý gói để cài (vd. sandbox Prized).",
+      "DESKTOP_UNSUPPORTEDHint": "Đừng thử lại: tạo box trên provider trong error.details.alternatives, hoặc dùng template image đã cài sẵn xvfb + x11vnc."
     },
     "a2a": "A2A: giao việc cho Boxmes",
     "a2aDesc": "Agent khác gửi JSON-RPC tới <mono>/a2a</mono>: text part là lệnh (kèm <mono>metadata.box_id</mono>), data part <mono>tool</mono> + <mono>arguments</mono> để gọi bất kỳ tool nào. Task id của lệnh chính là job id.",
@@ -2116,7 +2118,27 @@
     "uses": "{uses} lần mở · {viewers} đang xem",
     "revoke": "Thu hồi",
     "revoked": "Đã thu hồi link",
-    "sharesHint": "TTL từ 1 phút tới 24 giờ. CLI: box desktop BOX --share --ttl 1h."
+    "sharesHint": "TTL từ 1 phút tới 24 giờ. CLI: box desktop BOX --share --ttl 1h.",
+    "unsupported": {
+      "title": "Box này không chạy được desktop",
+      "reason": {
+        "no_root": "{provider} không cấp quyền root hay sudo trong box, nên không cài được Xvfb + x11vnc; image của box cũng không có sẵn.",
+        "no_package_manager": "Box không có trình quản lý gói (apt-get, apk, dnf) để cài Xvfb + x11vnc, và image cũng không có sẵn.",
+        "install_off": "Image của box không có Xvfb + x11vnc và máy chủ Boxmes này đang tắt việc cài gói (BOXMES_BROWSER_INSTALL=off)."
+      },
+      "sourceProvider": "Theo thông tin của nhà cung cấp; khi box chạy, Boxmes kiểm tra lại ngay trong box.",
+      "sourceProbe": "Đã kiểm tra trực tiếp trong box. Thử lại hay chuyển nhà cung cấp tự động không giúp được.",
+      "create": "Tạo box có desktop",
+      "createOn": "Tạo box trên {provider}",
+      "openTerminal": "Mở Terminal",
+      "fix1Title": "Tạo box trên nhà cung cấp có desktop",
+      "fix1Here": "Ở hệ thống này:",
+      "fix1None": "Chưa có nhà cung cấp nào hỗ trợ desktop được kết nối (cần VPS, hoặc sandbox có root/sudo như E2B, Daytona).",
+      "connect": "Kết nối nhà cung cấp",
+      "fix2Title": "Hoặc dùng template image có sẵn desktop",
+      "fix2": "Image đã cài xvfb + x11vnc (vd. template desktop của E2B) thì box nào cũng bật được, kể cả không có root.",
+      "stillWorks": "Terminal, file và port của box này vẫn dùng bình thường."
+    }
   },
   "browser": {
     "intro": "Chromium trong box, điều khiển qua Chrome DevTools Protocol (Playwright, puppeteer, browser-use…). Core bật khi cần và tự tắt khi rảnh.",

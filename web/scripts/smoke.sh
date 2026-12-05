@@ -355,6 +355,22 @@ for l in $LOCALES; do
 done
 grep -rqs "desktop-connect" .next/static/chunks && grep -rqs "desktop-share-create" .next/static/chunks && grep -rqs "browser-snippets" .next/static/chunks && grep -rqs "connectOverCDP" .next/static/chunks && grep -rqs "access-cert-issue" .next/static/chunks && grep -rqs "access-sftp" .next/static/chunks && ok "bundle có UI Màn hình + share link + Trình duyệt + SSH cert + SFTP v1.11" || bad "bundle thiếu UI v1.11"
 
+echo "== v2.5: desktop theo box (capabilities.desktop, 422 DESKTOP_UNSUPPORTED thay vì PROVIDER_FAILED)"
+expect "GET /boxes/:id (Prized) → capabilities.desktop không hỗ trợ, no_root" "$(jx GET boxes/box_p2b7d4 - 'j.capabilities.desktop.supported+"|"+j.capabilities.desktop.reason+"|"+j.capabilities.desktop.source')" "false|no_root|probe"
+expect "GET /boxes/:id (Hetzner) → desktop installable" "$(jx GET boxes/box_7f3a91 - 'j.capabilities.desktop.supported+"|"+j.capabilities.desktop.reason')" "true|installable"
+expect "GET /boxes (E2B ngủ/chạy) → có capabilities.desktop" "$(jx GET boxes - 'j.items.find(b=>b.id==="box_5e2b70").capabilities.desktop.supported+"|"+j.items.find(b=>b.id==="box_p2b7d4").capabilities.desktop.supported')" "true|false"
+expect "GET desktop (Prized) → capability + alternatives (VPS + sandbox có sudo, không có prized/local)" "$(jx GET boxes/box_p2b7d4/desktop - 'j.capability.supported+"|"+j.capability.alternatives.includes("e2b")+"|"+j.capability.alternatives.includes("hetzner")+"|"+!j.capability.alternatives.includes("prized")+"|"+!j.capability.alternatives.includes("local")')" "false|true|true|true|true"
+expect "POST desktop (Prized) → 422 DESKTOP_UNSUPPORTED + details + next box_up, không fail-over/retry" "$(curl -s -o /dev/null -w '%{http_code}' -X POST "$BASE/api/boxmes/boxes/box_p2b7d4/desktop" -H 'content-type: application/json' -d '{}')|$(jx POST boxes/box_p2b7d4/desktop '{}' 'j.error.code+"|"+j.error.details.reason+"|"+j.error.details.provider+"|"+j.error.next.some(n=>n.startsWith("box_up(provider="))+"|"+!JSON.stringify(j.error).includes("fails over")+"|"+!("retry_after_s" in j.error)')" "422|DESKTOP_UNSUPPORTED|no_root|prized|true|true|true"
+expect "POST desktop (Prized) không để lại ticket vnc" "$(jx GET boxes/box_p2b7d4/tickets - 'j.items.filter(t=>t.purpose==="vnc").length')" "0"
+for l in $LOCALES; do
+  declare -A DUWORD=([vi]="không chạy được desktop" [en]="cannot run a desktop" [zh]="无法运行桌面" [ja]="デスクトップを実行できません")
+  r=$(curl -s -X POST -b "boxmes_locale=$l" "$BASE/api/boxmes/boxes/box_p2b7d4/desktop" -H 'content-type: application/json' -d '{}')
+  grep -qF "${DUWORD[$l]}" <<<"$r" && grep -qF "base-bhij" <<<"$r" && ok "[$l] 422 DESKTOP_UNSUPPORTED được dịch" || bad "[$l] 422 desktop: ${r:0:160}"
+  node -e 'const m=require("./messages/'$l'.json");const u=m.desktop.unsupported;process.exit(u&&u.title&&u.reason.no_root.includes("{provider}")&&u.reason.no_package_manager&&u.reason.install_off&&u.createOn.includes("{provider}")&&u.openTerminal&&u.stillWorks?0:1)' && ok "[$l] chuỗi desktop.unsupported.* đủ" || bad "[$l] thiếu chuỗi desktop.unsupported"
+  check_page "$l" "/boxes/box_p2b7d4?tab=desktop"
+done
+grep -rqs "desktop-unsupported" .next/static/chunks && grep -rqs "desktop-error" .next/static/chunks && grep -rqs "DESKTOP_UNSUPPORTED" .next/static/chunks && ok "bundle có trạng thái 'không chạy được desktop' + lỗi trong khung" || bad "bundle thiếu UI desktop v2.5"
+
 echo "== v2.2: tài khoản nhà cung cấp (M29) + sandbox nhiều khoá (M29-S), quên/đặt lại mật khẩu, xác thực email"
 A="$BASE/api/boxmes/admin"
 J='content-type: application/json'

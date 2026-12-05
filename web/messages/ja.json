@@ -647,7 +647,9 @@
       "PAYMENT_REQUIRED": "ワークスペースのクレジットが空です（HTTP 402）。box の作成・フォーク・クローン・復元・起動ができません。",
       "PAYMENT_REQUIREDHint": "再試行しないでください。ユーザーにチャージ（error.details.billing_url）か自動チャージの有効化を依頼するか、キーに billing:write があれば POST /v1/billing/checkout を呼びます。",
       "EMAIL_UNVERIFIED": "ワークスペース所有者がメールアドレスを確認していません（HTTP 403、インスタンスで BOXMES_TRUST が有効）— 新しい box は作成できません。",
-      "EMAIL_UNVERIFIEDHint": "再試行しないでください：確認メールを開くようユーザーに伝えます。POST /v1/auth/verify-email/resend で再送できます。"
+      "EMAIL_UNVERIFIEDHint": "再試行しないでください：確認メールを開くようユーザーに伝えます。POST /v1/auth/verify-email/resend で再送できます。",
+      "DESKTOP_UNSUPPORTED": "box でデスクトップを実行できません（HTTP 422）：イメージに Xvfb + x11vnc がなく、インストールする root/sudo やパッケージマネージャーもありません（例：Prized サンドボックス）。",
+      "DESKTOP_UNSUPPORTEDHint": "再試行しないでください：error.details.alternatives のプロバイダーで box を作成するか、xvfb + x11vnc をプリインストールしたテンプレートイメージを使ってください。"
     },
     "a2a": "A2A: Boxmes にタスクを任せる",
     "a2aDesc": "他のエージェントは <mono>/a2a</mono> に JSON-RPC を送ります。text part はコマンド（<mono>metadata.box_id</mono> 付き）、<mono>tool</mono> + <mono>arguments</mono> の data part で任意のツールを呼べます。コマンドの task id は job id です。",
@@ -2116,7 +2118,27 @@
     "uses": "{uses} 回表示 · {viewers} 人閲覧中",
     "revoke": "失効",
     "revoked": "リンクを失効しました",
-    "sharesHint": "TTL は 1 分〜24 時間。CLI: box desktop BOX --share --ttl 1h。"
+    "sharesHint": "TTL は 1 分〜24 時間。CLI: box desktop BOX --share --ttl 1h。",
+    "unsupported": {
+      "title": "この box ではデスクトップを実行できません",
+      "reason": {
+        "no_root": "{provider} は box 内で root や sudo を提供しないため Xvfb + x11vnc をインストールできず、box のイメージにも含まれていません。",
+        "no_package_manager": "box に Xvfb + x11vnc をインストールするパッケージマネージャー（apt-get、apk、dnf）がなく、イメージにも含まれていません。",
+        "install_off": "box のイメージに Xvfb + x11vnc がなく、この Boxmes サーバーではパッケージのインストールが無効です（BOXMES_BROWSER_INSTALL=off）。"
+      },
+      "sourceProvider": "プロバイダー情報に基づく判定です。box が起動すると Boxmes が box 内で再確認します。",
+      "sourceProbe": "box 内で確認済みです。再試行や自動フェイルオーバーでは解決しません。",
+      "create": "デスクトップ付きの box を作成",
+      "createOn": "{provider} で box を作成",
+      "openTerminal": "ターミナルを開く",
+      "fix1Title": "デスクトップに対応したプロバイダーで box を作成",
+      "fix1Here": "このシステムで利用可能：",
+      "fix1None": "デスクトップに対応したプロバイダーがまだ接続されていません（VPS、または E2B や Daytona など root/sudo のあるサンドボックスが必要）。",
+      "connect": "プロバイダーを接続",
+      "fix2Title": "またはデスクトップ入りのテンプレートイメージを使う",
+      "fix2": "xvfb + x11vnc をプリインストールしたイメージ（例：E2B の desktop テンプレート）なら、root がなくてもどの box でも起動できます。",
+      "stillWorks": "この box のターミナル、ファイル、ポートは引き続き使えます。"
+    }
   },
   "browser": {
     "intro": "box 内の Chromium を Chrome DevTools Protocol で操作（Playwright、puppeteer、browser-use…）。Core が必要時に起動し、アイドル時に停止します。",

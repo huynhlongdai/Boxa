@@ -4,13 +4,19 @@
 // Bật / tắt desktop, chế độ điều khiển hoặc chỉ xem, kết nối lại bằng ticket mới, mở tab riêng, toàn màn hình.
 // Thẻ share link: tạo (TTL, chỉ xem / điều khiển), copy URL (chỉ hiện một lần), danh sách, thu hồi từng link / tất cả.
 // MOCK MODE: không có WebSocket RFB thật → màn hình mô phỏng + ghi chú; trạng thái, ticket, share link là mock thật.
+// v2.5: box không chạy được desktop (capability.supported=false, vd. Prized không root/sudo) → khoá nút Bật, hiện trạng thái
+// trống giải thích + "Tạo box có desktop" (luồng tạo box chọn sẵn provider có desktop). Lỗi khi kết nối hiện ngay trong khung
+// màn hình (thông báo đã dịch từ Core, mã lỗi nhỏ) thay vì toast che phần đầu thẻ.
 import * as React from "react";
 import { useTranslations } from "next-intl";
-import { Eye, ExternalLink, Maximize2, Monitor, MousePointer2, Play, Plus, RefreshCw, Share2, ShieldOff, Square } from "lucide-react";
-import { api, paths } from "@/lib/api";
+import { useRouter } from "next/navigation";
+import { AlertTriangle, Eye, ExternalLink, Maximize2, Monitor, MonitorOff, MousePointer2, Play, Plus, RefreshCw, Share2, ShieldOff, Square, SquareTerminal } from "lucide-react";
+import { api, ApiError, paths } from "@/lib/api";
 import { useAction, useApi } from "@/lib/hooks";
 import { useFmt } from "@/lib/format";
-import type { Box, DesktopSession, DesktopShare, DesktopState, List } from "@/lib/types";
+import { providerName } from "@/lib/location";
+import { useSession } from "@/lib/session";
+import { PERMS, type Box, type DesktopSession, type DesktopShare, type DesktopState, type FeatureSupport, type List } from "@/lib/types";
 import { useLive } from "@/components/live";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -22,6 +28,7 @@ import { CopyButton } from "@/components/boxmes/code-block";
 import { ConfirmButton } from "@/components/boxmes/confirm";
 import { Empty, ErrorBox, LoadingRows } from "@/components/boxmes/page";
 import { Dot, Mono } from "@/components/boxmes/status";
+import { CreateBoxDialog } from "@/components/boxmes/create-flow";
 
 const SHARE_TTLS = [900, 3600, 4 * 3600, 86400] as const;
 
@@ -59,7 +66,21 @@ function MockScreen({ box, viewOnly, w, h }: { box: Box; viewOnly: boolean; w: n
 }
 
 // ---------------- Viewer ----------------
-function Viewer({ box, state }: { box: Box; state: DesktopState }) {
+/** Lỗi bật / kết nối desktop, hiện trong khung màn hình: thông báo + gợi ý đã dịch từ Core, mã lỗi nhỏ. */
+function FrameError({ error }: { error: unknown }) {
+  const ae = error instanceof ApiError ? error : null;
+  const msg = error instanceof Error ? error.message : String(error);
+  return (
+    <div role="alert" className="flex max-w-lg flex-col items-center gap-1.5 text-center" data-testid="desktop-error" data-error-code={ae?.code}>
+      <AlertTriangle className="size-6 text-st-error" aria-hidden />
+      <p className="break-words text-ui text-slate-100">{msg}</p>
+      {ae?.hint && <p className="break-words text-xs text-slate-400">{ae.hint}</p>}
+      {ae?.code && <code className="font-mono text-2xs text-slate-500">{ae.code}</code>}
+    </div>
+  );
+}
+
+function Viewer({ box, state, onUnsupported }: { box: Box; state: DesktopState; onUnsupported: () => void }) {
   const t = useTranslations("desktop");
   const { session } = useLive();
   const mock = session?.mock ?? false;
@@ -67,19 +88,34 @@ function Viewer({ box, state }: { box: Box; state: DesktopState }) {
   const [viewOnly, setViewOnly] = React.useState(false);
   const [sess, setSess] = React.useState<DesktopSession | null>(null);
   const [nonce, setNonce] = React.useState(0);
+  const [error, setError] = React.useState<unknown>(null);
   const frameRef = React.useRef<HTMLDivElement>(null);
   const revalidate = [paths.boxDesktop(box.id), paths.boxAccess(box.id), paths.boxTickets(box.id), paths.boxBrowser(box.id)];
 
+  // Lỗi hiện trong khung (không toast): toast nằm trên cùng, che nhãn "Điều khiển" và nút của thẻ này.
+  const open = React.useCallback(async (vo: boolean) => {
+    setError(null);
+    return run("desktop-open", async () => {
+      try {
+        return await api.openDesktop(box.id, { view_only: vo });
+      } catch (e) {
+        setError(e);
+        if (e instanceof ApiError && e.code === "DESKTOP_UNSUPPORTED") onUnsupported();
+        return undefined;
+      }
+    }, { revalidate });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [box.id, run, onUnsupported]);
+
   const connect = React.useCallback(async (vo: boolean) => {
-    const r = await run("desktop-open", () => api.openDesktop(box.id, { view_only: vo }), { revalidate });
+    const r = await open(vo);
     if (r) { setSess(r); setNonce((n) => n + 1); }
     return r;
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [box.id, run]);
+  }, [open]);
 
   const openTab = async () => {
     const w = window.open("about:blank", "_blank");
-    const r = await run("desktop-tab", () => api.openDesktop(box.id, { view_only: viewOnly }), { revalidate });
+    const r = await open(viewOnly);
     if (!w) return;
     if (r && !mock) w.location.href = r.viewer_url;
     else w.close();
@@ -97,7 +133,7 @@ function Viewer({ box, state }: { box: Box; state: DesktopState }) {
           <CardDescription>{t("screenDesc")}</CardDescription>
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          <label className="flex items-center gap-2 text-ui">
+          <label className="flex shrink-0 items-center gap-2 whitespace-nowrap text-ui">
             <Switch checked={viewOnly} onCheckedChange={(v) => { setViewOnly(v); if (sess) connect(v); }} data-testid="desktop-view-only" />
             {viewOnly ? <><Eye className="size-3.5" /> {t("viewOnly")}</> : <><MousePointer2 className="size-3.5" /> {t("interactive")}</>}
           </label>
@@ -116,7 +152,9 @@ function Viewer({ box, state }: { box: Box; state: DesktopState }) {
       </CardHeader>
       <CardContent className="flex flex-col gap-2">
         <div ref={frameRef} className="relative w-full overflow-hidden rounded-md border border-border bg-black" style={{ aspectRatio: `${w} / ${h}` }} data-testid="desktop-frame">
-          {!sess ? (
+          {error ? (
+            <div className="flex h-full items-center justify-center p-6"><FrameError error={error} /></div>
+          ) : !sess ? (
             <div className="flex h-full flex-col items-center justify-center gap-2 p-6 text-center text-ui text-slate-300">
               <Monitor className="size-8 text-slate-500" />
               <p>{state.running ? t("idleRunning") : t("idleStopped")}</p>
@@ -149,7 +187,7 @@ function Viewer({ box, state }: { box: Box; state: DesktopState }) {
 }
 
 // ---------------- Trạng thái desktop ----------------
-function StatusCard({ box, state }: { box: Box; state: DesktopState }) {
+function StatusCard({ box, state, unsupported }: { box: Box; state: DesktopState; unsupported?: boolean }) {
   const t = useTranslations("desktop");
   const { run, pending } = useAction();
   const revalidate = [paths.boxDesktop(box.id), paths.boxAccess(box.id), paths.boxBrowser(box.id), paths.boxDesktopShares(box.id)];
@@ -170,7 +208,8 @@ function StatusCard({ box, state }: { box: Box; state: DesktopState }) {
           <dt className="text-muted-foreground">{t("activeShares")}</dt><dd>{state.shares}</dd>
           <dt className="text-muted-foreground">{t("browserOnDesktop")}</dt><dd>{state.browser_on_desktop ? t("yes") : t("no")}</dd>
         </dl>
-        {state.note && <p className="text-xs text-muted-foreground">{state.note}</p>}
+        {state.note && !unsupported && <p className="text-xs text-muted-foreground">{state.note}</p>}
+        {unsupported && <p className="text-xs text-st-warning" data-testid="desktop-status-unsupported">{t("unsupported.title")}</p>}
         <div className="flex flex-wrap gap-2">
           {state.running ? (
             <ConfirmButton
@@ -180,7 +219,7 @@ function StatusCard({ box, state }: { box: Box; state: DesktopState }) {
               <Square /> {t("stop")}
             </ConfirmButton>
           ) : (
-            <Button size="sm" variant="outline" disabled={!!pending} data-testid="desktop-start"
+            <Button size="sm" variant="outline" disabled={!!pending || unsupported} title={unsupported ? t("unsupported.title") : undefined} data-testid="desktop-start"
               onClick={() => run("desktop-start", () => api.openDesktop(box.id, { view_only: true }), { success: (r) => (r.start_ms ? t("startedIn", { ms: r.start_ms }) : t("running")), revalidate })}>
               <Play /> {t("start")}
             </Button>
@@ -281,17 +320,95 @@ function SharesCard({ box }: { box: Box }) {
   );
 }
 
+// ---------------- Box không chạy được desktop ----------------
+function UnsupportedCard({ box, cap }: { box: Box; cap: FeatureSupport }) {
+  const t = useTranslations("desktop.unsupported");
+  const td = useTranslations("desktop");
+  const router = useRouter();
+  const { can, platformAdmin } = useSession();
+  const alts = cap.alternatives ?? [];
+  // Gợi ý provider cùng loại với box hiện tại (sandbox → sandbox) trước; "local" (pool của máy chủ) không có trong luồng tạo box.
+  const { data: sbx } = useApi<List<{ id: string }>>(alts.length ? paths.sandboxProviders : null, { refreshInterval: 0 });
+  const isSbx = (id: string) => !!sbx?.items.some((p) => p.id === id);
+  const sandboxBox = box.location?.region === "sandbox";
+  const pick = alts.filter((p) => p !== "local").sort((a, b) => Number(isSbx(b) === sandboxBox) - Number(isSbx(a) === sandboxBox))[0];
+  const reason = (["no_root", "no_package_manager", "install_off"] as const).find((r) => r === cap.reason) ?? "no_root";
+  return (
+    <Card data-testid="desktop-unsupported" data-reason={cap.reason ?? ""}>
+      <CardHeader>
+        <CardTitle className="flex items-center gap-2"><Monitor className="size-4 text-primary" /> {td("screen")}</CardTitle>
+        <CardDescription>{td("screenDesc")}</CardDescription>
+      </CardHeader>
+      <CardContent className="flex flex-col gap-3">
+        <Empty
+          icon={<MonitorOff />}
+          title={t("title")}
+          desc={
+            <span className="flex flex-col gap-1.5">
+              <span>{t(`reason.${reason}`, { provider: providerName(box.provider) })}</span>
+              <span className="text-xs">{cap.source === "probe" ? t("sourceProbe") : t("sourceProvider")}</span>
+            </span>
+          }
+          action={
+            <>
+              {can(PERMS.boxesWrite) && (
+                <CreateBoxDialog
+                  preset={pick ? { provider: pick } : undefined}
+                  trigger={<Button size="sm" data-testid="desktop-unsupported-create"><Plus /> {pick ? t("createOn", { provider: providerName(pick) }) : t("create")}</Button>}
+                />
+              )}
+              <Button size="sm" variant="outline" onClick={() => router.replace(`/boxes/${box.id}?tab=terminal`, { scroll: false })} data-testid="desktop-unsupported-terminal">
+                <SquareTerminal /> {t("openTerminal")}
+              </Button>
+            </>
+          }
+        />
+        <div className="grid gap-2 text-ui sm:grid-cols-2">
+          <div className="border border-border p-3">
+            <p className="font-medium">{t("fix1Title")}</p>
+            {alts.length ? (
+              <p className="mt-1 flex flex-wrap items-center gap-1.5 text-muted-foreground" data-testid="desktop-alternatives">
+                {t("fix1Here")}
+                {alts.map((p) => <Badge key={p} variant="outline" className="font-normal">{providerName(p)}</Badge>)}
+              </p>
+            ) : (
+              <p className="mt-1 text-muted-foreground">
+                {t("fix1None")}
+                {platformAdmin && <> <a className="text-link hover:underline" href="/infra?s=providers">{t("connect")}</a></>}
+              </p>
+            )}
+          </div>
+          <div className="border border-border p-3">
+            <p className="font-medium">{t("fix2Title")}</p>
+            <p className="mt-1 text-muted-foreground">{t("fix2")}</p>
+            <code translate="no" className="mt-1.5 block truncate font-mono text-2xs text-muted-foreground">apt-get install -y xvfb x11vnc openbox</code>
+          </div>
+        </div>
+        <p className="text-xs text-muted-foreground">{t("stillWorks")}</p>
+      </CardContent>
+    </Card>
+  );
+}
+
 export function DesktopTab({ box }: { box: Box }) {
   const { data, error, mutate } = useApi<DesktopState>(paths.boxDesktop(box.id), { refreshInterval: 15000 });
+  const onUnsupported = React.useCallback(() => { void mutate(); }, [mutate]);
   if (error) return <ErrorBox error={error} retry={() => mutate()} />;
   if (!data) return <LoadingRows />;
+  // Khi box chạy, GET /desktop probe trong box (chính xác hơn); không thì theo provider (Box.capabilities.desktop).
+  const cap = data.capability ?? box.capabilities?.desktop;
+  const unsupported = !!cap && !cap.supported && !data.running;
   return (
-    <div className="grid grid-cols-1 items-start gap-4 xl:grid-cols-[minmax(0,1fr)_340px] [&>*]:min-w-0" data-testid="desktop-panel">
+    <div className="grid grid-cols-1 items-start gap-4 xl:grid-cols-[minmax(0,1fr)_340px] [&>*]:min-w-0" data-testid="desktop-panel" data-desktop-supported={unsupported ? "0" : "1"}>
       <div className="flex min-w-0 flex-col gap-4">
-        <Viewer box={box} state={data} />
-        <SharesCard box={box} />
+        {unsupported && cap ? <UnsupportedCard box={box} cap={cap} /> : (
+          <>
+            <Viewer box={box} state={data} onUnsupported={onUnsupported} />
+            <SharesCard box={box} />
+          </>
+        )}
       </div>
-      <StatusCard box={box} state={data} />
+      <StatusCard box={box} state={data} unsupported={unsupported} />
     </div>
   );
 }

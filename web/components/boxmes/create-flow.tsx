@@ -120,7 +120,8 @@ function Choice({ on, onClick, children, className, ...rest }: { on: boolean; on
   );
 }
 
-export function CreateBoxDialog() {
+/** v2.5: `preset` mở sẵn bước "Ở đâu" với một provider (vd. từ tab Màn hình: provider có desktop); `trigger` thay nút mặc định. */
+export function CreateBoxDialog({ preset, trigger }: { preset?: { provider: string }; trigger?: React.ReactNode } = {}) {
   const t = useTranslations("createFlow");
   const tc = useTranslations("common");
   const te = useTranslations("estimate");
@@ -153,6 +154,16 @@ export function CreateBoxDialog() {
   const { data: admin } = useApi<AdminProvidersView>(open && platformAdmin ? paths.adminProviders : null, { refreshInterval: 0, shouldRetryOnError: false });
 
   const set = (p: Partial<FlowChoice>) => { setC((x) => ({ ...x, ...p })); };
+  // preset: provider sandbox hay VPS chỉ biết khi danh sách sandbox đã tải → đặt loại + provider rồi nhảy tới bước 2.
+  const presetDone = React.useRef(false);
+  React.useEffect(() => {
+    if (!open) { presetDone.current = false; return; }
+    if (!preset?.provider || presetDone.current || !sbx) return;
+    presetDone.current = true;
+    const k: BoxKind = sbx.items.some((p) => p.id === preset.provider) ? "sandbox" : "vps";
+    setC((x) => ({ ...x, kind: k, provider: preset.provider, region: "", sizeKey: k === "sandbox" ? "s" : "m" }));
+    setStep(2);
+  }, [open, preset?.provider, sbx]);
   const reset = () => { setStep(1); setC({ kind: "sandbox", provider: "", area: "all", region: "", sizeKey: "s", template: "base" }); setName(""); setTtl("1h"); setPreview(null); };
 
   const adminRow = (id: string) => admin?.items?.find((r) => r.id === id);
@@ -223,7 +234,7 @@ export function CreateBoxDialog() {
   return (
     <Dialog open={open} onOpenChange={(o) => { setOpen(o); if (!o) reset(); }}>
       <DialogTrigger asChild>
-        <Button size="sm" data-create-trigger><Plus /> {t("trigger")} <Kbd className="hidden border-primary-foreground/30 bg-transparent text-primary-foreground/80 md:inline-grid">N</Kbd></Button>
+        {trigger ?? <Button size="sm" data-create-trigger><Plus /> {t("trigger")} <Kbd className="hidden border-primary-foreground/30 bg-transparent text-primary-foreground/80 md:inline-grid">N</Kbd></Button>}
       </DialogTrigger>
       <DialogContent className="max-w-2xl gap-3 sm:p-6" data-create-box data-create-step={step}>
         <DialogHeader>

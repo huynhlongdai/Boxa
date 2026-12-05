@@ -647,7 +647,9 @@
       "PAYMENT_REQUIRED": "The workspace's credit wallet is empty (HTTP 402) — boxes cannot be created, forked, cloned, restored or woken.",
       "PAYMENT_REQUIREDHint": "Do not retry: ask the user to top up (error.details.billing_url) or turn on auto top-up; POST /v1/billing/checkout if the key has billing:write.",
       "EMAIL_UNVERIFIED": "The workspace owner has not verified the email address (HTTP 403, instance runs BOXMES_TRUST) — no new boxes.",
-      "EMAIL_UNVERIFIEDHint": "Do not retry: tell the user to open the verification email; POST /v1/auth/verify-email/resend sends it again."
+      "EMAIL_UNVERIFIEDHint": "Do not retry: tell the user to open the verification email; POST /v1/auth/verify-email/resend sends it again.",
+      "DESKTOP_UNSUPPORTED": "The box cannot run a desktop (HTTP 422): no Xvfb + x11vnc in its image and no root/sudo or package manager to install them (e.g. Prized sandboxes).",
+      "DESKTOP_UNSUPPORTEDHint": "Do not retry: create the box on a provider from error.details.alternatives, or use a template image with xvfb + x11vnc preinstalled."
     },
     "a2a": "A2A: hand tasks to Boxmes",
     "a2aDesc": "Other agents send JSON-RPC to <mono>/a2a</mono>: a text part is a command (with <mono>metadata.box_id</mono>), a data part with <mono>tool</mono> + <mono>arguments</mono> calls any tool. A command's task id is its job id.",
@@ -2116,7 +2118,27 @@
     "uses": "{uses} opens · {viewers} watching",
     "revoke": "Revoke",
     "revoked": "Link revoked",
-    "sharesHint": "TTL from 1 min to 24 h. CLI: box desktop BOX --share --ttl 1h."
+    "sharesHint": "TTL from 1 min to 24 h. CLI: box desktop BOX --share --ttl 1h.",
+    "unsupported": {
+      "title": "This box can't run a desktop",
+      "reason": {
+        "no_root": "{provider} gives no root or sudo inside the box, so Xvfb + x11vnc can't be installed, and the box image doesn't have them.",
+        "no_package_manager": "The box has no package manager (apt-get, apk, dnf) to install Xvfb + x11vnc, and its image doesn't have them.",
+        "install_off": "The box image has no Xvfb + x11vnc and this Boxmes server has package installs turned off (BOXMES_BROWSER_INSTALL=off)."
+      },
+      "sourceProvider": "Based on the provider; once the box runs, Boxmes checks again inside it.",
+      "sourceProbe": "Checked inside the box. Retrying or failing over won't help.",
+      "create": "Create a box with a desktop",
+      "createOn": "Create a box on {provider}",
+      "openTerminal": "Open Terminal",
+      "fix1Title": "Create the box on a provider with a desktop",
+      "fix1Here": "Available here:",
+      "fix1None": "No connected provider can run a desktop yet (needs a VPS, or a sandbox with root/sudo such as E2B or Daytona).",
+      "connect": "Connect a provider",
+      "fix2Title": "Or use a template image with a desktop",
+      "fix2": "An image with xvfb + x11vnc preinstalled (e.g. E2B's desktop template) works on any box, even without root.",
+      "stillWorks": "This box's terminal, files and ports still work."
+    }
   },
   "browser": {
     "intro": "Chromium in the box, driven over the Chrome DevTools Protocol (Playwright, puppeteer, browser-use…). Core starts it on demand and stops it when idle.",

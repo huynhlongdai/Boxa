@@ -2,7 +2,7 @@
 // Bám theo core/internal/api/access_p1.go + manager/{browser,desktop,sshcert}.go.
 // WebSocket CDP / RFB không giả lập được qua route Next: UI hiện màn hình mô phỏng + ghi chú mock,
 // còn trạng thái, ticket, share link, chứng chỉ là mock thật (giữ trong bộ nhớ).
-import type { AccessTicket, Box, BoxmesEvent, BrowserSession, BrowserState, DesktopSession, DesktopShare, DesktopState, ErrorCode, SshCert } from "../types";
+import type { AccessTicket, Box, BoxmesEvent, BrowserSession, BrowserState, DesktopSession, DesktopShare, DesktopState, ErrorCode, FeatureSupport, SshCert } from "../types";
 import { MOCK_GATEWAY_DOMAIN } from "./v18";
 import { mockRecordTicket, mockRevokeTicketRecord } from "./v110";
 import type { MockState } from "./seed";
@@ -10,7 +10,7 @@ import type { MockState } from "./seed";
 type Res = { status: number; body: unknown };
 export interface V111Ctx {
   ok: (body: unknown, status?: number) => Res;
-  err: (status: number, code: ErrorCode, key: string, params?: Record<string, string | number>) => Res;
+  err: (status: number, code: ErrorCode, key: string, params?: Record<string, string | number>, extra?: { details?: Record<string, unknown>; next?: string[] }) => Res;
   hydrateBox: (b: MockState["boxes"][number]) => Box;
   pushEvent: (e: Partial<BoxmesEvent>) => unknown;
 }
@@ -76,9 +76,36 @@ function browserState(s: V111State, b: MockState["boxes"][number]): BrowserState
   return { ...st, running: true, source: a.headless ? "installed" : "found", binary: a.headless ? "/root/.cache/ms-playwright/chromium_headless_shell-1148/chrome-linux/headless_shell" : "/usr/bin/chromium", version };
 }
 
-function desktopState(s: V111State, b: MockState["boxes"][number]): DesktopState {
+// ---- v2.5: box có chạy được desktop không (giống core/internal/manager/desktopcaps.go) ----
+// Root của user mặc định trong sandbox (sandbox.Capabilities.Root ở core): Prized không root/sudo → không cài được Xvfb + x11vnc.
+const SANDBOX_ROOT: Record<string, "root" | "sudo" | "none"> = { prized: "none", e2b: "sudo", daytona: "sudo" };
+const SANDBOX_IDS = new Set(["e2b", "daytona", "novita", "prized", "boxd", "render", "vercel", "modal", "blaxel", "upstash-box", "agent37", "boat"]);
+
+/** Box.capabilities.desktop: box đang chạy coi như đã probe trong box (source=probe), không thì theo provider. Chưa đặt chỗ → undefined. */
+export function desktopCapability(b: MockState["boxes"][number]): FeatureSupport | undefined {
+  if (!b.provider && !b.host_id) return undefined;
+  const source = b.status === "running" ? "probe" : "provider";
+  if (SANDBOX_IDS.has(b.provider)) {
+    const root = SANDBOX_ROOT[b.provider];
+    if (root === "none") return { supported: false, reason: "no_root", source };
+    return root ? { supported: true, reason: "installable", source } : { supported: true, ...(source === "probe" ? { reason: "installable" } : {}), source };
+  }
+  return { supported: true, reason: "installable", source }; // VPS / pool: boxd chạy bằng root
+}
+
+/** Provider đã kết nối của deployment chạy được desktop (trừ provider của box): VPS + sandbox có root/sudo. */
+function desktopAlternatives(ms: MockState, own: string): string[] {
+  return ms.providers
+    .filter((p) => p.connected && p.id !== own && p.id !== "local" && (p.group === "vps" ? true : SANDBOX_ROOT[p.id] === "root" || SANDBOX_ROOT[p.id] === "sudo"))
+    .map((p) => p.id)
+    .sort();
+}
+
+function desktopState(s: V111State, b: MockState["boxes"][number], ms?: MockState): DesktopState {
   const a = addon(s, b.id);
-  const st: DesktopState = { box_id: b.id, running: false, started: false, viewers: 0, shares: activeShares(s, b.id).length, idle_stop_s: DESKTOP_IDLE_S, port: VNC_PORT, browser_on_desktop: false };
+  const cap = desktopCapability(b);
+  const capability = cap ? (!cap.supported && ms ? { ...cap, alternatives: desktopAlternatives(ms, b.provider) } : cap) : undefined;
+  const st: DesktopState = { box_id: b.id, running: false, started: false, viewers: 0, shares: activeShares(s, b.id).length, idle_stop_s: DESKTOP_IDLE_S, port: VNC_PORT, browser_on_desktop: false, ...(capability ? { capability } : {}) };
   if (b.status !== "running") return { ...st, note: `box is ${b.status}; POST /v1/boxes/{id}/desktop wakes it and starts the desktop` };
   if (!a.desktop) return st;
   const viewers = activeShares(s, b.id).reduce((n, x) => n + x.viewers, 0);
@@ -177,7 +204,7 @@ export function handleV111(ms: MockState, ctx: V111Ctx, M: string, segs: string[
 
   // ---- desktop ----
   if (r2 === "desktop" && !r3) {
-    if (M === "GET") return ctx.ok(desktopState(s, b));
+    if (M === "GET") return ctx.ok(desktopState(s, b, ms));
     if (M === "DELETE") {
       if (b.status !== "running") return ctx.ok({ box_id: b.id, stopped: false, note: "box is not running" });
       a.desktop = false;
@@ -190,6 +217,16 @@ export function handleV111(ms: MockState, ctx: V111Ctx, M: string, segs: string[
       if (gone) return ctx.err(404, "NOT_FOUND", "v110_gone", { id: b.id });
       const ttl = body.ttl_s === undefined || body.ttl_s === 0 ? 60 : Number(body.ttl_s);
       if (!(ttl >= 10 && ttl <= 86400)) return ctx.err(400, "INVALID", "v110_ttl");
+      // v2.5: từ chối trước (không đánh thức, không thử cài, không để lại ticket) khi box không chạy được desktop
+      const cap = desktopCapability(b);
+      if (cap && !cap.supported) {
+        const alternatives = desktopAlternatives(ms, b.provider);
+        const reason = cap.reason ?? "no_root";
+        return ctx.err(422, "DESKTOP_UNSUPPORTED", `v25_desktop_${reason}`, { slug: b.slug }, {
+          details: { feature: "desktop", reason, source: cap.source, provider: b.provider, template: b.template, alternatives },
+          next: [...alternatives.slice(0, 2).map((p) => `box_up(provider="${p}", template="${b.template}", ...)  # this provider can run a desktop`), "box_templates()  # or a template image with xvfb + x11vnc preinstalled"],
+        });
+      }
       wake(ctx, b);
       const started = !a.desktop;
       const first = !a.desktopEver;
