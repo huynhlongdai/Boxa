@@ -3424,5 +3424,46 @@
       "signup": "Đăng ký",
       "rights": "© 2026 Boxmes"
     }
+  },
+  "dispatch": {
+    "sq": {
+      "run": "chạy",
+      "sleep": "ngủ",
+      "err": "lỗi",
+      "failover": "failover"
+    },
+    "live": {
+      "on": "Trực tiếp",
+      "polling": "Thăm dò 10s",
+      "title": "Đang nhận cập nhật trực tiếp (SSE)",
+      "pollingTitle": "Mất SSE — đang làm mới mỗi 10 giây"
+    },
+    "runway": {
+      "label": "Đường băng credit",
+      "dayLabel": "Ngân sách hôm nay",
+      "left": "Còn {usd}",
+      "noBurn": "không đốt",
+      "ofDay": "/ {budget}",
+      "burn": "đốt TB"
+    },
+    "perHour": "/giờ",
+    "span": {
+      "m": "{m} phút",
+      "h": "{h} giờ {m} phút",
+      "dOnly": "{d} ngày",
+      "dh": "{d} ngày {h} giờ"
+    },
+    "bar": {
+      "label": "Thanh trạng thái đội box",
+      "armed": "trực",
+      "boxes": "{n} box",
+      "regions": "{n} vùng",
+      "run": "{n} chạy",
+      "sleep": "{n} ngủ",
+      "fail": "{n} lỗi",
+      "rate": "{usd}/giờ lúc này",
+      "healthy": "core ổn định",
+      "degraded": "{n} thành phần lỗi"
+    }
   }
 }

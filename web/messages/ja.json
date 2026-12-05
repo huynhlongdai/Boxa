@@ -3424,5 +3424,46 @@
       "signup": "新規登録",
       "rights": "© 2026 Boxmes"
     }
+  },
+  "dispatch": {
+    "sq": {
+      "run": "稼働",
+      "sleep": "スリープ",
+      "err": "エラー",
+      "failover": "フェイルオーバー"
+    },
+    "live": {
+      "on": "ライブ",
+      "polling": "10 秒ごと更新",
+      "title": "ライブ更新を受信中（SSE）",
+      "pollingTitle": "SSE 切断 — 10 秒ごとに更新"
+    },
+    "runway": {
+      "label": "クレジット残り時間",
+      "dayLabel": "本日の予算",
+      "left": "残り {usd}",
+      "noBurn": "消費なし",
+      "ofDay": "/ {budget}",
+      "burn": "平均消費"
+    },
+    "perHour": "/時",
+    "span": {
+      "m": "{m} 分",
+      "h": "{h} 時間 {m} 分",
+      "dOnly": "{d} 日",
+      "dh": "{d} 日 {h} 時間"
+    },
+    "bar": {
+      "label": "フリート状態バー",
+      "armed": "待機中",
+      "boxes": "{n} box",
+      "regions": "{n} リージョン",
+      "run": "{n} 稼働",
+      "sleep": "{n} スリープ",
+      "fail": "{n} エラー",
+      "rate": "現在 {usd}/時",
+      "healthy": "コア正常",
+      "degraded": "{n} コンポーネント異常"
+    }
   }
 }

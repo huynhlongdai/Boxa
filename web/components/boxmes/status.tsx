@@ -3,8 +3,9 @@ import { useTranslations } from "next-intl";
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
 import type { BoxStatus, Host, Lifecycle, Offer, Provider } from "@/lib/types";
+import { LifecycleGlyph, StatusSquare, squareOf } from "./dispatch";
 
-type Tone = "green" | "gray" | "blue" | "yellow" | "red" | "violet" | "outline" | "default";
+type Tone = "green" | "gray" | "blue" | "yellow" | "red" | "violet" | "mint" | "outline" | "default";
 
 const BOX: Record<BoxStatus, Tone> = {
   requested: "blue",
@@ -19,23 +20,20 @@ const BOX: Record<BoxStatus, Tone> = {
 export const BOX_STATUSES = Object.keys(BOX) as BoxStatus[];
 
 const DOT: Record<Tone, string> = {
-  green: "bg-st-running",
-  gray: "bg-st-sleeping",
-  blue: "bg-st-provisioning",
-  yellow: "bg-st-warning",
-  red: "bg-st-error",
+  green: "bg-live-fill",
+  gray: "bg-sleep",
+  blue: "bg-failover",
+  yellow: "bg-live-fill",
+  red: "bg-alert",
   violet: "bg-st-snapshot",
+  mint: "bg-save",
   outline: "bg-muted-foreground",
   default: "bg-muted-foreground",
 };
 
+/** Chấm vuông trạng thái (Dispatch: không dùng chấm tròn). */
 export function Dot({ tone, pulse }: { tone: Tone; pulse?: boolean }) {
-  return (
-    <span className="relative inline-flex size-1.5 shrink-0">
-      {pulse && <span className={cn("absolute inline-flex h-full w-full animate-ping rounded-full opacity-60", DOT[tone])} />}
-      <span className={cn("relative inline-flex size-1.5 rounded-full", DOT[tone])} />
-    </span>
-  );
+  return <span aria-hidden className={cn("inline-flex size-1.5 shrink-0", DOT[tone], pulse && "motion-safe:animate-[blink_1.2s_steps(2,start)_infinite]")} />;
 }
 
 /** Nhãn trạng thái box theo ngôn ngữ hiện tại. */
@@ -49,7 +47,7 @@ export function BoxStatusChip({ status, className }: { status: BoxStatus; classN
   const tone = BOX[status] ?? "default";
   return (
     <Badge variant={tone} className={cn("whitespace-nowrap", className)}>
-      <Dot tone={tone} pulse={["provisioning", "placing", "requested", "snapshotting"].includes(status)} />
+      <StatusSquare state={squareOf(status)} size={8} className={["provisioning", "placing", "requested", "snapshotting"].includes(status) ? "motion-safe:animate-[blink_1.2s_steps(2,start)_infinite]" : undefined} />
       {label(status)}
     </Badge>
   );
@@ -70,7 +68,7 @@ export function HostStatusChip({ status }: { status: Host["status"] }) {
 export function ProviderChip({ p }: { p: Provider }) {
   const t = useTranslations("status.provider");
   if (p.error) return <Badge variant="red" className="whitespace-nowrap"><Dot tone="red" />{t("error")}</Badge>;
-  if (p.connected) return <Badge variant="green" className="whitespace-nowrap"><Dot tone="green" />{t("connected")}</Badge>;
+  if (p.connected) return <Badge variant="mint" className="whitespace-nowrap"><Dot tone="mint" />{t("connected")}</Badge>;
   return <Badge variant="gray" className="whitespace-nowrap"><Dot tone="gray" />{t("disconnected")}</Badge>;
 }
 
@@ -81,8 +79,14 @@ export function ConfidenceBadge({ c }: { c: Offer["confidence"] }) {
   return <Badge variant={CONF[c]} title={t(`${c}Hint`)} className="whitespace-nowrap">{t(c)}</Badge>;
 }
 
+/** ◇ task · ◆ session · ■ service. */
 export function LifecycleBadge({ lc }: { lc: Lifecycle }) {
-  return <Badge variant="outline" className="font-mono">{lc}</Badge>;
+  return (
+    <span translate="no" className="inline-flex items-center gap-1.5 whitespace-nowrap font-mono text-xs text-muted-foreground">
+      <LifecycleGlyph lc={lc} />
+      {lc}
+    </span>
+  );
 }
 
 /** Mono chỉ cho ID / slug / lệnh / key (DESIGN.md) — không dịch tự động. */

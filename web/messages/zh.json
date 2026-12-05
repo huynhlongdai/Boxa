@@ -3424,5 +3424,46 @@
       "signup": "注册",
       "rights": "© 2026 Boxmes"
     }
+  },
+  "dispatch": {
+    "sq": {
+      "run": "运行",
+      "sleep": "休眠",
+      "err": "故障",
+      "failover": "故障转移"
+    },
+    "live": {
+      "on": "实时",
+      "polling": "轮询 10 秒",
+      "title": "正在接收实时更新（SSE）",
+      "pollingTitle": "SSE 已断开 — 每 10 秒刷新"
+    },
+    "runway": {
+      "label": "额度跑道",
+      "dayLabel": "今日预算",
+      "left": "剩余 {usd}",
+      "noBurn": "无消耗",
+      "ofDay": "/ {budget}",
+      "burn": "平均消耗"
+    },
+    "perHour": "/小时",
+    "span": {
+      "m": "{m} 分钟",
+      "h": "{h} 小时 {m} 分",
+      "dOnly": "{d} 天",
+      "dh": "{d} 天 {h} 小时"
+    },
+    "bar": {
+      "label": "机队状态栏",
+      "armed": "值守",
+      "boxes": "{n} 个 box",
+      "regions": "{n} 个区域",
+      "run": "{n} 运行",
+      "sleep": "{n} 休眠",
+      "fail": "{n} 故障",
+      "rate": "当前 {usd}/小时",
+      "healthy": "核心正常",
+      "degraded": "{n} 个组件异常"
+    }
   }
 }

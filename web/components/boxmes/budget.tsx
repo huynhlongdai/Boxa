@@ -9,8 +9,8 @@ export function MoneyBudget({ spent, budget, className }: { spent: number; budge
   const { usd } = useFmt();
   const p = budget ? pct(spent, budget) : 0;
   return (
-    <span className={cn("tabular text-xs", className)}>
-      <span className={cn("whitespace-nowrap", p >= 100 ? "text-money-over" : p >= 80 ? "text-money-warn" : "text-foreground")}>{usd(spent)}</span>
+    <span className={cn("tabular font-mono text-xs", className)}>
+      <span className={cn("whitespace-nowrap", p >= 100 ? "text-money-over" : "text-foreground")}>{usd(spent)}</span>
       <span className="text-muted-foreground"> / <span className="whitespace-nowrap">{budget ? usd(budget) : "∞"}</span></span>
     </span>
   );
@@ -45,7 +45,7 @@ export function KpiCard({
         <span className="min-w-0">{label}</span>
         <span className="shrink-0 text-muted-foreground/70 [&_svg]:size-4">{icon}</span>
       </div>
-      <div className={cn("tabular min-w-0 break-words text-xl font-semibold tracking-tight sm:text-2xl", tone === "green" && "text-st-running")}>{value}</div>
+      <div className={cn("tabular min-w-0 break-words font-display text-xl font-semibold tracking-tight sm:text-2xl", tone === "green" && "text-save")}>{value}</div>
       {p !== null && <Progress value={p} />}
       {sub && <div className="text-xs text-muted-foreground">{sub}</div>}
     </Card>
@@ -55,7 +55,7 @@ export function KpiCard({
 /** Dải chỉ số: một khung, các ô ngăn bằng đường kẻ mảnh — thay cho lưới thẻ KPI (DESIGN.md §6). */
 export function StatStrip({ children, className }: { children: React.ReactNode; className?: string }) {
   return (
-    <div className={cn("grid grid-cols-2 gap-px overflow-hidden rounded-lg border border-border bg-border lg:grid-cols-4", className)}>
+    <div className={cn("grid grid-cols-2 gap-px overflow-hidden border border-border bg-border lg:grid-cols-4", className)}>
       {children}
     </div>
   );
@@ -65,8 +65,8 @@ export function Stat({ label, value, sub, spent, budget, tone, children }: { lab
   const p = spent !== undefined && budget ? pct(spent, budget) : null;
   return (
     <div className="flex min-w-0 flex-col gap-1.5 bg-card p-4">
-      <span className="text-ui text-muted-foreground">{label}</span>
-      <div className={cn("tabular min-w-0 break-words text-xl font-semibold tracking-tight sm:text-2xl", tone === "green" && "text-money-ok", tone === "warn" && "text-money-warn", p !== null && p >= 100 ? "text-money-over" : p !== null && p >= 80 ? "text-money-warn" : "")}>{value}</div>
+      <span className="lbl">{label}</span>
+      <div className={cn("tabular min-w-0 break-words font-display text-xl font-semibold tracking-tight sm:text-2xl", tone === "green" && "text-save", tone === "warn" && "text-money-warn", p !== null && p >= 100 ? "text-money-over" : p !== null && p >= 80 ? "text-money-warn" : "")}>{value}</div>
       {p !== null && <Progress value={p} className="mt-0.5" />}
       {sub && <div className="text-xs text-muted-foreground">{sub}</div>}
       {children}

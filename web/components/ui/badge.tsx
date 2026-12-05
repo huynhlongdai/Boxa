@@ -2,17 +2,19 @@ import * as React from "react";
 import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "@/lib/utils";
 
-const badgeVariants = cva("inline-flex items-center gap-1.5 rounded-full border px-2 py-0.5 text-xs font-medium leading-4 whitespace-nowrap [&_svg]:size-3 [&_svg]:shrink-0", {
+// Dispatch: thẻ trạng thái vuông, chữ mono hoa giãn (DESIGN.md §4) — luôn kèm glyph/nhãn, không chỉ màu.
+const badgeVariants = cva("inline-flex items-center gap-1.5 rounded-sm border px-1.5 py-0.5 font-mono text-2xs font-medium uppercase leading-4 tracking-[0.08em] whitespace-nowrap [&_svg]:size-3 [&_svg]:shrink-0", {
   variants: {
     variant: {
       default: "border-border bg-surface-2 text-foreground",
       outline: "border-border text-muted-foreground",
-      green: "border-st-running/30 bg-st-running/10 text-st-running",
-      gray: "border-st-sleeping/30 bg-st-sleeping/10 text-st-sleeping",
-      blue: "border-st-provisioning/30 bg-st-provisioning/10 text-st-provisioning",
-      yellow: "border-st-warning/30 bg-st-warning/10 text-st-warning",
-      red: "border-st-error/30 bg-st-error/10 text-st-error",
-      violet: "border-st-snapshot/30 bg-st-snapshot/10 text-st-snapshot",
+      green: "border-live/40 bg-live/10 text-live",
+      gray: "border-sleep/40 bg-sleep/10 text-sleep",
+      blue: "border-failover/40 bg-failover/10 text-failover",
+      yellow: "border-live/40 bg-live/10 text-live",
+      red: "border-alert/40 bg-alert/10 text-alert",
+      violet: "border-st-snapshot/40 bg-st-snapshot/10 text-st-snapshot",
+      mint: "border-save/40 bg-save/10 text-save",
     },
   },
   defaultVariants: { variant: "default" },

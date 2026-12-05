@@ -3424,5 +3424,46 @@
       "signup": "Sign up",
       "rights": "© 2026 Boxmes"
     }
+  },
+  "dispatch": {
+    "sq": {
+      "run": "running",
+      "sleep": "asleep",
+      "err": "failed",
+      "failover": "failover"
+    },
+    "live": {
+      "on": "Live",
+      "polling": "Polling 10s",
+      "title": "Receiving live updates (SSE)",
+      "pollingTitle": "SSE lost — refreshing every 10 seconds"
+    },
+    "runway": {
+      "label": "Credit runway",
+      "dayLabel": "Today's budget",
+      "left": "{usd} left",
+      "noBurn": "no burn",
+      "ofDay": "of {budget}",
+      "burn": "avg burn"
+    },
+    "perHour": "/h",
+    "span": {
+      "m": "{m} min",
+      "h": "{h} h {m} min",
+      "dOnly": "{d} days",
+      "dh": "{d} d {h} h"
+    },
+    "bar": {
+      "label": "Fleet status bar",
+      "armed": "armed",
+      "boxes": "{n} boxes",
+      "regions": "{n} regions",
+      "run": "{n} running",
+      "sleep": "{n} asleep",
+      "fail": "{n} failed",
+      "rate": "{usd}/h right now",
+      "healthy": "core healthy",
+      "degraded": "{n} components degraded"
+    }
   }
 }
