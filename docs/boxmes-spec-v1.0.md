@@ -212,7 +212,8 @@ Mỗi module: mục đích · trạng thái · chức năng · API chính · UI 
 - Rate limit API theo workspace × nhóm endpoint, `429` + `Retry-After` (đã có cơ chế bucket theo key — chuyển sang theo workspace).
 - **Bậc theo nạp tiền** (như Daytona/Blaxel): tổng nạp ≥ $10 → mở URL công khai + egress mở; ≥ $50 → nâng hạn mức đồng thời…
 
-### M17. Growth: mã mời, danh sách chờ, giới thiệu — **Một phần** (P1)
+### M17. Growth: mã mời, danh sách chờ, giới thiệu — **P1 xong** (2026-12-05)
+> **Tiến độ 2026-12-05:** ✅ P1 core + SDK + web — kênh/chiến dịch cho mã, tạo hàng loạt + qua email, mã giới thiệu cá nhân + `referred_by`, thưởng $5 cho người giới thiệu ở lần nạp đầu (tối đa 20, chặn tự giới thiệu/cùng IP/email dùng một lần), `GET /v1/waitlist/me`, `GET /v1/referrals/me`, funnel (phát → đăng ký → xác minh → box đầu → giữ 7 ngày → trả tiền), UTM; trang `/waitlist` công khai + chia sẻ (X/Facebook/LinkedIn/Telegram/email; Zalo chưa), `/admin/growth`, Cài đặt › Giới thiệu bạn bè. ❌ P2. README §32, contract "v2.4 growth".
 - Đã có: mã mời (max_uses, hạn, gửi mail), danh sách chờ (vị trí), mời N người đầu danh sách.
 - Bổ sung theo v0.4 §10: **P1** kênh/chiến dịch cho mã, mã giới thiệu cá nhân + `referred_by`, thưởng (+credit khi người được mời nạp lần đầu), `GET /v1/waitlist/me`, `GET /v1/referrals/me`, funnel (phát → redeem → tạo box đầu → giữ 7 ngày → trả tiền), UTM; **P1** trang công khai waitlist/referral (mobile-first, chia sẻ X/Facebook/Discord/Zalo); **P2** bot Discord, webhook social, tự hạ hạn mức trial khi đạt mục tiêu đăng ký.
 - Chính sách trial v0.4 (5 box trial toàn hệ thống, TTL ≤ 12 h) được thay bằng **credit tặng** + hạn mức gói Free (M16) — đơn giản hơn và đo bằng tiền.

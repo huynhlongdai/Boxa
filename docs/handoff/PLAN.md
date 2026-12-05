@@ -11,6 +11,11 @@ Thứ tự ưu tiên do lộ trình spec v1.0 §7 + quyết định §9 quyết 
 - ✅ Hark (web agent) 2026-12-05: token, component, shell, trang chính, auth + onboarding + Developers, landing + pricing (`c177de7`…`ce64baf`, `web/DESIGN.md`), đã deploy `mgr-web`.
 - Còn: làm lại bố cục Templates, Secrets, Settings (các tab), Admin, Audit theo Panel/RegionLane (bỏ card còn sót); rà biểu đồ theo token; số đo thật cho landing nếu muốn hiện số failover/Reaper (cần một endpoint thống kê công khai — chưa có, cần duyệt).
 
+## Growth (M17)
+
+- ✅ Hark (web agent) 2026-12-05: P1 core + SDK + docs + web (`87648ad`, `25a58ec`, `5b760c4`, commit `web: M17 growth…`; README §32). Thưởng giới thiệu cần billing bật; `BOXMES_REFERRALS=off` tắt thưởng.
+- Còn (cần duyệt): P2 bot Discord, webhook social, tự hạ hạn mức trial khi đạt mục tiêu; nút chia sẻ Zalo (cần Zalo SDK/OA); cấu hình mail trên Render để email mời/waitlist thật sự gửi đi (hiện trả mã để chép tay).
+
 ## P0 — trước khi nhận tiền người lạ (checklist spec §7)
 
 1. **v2.1 Thanh toán (M15 + M16)** — 🟡 **core + web + SDK ✅ Hark (web agent) 2026-12-02** (`40bf0ee`…`a8a73d4`, đã push); còn test Polar sandbox thật
