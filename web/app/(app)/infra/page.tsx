@@ -20,6 +20,9 @@ import { ApprovalList } from "@/components/boxmes/approvals";
 import { ConfidenceBadge, HostStatusChip, Mono, ProviderChip } from "@/components/boxmes/status";
 import { ErrorBox, LoadingRows, PageHeader, SectionTitle } from "@/components/boxmes/page";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Skeleton } from "@/components/ui/skeleton";
+import { Panel } from "@/components/boxmes/dispatch";
+import { cn } from "@/lib/utils";
 import { CatalogView, ConnectProviderWizard, ProviderHealthView } from "@/components/boxmes/provider-manager";
 import { SpeedSummary, WarmPoolSettings } from "@/components/boxmes/speed";
 import { MeshView } from "@/components/boxmes/mesh";
@@ -317,6 +320,46 @@ function SandboxTab() {
   );
 }
 
+/** Dải "cổng điều phối": chuỗi failover của scheduler (GET /providers chain_rank) + số host / box đang có (GET /hosts). */
+function InfraGates() {
+  const t = useTranslations("gates");
+  const { data: providers } = useApi<List<Provider>>(paths.providers);
+  const { data: hosts } = useApi<List<Host>>(paths.hosts);
+  if (!providers) return <Skeleton className="mb-5 h-[92px]" />;
+  const chain = providers.items.filter((p) => p.connected && (p.chain_rank ?? 0) > 0).sort((a, b) => (a.chain_rank ?? 0) - (b.chain_rank ?? 0));
+  const others = providers.items.filter((p) => p.connected && !(p.chain_rank ?? 0));
+  const errs = providers.items.filter((p) => p.connected && p.error).length;
+  const hostsOf = (id: string) => (hosts?.items ?? []).filter((h) => h.provider === id && h.status !== "down");
+  const gate = (p: Provider, i: number | null) => (
+    <li key={p.id} className={cn("flex min-w-[150px] flex-col gap-1 border p-2.5", p.error ? "border-alert/50 bg-alert/[0.04]" : "border-border-strong")}>
+      <span className="flex items-center justify-between font-mono text-2xs text-muted-foreground">
+        <span>{i !== null ? t("gate", { n: String(i + 1).padStart(2, "0") }) : t("standby")}</span>
+        <span className={p.error ? "text-alert" : "text-save"}>{p.error ? "×" : "✓"}</span>
+      </span>
+      <span translate="no" className={cn("truncate font-mono text-ui font-bold uppercase tracking-[0.06em]", p.error && "text-muted-foreground line-through decoration-alert")}>{p.name || p.id}</span>
+      <span className="truncate font-mono text-2xs text-muted-foreground">{p.group === "sandbox" ? "sandbox" : t("hosts", { n: hostsOf(p.id).length })}{p.error ? ` · ${t("erroring")}` : ""}</span>
+    </li>
+  );
+  return (
+    <Panel id="gates" title={t("title")} className="mb-5" right={<span className="font-mono text-2xs text-muted-foreground">{t("summary", { n: chain.length + others.length, err: errs })}</span>}>
+      {chain.length + others.length === 0 ? (
+        <p className="p-4 text-ui text-muted-foreground">{t("empty")}</p>
+      ) : (
+        <ol className="no-scrollbar flex items-stretch gap-2 overflow-x-auto p-3">
+          {chain.map((p, i) => (
+            <React.Fragment key={p.id}>
+              {i > 0 && <li aria-hidden className="grid place-items-center font-mono text-xs text-failover">▸</li>}
+              {gate(p, i)}
+            </React.Fragment>
+          ))}
+          {others.length > 0 && chain.length > 0 && <li aria-hidden className="mx-1 w-px self-stretch bg-border" />}
+          {others.map((p) => gate(p, null))}
+        </ol>
+      )}
+    </Panel>
+  );
+}
+
 function Inner() {
   const t = useTranslations("infra");
   const sp = useSearchParams();
@@ -326,6 +369,7 @@ function Inner() {
   return (
     <>
       <PageHeader title={t("title")} desc={t("desc")} />
+      <InfraGates />
       <Tabs value={tab} onValueChange={(v) => router.replace(v === "accounts" ? "/infra" : `/infra?s=${v}`, { scroll: false })}>
         <TabsList>{TABS.map((v) => <TabsTrigger key={v} value={v}>{t(`tabs.${v}`)}</TabsTrigger>)}</TabsList>
         <TabsContent value="accounts"><AccountsOverview table={<ProviderAccountsTable kind="all" />} /></TabsContent>

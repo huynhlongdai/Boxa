@@ -8,7 +8,8 @@ const badgeVariants = cva("inline-flex items-center gap-1.5 rounded-sm border px
     variant: {
       default: "border-border bg-surface-2 text-foreground",
       outline: "border-border text-muted-foreground",
-      green: "border-live/40 bg-live/10 text-live",
+      green: "border-save/40 bg-save/10 text-save",
+      live: "border-live/40 bg-live/10 text-live",
       gray: "border-sleep/40 bg-sleep/10 text-sleep",
       blue: "border-failover/40 bg-failover/10 text-failover",
       yellow: "border-live/40 bg-live/10 text-live",

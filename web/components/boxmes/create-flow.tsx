@@ -22,6 +22,7 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, Di
 import { Field, Input, Select, Textarea } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
 import { Mono } from "./status";
+import { Kbd } from "./dispatch";
 import { ProviderLogo } from "./sandbox";
 import { PublicUrlToggle } from "./create-box";
 
@@ -222,7 +223,7 @@ export function CreateBoxDialog() {
   return (
     <Dialog open={open} onOpenChange={(o) => { setOpen(o); if (!o) reset(); }}>
       <DialogTrigger asChild>
-        <Button size="sm"><Plus /> {t("trigger")}</Button>
+        <Button size="sm" data-create-trigger><Plus /> {t("trigger")} <Kbd className="hidden border-primary-foreground/30 bg-transparent text-primary-foreground/80 md:inline-grid">N</Kbd></Button>
       </DialogTrigger>
       <DialogContent className="max-w-2xl gap-3 sm:p-6" data-create-box data-create-step={step}>
         <DialogHeader>

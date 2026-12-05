@@ -414,14 +414,34 @@
     "allLocations": "Mọi vị trí",
     "groupBy": "Nhóm theo",
     "group": {
-      "none": "Không nhóm",
-      "location": "Nhóm theo Vị trí",
-      "agent": "Nhóm theo Agent",
-      "status": "Nhóm theo Trạng thái"
+      "none": "Phẳng",
+      "location": "Vùng",
+      "agent": "Agent",
+      "status": "Trạng thái"
     },
     "groupCount": "{n} box",
     "costToday": "{cost} hôm nay",
-    "unplaced": "Chưa đặt chỗ"
+    "unplaced": "Chưa đặt chỗ",
+    "actSleep": "Ngủ",
+    "actWake": "Thức",
+    "actRetry": "Thử lại",
+    "asleep": "ngủ {span}",
+    "failedShort": "lỗi",
+    "perHour": "/giờ",
+    "laneCount": "{n} box",
+    "qSite": "site",
+    "qRegion": "vùng",
+    "qProvider": "nhà",
+    "qLifecycle": "vòng đời",
+    "qStatus": "trạng-thái",
+    "summary": "{n} box · {usd}/giờ",
+    "colBox": "Box",
+    "colPulse": "Nhịp chi 24 giờ",
+    "colTime": "Thời gian",
+    "pulseAria": "Chi theo giờ trong 24 giờ qua của {slug}",
+    "more": "Chi tiết {slug}",
+    "pulseNote": "Nhịp chi = chi theo giờ từ sổ cái 24 giờ qua; box ngủ có đường chàm phẳng.",
+    "pulseLink": "Xem sổ cái"
   },
   "charts": {
     "total": "Tổng",
@@ -838,7 +858,19 @@
       "platform": "Nền tảng"
     },
     "audit": "Nhật ký audit",
-    "feedback": "Góp ý"
+    "feedback": "Góp ý",
+    "rail": {
+      "overview": "Tổng quan",
+      "boxes": "Boxes",
+      "agents": "Agents",
+      "infra": "Hạ tầng",
+      "costs": "Chi phí",
+      "approvals": "Cần anh",
+      "audit": "Nhật ký",
+      "more": "Thêm",
+      "settings": "Cài đặt"
+    },
+    "breadcrumb": "Vị trí"
   },
   "notFound": {
     "title": "Không tìm thấy trang này",
@@ -902,7 +934,12 @@
     "topTasks": "Top 5 task tốn nhất hôm nay",
     "noCostToday": "Hôm nay chưa có chi phí.",
     "cost7d": "Chi phí 7 ngày theo agent",
-    "details": "Chi tiết"
+    "details": "Chi tiết",
+    "kpiBoxes": "Box",
+    "kpiNow": "Lúc này",
+    "kpiToday": "Hôm nay",
+    "kpiReaper": "Reaper · tháng này",
+    "perHour": "/giờ"
   },
   "palette": {
     "title": "Bảng lệnh",
@@ -1005,7 +1042,8 @@
     "spentToday": "/ {budget} hôm nay",
     "language": "Ngôn ngữ",
     "mainNav": "Điều hướng chính",
-    "skipToContent": "Bỏ qua tới nội dung"
+    "skipToContent": "Bỏ qua tới nội dung",
+    "commandHint": "ngủ tên-box · thức tên-box · chi phí"
   },
   "status": {
     "box": {
@@ -3464,6 +3502,114 @@
       "rate": "{usd}/giờ lúc này",
       "healthy": "core ổn định",
       "degraded": "{n} thành phần lỗi"
-    }
+    },
+    "topUp": "Nạp"
+  },
+  "shortcuts": {
+    "title": "Phím tắt",
+    "palette": "Bảng lệnh",
+    "goOverview": "Tới Tổng quan",
+    "goBoxes": "Tới Boxes",
+    "goApprovals": "Tới Cần anh",
+    "move": "Lên / xuống trong danh sách Cần anh",
+    "approve": "Duyệt mục đang chọn",
+    "reject": "Từ chối mục đang chọn",
+    "open": "Mở chi tiết",
+    "newBox": "Tạo box (trang Boxes)",
+    "close": "Đóng drawer / hộp thoại",
+    "help": "Bảng này"
+  },
+  "fleet": {
+    "title": "Bản đồ đội box",
+    "viewMap": "Bản đồ",
+    "viewList": "Danh sách",
+    "counts": "{run} chạy · {sleep} ngủ",
+    "failed": "{n} lỗi",
+    "perHour": "/g",
+    "caption": "Fig. 01 — {boxes} box · {regions} vùng · {providers} nhà cung cấp",
+    "unmapped": "Không công bố vị trí",
+    "emptyTitle": "Chưa có box nào đang chạy",
+    "emptyDesc": "Box mới hiện lên bản đồ ở đúng vùng của nhà cung cấp.",
+    "create": "Tạo box",
+    "sqRun": "{n} đang chạy",
+    "sqSleep": "{n} đang ngủ",
+    "sqErr": "{n} lỗi"
+  },
+  "triage": {
+    "title": "Cần anh",
+    "move": "di chuyển",
+    "open": "Mở",
+    "emptyTitle": "Không có gì cần anh lúc này",
+    "emptyDesc": "Duyệt ngân sách, dừng service, mở rộng pool sẽ hiện ở đây.",
+    "ifApproved": "Nếu duyệt và tiêu hết",
+    "runwayMinus": "đường băng −{span}",
+    "runwayLeft": "còn ≈ {span}",
+    "noPerm": "Anh cần quyền duyệt để quyết định mục này.",
+    "stopAll": "dừng cả {n} box đang chạy/ngủ",
+    "stop": "Dừng…",
+    "history": "Đã xử lý",
+    "historyEmpty": "Chưa có mục nào được duyệt hay từ chối."
+  },
+  "burn": {
+    "title": "Đường băng credit",
+    "titleSpend": "Nhịp chi",
+    "legendBalance": "số dư",
+    "legendForecast": "dự báo",
+    "legend247": "nếu chạy 24/7",
+    "legendSpend": "chi",
+    "legendBudget": "ngân sách",
+    "legendReaper": "Reaper cho ngủ",
+    "legendApproved": "đã duyệt",
+    "range": "Khoảng thời gian",
+    "r1": "24G",
+    "r7": "7N",
+    "r30": "30N",
+    "now": "BÂY GIỜ",
+    "endAt": "HẾT CREDIT · {when}",
+    "reaperGain": "+{span} NHỜ REAPER",
+    "aria": "Số dư {left}, dự kiến hết lúc {when}",
+    "spendAria": "Chi phí theo thời gian so với ngân sách ngày",
+    "end": "Hết credit",
+    "noBurn": "Không đốt",
+    "inSpan": "{span} nữa",
+    "if247": "Nếu chạy 24/7",
+    "onlySpan": "chỉ còn {span}",
+    "reaperSlept": "Reaper đã ngủ hộ",
+    "times": "{n} lần · {range} qua",
+    "savedMonth": "tiết kiệm {usd} tháng này",
+    "today": "Hôm nay",
+    "month": "tháng này {spent} / {budget}",
+    "noSpend": "Chưa có chi phí trong khoảng này",
+    "truncated": "Chỉ vẽ phần sổ cái gần nhất (giới hạn 5.000 dòng)."
+  },
+  "boxDrawer": {
+    "provider": "Nhà cung cấp",
+    "region": "Vùng",
+    "spec": "Cấu hình",
+    "perHour": "/giờ",
+    "uptime": "Chạy được",
+    "asleepFor": "ngủ {span}",
+    "spend": "Chi / ngân sách",
+    "agent": "Agent",
+    "lifecycle": "Vòng đời · 24 giờ qua",
+    "spendPerHour": "chi theo giờ",
+    "lifecycleAria": "Chi theo giờ của box trong 24 giờ qua",
+    "events": "Sự kiện gần nhất",
+    "noEvents": "Chưa có sự kiện.",
+    "copied": "Đã chép lệnh",
+    "copy": "chép",
+    "routing": "Thứ tự định tuyến",
+    "routingHint": "chuỗi failover của scheduler",
+    "providerError": "đang lỗi",
+    "openFull": "Mở trang box"
+  },
+  "gates": {
+    "title": "Cổng điều phối",
+    "gate": "Cổng {n}",
+    "standby": "Dự phòng",
+    "hosts": "{n} host",
+    "erroring": "đang lỗi",
+    "summary": "{n} nhà đã kết nối · {err} lỗi",
+    "empty": "Chưa kết nối nhà cung cấp nào. Mở tab Tài khoản để thêm key."
   }
 }

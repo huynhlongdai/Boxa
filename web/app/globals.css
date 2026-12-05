@@ -202,6 +202,20 @@
     position: absolute; left: 0; right: 0; top: 0; height: 50%; transform-origin: bottom;
     background: linear-gradient(#3A3529, #2A2620); animation: flap 110ms linear infinite;
   }
+  /* 4 góc đánh dấu của panel/card (không thêm phần tử con — an toàn với divide-y/space-y) */
+  .ticks::after {
+    content: ""; position: absolute; inset: -1px; pointer-events: none;
+    --t: hsl(var(--muted-foreground) / 0.4);
+    background:
+      linear-gradient(var(--t), var(--t)) top left / 7px 1px no-repeat,
+      linear-gradient(var(--t), var(--t)) top left / 1px 7px no-repeat,
+      linear-gradient(var(--t), var(--t)) top right / 7px 1px no-repeat,
+      linear-gradient(var(--t), var(--t)) top right / 1px 7px no-repeat,
+      linear-gradient(var(--t), var(--t)) bottom left / 7px 1px no-repeat,
+      linear-gradient(var(--t), var(--t)) bottom left / 1px 7px no-repeat,
+      linear-gradient(var(--t), var(--t)) bottom right / 7px 1px no-repeat,
+      linear-gradient(var(--t), var(--t)) bottom right / 1px 7px no-repeat;
+  }
   .glow-live { box-shadow: 0 0 10px hsl(var(--live) / 0.55); }
   .text-glow { text-shadow: 0 0 8px currentColor; }
 

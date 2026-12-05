@@ -414,14 +414,34 @@
     "allLocations": "すべての場所",
     "groupBy": "グループ化",
     "group": {
-      "none": "グループ化しない",
-      "location": "場所でグループ化",
-      "agent": "エージェントでグループ化",
-      "status": "状態でグループ化"
+      "none": "フラット",
+      "location": "リージョン",
+      "agent": "Agent",
+      "status": "状態"
     },
     "groupCount": "{n} box",
     "costToday": "本日 {cost}",
-    "unplaced": "未配置"
+    "unplaced": "未配置",
+    "actSleep": "スリープ",
+    "actWake": "起動",
+    "actRetry": "再試行",
+    "asleep": "スリープ {span}",
+    "failedShort": "エラー",
+    "perHour": "/時",
+    "laneCount": "{n} box",
+    "qSite": "サイト",
+    "qRegion": "リージョン",
+    "qProvider": "プロバイダー",
+    "qLifecycle": "ライフサイクル",
+    "qStatus": "状態",
+    "summary": "{n} box · {usd}/時",
+    "colBox": "Box",
+    "colPulse": "24 時間の支出",
+    "colTime": "時間",
+    "pulseAria": "{slug} の直近 24 時間の時間別支出",
+    "more": "{slug} の詳細",
+    "pulseNote": "支出の推移 = 直近 24 時間の台帳の時間別支出。スリープ中の box は平らな藍色の線になります。",
+    "pulseLink": "台帳を見る"
   },
   "charts": {
     "total": "合計",
@@ -838,7 +858,19 @@
       "platform": "プラットフォーム"
     },
     "audit": "監査ログ",
-    "feedback": "フィードバック"
+    "feedback": "フィードバック",
+    "rail": {
+      "overview": "概要",
+      "boxes": "Boxes",
+      "agents": "Agents",
+      "infra": "インフラ",
+      "costs": "コスト",
+      "approvals": "要対応",
+      "audit": "監査",
+      "more": "その他",
+      "settings": "設定"
+    },
+    "breadcrumb": "現在地"
   },
   "notFound": {
     "title": "ページが見つかりません",
@@ -902,7 +934,12 @@
     "topTasks": "本日コストの高いタスク上位 5 件",
     "noCostToday": "本日の支出はまだありません。",
     "cost7d": "エージェント別 7 日間のコスト",
-    "details": "詳細"
+    "details": "詳細",
+    "kpiBoxes": "Box",
+    "kpiNow": "現在",
+    "kpiToday": "本日",
+    "kpiReaper": "Reaper · 今月",
+    "perHour": "/時"
   },
   "palette": {
     "title": "コマンドパレット",
@@ -1005,7 +1042,8 @@
     "spentToday": "/ 本日 {budget}",
     "language": "言語",
     "mainNav": "メインナビゲーション",
-    "skipToContent": "本文へスキップ"
+    "skipToContent": "本文へスキップ",
+    "commandHint": "スリープ box名 · 起動 box名 · コスト"
   },
   "status": {
     "box": {
@@ -3464,6 +3502,114 @@
       "rate": "現在 {usd}/時",
       "healthy": "コア正常",
       "degraded": "{n} コンポーネント異常"
-    }
+    },
+    "topUp": "チャージ"
+  },
+  "shortcuts": {
+    "title": "キーボードショートカット",
+    "palette": "コマンドパレット",
+    "goOverview": "概要へ",
+    "goBoxes": "Boxes へ",
+    "goApprovals": "要対応へ",
+    "move": "要対応リストで上下に移動",
+    "approve": "選択中の項目を承認",
+    "reject": "選択中の項目を却下",
+    "open": "詳細を開く",
+    "newBox": "box を作成（Boxes ページ）",
+    "close": "ドロワー / ダイアログを閉じる",
+    "help": "この一覧"
+  },
+  "fleet": {
+    "title": "フリートマップ",
+    "viewMap": "マップ",
+    "viewList": "リスト",
+    "counts": "{run} 稼働 · {sleep} スリープ",
+    "failed": "{n} エラー",
+    "perHour": "/時",
+    "caption": "図 01 — {boxes} box · {regions} リージョン · {providers} プロバイダー",
+    "unmapped": "所在地非公開",
+    "emptyTitle": "稼働中の box はまだありません",
+    "emptyDesc": "新しい box はプロバイダーのリージョンに表示されます。",
+    "create": "box を作成",
+    "sqRun": "{n} 稼働中",
+    "sqSleep": "{n} スリープ中",
+    "sqErr": "{n} エラー"
+  },
+  "triage": {
+    "title": "要対応",
+    "move": "移動",
+    "open": "開く",
+    "emptyTitle": "今は対応が必要なものはありません",
+    "emptyDesc": "予算追加・サービス停止・プール拡張がここに表示されます。",
+    "ifApproved": "承認して使い切ると",
+    "runwayMinus": "残り時間 −{span}",
+    "runwayLeft": "残り約 {span}",
+    "noPerm": "この項目の判断には承認権限が必要です。",
+    "stopAll": "稼働中/スリープ中の {n} box をすべて停止",
+    "stop": "停止…",
+    "history": "処理済み",
+    "historyEmpty": "承認・却下した項目はまだありません。"
+  },
+  "burn": {
+    "title": "クレジット残り時間",
+    "titleSpend": "支出の推移",
+    "legendBalance": "残高",
+    "legendForecast": "予測",
+    "legend247": "24 時間稼働なら",
+    "legendSpend": "支出",
+    "legendBudget": "予算",
+    "legendReaper": "Reaper スリープ",
+    "legendApproved": "承認済み",
+    "range": "期間",
+    "r1": "24時間",
+    "r7": "7日",
+    "r30": "30日",
+    "now": "現在",
+    "endAt": "クレジット切れ · {when}",
+    "reaperGain": "REAPER で +{span}",
+    "aria": "残高 {left}、{when} ごろに枯渇見込み",
+    "spendAria": "日次予算に対する支出の推移",
+    "end": "クレジット切れ",
+    "noBurn": "消費なし",
+    "inSpan": "あと {span}",
+    "if247": "24 時間稼働なら",
+    "onlySpan": "残り {span} のみ",
+    "reaperSlept": "Reaper のスリープ",
+    "times": "{n} 回 · 直近 {range}",
+    "savedMonth": "今月 {usd} 節約",
+    "today": "本日",
+    "month": "今月 {spent} / {budget}",
+    "noSpend": "この期間の支出はありません",
+    "truncated": "直近の台帳行のみ表示（上限 5,000 行）。"
+  },
+  "boxDrawer": {
+    "provider": "プロバイダー",
+    "region": "リージョン",
+    "spec": "構成",
+    "perHour": "/時",
+    "uptime": "稼働時間",
+    "asleepFor": "スリープ {span}",
+    "spend": "支出 / 予算",
+    "agent": "Agent",
+    "lifecycle": "ライフサイクル · 直近 24 時間",
+    "spendPerHour": "時間別支出",
+    "lifecycleAria": "この box の直近 24 時間の時間別支出",
+    "events": "最近のイベント",
+    "noEvents": "イベントはまだありません。",
+    "copied": "コマンドをコピーしました",
+    "copy": "コピー",
+    "routing": "ルーティング順",
+    "routingHint": "スケジューラのフェイルオーバー順",
+    "providerError": "エラー中",
+    "openFull": "box ページを開く"
+  },
+  "gates": {
+    "title": "ディスパッチゲート",
+    "gate": "ゲート {n}",
+    "standby": "待機",
+    "hosts": "{n} ホスト",
+    "erroring": "エラー中",
+    "summary": "{n} 件接続 · {err} 件エラー",
+    "empty": "まだプロバイダーが接続されていません。「アカウント」タブでキーを追加してください。"
   }
 }

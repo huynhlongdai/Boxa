@@ -5,13 +5,13 @@ import { cn } from "@/lib/utils";
 import type { BoxStatus, Host, Lifecycle, Offer, Provider } from "@/lib/types";
 import { LifecycleGlyph, StatusSquare, squareOf } from "./dispatch";
 
-type Tone = "green" | "gray" | "blue" | "yellow" | "red" | "violet" | "mint" | "outline" | "default";
+type Tone = "live" | "green" | "gray" | "blue" | "yellow" | "red" | "violet" | "mint" | "outline" | "default";
 
 const BOX: Record<BoxStatus, Tone> = {
   requested: "blue",
   placing: "blue",
   provisioning: "blue",
-  running: "green",
+  running: "live",
   sleeping: "gray",
   snapshotting: "violet",
   terminated: "outline",
@@ -20,7 +20,8 @@ const BOX: Record<BoxStatus, Tone> = {
 export const BOX_STATUSES = Object.keys(BOX) as BoxStatus[];
 
 const DOT: Record<Tone, string> = {
-  green: "bg-live-fill",
+  live: "bg-live-fill",
+  green: "bg-save",
   gray: "bg-sleep",
   blue: "bg-failover",
   yellow: "bg-live-fill",

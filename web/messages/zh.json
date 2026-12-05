@@ -414,14 +414,34 @@
     "allLocations": "全部位置",
     "groupBy": "分组方式",
     "group": {
-      "none": "不分组",
-      "location": "按位置分组",
-      "agent": "按智能体分组",
-      "status": "按状态分组"
+      "none": "平铺",
+      "location": "区域",
+      "agent": "Agent",
+      "status": "状态"
     },
     "groupCount": "{n} 个 box",
     "costToday": "今日 {cost}",
-    "unplaced": "尚未分配"
+    "unplaced": "尚未分配",
+    "actSleep": "休眠",
+    "actWake": "唤醒",
+    "actRetry": "重试",
+    "asleep": "休眠 {span}",
+    "failedShort": "故障",
+    "perHour": "/小时",
+    "laneCount": "{n} 个 box",
+    "qSite": "站点",
+    "qRegion": "区域",
+    "qProvider": "供应商",
+    "qLifecycle": "生命周期",
+    "qStatus": "状态",
+    "summary": "{n} 个 box · {usd}/小时",
+    "colBox": "Box",
+    "colPulse": "24 小时支出",
+    "colTime": "时间",
+    "pulseAria": "{slug} 过去 24 小时的每小时支出",
+    "more": "{slug} 详情",
+    "pulseNote": "支出节奏 = 过去 24 小时账本中的每小时支出；休眠的 box 显示为平直的靛蓝线。",
+    "pulseLink": "查看账本"
   },
   "charts": {
     "total": "合计",
@@ -838,7 +858,19 @@
       "platform": "平台"
     },
     "audit": "审计日志",
-    "feedback": "反馈"
+    "feedback": "反馈",
+    "rail": {
+      "overview": "总览",
+      "boxes": "Boxes",
+      "agents": "Agents",
+      "infra": "基础设施",
+      "costs": "成本",
+      "approvals": "待处理",
+      "audit": "审计",
+      "more": "更多",
+      "settings": "设置"
+    },
+    "breadcrumb": "位置"
   },
   "notFound": {
     "title": "找不到该页面",
@@ -902,7 +934,12 @@
     "topTasks": "今日最贵的 5 个任务",
     "noCostToday": "今日暂无费用。",
     "cost7d": "按智能体的 7 日费用",
-    "details": "详情"
+    "details": "详情",
+    "kpiBoxes": "Box",
+    "kpiNow": "当前",
+    "kpiToday": "今日",
+    "kpiReaper": "Reaper · 本月",
+    "perHour": "/小时"
   },
   "palette": {
     "title": "命令面板",
@@ -1005,7 +1042,8 @@
     "spentToday": "/ 今日 {budget}",
     "language": "语言",
     "mainNav": "主导航",
-    "skipToContent": "跳到正文"
+    "skipToContent": "跳到正文",
+    "commandHint": "休眠 box名 · 唤醒 box名 · 成本"
   },
   "status": {
     "box": {
@@ -3464,6 +3502,114 @@
       "rate": "当前 {usd}/小时",
       "healthy": "核心正常",
       "degraded": "{n} 个组件异常"
-    }
+    },
+    "topUp": "充值"
+  },
+  "shortcuts": {
+    "title": "键盘快捷键",
+    "palette": "命令面板",
+    "goOverview": "前往总览",
+    "goBoxes": "前往 Boxes",
+    "goApprovals": "前往待处理",
+    "move": "在待处理列表中上下移动",
+    "approve": "批准所选项",
+    "reject": "拒绝所选项",
+    "open": "打开详情",
+    "newBox": "新建 box（Boxes 页）",
+    "close": "关闭抽屉 / 对话框",
+    "help": "本面板"
+  },
+  "fleet": {
+    "title": "机队地图",
+    "viewMap": "地图",
+    "viewList": "列表",
+    "counts": "{run} 运行 · {sleep} 休眠",
+    "failed": "{n} 故障",
+    "perHour": "/时",
+    "caption": "图 01 — {boxes} 个 box · {regions} 个区域 · {providers} 个供应商",
+    "unmapped": "未公开位置",
+    "emptyTitle": "还没有运行中的 box",
+    "emptyDesc": "新 box 会出现在其供应商所在区域。",
+    "create": "创建 box",
+    "sqRun": "{n} 个运行中",
+    "sqSleep": "{n} 个休眠",
+    "sqErr": "{n} 个故障"
+  },
+  "triage": {
+    "title": "待你处理",
+    "move": "移动",
+    "open": "打开",
+    "emptyTitle": "目前没有需要你处理的事项",
+    "emptyDesc": "预算提升、停止服务、扩展池会显示在这里。",
+    "ifApproved": "若批准并用完",
+    "runwayMinus": "跑道 −{span}",
+    "runwayLeft": "剩余约 {span}",
+    "noPerm": "你需要审批权限才能处理此项。",
+    "stopAll": "停止全部 {n} 个活动 box",
+    "stop": "停止…",
+    "history": "已处理",
+    "historyEmpty": "尚无已批准或已拒绝的事项。"
+  },
+  "burn": {
+    "title": "额度跑道",
+    "titleSpend": "支出节奏",
+    "legendBalance": "余额",
+    "legendForecast": "预测",
+    "legend247": "若 24/7 运行",
+    "legendSpend": "支出",
+    "legendBudget": "预算",
+    "legendReaper": "Reaper 休眠",
+    "legendApproved": "已批准",
+    "range": "时间范围",
+    "r1": "24时",
+    "r7": "7天",
+    "r30": "30天",
+    "now": "现在",
+    "endAt": "额度耗尽 · {when}",
+    "reaperGain": "REAPER 多争取 {span}",
+    "aria": "余额 {left}，预计 {when} 耗尽",
+    "spendAria": "随时间的支出与每日预算对比",
+    "end": "额度耗尽",
+    "noBurn": "无消耗",
+    "inSpan": "{span} 后",
+    "if247": "若 24/7 运行",
+    "onlySpan": "仅剩 {span}",
+    "reaperSlept": "Reaper 已代为休眠",
+    "times": "{n} 次 · 近 {range}",
+    "savedMonth": "本月节省 {usd}",
+    "today": "今日",
+    "month": "本月 {spent} / {budget}",
+    "noSpend": "此时间段内无支出",
+    "truncated": "仅绘制最近的账本记录（上限 5000 行）。"
+  },
+  "boxDrawer": {
+    "provider": "供应商",
+    "region": "区域",
+    "spec": "配置",
+    "perHour": "/小时",
+    "uptime": "运行时长",
+    "asleepFor": "休眠 {span}",
+    "spend": "支出 / 预算",
+    "agent": "Agent",
+    "lifecycle": "生命周期 · 近 24 小时",
+    "spendPerHour": "每小时支出",
+    "lifecycleAria": "该 box 过去 24 小时的每小时支出",
+    "events": "最近事件",
+    "noEvents": "暂无事件。",
+    "copied": "已复制命令",
+    "copy": "复制",
+    "routing": "路由顺序",
+    "routingHint": "调度器故障转移链",
+    "providerError": "异常",
+    "openFull": "打开 box 页面"
+  },
+  "gates": {
+    "title": "调度闸口",
+    "gate": "闸口 {n}",
+    "standby": "备用",
+    "hosts": "{n} 台主机",
+    "erroring": "异常",
+    "summary": "已连接 {n} 家 · {err} 家异常",
+    "empty": "尚未连接任何供应商。打开「账户」标签添加密钥。"
   }
 }

@@ -414,14 +414,34 @@
     "allLocations": "All locations",
     "groupBy": "Group by",
     "group": {
-      "none": "No grouping",
-      "location": "Group by location",
-      "agent": "Group by agent",
-      "status": "Group by status"
+      "none": "Flat",
+      "location": "Region",
+      "agent": "Agent",
+      "status": "Status"
     },
     "groupCount": "{n, plural, one {# box} other {# boxes}}",
     "costToday": "{cost} today",
-    "unplaced": "Not placed yet"
+    "unplaced": "Not placed yet",
+    "actSleep": "Sleep",
+    "actWake": "Wake",
+    "actRetry": "Retry",
+    "asleep": "asleep {span}",
+    "failedShort": "failed",
+    "perHour": "/h",
+    "laneCount": "{n} boxes",
+    "qSite": "site",
+    "qRegion": "region",
+    "qProvider": "provider",
+    "qLifecycle": "lifecycle",
+    "qStatus": "status",
+    "summary": "{n} boxes · {usd}/h",
+    "colBox": "Box",
+    "colPulse": "24 h spend pulse",
+    "colTime": "Time",
+    "pulseAria": "Hourly spend over the last 24 hours for {slug}",
+    "more": "Details for {slug}",
+    "pulseNote": "Spend pulse = hourly ledger spend over the last 24 h; sleeping boxes show a flat indigo line.",
+    "pulseLink": "Open the ledger"
   },
   "charts": {
     "total": "Total",
@@ -838,7 +858,19 @@
       "platform": "Platform"
     },
     "audit": "Audit log",
-    "feedback": "Feedback"
+    "feedback": "Feedback",
+    "rail": {
+      "overview": "Overview",
+      "boxes": "Boxes",
+      "agents": "Agents",
+      "infra": "Infra",
+      "costs": "Costs",
+      "approvals": "Inbox",
+      "audit": "Audit",
+      "more": "More",
+      "settings": "Settings"
+    },
+    "breadcrumb": "Breadcrumb"
   },
   "notFound": {
     "title": "Page not found",
@@ -902,7 +934,12 @@
     "topTasks": "Top 5 costliest tasks today",
     "noCostToday": "No spend yet today.",
     "cost7d": "7-day cost by agent",
-    "details": "Details"
+    "details": "Details",
+    "kpiBoxes": "Boxes",
+    "kpiNow": "Right now",
+    "kpiToday": "Today",
+    "kpiReaper": "Reaper · this month",
+    "perHour": "/h"
   },
   "palette": {
     "title": "Command palette",
@@ -1005,7 +1042,8 @@
     "spentToday": "/ {budget} today",
     "language": "Language",
     "mainNav": "Main navigation",
-    "skipToContent": "Skip to content"
+    "skipToContent": "Skip to content",
+    "commandHint": "sleep box-name · wake box-name · costs"
   },
   "status": {
     "box": {
@@ -3464,6 +3502,114 @@
       "rate": "{usd}/h right now",
       "healthy": "core healthy",
       "degraded": "{n} components degraded"
-    }
+    },
+    "topUp": "Top up"
+  },
+  "shortcuts": {
+    "title": "Keyboard shortcuts",
+    "palette": "Command palette",
+    "goOverview": "Go to Overview",
+    "goBoxes": "Go to Boxes",
+    "goApprovals": "Go to Inbox",
+    "move": "Move up / down in the inbox",
+    "approve": "Approve the selected item",
+    "reject": "Reject the selected item",
+    "open": "Open details",
+    "newBox": "New box (on Boxes)",
+    "close": "Close drawer / dialog",
+    "help": "This sheet"
+  },
+  "fleet": {
+    "title": "Fleet map",
+    "viewMap": "Map",
+    "viewList": "List",
+    "counts": "{run} running · {sleep} asleep",
+    "failed": "{n} failed",
+    "perHour": "/h",
+    "caption": "Fig. 01 — {boxes} boxes · {regions} regions · {providers} providers",
+    "unmapped": "Location not published",
+    "emptyTitle": "No boxes running yet",
+    "emptyDesc": "New boxes appear on the map in their provider's region.",
+    "create": "Create box",
+    "sqRun": "{n} running",
+    "sqSleep": "{n} asleep",
+    "sqErr": "{n} failed"
+  },
+  "triage": {
+    "title": "Needs you",
+    "move": "move",
+    "open": "Open",
+    "emptyTitle": "Nothing needs you right now",
+    "emptyDesc": "Budget raises, service stops and pool expansions show up here.",
+    "ifApproved": "If approved and spent",
+    "runwayMinus": "runway −{span}",
+    "runwayLeft": "≈ {span} left",
+    "noPerm": "You need approval rights to decide this.",
+    "stopAll": "stops all {n} active boxes",
+    "stop": "Stop…",
+    "history": "Decided",
+    "historyEmpty": "Nothing approved or rejected yet."
+  },
+  "burn": {
+    "title": "Credit runway",
+    "titleSpend": "Spend pulse",
+    "legendBalance": "balance",
+    "legendForecast": "forecast",
+    "legend247": "if run 24/7",
+    "legendSpend": "spend",
+    "legendBudget": "budget",
+    "legendReaper": "Reaper sleep",
+    "legendApproved": "approved",
+    "range": "Time range",
+    "r1": "24H",
+    "r7": "7D",
+    "r30": "30D",
+    "now": "NOW",
+    "endAt": "OUT OF CREDIT · {when}",
+    "reaperGain": "+{span} THANKS TO REAPER",
+    "aria": "Balance {left}, runs out around {when}",
+    "spendAria": "Spend over time against the daily budget",
+    "end": "Out of credit",
+    "noBurn": "No burn",
+    "inSpan": "in {span}",
+    "if247": "If run 24/7",
+    "onlySpan": "only {span} left",
+    "reaperSlept": "Reaper put to sleep",
+    "times": "{n} times · last {range}",
+    "savedMonth": "saved {usd} this month",
+    "today": "Today",
+    "month": "this month {spent} / {budget}",
+    "noSpend": "No spend in this range",
+    "truncated": "Only the most recent ledger rows are drawn (5,000-row limit)."
+  },
+  "boxDrawer": {
+    "provider": "Provider",
+    "region": "Region",
+    "spec": "Spec",
+    "perHour": "/h",
+    "uptime": "Uptime",
+    "asleepFor": "asleep {span}",
+    "spend": "Spend / budget",
+    "agent": "Agent",
+    "lifecycle": "Lifecycle · last 24 h",
+    "spendPerHour": "spend per hour",
+    "lifecycleAria": "The box's hourly spend over the last 24 hours",
+    "events": "Latest events",
+    "noEvents": "No events yet.",
+    "copied": "Command copied",
+    "copy": "copy",
+    "routing": "Routing order",
+    "routingHint": "scheduler failover chain",
+    "providerError": "erroring",
+    "openFull": "Open box page"
+  },
+  "gates": {
+    "title": "Dispatch gates",
+    "gate": "Gate {n}",
+    "standby": "Standby",
+    "hosts": "{n} hosts",
+    "erroring": "erroring",
+    "summary": "{n} connected · {err} erroring",
+    "empty": "No provider connected yet. Open the Accounts tab to add a key."
   }
 }

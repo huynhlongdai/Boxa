@@ -70,18 +70,6 @@ export function LifecycleGlyph({ lc, className }: { lc: string; className?: stri
 
 // ---------------------------------------------------------------- panel
 
-function Corners() {
-  const c = "pointer-events-none absolute size-[7px] border-muted-foreground/40";
-  return (
-    <>
-      <span aria-hidden className={cn(c, "-left-px -top-px border-l border-t")} />
-      <span aria-hidden className={cn(c, "-right-px -top-px border-r border-t")} />
-      <span aria-hidden className={cn(c, "-bottom-px -left-px border-b border-l")} />
-      <span aria-hidden className={cn(c, "-bottom-px -right-px border-b border-r")} />
-    </>
-  );
-}
-
 /** Panel thiết bị: khung mảnh + 4 góc đánh dấu + tiêu đề nhãn hệ thống. Không lồng panel. */
 export function Panel({ title, glyph = "■", right, children, className, bodyClassName, id, as: As = "section" }: {
   title?: React.ReactNode;
@@ -94,8 +82,7 @@ export function Panel({ title, glyph = "■", right, children, className, bodyCl
   as?: "section" | "div" | "aside";
 }) {
   return (
-    <As className={cn("panel min-w-0", className)} aria-labelledby={title && id ? `${id}-h` : undefined}>
-      <Corners />
+    <As className={cn("panel ticks flex min-w-0 flex-col", className)} aria-labelledby={title && id ? `${id}-h` : undefined}>
       {title !== undefined && (
         <div className="flex min-h-[38px] flex-wrap items-center gap-x-4 gap-y-1 border-b border-border px-3.5 py-1.5">
           <h2 id={id ? `${id}-h` : undefined} className="flex items-center gap-2 font-mono text-2xs font-bold uppercase tracking-[0.16em] text-foreground">
@@ -105,7 +92,7 @@ export function Panel({ title, glyph = "■", right, children, className, bodyCl
           {right && <div className="ml-auto flex min-w-0 flex-wrap items-center gap-3">{right}</div>}
         </div>
       )}
-      <div className={bodyClassName}>{children}</div>
+      <div className={cn("min-h-0 flex-1", bodyClassName)}>{children}</div>
     </As>
   );
 }
@@ -267,9 +254,9 @@ export function RunwayGauge({ compact, className }: { compact?: boolean; classNa
   const full = `${label}: ${value}${eta ? ` ${eta}` : ""}${rate ? ` · ${t("runway.burn")} ${rate}` : ""}`;
   if (compact) {
     return (
-      <Link href={href} aria-label={full} title={full} className={cn("flex h-8 items-center gap-2 border border-live/30 bg-live/[0.05] px-2 font-mono text-2xs", className)}>
-        <span className={cn("tabular", tone === "crit" ? "text-alert" : "text-live")}>{eta && hours !== null && billing ? eta.replace("≈ ", "") : value}</span>
-        <GaugeBars hours={hours} tone={tone} className="h-3 [&_i]:w-[3px]" />
+      <Link href={href} aria-label={full} title={full} data-balance-chip={billing ? (tone === "crit" ? "empty" : tone === "low" ? "low" : "ok") : undefined} className={cn("flex h-8 items-center gap-2 border border-live/30 bg-live/[0.05] px-2 font-mono text-2xs", className)}>
+        <span className={cn("tabular whitespace-nowrap", tone === "crit" ? "text-alert" : "text-live")}>{billing ? usd(billing.balance_usd, 2) : value}</span>
+        <GaugeBars hours={hours} tone={tone} className="h-3 [&_i:nth-child(n+13)]:hidden [&_i]:w-[3px]" />
       </Link>
     );
   }
@@ -277,6 +264,7 @@ export function RunwayGauge({ compact, className }: { compact?: boolean; classNa
     <Link
       href={href}
       aria-label={full}
+      data-balance-chip={billing ? (tone === "crit" ? "empty" : tone === "low" ? "low" : "ok") : undefined}
       className={cn(
         "group flex h-10 shrink-0 items-center gap-3.5 border px-3.5 transition-colors duration-fast focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
         tone === "crit" ? "border-alert/50 bg-alert/[0.06]" : "border-live/30 bg-gradient-to-r from-live/[0.08] to-live/[0.015] hover:border-live/50",
