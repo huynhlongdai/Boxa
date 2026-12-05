@@ -1272,3 +1272,53 @@ Trường mới (tuỳ chọn) trong `requirements` của `POST /v1/recommend`, 
 - **Xoá box sandbox luôn huỷ host của nó:** Daytona trả `409 Sandbox state change in progress` khi DELETE ngay sau khi sandbox vừa chạy lệnh → host trước đây ở `ready` (sự cố `host_8fewp3k74v5z`). Nay `adapter.Destroy` thử lại 409 với backoff tới 90 s. Box bị xoá khi đang provisioning cũng huỷ host sandbox nó vừa nhận.
 - Test: `sandbox.TestDestroyRetriesStateConflict`, `sandbox.TestDestroyGivesUpOnLastingConflict`, `e2e.TestV24ProviderPin` (không còn host `down` sau tạo lỗi; `GET /hosts/{id}` trả `deleted`, 401/403 với key agent, 404 khi không có).
 
+
+## 32. v2.4 Growth — chiến dịch mã mời, giới thiệu bạn bè, waitlist công khai, funnel (M17)
+
+Chủ dự án duyệt 2026-12-05. Hợp đồng API: `docs/api-contract-v1.md` mục "v2.4 growth (M17)"; test `internal/e2e/v240_growth_test.go`, `internal/store/growth_test.go`. Bảng/cột mới ở migration `010_growth.sql` (chỉ `ADD COLUMN` + bảng mới — dữ liệu cũ giữ nguyên; `GET /v1/health` có thêm `schema` = migration mới nhất đã chạy).
+
+### 32.1 Chiến dịch & kênh trên mã mời
+
+- `POST /v1/admin/invites` nhận thêm `campaign`, `channel` (chuẩn hoá thành chữ thường, chữ/số/`-_.`, ≤ 60 ký tự; "Launch Week" → `launch-week`).
+- `POST /v1/admin/invites/bulk {count 1..1000, campaign, channel, max_uses, expires_in_hours, note}` → `{count, codes}`.
+- `POST /v1/admin/invites/email {emails | text, campaign, channel, expires_in_hours (mặc định 14 ngày), note}` → mỗi địa chỉ một mã dùng một lần. `text` là danh sách dán (phẩy, chấm phẩy, khoảng trắng, xuống dòng; tự bỏ trùng; tối đa 500). Có cấu hình mail → gửi luôn (`sent`). **Chưa cấu hình mail → không lỗi**: vẫn tạo mã, trả `email_not_configured: true` + từng `code`/`link` để phát cách khác.
+- `GET /v1/admin/invites` có thêm `campaign`, `channel`, `stats {signed_up, verified, first_box, paid}` cho từng mã.
+- Link trong mail mời vẫn là `/signup?invite=CODE`; web nhận cả `?code=` lẫn `?invite=`.
+
+### 32.2 Ghi nguồn (attribution)
+
+`POST /v1/auth/signup` và `POST /v1/waitlist` nhận thêm `ref`, `utm_source`, `utm_medium`, `utm_campaign`. Mỗi tài khoản có một hàng `signup_attribution`: mã mời đã dùng (+ campaign/channel của mã), UTM, mã giới thiệu, người giới thiệu (`users.referred_by`), **băm** IP đăng ký (không lưu IP thô), thời điểm vào waitlist. Quy tắc:
+- campaign = campaign của mã mời, nếu không có thì `utm_campaign`; channel = channel của mã mời, nếu không có thì `utm_source`, nếu vẫn trống mà có `ref` thì `referral`.
+- Người từng ở waitlist: lấy UTM / mã giới thiệu lần đầu (first-touch) từ hàng waitlist; **mã chia sẻ của waitlist trở thành mã giới thiệu cá nhân**; ai đã đăng ký bằng mã đó khi chủ mã còn ở waitlist sẽ được gán `referred_by` cho tài khoản mới.
+
+### 32.3 Giới thiệu bạn bè & thưởng
+
+- Mỗi người dùng có một mã cá nhân (`R` + 6 ký tự, tạo lúc đăng ký hoặc lần đầu gọi `GET /v1/referrals/me`). Link: `/signup?ref=CODE` (và `/waitlist?ref=CODE`).
+- `GET /v1/referrals/me` (cần đăng nhập bằng tài khoản, không dùng được admin key) → `{code, link, waitlist_link, signed_up, paid, rewarded, earned_usd, referrer_usd, referee_usd, credit_days, max_rewards, enabled, referred: [{email (che), joined_at, verified, paid, reward}]}`.
+- **Thưởng**: khi người được giới thiệu nạp tiền thành công **lần đầu** (đơn `order.paid` qua Polar/fake, hoặc admin ghi `type: topup` = thanh toán ngoài) → quyết định **một lần duy nhất** cho mỗi người được giới thiệu (bảng `referral_rewards`, UNIQUE theo người được giới thiệu):
+  - cộng `BOXMES_REFERRAL_REFERRER_USD` (mặc định **$5** — spec không ghi số, agent chọn, ghi rõ ở đây) dạng credit tặng (`grant`) vào workspace sở hữu lâu nhất của người giới thiệu; tuỳ chọn `BOXMES_REFERRAL_REFEREE_USD` (mặc định 0) cho người được giới thiệu;
+  - hết hạn theo `BOXMES_REFERRAL_CREDIT_DAYS`, mặc định **bằng `BOXMES_BILLING_FREE_CREDIT_DAYS`** (cùng chính sách với credit khuyến mãi; 0 = không hết hạn);
+  - **chống lạm dụng**: tự giới thiệu (cùng tài khoản, cùng hộp thư sau khi bỏ `+tag`/dấu chấm gmail, hoặc nạp vào chính workspace của người giới thiệu) → `rejected self_referral`; cùng IP đăng ký (băm) → `rejected same_ip`; email dùng một lần (dùng lại bộ lọc M18) → `rejected disposable_email`; người giới thiệu đã đủ `BOXMES_REFERRAL_MAX_REWARDS` (mặc định **20**) lần thưởng → `capped`.
+  - Thưởng chỉ chạy khi billing bật; `BOXMES_REFERRALS=off` tắt thưởng (mã + ghi nguồn vẫn chạy). Sự kiện: `referral.rewarded`, `referral.rejected`, `billing.granted` (workspace người giới thiệu).
+- Ở `signup_mode=invite`, mã giới thiệu **không** thay mã mời (mặc định). `BOXMES_REFERRAL_ADMITS=on` cho phép link giới thiệu của người đã có tài khoản thay mã mời, tối đa `BOXMES_REFERRAL_MAX_REWARDS` lượt đăng ký mỗi người giới thiệu.
+
+### 32.4 Waitlist
+
+- `POST /v1/waitlist` trả `{position, total, token, ref_code, share_url, referrals}`. `token` (`wlt_…`, chỉ lưu băm) dùng cho `GET /v1/waitlist/me?token=` → vị trí, tổng, email đã che, số người đã vào qua link, `invited`. Tham gia lại cùng email cấp token mới (link cũ hết hiệu lực); có mail thì gửi mail `waitlist_joined` kèm link trạng thái + link chia sẻ. Email đã có tài khoản chỉ nhận `{ok, email}` (không lộ tài khoản).
+- Admin: `GET /v1/admin/waitlist?sort=joined|referrals` (thêm `position`, `referrals`, `ref_code`, UTM, `invited_at`); `POST /v1/admin/waitlist/invite` nhận thêm `sort`, `campaign`, `channel` (mặc định `waitlist`/`waitlist`), "N người đầu" **bỏ qua người đã được mời**, đánh dấu `invited_at`, mỗi kết quả có `sent` / `email_not_configured`.
+
+### 32.5 Funnel cho admin
+
+- `GET /v1/admin/growth/funnel?campaign=&channel=&from=&to=` → `codes`, `seats`, `redeemed`, `waitlist_joined`, `referred`, `stages`: `issued` (tổng `max_uses` của mã phát trong khoảng) → `signed_up` → `verified` (email đã xác thực) → `first_box` (workspace sở hữu có ít nhất một box, kể cả box đã xoá) → `retained_7d` (có hoạt động sau ≥ 7 ngày: phiên đăng nhập mới, hoặc sự kiện do user/key/agent trong workspace sở hữu; `eligible` = số tài khoản đã đủ 7 ngày tuổi) → `paid` (workspace sở hữu có nạp tiền thật). `campaign=none` / `channel=none` lọc nhóm không có giá trị. `from`/`to`: `YYYY-MM-DD` (UTC, `to` tính trọn ngày) hoặc RFC 3339. Tài khoản quản trị nền tảng không tính.
+- `GET /v1/admin/growth/campaigns?from=&to=` → mỗi cặp campaign × channel một hàng (mã, seats, redeemed, waitlist, các bước funnel, lần đăng ký cuối).
+- `GET /v1/admin/growth/referrals?limit=` → bảng xếp hạng người giới thiệu (đăng ký, vào waitlist qua mã, đã trả tiền, thưởng, bị từ chối, credit đã nhận).
+
+### 32.6 Web
+
+- **Quản trị nền tảng › Tăng trưởng** (`/admin/growth`): funnel tổng (lọc campaign/channel/khoảng ngày), bảng chiến dịch, tạo mã (một mã / hàng loạt, nút sao chép), form mời qua email (dán danh sách; báo rõ khi chưa cấu hình mail), duyệt waitlist (sắp xếp, mời N người đầu, mời người đã chọn, xoá), bảng xếp hạng giới thiệu.
+- Trang công khai **`/waitlist`** (không cần đăng nhập, mobile-first): form tham gia, hiện vị trí, nút chia sẻ X / Facebook / Discord / Zalo với link giới thiệu; nhớ token trên máy (localStorage) và mở lại bằng `?token=`. Khi `signup_mode=invite`, trang `/signup` có link sang `/waitlist`; `/signup` nhận `?code=` / `?invite=`, `?ref=` và UTM.
+- **Cài đặt › Giới thiệu bạn bè**: link giới thiệu, số người đã đăng ký / đã trả tiền, credit đã nhận, danh sách người được giới thiệu.
+
+SDK: Python `join_waitlist`, `waitlist_status`, `my_referrals`, `platform_invites`, `create_platform_invite`, `bulk_invites`, `email_invites`, `admin_waitlist`, `invite_waitlist`, `remove_from_waitlist`, `growth_funnel`, `growth_campaigns`, `growth_referrals`; TS cùng tên dạng camelCase.
+
+Còn thiếu (P2 theo spec): bot Discord, webhook social, tự hạ hạn mức trial khi đạt mục tiêu; funnel tính trong bộ nhớ từ toàn bộ user (đủ cho vài nghìn tài khoản, chưa có bảng tổng hợp); "retained 7 ngày" là xấp xỉ (phiên mới hoặc sự kiện API), xem dashboard không tạo sự kiện.

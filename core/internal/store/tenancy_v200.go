@@ -145,6 +145,17 @@ type SignupTx struct {
 	WorkspaceInviteHash string           // optional workspace invite token hash (joins that workspace)
 	NewWorkspace        *model.Workspace // personal workspace for a regular sign-up
 	Now                 time.Time
+	// v2.4 (M17) growth: UTM / ref / hashed IP captured by the caller; the
+	// invite code's campaign + channel, the referrer and the waitlist join
+	// are filled in here. ReferralCode is the fresh personal code used when
+	// the email has no waitlist share code to carry over.
+	Attribution  *model.SignupAttribution
+	ReferralCode string
+	// RefAdmits lets a referral code stand in for an invite code in invite
+	// mode (BOXMES_REFERRAL_ADMITS), while the referrer has fewer than
+	// RefAdmitCap referred sign-ups.
+	RefAdmits   bool
+	RefAdmitCap int
 }
 
 // SignupResult reports what Signup decided.
@@ -154,6 +165,8 @@ type SignupResult struct {
 	Role            string
 	InviteCodeUsed  bool
 	WorkspaceInvite *model.WorkspaceInvite
+	ReferralCode    string // v2.4: the new account's personal referral code
+	ReferredBy      string
 }
 
 // Signup creates the user, its membership and (when needed) its workspace in
@@ -208,13 +221,57 @@ func (s *SQL) Signup(ctx context.Context, in SignupTx) (*SignupResult, error) {
 			return nil, ErrWorkspaceInviteUnavailable
 		}
 	}
+	// v2.4 (M17): attribution. A waitlist entry of this email contributes its
+	// join time, first-touch UTM, the code that referred it and its own share
+	// code (which becomes the account's referral code).
+	attr := in.Attribution
+	if attr == nil {
+		attr = &model.SignupAttribution{}
+	}
+	attr.UserID, attr.CreatedAt = u.ID, now.UTC()
+	attr.RefCode = strings.ToUpper(strings.TrimSpace(attr.RefCode))
+	ownCode := in.ReferralCode
+	if wl, err := scanWaitlist(tx.QueryRowContext(ctx, s.rebind("SELECT "+waitlistCols+" FROM waitlist WHERE email=?"), u.Email)); err == nil {
+		t := wl.CreatedAt
+		attr.WaitlistJoinedAt = &t
+		if attr.UTMSource == "" && attr.UTMMedium == "" && attr.UTMCampaign == "" {
+			attr.UTMSource, attr.UTMMedium, attr.UTMCampaign = wl.UTMSource, wl.UTMMedium, wl.UTMCampaign
+		}
+		if attr.RefCode == "" {
+			attr.RefCode = wl.ReferredCode
+		}
+		if wl.RefCode != "" {
+			if attr.RefCode == wl.RefCode {
+				attr.RefCode = "" // own share code
+			}
+			ownCode = wl.RefCode
+		}
+	}
+	referrer := ""
+	if attr.RefCode != "" {
+		var rid, remail string
+		if err := tx.QueryRowContext(ctx, s.rebind("SELECT r.user_id, u.email FROM referral_codes r JOIN users u ON u.id=r.user_id WHERE r.code=?"), attr.RefCode).Scan(&rid, &remail); err == nil {
+			if CanonEmail(remail) != CanonEmail(u.Email) { // self referral through an address variant
+				referrer = rid
+			}
+		}
+	}
 	code := strings.TrimSpace(in.InviteCode)
 	if !res.First && wsInv == nil {
 		if in.Closed {
 			return nil, ErrSignupClosed
 		}
 		if in.RequireInvite && code == "" {
-			return nil, ErrInviteRequired
+			admitted := false
+			if in.RefAdmits && referrer != "" {
+				var n int
+				if err := tx.QueryRowContext(ctx, s.rebind("SELECT COUNT(*) FROM signup_attribution WHERE referred_by=?"), referrer).Scan(&n); err == nil && (in.RefAdmitCap <= 0 || n < in.RefAdmitCap) {
+					admitted = true
+				}
+			}
+			if !admitted {
+				return nil, ErrInviteRequired
+			}
 		}
 	}
 	if code != "" && !res.First && wsInv == nil {
@@ -238,10 +295,23 @@ func (s *SQL) Signup(ctx context.Context, in SignupTx) (*SignupResult, error) {
 			return nil, ErrInviteUnavailable
 		}
 		res.InviteCodeUsed = true
+		attr.InviteCodeID = id
+		tx.QueryRowContext(ctx, s.rebind("SELECT campaign, channel FROM invite_codes WHERE id=?"), id).Scan(&attr.Campaign, &attr.Channel)
 	}
+	if attr.Campaign == "" {
+		attr.Campaign = strings.ToLower(attr.UTMCampaign)
+	}
+	if attr.Channel == "" {
+		attr.Channel = strings.ToLower(attr.UTMSource)
+	}
+	if attr.Channel == "" && attr.RefCode != "" {
+		attr.Channel = "referral"
+	}
+	attr.ReferredBy = referrer
+	u.ReferredBy = referrer
 
-	if _, err := tx.ExecContext(ctx, s.rebind("INSERT INTO users(id, email, password_hash, email_verified, platform_admin, created_at, doc) VALUES(?,?,?,?,?,?,?)"),
-		u.ID, u.Email, u.PasswordHash, b2i(u.EmailVerified), b2i(u.PlatformAdmin), FmtTime(u.CreatedAt), mustJSON(userDoc{*u, u.PasswordHash})); err != nil {
+	if _, err := tx.ExecContext(ctx, s.rebind("INSERT INTO users(id, email, password_hash, email_verified, platform_admin, created_at, doc, referred_by) VALUES(?,?,?,?,?,?,?,?)"),
+		u.ID, u.Email, u.PasswordHash, b2i(u.EmailVerified), b2i(u.PlatformAdmin), FmtTime(u.CreatedAt), mustJSON(userDoc{*u, u.PasswordHash}), u.ReferredBy); err != nil {
 		if isUnique(err) {
 			return nil, ErrEmailTaken
 		}
@@ -286,6 +356,22 @@ func (s *SQL) Signup(ctx context.Context, in SignupTx) (*SignupResult, error) {
 	if err := s.putDocQ(ctx, tx, "memberships", mb.ID, mb.CreatedAt, map[string]any{"workspace_id": mb.WorkspaceID, "user_id": mb.UserID, "role": mb.Role}, mb); err != nil {
 		return nil, err
 	}
+	if err := s.putAttrQ(ctx, tx, attr); err != nil {
+		return nil, err
+	}
+	if ownCode != "" {
+		got, err := s.putReferralCodeQ(ctx, tx, u.ID, ownCode, now)
+		if err != nil {
+			return nil, err
+		}
+		res.ReferralCode = got
+		// sign-ups that used this code while its owner was still on the
+		// waitlist are now credited to the new account
+		if err := s.backfillReferredQ(ctx, tx, got, u); err != nil {
+			return nil, err
+		}
+	}
+	res.ReferredBy = referrer
 	if _, err := tx.ExecContext(ctx, s.rebind("DELETE FROM waitlist WHERE email=?"), u.Email); err != nil {
 		return nil, err
 	}
@@ -294,6 +380,39 @@ func (s *SQL) Signup(ctx context.Context, in SignupTx) (*SignupResult, error) {
 	}
 	res.Workspace, res.Role = ws, role
 	return res, nil
+}
+
+// backfillReferredQ points earlier sign-ups made with code (and no referrer
+// yet) at the new owner of the code.
+func (s *SQL) backfillReferredQ(ctx context.Context, tx querier, code string, owner *model.User) error {
+	rows, err := tx.QueryContext(ctx, s.rebind("SELECT user_id FROM signup_attribution WHERE ref_code=? AND referred_by='' AND user_id<>?"), code, owner.ID)
+	if err != nil {
+		return err
+	}
+	var ids []string
+	for rows.Next() {
+		var id string
+		if rows.Scan(&id) == nil {
+			ids = append(ids, id)
+		}
+	}
+	rows.Close()
+	for _, id := range ids {
+		d, err := getDocQ[userDoc](ctx, s, tx, "users", "id=?", id)
+		if err != nil || CanonEmail(d.Email) == CanonEmail(owner.Email) {
+			continue
+		}
+		d.ReferredBy = owner.ID
+		if err := s.putDocQ(ctx, tx, "users", d.ID, d.CreatedAt, map[string]any{
+			"email": d.Email, "password_hash": d.PasswordHash, "email_verified": b2i(d.EmailVerified),
+			"platform_admin": b2i(d.PlatformAdmin), "referred_by": owner.ID}, d); err != nil {
+			return err
+		}
+		if _, err := tx.ExecContext(ctx, s.rebind("UPDATE signup_attribution SET referred_by=? WHERE user_id=?"), owner.ID, id); err != nil {
+			return err
+		}
+	}
+	return nil
 }
 
 func (s *SQL) putWorkspaceQ(ctx context.Context, qr querier, w *model.Workspace) error {

@@ -36,6 +36,9 @@ type User struct {
 	// Locale (v2.2) is the language of transactional email (vi|en|zh|ja):
 	// set from Accept-Language at sign-up, PATCH /v1/auth/me changes it.
 	Locale string `json:"locale,omitempty"`
+	// ReferredBy (v2.4, M17) is the id of the user whose referral code this
+	// account signed up with ("" = none).
+	ReferredBy string `json:"referred_by,omitempty"`
 }
 
 type Workspace struct {
@@ -117,6 +120,9 @@ type InviteCode struct {
 	Note      string     `json:"note"`
 	CreatedBy string     `json:"created_by"`
 	CreatedAt time.Time  `json:"created_at"`
+	// v2.4 (M17): growth attribution of every sign-up made with this code.
+	Campaign string `json:"campaign"`
+	Channel  string `json:"channel"`
 }
 
 type InviteRedemption struct {
@@ -131,6 +137,55 @@ type WaitlistEntry struct {
 	Email     string    `json:"email"`
 	Note      string    `json:"note"`
 	CreatedAt time.Time `json:"created_at"`
+	// v2.4 (M17)
+	TokenHash    string     `json:"-"`                       // GET /v1/waitlist/me?token=
+	RefCode      string     `json:"ref_code,omitempty"`      // the entry's own share code (becomes the user's referral code)
+	ReferredCode string     `json:"referred_code,omitempty"` // the code that brought this entry
+	UTMSource    string     `json:"utm_source,omitempty"`
+	UTMMedium    string     `json:"utm_medium,omitempty"`
+	UTMCampaign  string     `json:"utm_campaign,omitempty"`
+	InvitedAt    *time.Time `json:"invited_at,omitempty"`
+	Referrals    int        `json:"referrals"` // filled by the manager: entries + sign-ups with ref = RefCode
+	Position     int        `json:"position,omitempty"`
+}
+
+// SignupAttribution (v2.4, M17) is where an account came from: the invite
+// code (and its campaign / channel), UTM parameters, the referral code and
+// its owner, the hashed sign-up IP and the waitlist join time.
+type SignupAttribution struct {
+	UserID           string     `json:"user_id"`
+	InviteCodeID     string     `json:"invite_code_id,omitempty"`
+	Campaign         string     `json:"campaign,omitempty"`
+	Channel          string     `json:"channel,omitempty"`
+	UTMSource        string     `json:"utm_source,omitempty"`
+	UTMMedium        string     `json:"utm_medium,omitempty"`
+	UTMCampaign      string     `json:"utm_campaign,omitempty"`
+	RefCode          string     `json:"ref_code,omitempty"`
+	ReferredBy       string     `json:"referred_by,omitempty"`
+	IPHash           string     `json:"-"`
+	WaitlistJoinedAt *time.Time `json:"waitlist_joined_at,omitempty"`
+	CreatedAt        time.Time  `json:"created_at"`
+}
+
+// Referral reward states (v2.4, M17).
+const (
+	RewardGranted  = "granted"
+	RewardRejected = "rejected" // anti-abuse: self referral, same IP, disposable email
+	RewardCapped   = "capped"   // the referrer reached the per-referrer cap
+)
+
+// ReferralReward is decided once per referee, at its first completed top-up.
+type ReferralReward struct {
+	ID                  string    `json:"id"`
+	ReferrerUserID      string    `json:"referrer_user_id"`
+	RefereeUserID       string    `json:"referee_user_id"`
+	ReferrerWorkspaceID string    `json:"referrer_workspace_id,omitempty"`
+	RefereeWorkspaceID  string    `json:"referee_workspace_id,omitempty"`
+	Status              string    `json:"status"`
+	Reason              string    `json:"reason,omitempty"`
+	ReferrerCredits     int64     `json:"referrer_credits"`
+	RefereeCredits      int64     `json:"referee_credits"`
+	CreatedAt           time.Time `json:"created_at"`
 }
 
 type PasswordToken struct {

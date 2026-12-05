@@ -437,7 +437,7 @@ func (s *Server) health(w http.ResponseWriter, r *http.Request) {
 	if !ok {
 		status = 503
 	}
-	writeJSON(w, status, map[string]any{"ok": ok, "version": manager.Version, "components": comps})
+	writeJSON(w, status, map[string]any{"ok": ok, "version": manager.Version, "components": comps, "schema": s.M.Store.SchemaVersion(r.Context())})
 }
 
 func (s *Server) overview(w http.ResponseWriter, r *http.Request) {

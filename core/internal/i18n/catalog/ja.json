@@ -232,7 +232,8 @@
   "The operator enables it with BOXMES_FEEDBACK=all (default: platform admins only).": "運用者が BOXMES_FEEDBACK=all で全員に有効化できます（既定: プラットフォーム管理者のみ）。",
   "Compress the image (JPEG or WebP) and retry.": "画像を圧縮（JPEG または WebP）して再試行してください。",
   "Drop requirements.provider to let Boxmes pick, or check the provider's keys in Infrastructure (GET /v1/recommend shows why each option was rejected).": "requirements.provider を外して Boxmes に選ばせるか、インフラでプロバイダーのキーを確認してください（GET /v1/recommend で各候補が除外された理由がわかります）。",
-  "Pick another region of this provider (or enable the region in the provider console); Boxmes tries the provider's other regions.": "このプロバイダーの別のリージョンを選ぶか、プロバイダーのコンソールでリージョンを有効にしてください。Boxmes は他のリージョンを試します。"
+  "Pick another region of this provider (or enable the region in the provider console); Boxmes tries the provider's other regions.": "このプロバイダーの別のリージョンを選ぶか、プロバイダーのコンソールでリージョンを有効にしてください。Boxmes は他のリージョンを試します。",
+  "Join the waitlist again (POST /v1/waitlist) to get a new status link; an account that already signed up is no longer on the list.": "もう一度ウェイトリストに登録すると（POST /v1/waitlist）新しい確認リンクが届きます。登録済みのアカウントはリストから外れています。"
  },
  "msg": {
   "%s bootstrap exit %d: %s": "%s のブートストラップが終了コード %d で失敗: %s",
@@ -587,7 +588,13 @@
   "title is required": "タイトル (title) は必須です",
   "image number must be 1, 2 or 3": "画像番号は 1、2、3 のいずれかです",
   "no placement on provider %s for this request (no connected account, no size that fits, or every option rejected)": "このリクエストはプロバイダー %s に配置できません（接続済みアカウントがない、合うサイズがない、またはすべての候補が除外されました）",
-  "%s: region not available for this account (%d): %s": "%s: このアカウントではそのリージョンを使えません（%d）: %s"
+  "%s: region not available for this account (%d): %s": "%s: このアカウントではそのリージョンを使えません（%d）: %s",
+  "give at least one email address": "メールアドレスを 1 件以上指定してください",
+  "count must be 1..1000": "count は 1..1000 で指定してください",
+  "waitlist entry not found": "ウェイトリストの登録が見つかりません",
+  "at most 500 addresses per batch": "1 回あたり最大 500 件のアドレスです",
+  "%s may only use letters, digits, - _ .": "%s には英字、数字、- _ . のみ使えます",
+  "dates must be YYYY-MM-DD or RFC 3339, got %q": "日付は YYYY-MM-DD または RFC 3339 形式で指定してください（受け取った値: %q）"
  },
  "text": {
   "agentsmd.budget_box": "このボックスに $%.2f",
@@ -737,6 +744,8 @@
   "mail.payment_failed.subject": "%s の自動チャージに失敗しました",
   "mail.payment_failed.body": "%s の自動チャージを決済できませんでした：%s\n\nお支払い方法を更新するか、手動でチャージしてください：\n\n%s",
   "mail.webhook_disabled.subject": "%s の webhook エンドポイントを無効にしました",
-  "mail.webhook_disabled.body": "Boxmes は %s へのイベント送信を停止しました：%d 回連続で配信に失敗しました（最後のエラー：%s）。\n\nエンドポイントを修正し、設定 › Webhooks で再度有効にしてください：\n\n%s"
+  "mail.webhook_disabled.body": "Boxmes は %s へのイベント送信を停止しました：%d 回連続で配信に失敗しました（最後のエラー：%s）。\n\nエンドポイントを修正し、設定 › Webhooks で再度有効にしてください：\n\n%s",
+  "mail.waitlist_joined.subject": "Boxmes のウェイトリストに登録されました",
+  "mail.waitlist_joined.body": "Boxmes のウェイトリストに登録されました（%d 番目）。\n\n現在の順位はこちらで確認できます：\n%s\n\nあなたのリンクを共有してください。このリンクから登録した人はあなたの紹介として数えられます：\n%s"
  }
 }

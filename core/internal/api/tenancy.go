@@ -6,6 +6,7 @@ package api
 
 import (
 	"net/http"
+	"strconv"
 	"strings"
 
 	"github.com/go-chi/chi/v5"
@@ -23,6 +24,7 @@ func (s *Server) routesTenancyPublic(r chi.Router) {
 	r.Post("/auth/password/forgot", s.forgotPassword)
 	r.Post("/auth/password/reset", s.resetPassword)
 	r.Post("/waitlist", s.joinWaitlist)
+	r.Get("/waitlist/me", s.waitlistMe)                           // v2.4 (M17)
 	r.Get("/workspace-invites/{token}", s.previewWorkspaceInvite) // v2.0
 	r.Get("/plans", func(w http.ResponseWriter, r *http.Request) { list(w, s.M.ListPlans()) })
 }
@@ -49,6 +51,7 @@ func (s *Server) routesTenancy(r chi.Router) {
 	r.Post("/workspaces/current/invites", s.createWorkspaceInvite)
 	r.Delete("/workspaces/current/invites/{id}", s.deleteWorkspaceInvite)
 	r.Post("/workspace-invites/{token}/accept", s.acceptWorkspaceInvite)
+	r.Get("/referrals/me", s.referralsMe) // v2.4 (M17)
 }
 
 func (s *Server) routesTenancyAdmin(r chi.Router) {
@@ -57,11 +60,16 @@ func (s *Server) routesTenancyAdmin(r chi.Router) {
 	r.Delete("/users/{id}", s.adminDeleteUser)
 	r.Get("/invites", s.adminInvites)
 	r.Post("/invites", s.adminCreateInvite)
+	r.Post("/invites/bulk", s.adminBulkInvites)   // v2.4 (M17)
+	r.Post("/invites/email", s.adminEmailInvites) // v2.4 (M17)
+	r.Get("/growth/funnel", s.adminGrowthFunnel)
+	r.Get("/growth/campaigns", s.adminGrowthCampaigns)
+	r.Get("/growth/referrals", s.adminGrowthReferrals)
 	r.Delete("/invites/{id}", s.adminDeleteInvite)
 	r.Get("/waitlist", s.adminWaitlist)
 	r.Post("/waitlist/invite", s.adminWaitlistInvite)
 	r.Delete("/waitlist/{email}", s.adminDeleteWaitlist)
-	r.Get("/workspaces", s.adminWorkspaces)               // v2.0
+	r.Get("/workspaces", s.adminWorkspaces)            // v2.0
 	r.Patch("/workspaces/{id}", s.adminPatchWorkspace) // v2.0: plan, quota_overrides, status
 }
 
@@ -322,7 +330,7 @@ func (s *Server) adminDeleteInvite(w http.ResponseWriter, r *http.Request) {
 }
 
 func (s *Server) adminWaitlist(w http.ResponseWriter, r *http.Request) {
-	v, err := s.M.ListWaitlistAdmin(r.Context(), pr(r))
+	v, err := s.M.ListWaitlistAdmin(r.Context(), pr(r), r.URL.Query().Get("sort"))
 	if err != nil {
 		writeErr(w, r, err)
 		return
@@ -350,4 +358,101 @@ func (s *Server) adminDeleteWaitlist(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	writeJSON(w, 200, map[string]any{"ok": true})
+}
+
+// ---- v2.4 growth (M17) ----
+
+func (s *Server) waitlistMe(w http.ResponseWriter, r *http.Request) {
+	v, err := s.M.WaitlistMe(r.Context(), r.URL.Query().Get("token"))
+	if err != nil {
+		writeErr(w, r, err)
+		return
+	}
+	writeJSON(w, 200, v)
+}
+
+func (s *Server) referralsMe(w http.ResponseWriter, r *http.Request) {
+	v, err := s.M.ReferralsMe(r.Context(), pr(r))
+	if err != nil {
+		writeErr(w, r, err)
+		return
+	}
+	writeJSON(w, 200, v)
+}
+
+func (s *Server) adminBulkInvites(w http.ResponseWriter, r *http.Request) {
+	var in manager.BulkInviteInput
+	if err := decode(r, &in); err != nil {
+		writeErr(w, r, err)
+		return
+	}
+	v, err := s.M.BulkInvites(r.Context(), pr(r), in)
+	if err != nil {
+		writeErr(w, r, err)
+		return
+	}
+	writeJSON(w, 201, v)
+}
+
+func (s *Server) adminEmailInvites(w http.ResponseWriter, r *http.Request) {
+	var in manager.EmailInvitesInput
+	if err := decode(r, &in); err != nil {
+		writeErr(w, r, err)
+		return
+	}
+	v, err := s.M.EmailInvites(r.Context(), pr(r), in)
+	if err != nil {
+		writeErr(w, r, err)
+		return
+	}
+	writeJSON(w, 200, v)
+}
+
+func growthFilter(r *http.Request) (manager.GrowthFilter, error) {
+	q := r.URL.Query()
+	f := manager.GrowthFilter{Campaign: q.Get("campaign"), Channel: q.Get("channel")}
+	var err error
+	if f.From, err = manager.ParseGrowthTime(q.Get("from"), false); err != nil {
+		return f, err
+	}
+	f.To, err = manager.ParseGrowthTime(q.Get("to"), true)
+	return f, err
+}
+
+func (s *Server) adminGrowthFunnel(w http.ResponseWriter, r *http.Request) {
+	f, err := growthFilter(r)
+	if err != nil {
+		writeErr(w, r, err)
+		return
+	}
+	v, err := s.M.GrowthFunnel(r.Context(), pr(r), f)
+	if err != nil {
+		writeErr(w, r, err)
+		return
+	}
+	writeJSON(w, 200, v)
+}
+
+func (s *Server) adminGrowthCampaigns(w http.ResponseWriter, r *http.Request) {
+	f, err := growthFilter(r)
+	if err != nil {
+		writeErr(w, r, err)
+		return
+	}
+	v, err := s.M.GrowthCampaigns(r.Context(), pr(r), f)
+	if err != nil {
+		writeErr(w, r, err)
+		return
+	}
+	list(w, v)
+}
+
+func (s *Server) adminGrowthReferrals(w http.ResponseWriter, r *http.Request) {
+	n, _ := strconv.Atoi(r.URL.Query().Get("limit"))
+	v, err := s.M.GrowthReferrals(r.Context(), pr(r), n)
+	if err != nil {
+		writeErr(w, r, err)
+		return
+	}
+	list(w, v)
 }

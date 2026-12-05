@@ -121,6 +121,7 @@ func (s *SQL) PutUser(ctx context.Context, u *model.User) error {
 	return s.putDoc(ctx, "users", u.ID, u.CreatedAt, map[string]any{
 		"email": u.Email, "password_hash": u.PasswordHash,
 		"email_verified": b2i(u.EmailVerified), "platform_admin": b2i(u.PlatformAdmin),
+		"referred_by": u.ReferredBy,
 	}, userDoc{*u, u.PasswordHash})
 }
 func unUser(d *userDoc, err error) (*model.User, error) {
@@ -247,12 +248,12 @@ func (s *SQL) DeleteExpiredSessions(ctx context.Context, now time.Time) (int64, 
 
 // ---- invite codes ----
 
-const inviteCols = "id, code, max_uses, uses, expires_at, note, created_by, created_at"
+const inviteCols = "id, code, max_uses, uses, expires_at, note, created_by, created_at, campaign, channel"
 
 func scanInvite(sc interface{ Scan(...any) error }) (*model.InviteCode, error) {
 	var c model.InviteCode
 	var exp, created string
-	if err := sc.Scan(&c.ID, &c.Code, &c.MaxUses, &c.Uses, &exp, &c.Note, &c.CreatedBy, &created); err != nil {
+	if err := sc.Scan(&c.ID, &c.Code, &c.MaxUses, &c.Uses, &exp, &c.Note, &c.CreatedBy, &created, &c.Campaign, &c.Channel); err != nil {
 		return nil, err
 	}
 	c.ExpiresAt = parseOptTime(exp)
@@ -265,9 +266,9 @@ func (s *SQL) PutInviteCode(ctx context.Context, c *model.InviteCode) error {
 	if c.MaxUses <= 0 {
 		c.MaxUses = 1
 	}
-	return s.exec(ctx, `INSERT INTO invite_codes(`+inviteCols+`) VALUES(?,?,?,?,?,?,?,?)
-ON CONFLICT(id) DO UPDATE SET code=excluded.code, max_uses=excluded.max_uses, expires_at=excluded.expires_at, note=excluded.note, created_by=excluded.created_by`,
-		c.ID, c.Code, c.MaxUses, c.Uses, fmtOptTime(c.ExpiresAt), c.Note, c.CreatedBy, FmtTime(c.CreatedAt))
+	return s.exec(ctx, `INSERT INTO invite_codes(`+inviteCols+`) VALUES(?,?,?,?,?,?,?,?,?,?)
+ON CONFLICT(id) DO UPDATE SET code=excluded.code, max_uses=excluded.max_uses, expires_at=excluded.expires_at, note=excluded.note, created_by=excluded.created_by, campaign=excluded.campaign, channel=excluded.channel`,
+		c.ID, c.Code, c.MaxUses, c.Uses, fmtOptTime(c.ExpiresAt), c.Note, c.CreatedBy, FmtTime(c.CreatedAt), c.Campaign, c.Channel)
 }
 func (s *SQL) GetInviteCode(ctx context.Context, code string) (*model.InviteCode, error) {
 	c, err := scanInvite(s.db.QueryRowContext(ctx, s.rebind("SELECT "+inviteCols+" FROM invite_codes WHERE code=?"), code))
@@ -350,7 +351,9 @@ func (s *SQL) ListInviteRedemptions(ctx context.Context, inviteCodeID string) ([
 
 // ---- waitlist ----
 
-// AddWaitlist inserts or refreshes the note for an email (one row per email).
+// AddWaitlist inserts an email or refreshes its note (one row per email).
+// v2.4: a fresh status token (TokenHash) replaces the earlier one on every
+// join; the share code, referrer and UTM of the first join are kept.
 func (s *SQL) AddWaitlist(ctx context.Context, e *model.WaitlistEntry) error {
 	e.Email = normEmail(e.Email)
 	if e.ID == "" {
@@ -359,24 +362,39 @@ func (s *SQL) AddWaitlist(ctx context.Context, e *model.WaitlistEntry) error {
 	if e.CreatedAt.IsZero() {
 		e.CreatedAt = time.Now().UTC()
 	}
-	return s.exec(ctx, "INSERT INTO waitlist(id, email, note, created_at) VALUES(?,?,?,?) ON CONFLICT(email) DO UPDATE SET note=excluded.note",
-		e.ID, e.Email, e.Note, FmtTime(e.CreatedAt))
+	return s.exec(ctx, `INSERT INTO waitlist(`+waitlistCols+`) VALUES(?,?,?,?,?,?,?,?,?,?,?)
+ON CONFLICT(email) DO UPDATE SET note=excluded.note,
+  token_hash=CASE WHEN excluded.token_hash<>'' THEN excluded.token_hash ELSE waitlist.token_hash END,
+  ref_code=CASE WHEN waitlist.ref_code='' THEN excluded.ref_code ELSE waitlist.ref_code END`,
+		e.ID, e.Email, e.Note, FmtTime(e.CreatedAt), e.TokenHash, e.RefCode, e.ReferredCode, e.UTMSource, e.UTMMedium, e.UTMCampaign, fmtOptTime(e.InvitedAt))
 }
+
+const waitlistCols = "id, email, note, created_at, token_hash, ref_code, referred_code, utm_source, utm_medium, utm_campaign, invited_at"
+
+func scanWaitlist(sc interface{ Scan(...any) error }) (*model.WaitlistEntry, error) {
+	var e model.WaitlistEntry
+	var ts, inv string
+	if err := sc.Scan(&e.ID, &e.Email, &e.Note, &ts, &e.TokenHash, &e.RefCode, &e.ReferredCode, &e.UTMSource, &e.UTMMedium, &e.UTMCampaign, &inv); err != nil {
+		return nil, err
+	}
+	e.CreatedAt = parseTime(ts)
+	e.InvitedAt = parseOptTime(inv)
+	return &e, nil
+}
+
 func (s *SQL) ListWaitlist(ctx context.Context) ([]*model.WaitlistEntry, error) {
-	rows, err := s.db.QueryContext(ctx, "SELECT id, email, note, created_at FROM waitlist ORDER BY created_at")
+	rows, err := s.db.QueryContext(ctx, "SELECT "+waitlistCols+" FROM waitlist ORDER BY created_at, id")
 	if err != nil {
 		return nil, err
 	}
 	defer rows.Close()
 	out := []*model.WaitlistEntry{}
 	for rows.Next() {
-		var e model.WaitlistEntry
-		var ts string
-		if err := rows.Scan(&e.ID, &e.Email, &e.Note, &ts); err != nil {
+		e, err := scanWaitlist(rows)
+		if err != nil {
 			return nil, err
 		}
-		e.CreatedAt = parseTime(ts)
-		out = append(out, &e)
+		out = append(out, e)
 	}
 	return out, rows.Err()
 }

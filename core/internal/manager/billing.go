@@ -779,6 +779,9 @@ func (m *Manager) AdminCredit(ctx context.Context, p *Principal, ws string, in A
 	}
 	m.EmitWS(ctx, ws, p.Actor(), "", "", "billing.admin_credit", fmt.Sprintf("%s %s: %s", typ, usd(amt), in.Reason), nil, nil)
 	m.afterCredit(ctx, ws)
+	if typ == model.TxTopup { // v2.4 (M17): an offline payment counts as the first top-up too
+		m.referralOnTopup(ctx, ws)
+	}
 	return out, nil
 }
 
@@ -944,6 +947,7 @@ func (m *Manager) applyOrder(ctx context.Context, prov string, ev *billing.Event
 			if wsp, e := m.Store.GetWorkspace(ctx, ws); e == nil { // v2.2 (M19) receipt
 				m.mailWorkspaceOwner(ctx, wsp, MailPaymentReceived, []any{wsp.Name}, usd(credits), wsp.Name, note, usd(bal), m.billingURL())
 			}
+			m.referralOnTopup(ctx, ws) // v2.4 (M17): decided once, on the first paid top-up
 		}
 		if plan := o.Metadata["plan"]; plan != "" && strings.HasPrefix(o.BillingReason, "subscription") {
 			m.setPlanFromBilling(ctx, ws, plan)

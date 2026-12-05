@@ -232,7 +232,8 @@
   "The operator enables it with BOXMES_FEEDBACK=all (default: platform admins only).": "Người vận hành bật cho mọi người bằng BOXMES_FEEDBACK=all (mặc định: chỉ quản trị nền tảng).",
   "Compress the image (JPEG or WebP) and retry.": "Nén ảnh (JPEG hoặc WebP) rồi thử lại.",
   "Drop requirements.provider to let Boxmes pick, or check the provider's keys in Infrastructure (GET /v1/recommend shows why each option was rejected).": "Bỏ requirements.provider để Boxmes tự chọn, hoặc kiểm tra key của provider ở Hạ tầng (GET /v1/recommend cho biết vì sao từng phương án bị loại).",
-  "Pick another region of this provider (or enable the region in the provider console); Boxmes tries the provider's other regions.": "Chọn vùng khác của provider này (hoặc bật vùng đó trong console của provider); Boxmes thử các vùng khác của provider."
+  "Pick another region of this provider (or enable the region in the provider console); Boxmes tries the provider's other regions.": "Chọn vùng khác của provider này (hoặc bật vùng đó trong console của provider); Boxmes thử các vùng khác của provider.",
+  "Join the waitlist again (POST /v1/waitlist) to get a new status link; an account that already signed up is no longer on the list.": "Đăng ký lại danh sách chờ (POST /v1/waitlist) để nhận đường dẫn trạng thái mới; tài khoản đã đăng ký không còn trong danh sách."
  },
  "msg": {
   "%s bootstrap exit %d: %s": "%s: lệnh khởi động thoát với mã %d: %s",
@@ -587,7 +588,13 @@
   "title is required": "cần có tiêu đề (title)",
   "image number must be 1, 2 or 3": "số thứ tự ảnh phải là 1, 2 hoặc 3",
   "no placement on provider %s for this request (no connected account, no size that fits, or every option rejected)": "không đặt được box trên provider %s cho yêu cầu này (không có tài khoản đã kết nối, không có size vừa, hoặc mọi phương án đều bị loại)",
-  "%s: region not available for this account (%d): %s": "%s: tài khoản này không dùng được vùng đó (%d): %s"
+  "%s: region not available for this account (%d): %s": "%s: tài khoản này không dùng được vùng đó (%d): %s",
+  "give at least one email address": "Cần ít nhất một địa chỉ email",
+  "count must be 1..1000": "count phải từ 1 đến 1000",
+  "waitlist entry not found": "không tìm thấy mục trong danh sách chờ",
+  "at most 500 addresses per batch": "tối đa 500 địa chỉ mỗi lần",
+  "%s may only use letters, digits, - _ .": "%s chỉ được dùng chữ, số, - _ .",
+  "dates must be YYYY-MM-DD or RFC 3339, got %q": "ngày phải theo dạng YYYY-MM-DD hoặc RFC 3339, nhận được %q"
  },
  "text": {
   "agentsmd.budget_box": "$%.2f cho box này",
@@ -737,6 +744,8 @@
   "mail.payment_failed.subject": "Tự nạp thất bại ở %s",
   "mail.payment_failed.body": "Không trừ được tiền cho lần tự nạp %s: %s\n\nCập nhật phương thức thanh toán hoặc nạp thủ công:\n\n%s",
   "mail.webhook_disabled.subject": "Webhook bị tắt ở %s",
-  "mail.webhook_disabled.body": "Boxmes đã ngừng gửi sự kiện tới %s sau %d lần gửi thất bại liên tiếp (lỗi cuối: %s).\n\nSửa endpoint rồi bật lại ở Cài đặt › Webhook:\n\n%s"
+  "mail.webhook_disabled.body": "Boxmes đã ngừng gửi sự kiện tới %s sau %d lần gửi thất bại liên tiếp (lỗi cuối: %s).\n\nSửa endpoint rồi bật lại ở Cài đặt › Webhook:\n\n%s",
+  "mail.waitlist_joined.subject": "Anh/chị đã vào danh sách chờ Boxmes",
+  "mail.waitlist_joined.body": "Anh/chị đã vào danh sách chờ Boxmes — vị trí số %d.\n\nXem vị trí bất cứ lúc nào:\n%s\n\nChia sẻ đường dẫn của anh/chị; ai tham gia qua đó sẽ được tính cho anh/chị:\n%s"
  }
 }

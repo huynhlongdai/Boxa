@@ -141,6 +141,7 @@ func main() {
 		Webhooks:           manager.WebhooksFromEnv(),    // v2.2 (M19): BOXMES_WEBHOOK_*
 		Mail:               manager.MailFromEnv(),        // v2.2 (M19): BOXMES_MAIL_*, BOXMES_RESEND_API_KEY
 		Feedback:           os.Getenv("BOXMES_FEEDBACK"), // v2.4: admin (default) | all | off
+		Growth:             manager.GrowthFromEnv(),      // v2.4 (M17): BOXMES_REFERRAL_*
 		SessionTTL:         envDur("BOXMES_SESSION_TTL", 0),
 		DisableTunnel:      envBool("BOXMES_DISABLE_TUNNEL"),
 		AssumePublicURL:    envBool("BOXMES_INGRESS_ASSUME_PUBLIC"),

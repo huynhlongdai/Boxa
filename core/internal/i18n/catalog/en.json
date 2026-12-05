@@ -149,6 +149,8 @@
   "mail.payment_failed.subject": "Automatic top-up failed in %s",
   "mail.payment_failed.body": "The automatic top-up of %s could not be charged: %s\n\nUpdate the payment method or top up by hand:\n\n%s",
   "mail.webhook_disabled.subject": "Webhook endpoint disabled in %s",
-  "mail.webhook_disabled.body": "Boxmes stopped sending events to %s after %d deliveries in a row failed (last error: %s).\n\nFix the endpoint, then turn it back on in Settings › Webhooks:\n\n%s"
+  "mail.webhook_disabled.body": "Boxmes stopped sending events to %s after %d deliveries in a row failed (last error: %s).\n\nFix the endpoint, then turn it back on in Settings › Webhooks:\n\n%s",
+  "mail.waitlist_joined.subject": "You are on the Boxmes waitlist",
+  "mail.waitlist_joined.body": "You are on the Boxmes waitlist — number %d.\n\nCheck your place any time:\n%s\n\nShare your link; people who join with it are counted for you:\n%s"
  }
 }

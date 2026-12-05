@@ -246,6 +246,8 @@ type SignupInput struct {
 	// email: the account joins that workspace (no personal workspace, no
 	// invite code needed).
 	WorkspaceInvite string `json:"workspace_invite"`
+	// v2.4 (M17): referral code (?ref=) and UTM parameters of the sign-up link.
+	Attribution
 }
 
 // Signup creates the account in one transaction (store.Signup): the very
@@ -281,6 +283,10 @@ func (m *Manager) Signup(ctx context.Context, in SignupInput, ci ClientInfo) (*A
 	if t := strings.TrimSpace(in.WorkspaceInvite); t != "" {
 		tx.WorkspaceInviteHash = secret.Hash(t)
 	}
+	at := in.Attribution.clean()
+	tx.Attribution = &model.SignupAttribution{RefCode: at.Ref, UTMSource: at.UTMSource, UTMMedium: at.UTMMedium, UTMCampaign: at.UTMCampaign, IPHash: ipHash(ci.IP)}
+	tx.ReferralCode = m.freshRefCode(ctx)
+	tx.RefAdmits, tx.RefAdmitCap = m.Cfg.Growth.Admits, m.Cfg.Growth.MaxRewards
 	res, err := m.Store.Signup(ctx, tx)
 	switch {
 	case errors.Is(err, store.ErrEmailTaken):
@@ -304,7 +310,8 @@ func (m *Manager) Signup(ctx context.Context, in SignupInput, ci ClientInfo) (*A
 	}
 	m.sendVerify(ctx, u)
 	m.signupDone(ci)
-	m.EmitData(ctx, "user:"+u.ID, "", "", "user.signed_up", "user "+email+" signed up", nil, map[string]any{"invite": res.InviteCodeUsed, "platform_admin": res.First, "workspace_invite": res.WorkspaceInvite != nil})
+	m.EmitData(ctx, "user:"+u.ID, "", "", "user.signed_up", "user "+email+" signed up", nil, map[string]any{"invite": res.InviteCodeUsed, "platform_admin": res.First, "workspace_invite": res.WorkspaceInvite != nil,
+		"referred": res.ReferredBy != "", "utm_source": at.UTMSource, "utm_campaign": at.UTMCampaign})
 	if res.WorkspaceInvite != nil {
 		m.EmitWS(ctx, res.Workspace.ID, "user:"+u.ID, "", "", "member.joined", email+" joined as "+res.Role, nil, map[string]any{"user_id": u.ID, "role": res.Role})
 	}
@@ -623,27 +630,49 @@ func (m *Manager) ResetPassword(ctx context.Context, in ResetPasswordInput) erro
 type WaitlistInput struct {
 	Email string `json:"email"`
 	Note  string `json:"note"`
+	// v2.4 (M17): referral code (?ref=) and UTM parameters of the page link.
+	Attribution
 }
 
-func (m *Manager) JoinWaitlist(ctx context.Context, in WaitlistInput) (map[string]any, error) {
+// JoinWaitlist adds the email (or refreshes its note) and answers its
+// position, a status token for GET /v1/waitlist/me (a repeat join issues a
+// new token; the earlier link stops working), its share code and link. An
+// address that already has an account gets {ok, email} only.
+func (m *Manager) JoinWaitlist(ctx context.Context, in WaitlistInput) (*WaitlistStatus, error) {
 	email, err := cleanEmail(in.Email)
 	if err != nil {
 		return nil, err
 	}
 	if _, err := m.Store.GetUserByEmail(ctx, email); err == nil {
-		return map[string]any{"ok": true, "email": email}, nil // do not reveal accounts
+		return &WaitlistStatus{OK: true, Email: email}, nil // do not reveal accounts
 	}
-	if err := m.Store.AddWaitlist(ctx, &model.WaitlistEntry{Email: email, Note: clip(strings.TrimSpace(in.Note), 500)}); err != nil {
+	at := in.Attribution.clean()
+	tok := "wlt_" + secret.RandHex(16)
+	e := &model.WaitlistEntry{Email: email, Note: clip(strings.TrimSpace(in.Note), 500), TokenHash: secret.Hash(tok),
+		UTMSource: at.UTMSource, UTMMedium: at.UTMMedium, UTMCampaign: at.UTMCampaign}
+	prev, perr := m.Store.GetWaitlistByEmail(ctx, email)
+	if perr != nil || prev.RefCode == "" {
+		e.RefCode = m.freshRefCode(ctx)
+	}
+	if at.Ref != "" && (perr != nil || at.Ref != prev.RefCode) && m.Store.RefCodeExists(ctx, at.Ref) {
+		e.ReferredCode = at.Ref
+	}
+	if err := m.Store.AddWaitlist(ctx, e); err != nil {
 		return nil, err
 	}
-	list, _ := m.Store.ListWaitlist(ctx)
-	pos := len(list)
-	for i, e := range list {
-		if e.Email == email {
-			pos = i + 1
-		}
+	st, err := m.waitlistStatus(ctx, email)
+	if err != nil {
+		return nil, err
 	}
-	return map[string]any{"ok": true, "email": email, "position": pos}, nil
+	st.Token = tok
+	if perr != nil {
+		m.EmitData(ctx, "system", "", "", "waitlist.joined", "waitlist "+email, nil, map[string]any{"position": st.Position, "referred": e.ReferredCode != "", "utm_source": at.UTMSource, "utm_campaign": at.UTMCampaign})
+	}
+	if m.mailConfigured(ctx) {
+		link := m.dashboardURL("/waitlist", url.Values{"token": {tok}})
+		m.mailTx(ctx, email, m.mailLocale(ctx, nil), MailWaitlistJoined, nil, st.Position, link, st.ShareURL)
+	}
+	return st, nil
 }
 
 // ---- platform admin: users, invites, waitlist ----
@@ -748,6 +777,9 @@ type InviteInput struct {
 	ExpiresInHours int    `json:"expires_in_hours"` // 0 = never
 	Note           string `json:"note"`
 	Email          string `json:"email"` // optional: mail the code to this address
+	// v2.4 (M17): growth attribution of the code's sign-ups.
+	Campaign string `json:"campaign"`
+	Channel  string `json:"channel"`
 }
 
 var inviteAlphabet = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"
@@ -781,7 +813,8 @@ var inviteCodeRe = func(s string) bool {
 
 type InviteView struct {
 	*model.InviteCode
-	Redemptions int `json:"redemptions"`
+	Redemptions int          `json:"redemptions"`
+	Stats       *InviteStats `json:"stats"` // v2.4: funnel of the sign-ups made with the code
 }
 
 func (m *Manager) CreateInvite(ctx context.Context, p *Principal, in InviteInput) (*model.InviteCode, error) {
@@ -813,8 +846,17 @@ func (m *Manager) CreateInvite(ctx context.Context, p *Principal, in InviteInput
 			return nil, err
 		}
 	}
+	camp, err := validSlug("campaign", in.Campaign)
+	if err != nil {
+		return nil, err
+	}
+	ch, err := validSlug("channel", in.Channel)
+	if err != nil {
+		return nil, err
+	}
 	now := time.Now().UTC()
-	c := &model.InviteCode{ID: secret.ID("inv"), Code: code, MaxUses: in.MaxUses, Note: clip(strings.TrimSpace(in.Note), 200), CreatedBy: p.Actor(), CreatedAt: now}
+	c := &model.InviteCode{ID: secret.ID("inv"), Code: code, MaxUses: in.MaxUses, Note: clip(strings.TrimSpace(in.Note), 200), CreatedBy: p.Actor(), CreatedAt: now,
+		Campaign: camp, Channel: ch}
 	if in.ExpiresInHours > 0 {
 		e := now.Add(time.Duration(in.ExpiresInHours) * time.Hour)
 		c.ExpiresAt = &e
@@ -825,7 +867,7 @@ func (m *Manager) CreateInvite(ctx context.Context, p *Principal, in InviteInput
 	if to != "" {
 		m.mailInvite(ctx, to, c)
 	}
-	m.EmitData(ctx, p.Actor(), "", "", "invite.created", "invite "+code+" created", nil, map[string]any{"max_uses": c.MaxUses})
+	m.EmitData(ctx, p.Actor(), "", "", "invite.created", "invite "+code+" created", nil, map[string]any{"max_uses": c.MaxUses, "campaign": c.Campaign, "channel": c.Channel})
 	return c, nil
 }
 
@@ -843,9 +885,14 @@ func (m *Manager) ListInvites(ctx context.Context, p *Principal) ([]*InviteView,
 		return nil, err
 	}
 	out := make([]*InviteView, 0, len(cs))
+	stats := m.inviteStats(ctx)
 	for _, c := range cs {
 		rs, _ := m.Store.ListInviteRedemptions(ctx, c.ID)
-		out = append(out, &InviteView{InviteCode: c, Redemptions: len(rs)})
+		st := stats[c.ID]
+		if st == nil {
+			st = &InviteStats{}
+		}
+		out = append(out, &InviteView{InviteCode: c, Redemptions: len(rs), Stats: st})
 	}
 	return out, nil
 }
@@ -864,11 +911,13 @@ func (m *Manager) DeleteInvite(ctx context.Context, p *Principal, id string) err
 	return notFound("invite", id)
 }
 
-func (m *Manager) ListWaitlistAdmin(ctx context.Context, p *Principal) ([]*model.WaitlistEntry, error) {
+// ListWaitlistAdmin lists the waitlist with positions and referral counts;
+// sortBy is joined (default) or referrals.
+func (m *Manager) ListWaitlistAdmin(ctx context.Context, p *Principal, sortBy string) ([]*model.WaitlistEntry, error) {
 	if err := requirePlatformAdmin(p); err != nil {
 		return nil, err
 	}
-	return m.Store.ListWaitlist(ctx)
+	return m.waitlistAdmin(ctx, sortBy)
 }
 
 func (m *Manager) DeleteWaitlistAdmin(ctx context.Context, p *Principal, email string) error {
@@ -882,6 +931,11 @@ type WaitlistInviteInput struct {
 	Emails         []string `json:"emails"` // explicit addresses, or
 	Count          int      `json:"count"`  // the first N of the waitlist
 	ExpiresInHours int      `json:"expires_in_hours"`
+	// v2.4: sort of "first N" (joined | referrals), campaign / channel of the
+	// codes (default campaign "waitlist", channel "waitlist").
+	Sort     string `json:"sort"`
+	Campaign string `json:"campaign"`
+	Channel  string `json:"channel"`
 }
 
 // InviteFromWaitlist mails a single-use code to each chosen entry. Entries stay
@@ -895,25 +949,38 @@ func (m *Manager) InviteFromWaitlist(ctx context.Context, p *Principal, in Waitl
 		if in.Count < 1 {
 			return nil, model.E(model.ErrInvalid, "give emails or count >= 1")
 		}
-		list, err := m.Store.ListWaitlist(ctx)
+		list, err := m.waitlistAdmin(ctx, in.Sort)
 		if err != nil {
 			return nil, err
 		}
-		for i := 0; i < len(list) && i < in.Count; i++ {
-			emails = append(emails, list[i].Email)
+		for _, e := range list {
+			if len(emails) >= in.Count {
+				break
+			}
+			if e.InvitedAt == nil { // first N not yet invited
+				emails = append(emails, e.Email)
+			}
 		}
 	}
 	if in.ExpiresInHours == 0 {
 		in.ExpiresInHours = 14 * 24
 	}
+	if strings.TrimSpace(in.Campaign) == "" {
+		in.Campaign = "waitlist"
+	}
+	if strings.TrimSpace(in.Channel) == "" {
+		in.Channel = "waitlist"
+	}
+	mailOK := m.mailConfigured(ctx)
 	out := []map[string]any{}
 	for _, e := range emails {
-		c, err := m.CreateInvite(ctx, p, InviteInput{MaxUses: 1, ExpiresInHours: in.ExpiresInHours, Note: "waitlist " + e, Email: e})
+		c, err := m.CreateInvite(ctx, p, InviteInput{MaxUses: 1, ExpiresInHours: in.ExpiresInHours, Note: "waitlist " + e, Email: e, Campaign: in.Campaign, Channel: in.Channel})
 		if err != nil {
 			out = append(out, map[string]any{"email": e, "error": err.Error()})
 			continue
 		}
-		out = append(out, map[string]any{"email": e, "code": c.Code, "invite_id": c.ID})
+		m.Store.MarkWaitlistInvited(ctx, e, time.Now().UTC())
+		out = append(out, map[string]any{"email": e, "code": c.Code, "invite_id": c.ID, "sent": mailOK, "email_not_configured": !mailOK})
 	}
 	return out, nil
 }

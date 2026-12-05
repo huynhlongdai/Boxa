@@ -232,7 +232,8 @@
   "The operator enables it with BOXMES_FEEDBACK=all (default: platform admins only).": "运营者可通过 BOXMES_FEEDBACK=all 为所有人启用（默认：仅平台管理员）。",
   "Compress the image (JPEG or WebP) and retry.": "压缩图片（JPEG 或 WebP）后重试。",
   "Drop requirements.provider to let Boxmes pick, or check the provider's keys in Infrastructure (GET /v1/recommend shows why each option was rejected).": "去掉 requirements.provider 让 Boxmes 自动选择，或在基础设施中检查该提供商的密钥（GET /v1/recommend 会说明每个选项被排除的原因）。",
-  "Pick another region of this provider (or enable the region in the provider console); Boxmes tries the provider's other regions.": "请选择该提供商的其他区域（或在提供商控制台启用该区域）；Boxmes 会尝试该提供商的其他区域。"
+  "Pick another region of this provider (or enable the region in the provider console); Boxmes tries the provider's other regions.": "请选择该提供商的其他区域（或在提供商控制台启用该区域）；Boxmes 会尝试该提供商的其他区域。",
+  "Join the waitlist again (POST /v1/waitlist) to get a new status link; an account that already signed up is no longer on the list.": "重新加入候补名单（POST /v1/waitlist）以获取新的状态链接；已注册的账号不再在名单中。"
  },
  "msg": {
   "%s bootstrap exit %d: %s": "%s 引导命令退出码 %d：%s",
@@ -587,7 +588,13 @@
   "title is required": "必须填写标题 (title)",
   "image number must be 1, 2 or 3": "图片编号必须是 1、2 或 3",
   "no placement on provider %s for this request (no connected account, no size that fits, or every option rejected)": "此请求无法放置在提供商 %s 上（没有已连接的账户、没有合适的规格，或所有选项都被排除）",
-  "%s: region not available for this account (%d): %s": "%s：此账户无法使用该区域（%d）：%s"
+  "%s: region not available for this account (%d): %s": "%s：此账户无法使用该区域（%d）：%s",
+  "give at least one email address": "请至少提供一个邮箱地址",
+  "count must be 1..1000": "count 必须在 1..1000 之间",
+  "waitlist entry not found": "未找到候补名单条目",
+  "at most 500 addresses per batch": "每批最多 500 个地址",
+  "%s may only use letters, digits, - _ .": "%s 只能使用字母、数字、- _ .",
+  "dates must be YYYY-MM-DD or RFC 3339, got %q": "日期必须为 YYYY-MM-DD 或 RFC 3339 格式，收到 %q"
  },
  "text": {
   "agentsmd.budget_box": "本盒子 $%.2f",
@@ -737,6 +744,8 @@
   "mail.payment_failed.subject": "%s 的自动充值失败",
   "mail.payment_failed.body": "无法扣款完成 %s 的自动充值：%s\n\n请更新付款方式或手动充值：\n\n%s",
   "mail.webhook_disabled.subject": "%s 的 webhook 端点已停用",
-  "mail.webhook_disabled.body": "Boxmes 已停止向 %s 发送事件：连续 %d 次投递失败（最后一次错误：%s）。\n\n请修复端点，然后在“设置 › Webhooks”中重新启用：\n\n%s"
+  "mail.webhook_disabled.body": "Boxmes 已停止向 %s 发送事件：连续 %d 次投递失败（最后一次错误：%s）。\n\n请修复端点，然后在“设置 › Webhooks”中重新启用：\n\n%s",
+  "mail.waitlist_joined.subject": "您已加入 Boxmes 候补名单",
+  "mail.waitlist_joined.body": "您已加入 Boxmes 候补名单——第 %d 位。\n\n随时查看您的位置：\n%s\n\n分享您的链接；通过它加入的人会计入您的名下：\n%s"
  }
 }

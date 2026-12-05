@@ -36,6 +36,7 @@ type Store interface {
 	Trust         // v2.2 (M18)
 	Webhooks      // v2.2 (M19 webhooks, M20 audit retention)
 	FeedbackStore // v2.4 in-app feedback inbox
+	Growth        // v2.4 (M17) referrals, attribution, funnel
 
 	Close() error
 	Dialect() string

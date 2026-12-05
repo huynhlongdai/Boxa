@@ -111,10 +111,13 @@ type Config struct {
 	// v2.4 in-app feedback widget (BOXMES_FEEDBACK): "" / admin = platform
 	// admins only (default), all = every signed-in user, off = disabled.
 	Feedback string
+	// v2.4 growth (M17): referral rewards (BOXMES_REFERRAL_*)
+	Growth GrowthConfig
 }
 
 func (c *Config) defaults() {
 	c.Billing.Defaults()
+	c.Growth.defaults(c.Billing.FreeCreditDays)
 	c.Trust.defaults()
 	c.Webhooks.defaults()
 	c.Mail.defaults()

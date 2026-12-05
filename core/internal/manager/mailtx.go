@@ -88,12 +88,13 @@ const (
 	MailPaymentFailed    = "payment_failed"
 	MailWebhookDisabled  = "webhook_disabled"
 	MailWorkspaceSuspend = "workspace_suspended"
-	mailNotice           = "notice" // free text (operator notices)
+	MailWaitlistJoined   = "waitlist_joined" // v2.4 (M17)
+	mailNotice           = "notice"          // free text (operator notices)
 )
 
 // MailKinds lists the transactional kinds (docs, hook consumers).
 var MailKinds = []string{MailVerify, MailReset, MailWelcome, MailWorkspaceInvite, MailPlatformInvite, MailLowBalance,
-	MailPaymentRequired, MailPaymentReceived, MailPaymentFailed, MailWebhookDisabled, MailWorkspaceSuspend}
+	MailPaymentRequired, MailPaymentReceived, MailPaymentFailed, MailWebhookDisabled, MailWorkspaceSuspend, MailWaitlistJoined}
 
 // mailMsg is one rendered message.
 type mailMsg struct {
