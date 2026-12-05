@@ -267,4 +267,5 @@ Phần 1 là các mốc và quyết định quan trọng, có giải thích lý 
 - `61a2622` web: banner + ô nhập mã (`components/verify-code.tsx`), bước 3/4 tạo box dùng `box_*`, runway "Còn $X credit" (chỉ khi `billable`), "Chưa đặt ngân sách ngày" + lối đặt, `/signup` render trường SSR + autocomplete, mock + messages ×4 + smoke "Review1".
 - Quyết định chủ dự án: **không đổi env Render** (`BOXMES_BILLING` giữ nguyên).
 - Kiểm: i18n 3438 × 4, tsc, eslint, build, smoke 660/660, client-errors 24 route. Ảnh `research/ui-inspo/live/review1-{signup,signup-nojs,create-step3,create-step4,dashboard-credit,dashboard-nobudget}.png`.
+- Deploy `3e3ed97` (feedback-pull trước: 2 báo cáo, đều `done`): core `dep-dc9raa17lnhs739hjoig` (live 13:56 +07; health ok, `auth/config` `email_verification:false` `verify_code:true` `resend_cooldown_s:60`); web `dep-dc9rc15g1s2s739ndgeg` (live 14:01 +07) — lần đầu `dep-dc9rbemk1f9s73fsm820` hỏng ở `next/font` (Google Fonts trả lỗi tạm, `TypeError … reading '1'`), deploy lại với clearCache thì qua. `/signup` 200, trường form có trong HTML đầu.
 
