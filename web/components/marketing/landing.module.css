@@ -1,0 +1,199 @@
+/*
+ * Boxmes marketing — "Trạm điều phối" (Dispatch). web/DESIGN.md §1, §3, mockup 01-landing-hero.png.
+ * Token của app (hsl(var(--…))) nên theme sáng/tối vẫn áp dụng; bảng khởi hành luôn tối như ô lật.
+ * Chỉ giữ ở đây những gì Tailwind không diễn đạt gọn: cỡ chữ poster (clamp), khung bảng, không khí nền.
+ */
+.page {
+  position: relative;
+  min-height: 100dvh;
+  overflow-x: clip;
+  background: hsl(var(--background));
+  color: hsl(var(--foreground));
+}
+.page::before {
+  /* quầng hổ phách rất nhẹ + lưới 12 cột mờ (không khí phòng điều phối) */
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(700px 420px at 82% 120px, hsl(var(--live) / 0.1), transparent 70%),
+    radial-gradient(900px 380px at 50% 900px, hsl(var(--live) / 0.06), transparent 70%);
+}
+.page > header,
+.page > main,
+.page > footer {
+  position: relative;
+}
+
+.wrap {
+  width: 100%;
+  max-width: 1440px;
+  margin-left: auto;
+  margin-right: auto;
+  padding-left: 16px;
+  padding-right: 16px;
+}
+@media (min-width: 768px) {
+  .wrap {
+    padding-left: 48px;
+    padding-right: 48px;
+  }
+}
+
+/* Chữ poster: Big Shoulders 800, chữ hoa. Line-height đủ cho dấu chồng của tiếng Việt (Ế, Ỗ, Ờ). */
+.poster {
+  font-family: var(--font-poster), "Big Shoulders Display", Impact, sans-serif;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: -0.005em;
+}
+.h1 {
+  font-size: clamp(54px, 8.6vw, 124px);
+  line-height: 1.02;
+  margin: 0;
+}
+.h1 > span {
+  display: block;
+}
+@media (min-width: 640px) {
+  .h1 > span {
+    white-space: nowrap;
+  }
+}
+.hPage {
+  font-size: clamp(48px, 6.4vw, 96px);
+  line-height: 1.02;
+  margin: 0;
+}
+.hPage > span {
+  display: block;
+}
+.h2 {
+  font-size: clamp(40px, 5.4vw, 76px);
+  line-height: 1.04;
+  margin: 0;
+}
+.h2 > span {
+  display: block;
+}
+.amber {
+  color: hsl(var(--live));
+  text-shadow: 0 0 60px hsl(var(--live) / 0.25);
+}
+.logoWord {
+  font-family: var(--font-poster), "Big Shoulders Display", Impact, sans-serif;
+  font-weight: 800;
+  font-size: 27px;
+  line-height: 1;
+  letter-spacing: 0.06em;
+}
+
+/* Nút chính hổ phách với đường bản lề giữa (như ô lật) */
+.cta {
+  position: relative;
+  box-shadow: inset 0 0 0 1px hsl(var(--link)), 0 10px 30px -10px hsl(var(--live) / 0.6);
+}
+.cta::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  height: 1px;
+  background: rgba(0, 0, 0, 0.18);
+  pointer-events: none;
+}
+
+/* Bảng khởi hành: khung kim loại tối, 4 ốc vít, luôn tối (cả theme giấy) */
+.board {
+  position: relative;
+  background: linear-gradient(#17150f, #121009);
+  border: 1px solid #2a261e;
+  color: #ede6d6;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.03), 0 30px 80px -20px rgba(0, 0, 0, 0.8), 0 0 0 6px #0f0e0b, 0 0 0 7px #24201a;
+}
+.board .bmuted {
+  color: #9a9182;
+}
+.board .bdim {
+  color: #8a8172;
+}
+.screw {
+  position: absolute;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #4a443a, #191712);
+  box-shadow: 0 0 0 1px #000;
+}
+.screw::after {
+  content: "";
+  position: absolute;
+  left: 1px;
+  right: 1px;
+  top: 3px;
+  height: 1px;
+  background: #0b0a08;
+  transform: rotate(35deg);
+}
+.row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  height: 37px;
+}
+.row + .row {
+  border-top: 1px solid rgba(0, 0, 0, 0.35);
+}
+.hot::before {
+  content: "";
+  position: absolute;
+  left: -22px;
+  right: -22px;
+  top: 1px;
+  bottom: 1px;
+  background: linear-gradient(90deg, rgba(92, 200, 224, 0.09), rgba(92, 200, 224, 0.02) 60%, transparent);
+  border-left: 2px solid #5cc8e0;
+}
+@media (max-width: 1023px) {
+  .row {
+    height: 30px;
+  }
+  .hot::before {
+    left: -12px;
+    right: -12px;
+  }
+}
+
+/* Thanh nhiên liệu minh hoạ (runway) */
+.seg {
+  height: 22px;
+  flex: 1;
+  background: hsl(var(--live-fill));
+  box-shadow: 0 0 8px hsl(var(--live) / 0.35);
+}
+.segOff {
+  height: 22px;
+  flex: 1;
+  background: hsl(var(--border-strong));
+}
+
+/* Dải ngày của một box (Reaper): chạy = hổ phách đặc, ngủ = chàm có sọc */
+.run {
+  background: hsl(var(--live-fill));
+}
+.sleep {
+  background: repeating-linear-gradient(135deg, hsl(var(--sleep) / 0.55) 0 3px, hsl(var(--sleep) / 0.18) 3px 7px);
+  box-shadow: inset 0 0 0 1px hsl(var(--sleep) / 0.7);
+}
+
+.code :global(.tk) {
+  color: hsl(var(--live));
+}
+.code :global(.ts) {
+  color: hsl(var(--save));
+}
+.code :global(.tc) {
+  color: hsl(var(--muted-foreground));
+}

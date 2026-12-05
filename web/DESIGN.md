@@ -12,7 +12,7 @@ Source of truth for the look: the approved mockups `research/ui-inspo/mock/dieup
 
 **Two surfaces:**
 - **Operate** — the dashboard (`app/(app)/…`). Dense, instrument-like, calm. Loud only for money, state and the triage inbox.
-- **Persuade** — the landing (`app/(marketing)/…`): poster caps + a split-flap departures board. Same tokens, its own display face.
+- **Persuade** — the landing (`app/(marketing)/…`, `components/marketing/*`): bracket label `[ … ]`, poster caps, a split-flap departures board **labelled MINH HOẠ** (rows are illustrative, never live), numbered sections `01 · FAILOVER … 06 · GIÁ` each with a two-line poster heading (second line amber). Same tokens, its own display face. Auth pages share the poster column (`components/auth-ui.tsx` `AuthPage`).
 
 **Voice:** short, concrete, operator-to-operator, Vietnamese first (vi/en/zh/ja, all strings in `messages/*.json`; landing in the `marketing` namespace). Name the state and the recovery, never apologise. Only true claims — no invented counters on the landing.
 
@@ -63,7 +63,7 @@ Legacy aliases still compile and point at the signals: `st-running`/`st-warning`
 | **Be Vietnam Pro** 400/500/600 | `font-sans` (default) | body, UI text, descriptions | `app/layout.tsx` |
 | **Space Grotesk** 500/600 | `font-display` | app headings (h1, panel titles that are words), big numbers (KPI, runway) | `app/layout.tsx` |
 | **JetBrains Mono** 400/500/700 | `font-mono` | data: IDs, slugs, money, regions, times, counts in tables; system labels; buttons; badges; status bar | `app/layout.tsx` |
-| **Big Shoulders Display** 800 | `font-poster` | landing headlines only (uppercase) | `app/(marketing)/layout.tsx` |
+| **Big Shoulders (Display)** 800 | `font-poster` | poster headlines only (uppercase): landing, /pricing, the auth poster column, onboarding title | `lib/poster-font.ts` (class `poster.variable` on the marketing layout, `AuthPage` poster, onboarding) |
 
 All four via `next/font/google` with `latin`, `latin-ext`, `vietnamese` subsets (full tone marks). CJK falls back to system fonts.
 
@@ -89,7 +89,7 @@ Numbers are always `tabular-nums` (set on `body`). Money and quantities in data 
 **Dispatch primitives** — `components/boxmes/dispatch.tsx`:
 - `StatusSquare` / `BoxGlyph` — the box square (see glyphs). `size` 8–14 px. Running pulses softly (2 s), off under reduced motion.
 - `Panel` — instrument panel: 1 px border, surface gradient, four corner ticks, optional header row (`PanelHeader`: amber glyph + `.lbl` title + right slot). Use for the map, triage rail, burn strip, drawer blocks. **Never nest panels.**
-- `SplitFlap` / `FlapText` — split-flap tile row (mono, 2-tone tile, hinge line). `animate` flips characters on mount; respects `prefers-reduced-motion`.
+- `FlapBoard` / `FlapText` — split-flap tile row (mono, 2-tone tile, hinge line). `FlapBoard` flips its tiles once on mount; respects `prefers-reduced-motion`. Tile default colour is `:where(.flap-tile)` (zero specificity) so the tone class (`text-live`, `text-alert`…) always wins. Tiles hold A–Z/0–9/Vietnamese capitals; keep flap text short (CJK falls back to system glyphs).
 - `RunwayGauge` — top-bar fuel gauge: `Còn 12,40 $ ≈ 3 ngày 4 giờ` + 24 segment bar + burn rate. Data: `GET /billing` (`balance_usd`, `burn_usd_per_day`, `runway_days`). Amber > 3 days, amber dim 1–3 days, vermilion < 1 day. When billing is off it shows today's spend vs the day budget from `GET /overview` instead (never invented).
 - `Sparkline` — tiny SVG line (+ optional area), token colour; marks events.
 - `LivePill` — `■ TRỰC TIẾP` (SSE connected) / `■ ĐANG THĂM DÒ` (polling) / `MOCK`.
