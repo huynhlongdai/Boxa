@@ -1,47 +1,42 @@
 "use client";
+// Khung app "Trạm điều phối" (web/DESIGN.md §5): rail icon mảnh · top bar (breadcrumb, LIVE, ⌘K, đường băng credit,
+// nạp) · thanh trạng thái terminal ở đáy (desktop) · tab dưới + sheet "Thêm" trên mobile · phím tắt g b / g a / g o / ?.
 import * as React from "react";
 import Link from "next/link";
-import { usePathname, useSearchParams } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import * as DialogPrimitive from "@radix-ui/react-dialog";
-import { Box as BoxIcon, Command as CmdIcon, Languages, LogOut, MoreHorizontal, Rocket, Search, Wrench } from "lucide-react";
-import { NAV, NAV_GROUPS, isActive, visibleNav, type NavItem } from "./nav";
+import { Command as CmdIcon, Inbox, Languages, LayoutGrid, LogOut, MoreHorizontal, Rocket, Settings as SettingsIcon, Wrench } from "lucide-react";
+import { NAV, NAV_GROUPS, isActive, visibleNav, type NavItem, type NavKey } from "./nav";
 import { usePalette } from "./command-palette";
-import { useLive } from "./live";
-import { Dot } from "./boxmes/status";
 import { ThemeToggle } from "./theme";
-import { SheetContent } from "./ui/dialog";
+import { DialogContent, DialogHeader, DialogTitle, SheetContent } from "./ui/dialog";
+import { Menu, MenuItem, MenuLabel, MenuSeparator } from "./ui/menu";
 import { LocaleGrid, LocaleSelect } from "./locale-switcher";
 import { useApi } from "@/lib/hooks";
 import { paths } from "@/lib/api";
-import type { LocationsView, Overview, Settings } from "@/lib/types";
+import { PERMS, type BillingView, type Overview, type Settings } from "@/lib/types";
 import { useSession } from "@/lib/session";
-import { regionRank, useLocationFmt } from "@/lib/location";
-import { BalanceChip } from "./boxmes/billing";
-import { PlanCard, UserMenu, WorkspaceBanners, WorkspaceSwitcher, useLogout } from "./boxmes/workspace";
+import { UserMenu, WorkspaceBanners, WorkspaceSwitcher, useLogout } from "./boxmes/workspace";
+import { Kbd, LivePill, RunwayGauge, StatusBar, typingTarget } from "./boxmes/dispatch";
 import { cn } from "@/lib/utils";
-import { useFmt } from "@/lib/format";
 
-function Logo({ compact }: { compact?: boolean }) {
+/** Logo: hộp hổ phách nắp hé (cùng hình với landing). */
+export function BoxmesMark({ className }: { className?: string }) {
   return (
-    <Link href="/" className="flex items-center gap-2 font-semibold tracking-tight">
-      <span className="grid size-7 place-items-center rounded-md bg-primary text-primary-foreground">
-        <BoxIcon className="size-4" aria-hidden />
-      </span>
-      {compact ? <span className="sr-only">Boxmes</span> : <span className="text-sm" translate="no">Boxmes</span>}
-    </Link>
+    <svg viewBox="0 0 26 26" className={className} aria-hidden focusable="false">
+      <rect x="2" y="8" width="22" height="16" className="fill-live-fill" />
+      <path d="M1 4.5h24v3.5H1z" className="fill-live-fill" transform="rotate(-8 1 8)" />
+      <rect x="10" y="12" width="6" height="2" className="fill-background" />
+    </svg>
   );
 }
 
-function LiveIndicator({ compact }: { compact?: boolean }) {
-  const { connected, session } = useLive();
-  const t = useTranslations("shell");
+function Logo() {
   return (
-    <div className="flex items-center gap-2 text-xs text-muted-foreground" title={connected ? t("liveTitle") : t("pollingTitle")}>
-      <Dot tone={connected ? "green" : "yellow"} pulse={connected} />
-      {!compact && <span className="whitespace-nowrap">{connected ? t("live") : t("polling")}</span>}
-      {session?.mock && <span translate="no" className="rounded border border-st-warning/40 px-1 font-mono text-2xs text-st-warning">MOCK</span>}
-    </div>
+    <Link href="/" className="grid size-10 place-items-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring" aria-label="Boxmes">
+      <BoxmesMark className="size-6" />
+    </Link>
   );
 }
 
@@ -52,98 +47,203 @@ function MaintenanceBanner() {
   const t = useTranslations("shell");
   if (!data?.maintenance.enabled) return null;
   return (
-    <div className="flex items-center gap-2 border-b border-st-warning/30 bg-st-warning/10 px-4 py-2 text-ui text-st-warning">
+    <div className="flex items-center gap-2 border-b border-live/30 bg-live/10 px-4 py-2 text-ui text-live">
       <Wrench className="size-4 shrink-0" />
       <span className="shrink-0 font-medium">{t("maintenance")}</span>
-      <span className="text-st-warning/90">{data.maintenance.message}</span>
+      <span className="text-live/90">{data.maintenance.message}</span>
     </div>
   );
 }
 
-function SpendPill() {
-  const { session, me } = useSession();
-  const { data } = useApi<Overview>(session && (me?.workspace || !me) ? paths.overview : null);
-  const t = useTranslations("shell");
-  const { usd } = useFmt();
-  if (!data) return null;
-  const p = data.budget_day ? (data.spent_today / data.budget_day) * 100 : 0;
-  return (
-    <Link href="/costs" className="tabular hidden h-8 items-center gap-1.5 rounded-md border border-border px-2.5 text-xs transition-colors duration-fast hover:bg-surface-2 sm:flex">
-      <span className={cn("font-medium", p >= 100 ? "text-money-over" : p >= 80 ? "text-money-warn" : "text-foreground")}>{usd(data.spent_today)}</span>
-      <span className="whitespace-nowrap text-muted-foreground">{t("spentToday", { budget: usd(data.budget_day) })}</span>
-    </Link>
-  );
-}
+const RAIL_ORDER: NavKey[] = ["overview", "boxes", "agents", "infra", "costs", "approvals", "audit"];
 
-/** Sidebar: Boxes xổ ra theo vùng › site (GET /v1/boxes/locations), mở /boxes?region= / ?location=. */
-function BoxesSubNav() {
-  const sp = useSearchParams();
-  const lf = useLocationFmt();
-  const { data } = useApi<LocationsView>(paths.boxLocations, { refreshInterval: 60_000 });
-  if (!data || !data.items.length) return null;
-  const region = sp.get("region") ?? "";
-  const location = sp.get("location") ?? "";
-  const regions = [...data.regions].sort((a, b) => regionRank(a.region) - regionRank(b.region));
-  return (
-    <div className="ml-[1.125rem] hidden flex-col gap-0.5 border-l border-border py-1 pl-2 lg:flex">
-      {regions.map((r) => (
-        <div key={r.region} className="flex flex-col gap-0.5">
-          <Link
-            href={`/boxes?region=${r.region}`}
-            className={cn("flex h-7 items-center justify-between gap-2 rounded px-2 text-ui transition-colors duration-fast", region === r.region && !location ? "bg-surface-2 text-foreground" : "text-muted-foreground hover:text-foreground")}
-          >
-            <span className="truncate">{lf.region(r.region)}</span>
-            <span className="tabular text-2xs">{r.total}</span>
-          </Link>
-          {data.items
-            .filter((l) => l.region === r.region)
-            .map((l) => (
-              <Link
-                key={l.site}
-                href={`/boxes?location=${encodeURIComponent(l.site)}`}
-                title={lf.place(l)}
-                className={cn("ml-2 flex h-6 items-center justify-between gap-2 rounded px-2 text-xs", location === l.site ? "bg-surface-2 text-foreground" : "text-muted-foreground hover:text-foreground")}
-              >
-                <span className="truncate">› {lf.short(l)}</span>
-                <span className="tabular text-2xs">{l.total}</span>
-              </Link>
-            ))}
-        </div>
-      ))}
-    </div>
-  );
-}
-
-function SideLink({ n, pathname, pending, label, soonLabel }: { n: NavItem; pathname: string; pending: number; label: string; soonLabel: string }) {
+function RailLink({ n, pathname, pending, label }: { n: NavItem; pathname: string; pending: number; label: string }) {
+  const tr = useTranslations("nav.rail");
   const active = isActive(pathname, n.href);
-  if (n.soon) {
-    return (
-      <span title={`${label} · ${soonLabel}`} aria-disabled="true" className="flex h-8 cursor-not-allowed items-center justify-center gap-2.5 rounded-md px-2.5 text-ui text-muted-foreground lg:justify-start">
-        <n.icon className="size-4 shrink-0 opacity-60" aria-hidden />
-        <span className="hidden truncate opacity-80 lg:inline">{label}</span>
-        <span className="ml-auto hidden rounded border border-border px-1 text-2xs lg:inline">{soonLabel}</span>
-      </span>
-    );
-  }
+  const Icon = n.key === "approvals" ? Inbox : n.icon;
   return (
     <Link
       href={n.href}
       title={label}
+      aria-label={pending > 0 && n.key === "approvals" ? `${label} (${pending})` : label}
       aria-current={active ? "page" : undefined}
       className={cn(
-        "relative flex h-8 items-center justify-center gap-2.5 rounded-md px-2.5 text-ui transition-colors duration-fast focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring lg:justify-start",
+        "relative flex h-[52px] w-full flex-col items-center justify-center gap-1 transition-colors duration-fast focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring",
         active
-          ? "bg-surface-2 font-medium text-foreground before:absolute before:inset-y-1.5 before:-left-2 before:w-0.5 before:rounded-full before:bg-primary lg:before:-left-3"
-          : "text-muted-foreground hover:bg-surface-2/60 hover:text-foreground",
+          ? "text-live before:absolute before:inset-y-3 before:left-0 before:w-0.5 before:bg-live before:shadow-[0_0_10px_hsl(var(--live))]"
+          : "text-muted-foreground hover:text-foreground",
       )}
     >
-      <n.icon className={cn("size-4 shrink-0", active && "text-primary")} aria-hidden />
-      <span className="hidden truncate lg:inline">{label}</span>
+      <Icon className="size-[19px]" strokeWidth={1.5} aria-hidden />
+      <span aria-hidden className="max-w-[66px] truncate font-mono text-2xs uppercase leading-3 tracking-[0.02em]">{tr(n.key as "overview")}</span>
       {n.key === "approvals" && pending > 0 && (
-        <span className="absolute right-1 top-1 grid min-w-4 place-items-center rounded-full bg-st-warning px-1 text-2xs font-semibold text-st-on-warning lg:static lg:ml-auto">
+        <span aria-hidden className="absolute left-[40px] top-1.5 grid h-4 min-w-4 place-items-center bg-live-fill px-1 font-mono text-2xs font-bold leading-none text-live-foreground">
           {pending}
         </span>
       )}
+    </Link>
+  );
+}
+
+/** Mục "Thêm" trên rail: các trang không nằm trên rail, theo nhóm. */
+function RailMore({ show, pathname }: { show: (n: NavItem) => boolean; pathname: string }) {
+  const tn = useTranslations("nav");
+  const router = useRouter();
+  const groups = NAV_GROUPS.map((g) => ({ ...g, items: g.items.filter((n) => !n.rail && !n.soon && n.key !== "settings" && show(n)) })).filter((g) => g.items.length);
+  const active = groups.some((g) => g.items.some((n) => isActive(pathname, n.href)));
+  return (
+    <Menu
+      label={tn("more")}
+      className="bottom-auto left-full top-0 ml-2 mt-0 w-64"
+      trigger={({ open, toggle }) => (
+        <button
+          type="button"
+          onClick={toggle}
+          aria-expanded={open}
+          className={cn(
+            "relative flex h-[52px] w-full flex-col items-center justify-center gap-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring",
+            active || open ? "text-live" : "text-muted-foreground hover:text-foreground",
+          )}
+        >
+          <LayoutGrid className="size-[19px]" strokeWidth={1.5} aria-hidden />
+          <span className="font-mono text-2xs uppercase leading-3 tracking-[0.02em]">{tn("rail.more")}</span>
+        </button>
+      )}
+    >
+      {groups.map((g, i) => (
+        <React.Fragment key={g.key ?? i}>
+          {i > 0 && <MenuSeparator />}
+          {g.key && <MenuLabel>{tn(`groups.${g.key}`)}</MenuLabel>}
+          {g.items.map((n) => (
+            <MenuItem key={n.href} active={isActive(pathname, n.href)} onSelect={() => router.push(n.href)}>
+              <n.icon aria-hidden /> {tn(n.key)}
+            </MenuItem>
+          ))}
+        </React.Fragment>
+      ))}
+      <MenuSeparator />
+      <MenuItem onSelect={() => router.push("/onboarding")}><Rocket aria-hidden /> {tn("onboarding")}</MenuItem>
+    </Menu>
+  );
+}
+
+/** Bảng phím tắt (?). */
+function ShortcutSheet({ open, onOpenChange }: { open: boolean; onOpenChange: (o: boolean) => void }) {
+  const t = useTranslations("shortcuts");
+  const rows: [string[], string][] = [
+    [["⌘", "K"], t("palette")],
+    [["g", "o"], t("goOverview")],
+    [["g", "b"], t("goBoxes")],
+    [["g", "a"], t("goApprovals")],
+    [["J", "K"], t("move")],
+    [["A"], t("approve")],
+    [["R"], t("reject")],
+    [["↵"], t("open")],
+    [["N"], t("newBox")],
+    [["Esc"], t("close")],
+    [["?"], t("help")],
+  ];
+  return (
+    <DialogPrimitive.Root open={open} onOpenChange={onOpenChange}>
+      <DialogContent className="max-w-md">
+        <DialogHeader>
+          <DialogTitle className="font-display">{t("title")}</DialogTitle>
+        </DialogHeader>
+        <dl className="grid grid-cols-[auto_1fr] items-center gap-x-5 gap-y-2.5">
+          {rows.map(([keys, label]) => (
+            <React.Fragment key={label}>
+              <dt className="flex gap-1">{keys.map((k) => <Kbd key={k}>{k}</Kbd>)}</dt>
+              <dd className="text-ui text-muted-foreground">{label}</dd>
+            </React.Fragment>
+          ))}
+        </dl>
+      </DialogContent>
+    </DialogPrimitive.Root>
+  );
+}
+
+/** Phím tắt toàn cục: g b / g a / g o, ? (bỏ qua khi đang gõ). */
+function useGlobalShortcuts(openHelp: () => void) {
+  const router = useRouter();
+  React.useEffect(() => {
+    let g = 0;
+    const on = (e: KeyboardEvent) => {
+      if (e.metaKey || e.ctrlKey || e.altKey || typingTarget(e)) return;
+      if (document.querySelector("[role=dialog][data-state=open]")) return;
+      if (e.key === "?") {
+        e.preventDefault();
+        openHelp();
+        return;
+      }
+      if (e.key === "g") {
+        g = Date.now();
+        return;
+      }
+      if (Date.now() - g < 1200) {
+        const to = { b: "/boxes", a: "/approvals", o: "/", c: "/costs" }[e.key];
+        g = 0;
+        if (to) {
+          e.preventDefault();
+          router.push(to);
+        }
+      }
+    };
+    window.addEventListener("keydown", on);
+    return () => window.removeEventListener("keydown", on);
+  }, [router, openHelp]);
+}
+
+/** Ô lệnh ⌘K kiểu terminal (mở bảng lệnh). */
+function CommandField({ className }: { className?: string }) {
+  const palette = usePalette();
+  const ts = useTranslations("shell");
+  return (
+    <button
+      type="button"
+      onClick={palette.open}
+      aria-label={ts("openPalette")}
+      className={cn(
+        "flex h-[34px] min-w-0 items-center gap-2.5 border border-border-strong bg-surface/60 pl-3 pr-2 font-mono text-xs text-muted-foreground transition-colors duration-fast hover:border-input hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+        className,
+      )}
+    >
+      <span className="text-live" aria-hidden>&gt;_</span>
+      <span aria-hidden className="-ml-1.5 h-[15px] w-[7px] bg-live/85 motion-safe:animate-[blink_1.1s_steps(2,start)_infinite]" />
+      <span className="min-w-0 truncate">{ts("commandHint")}</span>
+      <Kbd className="ml-auto">⌘K</Kbd>
+    </button>
+  );
+}
+
+function Crumb({ pathname }: { pathname: string }) {
+  const tn = useTranslations("nav");
+  const cur = NAV.find((n) => isActive(pathname, n.href));
+  return (
+    <nav aria-label={tn("breadcrumb")} className="hidden min-w-0 items-center gap-2 font-mono text-xs text-muted-foreground lg:flex">
+      <span aria-hidden className="text-border-strong">/</span>
+      <span>fleet</span>
+      {cur && (
+        <>
+          <span aria-hidden className="text-border-strong">/</span>
+          <b className="truncate font-medium text-foreground">{tn(cur.key)}</b>
+        </>
+      )}
+    </nav>
+  );
+}
+
+function TopUp() {
+  const { can } = useSession();
+  const t = useTranslations("dispatch");
+  const { session, me } = useSession();
+  const { data } = useApi<BillingView>(session && (me?.workspace || !me) ? paths.billing : null, { shouldRetryOnError: false });
+  if (!data?.enabled || !data.billable || !can(PERMS.billingWrite)) return null;
+  return (
+    <Link
+      href="/settings/billing"
+      className="hidden h-[34px] shrink-0 items-center bg-primary px-3 font-mono text-xs font-bold uppercase tracking-[0.06em] text-primary-foreground hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background md:flex"
+    >
+      + {t("topUp")}
     </Link>
   );
 }
@@ -152,6 +252,9 @@ export function Shell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const palette = usePalette();
   const [moreOpen, setMoreOpen] = React.useState(false);
+  const [helpOpen, setHelpOpen] = React.useState(false);
+  const openHelp = React.useCallback(() => setHelpOpen(true), []);
+  useGlobalShortcuts(openHelp);
   const tn = useTranslations("nav");
   const ts = useTranslations("shell");
   const tt = useTranslations("theme");
@@ -159,124 +262,96 @@ export function Shell({ children }: { children: React.ReactNode }) {
   const { data: ov } = useApi<Overview>(session && (me?.workspace || !me) ? paths.overview : null);
   const pending = ov?.approvals_pending ?? 0;
   const show = (n: NavItem) => Boolean(session) && visibleNav(n, can, platformAdmin);
+  const rail = RAIL_ORDER.map((k) => NAV.find((n) => n.key === k)).filter((n): n is NavItem => Boolean(n && show(n)));
   const moreItems = NAV.filter((n) => !n.mobileTab && !n.soon && show(n));
   const moreActive = moreItems.some((n) => isActive(pathname, n.href));
   const logoutFn = useLogout();
   const logout = () => logoutFn(false);
+  const settingsActive = isActive(pathname, "/settings");
 
   return (
-    <div className="flex min-h-dvh">
+    <div className="min-h-dvh">
       <a href="#main" className="skip-link">{ts("skipToContent")}</a>
-      {/* Sidebar: rail icon ở 768–1023px, đầy đủ từ 1024px */}
-      <aside className="sticky top-0 hidden h-dvh w-16 shrink-0 flex-col border-r border-border bg-surface md:flex lg:w-60">
-        <div className="flex h-14 items-center justify-center px-4 lg:justify-start">
-          <span className="lg:hidden"><Logo compact /></span>
-          <span className="hidden lg:block"><Logo /></span>
-        </div>
-        <div className="px-2 lg:px-3">
-          <button
-            onClick={palette.open}
-            className="flex h-8 w-full items-center justify-center gap-2 rounded-md border border-border bg-background px-2.5 text-ui text-muted-foreground transition-colors duration-fast hover:border-input hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring lg:justify-start"
-            aria-label={ts("openPalette")}
-          >
-            <Search className="size-4" aria-hidden />
-            <span className="hidden truncate lg:inline">{ts("searchPlaceholder")}</span>
-            <kbd translate="no" className="ml-auto hidden rounded border border-border bg-surface px-1 font-mono text-2xs lg:inline">⌘K</kbd>
-          </button>
-        </div>
-        <nav className="mt-3 flex flex-1 flex-col gap-0.5 overflow-y-auto px-2 pb-2 lg:px-3" aria-label={ts("mainNav")}>
-          {NAV_GROUPS.map((g, gi) => {
-            const items = g.items.filter(show);
-            if (!items.length) return null;
-            return (
-              <div key={g.key ?? `g${gi}`} className={cn("flex flex-col gap-px", gi > 0 && "mt-3")}>
-                {g.key ? (
-                  <p className="hidden px-2.5 pb-1 text-xs font-medium text-muted-foreground lg:block">{tn(`groups.${g.key}`)}</p>
-                ) : gi > 0 ? (
-                  <div className="mx-2.5 mb-2 hidden h-px bg-border lg:block" />
-                ) : null}
-                {items.map((n) => (
-                  <React.Fragment key={n.href}>
-                    <SideLink n={n} pathname={pathname} pending={pending} label={tn(n.key)} soonLabel={tn("soon")} />
-                    {n.key === "boxes" && pathname.startsWith("/boxes") && (
-                      <React.Suspense fallback={null}>
-                        <BoxesSubNav />
-                      </React.Suspense>
-                    )}
-                  </React.Fragment>
-                ))}
-              </div>
-            );
-          })}
+
+      {/* Rail icon (≥ 768px) */}
+      <aside className="fixed inset-y-0 left-0 z-40 hidden w-[72px] flex-col items-center border-r border-border bg-background pt-2.5 md:flex md:bottom-7">
+        <Logo />
+        <nav className="mt-3 flex w-full flex-1 flex-col items-center" aria-label={ts("mainNav")}>
+          {rail.map((n) => <RailLink key={n.href} n={n} pathname={pathname} pending={pending} label={tn(n.key)} />)}
+          <RailMore show={show} pathname={pathname} />
         </nav>
-        <div className="flex flex-col gap-2 border-t border-border p-3">
-          <PlanCard />
-          <Link href="/onboarding" className="hidden items-center gap-2 text-ui text-muted-foreground hover:text-foreground lg:flex">
-            <Rocket className="size-4" aria-hidden /> {tn("onboarding")}
+        <div className="flex w-full flex-col items-center gap-1 pb-3">
+          <Link
+            href="/settings"
+            title={tn("settings")}
+            aria-current={settingsActive ? "page" : undefined}
+            className={cn("flex h-[52px] w-full flex-col items-center justify-center gap-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring", settingsActive ? "text-live" : "text-muted-foreground hover:text-foreground")}
+          >
+            <SettingsIcon className="size-[19px]" strokeWidth={1.5} aria-hidden />
+            <span className="font-mono text-2xs uppercase leading-3 tracking-[0.02em]">{tn("rail.settings")}</span>
           </Link>
-          <div className="hidden items-center gap-2 lg:flex">
-            <span className="min-w-0 flex-1"><LocaleSelect /></span>
-            <ThemeToggle />
-          </div>
-          <span className="flex justify-center lg:hidden"><LocaleSelect compact /></span>
-          <span className="flex justify-center lg:hidden"><ThemeToggle compact /></span>
-          <div className="flex items-center justify-center lg:justify-between">
-            <span className="lg:hidden"><LiveIndicator compact /></span>
-            <span className="hidden lg:block"><LiveIndicator /></span>
-            <button onClick={logout} className="hidden text-muted-foreground hover:text-foreground lg:block" title={tn("logout")} aria-label={tn("logout")}>
-              <LogOut className="size-4" />
-            </button>
-          </div>
+          <span className="relative flex justify-center"><LocaleSelect compact className="size-8 justify-center" /></span>
+          <ThemeToggle compact />
+          <UserMenu menuClassName="bottom-0 left-full top-auto ml-2 mt-0" />
         </div>
       </aside>
 
-      <div className="flex min-w-0 flex-1 flex-col">
+      <div className="flex min-h-dvh min-w-0 flex-col md:pb-7 md:pl-[72px]">
         <MaintenanceBanner />
         <WorkspaceBanners />
         {/* Top bar */}
-        <header className="sticky top-0 z-30 flex h-14 items-center gap-3 border-b border-border bg-background/85 px-4 backdrop-blur supports-[backdrop-filter]:bg-background/70 md:px-6">
-          <span className="md:hidden"><Logo compact /></span>
-          <WorkspaceSwitcher className="max-w-[11rem] sm:max-w-[15rem]" />
-          <div className="ml-auto flex items-center gap-2">
-            <BalanceChip />
-            <SpendPill />
-            <span className="md:hidden"><LiveIndicator compact /></span>
+        <header className="sticky top-0 z-30 flex h-14 items-center gap-3 border-b border-border bg-background/90 px-3 backdrop-blur supports-[backdrop-filter]:bg-background/80 md:gap-4 md:px-5">
+          <span className="md:hidden"><Logo /></span>
+          <div className="flex min-w-0 items-center gap-2">
+            <WorkspaceSwitcher className="max-w-[9.5rem] sm:max-w-[13rem]" />
+            <Crumb pathname={pathname} />
+          </div>
+          <LivePill className="hidden sm:inline-flex" />
+          <CommandField className="hidden w-[min(380px,30vw)] lg:flex" />
+          <div className="ml-auto flex items-center gap-2 md:gap-3">
+            <RunwayGauge className="hidden md:flex" />
+            <RunwayGauge compact className="md:hidden" />
+            <TopUp />
             <button
               onClick={palette.open}
-              className="grid size-9 place-items-center rounded-md border border-border text-muted-foreground hover:text-foreground md:hidden"
+              className="grid size-9 place-items-center border border-border-strong text-muted-foreground hover:text-foreground lg:hidden"
               aria-label={ts("openPalette")}
             >
               <CmdIcon className="size-4" aria-hidden />
             </button>
-            <UserMenu />
+            <span className="md:hidden"><UserMenu /></span>
           </div>
         </header>
-        <main id="main" tabIndex={-1} className="mx-auto w-full max-w-[1400px] flex-1 px-4 pb-28 pt-6 focus:outline-none md:px-8 md:pb-12">{children}</main>
+        <main id="main" tabIndex={-1} className="mx-auto w-full max-w-[1680px] flex-1 px-4 pb-28 pt-5 focus:outline-none md:px-6 md:pb-10">{children}</main>
       </div>
 
+      <StatusBar />
+      <ShortcutSheet open={helpOpen} onOpenChange={setHelpOpen} />
+
       {/* Mobile bottom tab bar */}
-      <nav className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-5 border-t border-border bg-surface/95 pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden">
+      <nav className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-5 border-t border-border bg-background/95 pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden" aria-label={ts("mainNav")}>
         {NAV.filter((n) => n.mobileTab && show(n)).slice(0, 4).map((n) => {
           const active = isActive(pathname, n.href);
+          const Icon = n.key === "approvals" ? Inbox : n.icon;
           return (
-            <Link key={n.href} href={n.href} aria-current={active ? "page" : undefined} className={cn("relative flex h-14 flex-col items-center justify-center gap-0.5 text-2xs font-medium", active ? "text-link" : "text-muted-foreground")}>
-              {active && <span className="absolute inset-x-5 top-0 h-0.5 rounded-full bg-primary" aria-hidden />}
-              <n.icon className="size-5" aria-hidden />
-              <span className="max-w-full truncate px-1">{tn(n.key)}</span>
+            <Link key={n.href} href={n.href} aria-current={active ? "page" : undefined} className={cn("relative flex h-14 flex-col items-center justify-center gap-0.5 font-mono text-2xs uppercase", active ? "text-live" : "text-muted-foreground")}>
+              {active && <span className="absolute inset-x-5 top-0 h-0.5 bg-live shadow-[0_0_8px_hsl(var(--live))]" aria-hidden />}
+              <Icon className="size-5" strokeWidth={1.5} aria-hidden />
+              <span className="max-w-full truncate px-1">{tn(`rail.${n.key}` as "rail.overview")}</span>
               {n.key === "approvals" && pending > 0 && (
-                <span className="absolute right-[22%] top-1.5 grid min-w-4 place-items-center rounded-full bg-st-warning px-1 text-2xs font-semibold text-st-on-warning">{pending}</span>
+                <span className="absolute right-[22%] top-1.5 grid min-w-4 place-items-center bg-live-fill px-1 font-mono text-2xs font-bold text-live-foreground">{pending}</span>
               )}
             </Link>
           );
         })}
         <DialogPrimitive.Root open={moreOpen} onOpenChange={setMoreOpen}>
-          <DialogPrimitive.Trigger className={cn("relative flex h-14 flex-col items-center justify-center gap-0.5 text-2xs font-medium", moreActive ? "text-link" : "text-muted-foreground")}>
-            {moreActive && <span className="absolute inset-x-5 top-0 h-0.5 rounded-full bg-primary" aria-hidden />}
+          <DialogPrimitive.Trigger className={cn("relative flex h-14 flex-col items-center justify-center gap-0.5 font-mono text-2xs uppercase", moreActive ? "text-live" : "text-muted-foreground")}>
+            {moreActive && <span className="absolute inset-x-5 top-0 h-0.5 bg-live" aria-hidden />}
             <MoreHorizontal className="size-5" aria-hidden />
-            <span className="max-w-full truncate px-1">{tn("more")}</span>
+            <span className="max-w-full truncate px-1">{tn("rail.more")}</span>
           </DialogPrimitive.Trigger>
           <SheetContent side="bottom">
-            <DialogPrimitive.Title className="mb-3 text-sm font-semibold">{tn("more")}</DialogPrimitive.Title>
+            <DialogPrimitive.Title className="lbl mb-3">{tn("more")}</DialogPrimitive.Title>
             <div className="grid grid-cols-3 gap-2">
               {[...moreItems.map((n) => ({ href: n.href, label: tn(n.key), icon: n.icon })), { href: "/onboarding", label: tn("onboardingShort"), icon: Rocket }].map((n) => (
                 <Link
@@ -284,25 +359,25 @@ export function Shell({ children }: { children: React.ReactNode }) {
                   href={n.href}
                   onClick={() => setMoreOpen(false)}
                   className={cn(
-                    "flex flex-col items-center gap-1.5 rounded-lg border border-border p-3 text-xs",
-                    isActive(pathname, n.href) ? "border-primary/50 bg-primary/10 text-link" : "bg-background",
+                    "flex flex-col items-center gap-1.5 border border-border p-3 text-xs",
+                    isActive(pathname, n.href) ? "border-live/50 bg-live/10 text-live" : "bg-surface",
                   )}
                 >
-                  <n.icon className="size-5" />
+                  <n.icon className="size-5" strokeWidth={1.5} />
                   <span className="text-center leading-tight">{n.label}</span>
                 </Link>
               ))}
-              <button onClick={() => { setMoreOpen(false); palette.open(); }} className="flex flex-col items-center gap-1.5 rounded-lg border border-border bg-background p-3 text-xs">
-                <CmdIcon className="size-5" /> <span className="text-center leading-tight">{tn("palette")}</span>
+              <button onClick={() => { setMoreOpen(false); palette.open(); }} className="flex flex-col items-center gap-1.5 border border-border bg-surface p-3 text-xs">
+                <CmdIcon className="size-5" strokeWidth={1.5} /> <span className="text-center leading-tight">{tn("palette")}</span>
               </button>
-              <button onClick={logout} className="flex flex-col items-center gap-1.5 rounded-lg border border-border bg-background p-3 text-xs text-muted-foreground">
-                <LogOut className="size-5" /> <span className="text-center leading-tight">{tn("logout")}</span>
+              <button onClick={logout} className="flex flex-col items-center gap-1.5 border border-border bg-surface p-3 text-xs text-muted-foreground">
+                <LogOut className="size-5" strokeWidth={1.5} /> <span className="text-center leading-tight">{tn("logout")}</span>
               </button>
             </div>
-            <p className="mb-2 mt-4 flex items-center gap-1.5 text-xs font-medium text-muted-foreground"><Languages className="size-4" aria-hidden /> {ts("language")}</p>
+            <p className="lbl mb-2 mt-4 flex items-center gap-1.5"><Languages className="size-4" aria-hidden /> {ts("language")}</p>
             <LocaleGrid onChanged={() => setMoreOpen(false)} />
             <div className="mt-4 flex items-center justify-between gap-3">
-              <span className="text-xs font-medium text-muted-foreground">{tt("label")}</span>
+              <span className="lbl">{tt("label")}</span>
               <ThemeToggle className="w-40" />
             </div>
           </SheetContent>

@@ -34,6 +34,8 @@ export interface NavItem {
   platform?: boolean;
   /** Chưa có (P1): hiện mờ, không bấm được. */
   soon?: boolean;
+  /** Dispatch: hiện trực tiếp trên rail icon (còn lại nằm trong "Thêm"). */
+  rail?: boolean;
 }
 
 export interface NavGroup {
@@ -47,15 +49,15 @@ export const NAV_GROUPS: NavGroup[] = [
   {
     key: null,
     items: [
-      { href: "/", key: "overview", icon: LayoutDashboard, mobileTab: true },
-      { href: "/approvals", key: "approvals", icon: Bell, mobileTab: true },
+      { href: "/", key: "overview", rail: true, icon: LayoutDashboard, mobileTab: true },
+      { href: "/approvals", key: "approvals", rail: true, icon: Bell, mobileTab: true },
     ],
   },
   {
     key: "ops",
     items: [
-      { href: "/boxes", key: "boxes", icon: Boxes, mobileTab: true },
-      { href: "/agents", key: "agents", icon: Bot },
+      { href: "/boxes", key: "boxes", rail: true, icon: Boxes, mobileTab: true },
+      { href: "/agents", key: "agents", rail: true, icon: Bot },
       { href: "/templates", key: "templates", icon: FileCode2 },
       { href: "/recommend", key: "recommend", icon: Wand2 },
     ],
@@ -70,7 +72,7 @@ export const NAV_GROUPS: NavGroup[] = [
   {
     key: "money",
     items: [
-      { href: "/costs", key: "costs", icon: Wallet, mobileTab: true },
+      { href: "/costs", key: "costs", rail: true, icon: Wallet, mobileTab: true },
       { href: "/settings/billing", key: "billing", icon: CreditCard, perm: PERMS.billing },
     ],
   },
@@ -80,14 +82,14 @@ export const NAV_GROUPS: NavGroup[] = [
     items: [
       { href: "/settings", key: "settings", icon: Settings },
       // v2.2 (M20): nhật ký audit workspace (owner, admin, auditor).
-      { href: "/audit", key: "audit", icon: ScrollText, perm: PERMS.audit },
+      { href: "/audit", key: "audit", rail: true, icon: ScrollText, perm: PERMS.audit },
     ],
   },
   {
     key: "platform",
     platform: true,
     items: [
-      { href: "/infra", key: "infra", icon: Server, platform: true },
+      { href: "/infra", key: "infra", rail: true, icon: Server, platform: true },
       { href: "/admin", key: "admin", icon: ShieldCheck, platform: true },
       // v2.4: hộp thư góp ý từ widget trong app (công cụ tạm cho dev)
       { href: "/admin/feedback", key: "feedback", icon: MessageSquareWarning, platform: true },

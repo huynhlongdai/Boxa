@@ -113,12 +113,12 @@ export function WorkspaceSwitcher({ className }: { className?: string }) {
             onClick={toggle}
             aria-expanded={open}
             aria-label={t("switcher")}
-            className={cn("flex h-9 min-w-0 max-w-[15rem] items-center gap-2 rounded-md border border-border bg-background px-2.5 text-left text-ui hover:bg-surface-2", className)}
+            className={cn("flex h-9 min-w-0 max-w-[15rem] items-center gap-2 px-1.5 text-left font-mono text-xs hover:bg-surface-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring", className)}
           >
-            <Building2 className="size-4 shrink-0 text-muted-foreground" />
-            <span className="min-w-0 truncate font-medium">{cur?.name ?? t("none")}</span>
-            {cur && <Badge variant="outline" className="hidden shrink-0 px-1.5 py-0 text-2xs sm:inline-flex">{planLabel(cur.plan)}</Badge>}
-            <ChevronsUpDown className="ml-auto size-3.5 shrink-0 text-muted-foreground" />
+            <span aria-hidden className="grid size-5 shrink-0 place-items-center border border-live/40 bg-live/10 text-2xs font-bold uppercase text-live">{(cur?.name ?? "?").slice(0, 1)}</span>
+            <span className="hidden min-w-0 truncate font-medium text-foreground sm:inline">{cur?.name ?? t("none")}</span>
+            {cur && <Badge variant="outline" className="hidden shrink-0 px-1.5 py-0 text-2xs 2xl:inline-flex">{planLabel(cur.plan)}</Badge>}
+            <ChevronsUpDown className="ml-auto hidden size-3.5 shrink-0 text-muted-foreground sm:block" />
           </button>
         )}
       >
@@ -158,7 +158,7 @@ export function useLogout() {
 }
 
 /** Top bar phải: người đang đăng nhập, vai trò, Cài đặt, Đăng xuất (thiết bị này / mọi nơi). */
-export function UserMenu() {
+export function UserMenu({ menuClassName }: { menuClassName?: string } = {}) {
   const t = useTranslations("workspace");
   const tn = useTranslations("nav");
   const roleLabel = useRoleLabel();
@@ -170,8 +170,9 @@ export function UserMenu() {
     <Menu
       align="end"
       label={t("account")}
+      className={menuClassName}
       trigger={({ toggle, open }) => (
-        <button type="button" onClick={toggle} aria-expanded={open} aria-label={t("account")} className="grid size-9 shrink-0 place-items-center rounded-full border border-border bg-surface-2 text-ui font-semibold uppercase hover:bg-surface">
+        <button type="button" onClick={toggle} aria-expanded={open} aria-label={t("account")} className="grid size-8 shrink-0 place-items-center rounded-full bg-gradient-to-br from-raised to-live/30 font-display text-ui font-semibold uppercase ring-1 ring-border-strong hover:ring-live/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
           {me?.user ? (me.user.name || me.user.email).slice(0, 1) : <UserRound className="size-4" />}
         </button>
       )}
