@@ -4,7 +4,7 @@
 // dùng hạ tầng do Boxmes quản lý nên bắt đầu thẳng từ bước agent.
 import * as React from "react";
 import Link from "next/link";
-import { ArrowRight, Box as BoxIcon, Check, CheckCircle2, ExternalLink, KeyRound, Loader2, PartyPopper, Server } from "lucide-react";
+import { ArrowRight, Check, CheckCircle2, ExternalLink, KeyRound, Loader2, PartyPopper, Server } from "lucide-react";
 import { toast } from "sonner";
 import { useTranslations } from "next-intl";
 import { api, errMsg, paths } from "@/lib/api";
@@ -19,6 +19,9 @@ import { Field, Input } from "@/components/ui/input";
 import { AgentWizard, type WizardResult } from "@/components/boxmes/agent-wizard";
 import { ConfidenceBadge } from "@/components/boxmes/status";
 import { LocaleSelect } from "@/components/locale-switcher";
+import { BoxmesMark } from "@/components/boxmes/mark";
+import { FlapBoard, FlapText } from "@/components/boxmes/dispatch";
+import { poster } from "@/lib/poster-font";
 import { toastError } from "@/lib/error-toast";
 
 const STEPS = ["token", "host", "agent", "call"] as const;
@@ -30,8 +33,10 @@ function Stepper({ step, steps }: { step: number; steps: readonly (typeof STEPS)
     <ol className={cn("mb-6 grid gap-2", steps.length === 4 ? "grid-cols-4" : "grid-cols-2")} data-onboarding-steps={steps.length}>
       {steps.map((s, i) => (
         <li key={s} className="flex flex-col gap-1.5">
-          <span className={cn("h-1 rounded-full", i < step ? "bg-st-running" : i === step ? "bg-primary" : "bg-surface-2")} />
-          <span className={cn("text-xs leading-tight sm:text-xs", i === step ? "text-foreground" : "text-muted-foreground")}>{t(s)}</span>
+          <span className={cn("h-1.5", i < step ? "bg-save" : i === step ? "bg-live-fill glow-live" : "bg-border-strong")} />
+          <span className={cn("font-mono text-2xs uppercase leading-tight tracking-[0.1em]", i === step ? "text-live" : i < step ? "text-save" : "text-muted-foreground")}>
+            {String(i + 1).padStart(2, "0")} · {t(s)}
+          </span>
         </li>
       ))}
     </ol>
@@ -190,14 +195,23 @@ export default function OnboardingPage() {
   const step = managed ? Math.max(rawStep, 2) : rawStep;
   const [res, setRes] = React.useState<WizardResult | null>(null);
   const t = useTranslations("onboarding");
+  const tStep = useTranslations("onboarding.steps");
   return (
-    <div className="mx-auto flex min-h-dvh w-full max-w-2xl flex-col px-4 py-8">
-      <div className="mb-6 flex items-center justify-between">
-        <Link href="/" className="flex items-center gap-2 font-semibold"><span className="grid size-7 place-items-center rounded-md bg-primary/15 text-primary"><BoxIcon className="size-4" /></span>Boxmes</Link>
-        <div className="flex items-center gap-4"><LocaleSelect /><Link href="/" className="text-ui text-muted-foreground hover:text-foreground">{t("later")}</Link></div>
+    <div className={cn(poster.variable, "mx-auto flex min-h-dvh w-full max-w-2xl flex-col px-4 py-8")}>
+      <div className="mb-8 flex items-center justify-between">
+        <Link href="/" className="flex items-center gap-2.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring" aria-label="Boxmes">
+          <BoxmesMark className="size-6" />
+          <span translate="no" className="font-poster text-2xl font-extrabold leading-none tracking-[0.06em]">BOXMES</span>
+        </Link>
+        <div className="flex items-center gap-4"><LocaleSelect /><Link href="/" className="font-mono text-xs uppercase tracking-[0.1em] text-muted-foreground hover:text-foreground">{t("later")}</Link></div>
       </div>
-      <h1 className="mb-1 text-2xl font-semibold tracking-tight">{t("title")}</h1>
-      <p className="mb-6 text-sm text-muted-foreground">{t("desc")}</p>
+      <div aria-hidden className="mb-6 w-fit border border-[#2a261e] bg-[#121009] p-2.5 shadow-[0_0_0_3px_#0f0e0b]">
+        <FlapBoard>
+          <FlapText segs={[[`${String((managed ? step - 2 : step) + 1).padStart(2, "0")}/${String(steps.length).padStart(2, "0")} ▸ `, "muted"], [tStep(steps[managed ? step - 2 : step] ?? steps[0]), "live"]]} width={26} size="sm" />
+        </FlapBoard>
+      </div>
+      <h1 className="mb-2 font-poster text-5xl font-extrabold uppercase leading-[1.02]">{t("title")}</h1>
+      <p className="mb-8 text-sm text-muted-foreground">{t("desc")}</p>
       <Stepper step={managed ? step - 2 : step} steps={steps} />
       <Card className="p-5">
         {step === 0 && <TokenStep onNext={() => setStep(1)} />}

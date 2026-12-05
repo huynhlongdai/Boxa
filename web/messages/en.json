@@ -3611,5 +3611,16 @@
     "erroring": "erroring",
     "summary": "{n} connected · {err} erroring",
     "empty": "No provider connected yet. Open the Accounts tab to add a key."
+  },
+  "authShell": {
+    "home": "Boxmes, home",
+    "label": "Dispatch",
+    "t1": "Boxes for agents.",
+    "t2": "Never out of room.",
+    "r1": "Dispatch gate 01",
+    "r2": "▸ Open",
+    "r3": "E2B · Novita · Daytona",
+    "r4": "$5 free ✓",
+    "foot": "$5 credit once · no card"
   }
 }

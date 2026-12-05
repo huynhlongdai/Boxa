@@ -14,6 +14,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Table, TBody, TD, TH, THead, TR } from "@/components/ui/table";
 import { CodeBlock, CopyButton } from "@/components/boxmes/code-block";
 import { ErrorBox, LoadingRows, PageHeader } from "@/components/boxmes/page";
+import { Panel } from "@/components/boxmes/dispatch";
 
 const API = (process.env.NEXT_PUBLIC_BOXMES_API || "http://localhost:8080/v1").replace(/\/+$/, "");
 const ROOT = API.replace(/\/v1$/, "");
@@ -81,32 +82,34 @@ function DiscoveryItem({ item }: { item: Item }) {
   const [open, setOpen] = React.useState(false);
   const raw = useRaw(open ? item.proxy : null);
   return (
-    <Card className="flex min-w-0 flex-col p-4">
-      <div className="flex items-start gap-3">
-        <span className="mt-0.5 grid size-8 shrink-0 place-items-center rounded-md bg-primary/10 text-primary [&_svg]:size-4">{item.icon}</span>
-        <div className="min-w-0 flex-1">
-          <p className="flex flex-wrap items-center gap-2 font-medium">
-            {t(`items.${item.key}`)}
-            <Badge variant={item.key === "mcpEndpoint" ? "yellow" : "green"} className="text-2xs">
-              {item.key === "mcpEndpoint" ? <><KeyRound className="size-3" /> {t("needsKey")}</> : t("noAuth")}
-            </Badge>
-          </p>
-          <p className="mt-0.5 text-xs text-muted-foreground">{t(`items.${item.key}Desc`)}</p>
+    <li className="min-w-0 px-4 py-3">
+      <div className="grid min-w-0 items-center gap-x-4 gap-y-2 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)_auto]">
+        <div className="flex min-w-0 items-start gap-3">
+          <span aria-hidden className="mt-0.5 shrink-0 text-live [&_svg]:size-4">{item.icon}</span>
+          <div className="min-w-0">
+            <p className="flex flex-wrap items-center gap-2 text-ui font-medium">
+              {t(`items.${item.key}`)}
+              <Badge variant={item.key === "mcpEndpoint" ? "yellow" : "green"} className="text-2xs">
+                {item.key === "mcpEndpoint" ? <><KeyRound className="size-3" /> {t("needsKey")}</> : t("noAuth")}
+              </Badge>
+            </p>
+            <p className="mt-0.5 text-xs text-muted-foreground">{t(`items.${item.key}Desc`)}</p>
+          </div>
         </div>
-      </div>
-      <code className="mt-3 block min-w-0 truncate rounded border border-border bg-background px-2 py-1.5 font-mono text-xs" title={item.publicUrl}>{item.publicUrl}</code>
-      <div className="mt-2 flex flex-wrap gap-1.5">
-        <CopyButton text={item.publicUrl} label={t("copyUrl")} />
-        {item.proxy && (
-          <Button size="xs" variant="ghost" onClick={() => setOpen((o) => !o)} aria-expanded={open}>
-            {open ? <EyeOff /> : <Eye />} {open ? t("hidePreview") : t("preview")}
-          </Button>
-        )}
-        {item.proxy && (
-          <Button size="xs" variant="ghost" asChild>
-            <a href={`${PROXY_BASE}${item.proxy}`} target="_blank" rel="noreferrer"><ExternalLink /> {t("openNew")}</a>
-          </Button>
-        )}
+        <code translate="no" className="block min-w-0 truncate font-mono text-xs text-muted-foreground lg:pl-0 pl-7" title={item.publicUrl}>{item.publicUrl}</code>
+        <div className="flex flex-wrap gap-1.5 pl-7 lg:justify-end lg:pl-0">
+          <CopyButton text={item.publicUrl} label={t("copyUrl")} />
+          {item.proxy && (
+            <Button size="xs" variant="ghost" onClick={() => setOpen((o) => !o)} aria-expanded={open}>
+              {open ? <EyeOff /> : <Eye />} {open ? t("hidePreview") : t("preview")}
+            </Button>
+          )}
+          {item.proxy && (
+            <Button size="xs" variant="ghost" asChild>
+              <a href={`${PROXY_BASE}${item.proxy}`} target="_blank" rel="noreferrer"><ExternalLink /> {t("openNew")}</a>
+            </Button>
+          )}
+        </div>
       </div>
       {open && (
         <div className="mt-3 min-w-0">
@@ -117,7 +120,7 @@ function DiscoveryItem({ item }: { item: Item }) {
           )}
         </div>
       )}
-    </Card>
+    </li>
   );
 }
 
@@ -262,13 +265,12 @@ export default function DevelopersPage() {
         </div>
       </Card>
 
-      <section className="mb-6">
-        <h2 className="mb-1 text-base font-semibold">{t("discovery")}</h2>
-        <p className="mb-3 max-w-3xl text-ui text-muted-foreground">{t("discoveryDesc")}</p>
-        <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
+      <Panel title={t("discovery")} className="mb-6" bodyClassName="p-0">
+        <p className="border-b border-border px-4 py-2.5 text-ui text-muted-foreground">{t("discoveryDesc")}</p>
+        <ul className="m-0 list-none divide-y divide-border p-0">
           {ITEMS.map((it) => <DiscoveryItem key={it.key} item={it} />)}
-        </div>
-      </section>
+        </ul>
+      </Panel>
 
       <div className="mb-6"><ToolSchemas /></div>
 

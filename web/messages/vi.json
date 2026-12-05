@@ -3611,5 +3611,16 @@
     "erroring": "đang lỗi",
     "summary": "{n} nhà đã kết nối · {err} lỗi",
     "empty": "Chưa kết nối nhà cung cấp nào. Mở tab Tài khoản để thêm key."
+  },
+  "authShell": {
+    "home": "Boxmes, trang chủ",
+    "label": "Trạm điều phối",
+    "t1": "Máy cho agent.",
+    "t2": "Không bao giờ hết chỗ.",
+    "r1": "Cổng điều phối 01",
+    "r2": "▸ Mở cửa",
+    "r3": "E2B · Novita · Daytona",
+    "r4": "$5 miễn phí ✓",
+    "foot": "$5 credit một lần · không cần thẻ"
   }
 }
