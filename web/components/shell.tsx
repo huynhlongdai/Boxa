@@ -7,7 +7,8 @@ import { usePathname, useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import * as DialogPrimitive from "@radix-ui/react-dialog";
 import { Command as CmdIcon, Inbox, Languages, LayoutGrid, LogOut, MoreHorizontal, Rocket, Settings as SettingsIcon, Wrench } from "lucide-react";
-import { NAV, NAV_GROUPS, isActive, visibleNav, type NavItem, type NavKey } from "./nav";
+import { NAV, NAV_GROUPS, PLATFORM_HOME, PLATFORM_NAV, WORKSPACE_NAV, isActive, isPlatformPath, visibleNav, type NavItem, type NavKey } from "./nav";
+import { PaMark, PlatformModePill } from "./boxmes/platform";
 import { usePalette } from "./command-palette";
 import { ThemeToggle } from "./theme";
 import { DialogContent, DialogHeader, DialogTitle, SheetContent } from "./ui/dialog";
@@ -47,7 +48,8 @@ function MaintenanceBanner() {
   );
 }
 
-const RAIL_ORDER: NavKey[] = ["overview", "boxes", "agents", "infra", "costs", "approvals", "audit"];
+// Rail chính = chỉ tính năng của workspace. Khu quản trị nền tảng có lối vào riêng ở đáy rail (PlatformRailLink).
+const RAIL_ORDER: NavKey[] = ["overview", "boxes", "agents", "costs", "approvals", "audit"];
 
 function RailLink({ n, pathname, pending, label }: { n: NavItem; pathname: string; pending: number; label: string }) {
   const tr = useTranslations("nav.rail");
@@ -81,7 +83,7 @@ function RailLink({ n, pathname, pending, label }: { n: NavItem; pathname: strin
 function RailMore({ show, pathname }: { show: (n: NavItem) => boolean; pathname: string }) {
   const tn = useTranslations("nav");
   const router = useRouter();
-  const groups = NAV_GROUPS.map((g) => ({ ...g, items: g.items.filter((n) => !n.rail && !n.soon && n.key !== "settings" && show(n)) })).filter((g) => g.items.length);
+  const groups = NAV_GROUPS.filter((g) => !g.platform).map((g) => ({ ...g, items: g.items.filter((n) => !n.rail && !n.soon && n.key !== "settings" && show(n)) })).filter((g) => g.items.length);
   const active = groups.some((g) => g.items.some((n) => isActive(pathname, n.href)));
   return (
     <Menu
@@ -116,6 +118,33 @@ function RailMore({ show, pathname }: { show: (n: NavItem) => boolean; pathname:
       <MenuSeparator />
       <MenuItem onSelect={() => router.push("/onboarding")}><Rocket aria-hidden /> {tn("onboarding")}</MenuItem>
     </Menu>
+  );
+}
+
+/** Lối vào DUY NHẤT của khu quản trị nền tảng trên rail: đáy rail, trên Cài đặt, có vạch ngăn + dấu PA. Chỉ PA thấy. */
+function PlatformRailLink({ pathname }: { pathname: string }) {
+  const tn = useTranslations("nav");
+  const active = isPlatformPath(pathname);
+  return (
+    <>
+      <span aria-hidden className="mx-auto mb-1 h-px w-9 bg-border-strong" />
+      <Link
+        href={PLATFORM_HOME}
+        title={tn("platformArea")}
+        aria-label={tn("platformArea")}
+        aria-current={active ? "page" : undefined}
+        data-platform-rail
+        className={cn(
+          "relative flex h-[52px] w-full flex-col items-center justify-center gap-1 transition-colors duration-fast focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring",
+          active
+            ? "bg-alert/[0.06] text-alert before:absolute before:inset-y-3 before:left-0 before:w-0.5 before:bg-alert before:shadow-[0_0_10px_hsl(var(--alert))]"
+            : "text-muted-foreground hover:text-foreground",
+        )}
+      >
+        <PaMark className="h-[19px] min-w-[26px]" />
+        <span aria-hidden className="max-w-[66px] truncate font-mono text-2xs uppercase leading-3 tracking-[0.02em]">{tn("rail.platform")}</span>
+      </Link>
+    </>
   );
 }
 
@@ -207,13 +236,14 @@ function CommandField({ className }: { className?: string }) {
   );
 }
 
-function Crumb({ pathname }: { pathname: string }) {
+function Crumb({ pathname, platformAdmin }: { pathname: string; platformAdmin: boolean }) {
   const tn = useTranslations("nav");
-  const cur = NAV.find((n) => isActive(pathname, n.href));
+  const platform = platformAdmin && isPlatformPath(pathname);
+  const cur = (platform ? PLATFORM_NAV : NAV).find((n) => isActive(pathname, n.href));
   return (
-    <nav aria-label={tn("breadcrumb")} className="hidden min-w-0 items-center gap-2 font-mono text-xs text-muted-foreground lg:flex">
+    <nav aria-label={tn("breadcrumb")} className="hidden min-w-0 items-center gap-2 whitespace-nowrap font-mono text-xs text-muted-foreground lg:flex">
       <span aria-hidden className="text-border-strong">/</span>
-      <span>fleet</span>
+      {platform ? <Link href={PLATFORM_HOME} className="text-alert hover:underline">{tn("platformArea")}</Link> : <span>fleet</span>}
       {cur && (
         <>
           <span aria-hidden className="text-border-strong">/</span>
@@ -255,8 +285,10 @@ export function Shell({ children }: { children: React.ReactNode }) {
   const pending = ov?.approvals_pending ?? 0;
   const show = (n: NavItem) => Boolean(session) && visibleNav(n, can, platformAdmin);
   const rail = RAIL_ORDER.map((k) => NAV.find((n) => n.key === k)).filter((n): n is NavItem => Boolean(n && show(n)));
-  const moreItems = NAV.filter((n) => !n.mobileTab && !n.soon && show(n));
-  const moreActive = moreItems.some((n) => isActive(pathname, n.href));
+  const moreItems = WORKSPACE_NAV.filter((n) => !n.mobileTab && !n.soon && show(n));
+  const platformItems = PLATFORM_NAV.filter(show);
+  const inPlatform = isPlatformPath(pathname);
+  const moreActive = moreItems.some((n) => isActive(pathname, n.href)) || inPlatform;
   const logoutFn = useLogout();
   const logout = () => logoutFn(false);
   const settingsActive = isActive(pathname, "/settings");
@@ -273,6 +305,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
           <RailMore show={show} pathname={pathname} />
         </nav>
         <div className="flex w-full flex-col items-center gap-1 pb-3">
+          {platformAdmin && session && <PlatformRailLink pathname={pathname} />}
           <Link
             href="/settings"
             title={tn("settings")}
@@ -294,11 +327,11 @@ export function Shell({ children }: { children: React.ReactNode }) {
         {/* Top bar */}
         <header className="sticky top-0 z-30 flex h-14 items-center gap-3 border-b border-border bg-background/90 px-3 backdrop-blur supports-[backdrop-filter]:bg-background/80 md:gap-4 md:px-5">
           <span className="md:hidden"><Logo /></span>
-          <div className="flex min-w-0 items-center gap-2">
+          <div className="flex min-w-0 items-center gap-2 lg:shrink-0">
             <WorkspaceSwitcher className="max-w-[9.5rem] sm:max-w-[13rem]" />
-            <Crumb pathname={pathname} />
+            <Crumb pathname={pathname} platformAdmin={platformAdmin} />
           </div>
-          <LivePill className="hidden sm:inline-flex" />
+          {inPlatform && platformAdmin ? <PlatformModePill className="hidden sm:inline-flex" /> : <LivePill className="hidden sm:inline-flex" />}
           <CommandField className="hidden w-[min(380px,30vw)] lg:flex" />
           <div className="ml-auto flex items-center gap-2 md:gap-3">
             <RunwayGauge className="hidden md:flex" />
@@ -366,6 +399,27 @@ export function Shell({ children }: { children: React.ReactNode }) {
                 <LogOut className="size-5" strokeWidth={1.5} /> <span className="text-center leading-tight">{tn("logout")}</span>
               </button>
             </div>
+            {platformItems.length > 0 && (
+              <div className="mt-4 border-t border-alert/25 pt-3" data-platform-more>
+                <p className="lbl mb-2 flex items-center gap-2 text-alert"><PaMark /> {tn("platformArea")}</p>
+                <div className="grid grid-cols-3 gap-2">
+                  {platformItems.map((n) => (
+                    <Link
+                      key={n.href}
+                      href={n.href}
+                      onClick={() => setMoreOpen(false)}
+                      className={cn(
+                        "flex flex-col items-center gap-1.5 border p-3 text-xs",
+                        isActive(pathname, n.href) ? "border-alert/50 bg-alert/10 text-alert" : "border-alert/20 bg-surface",
+                      )}
+                    >
+                      <n.icon className="size-5" strokeWidth={1.5} />
+                      <span className="text-center leading-tight">{tn(n.key)}</span>
+                    </Link>
+                  ))}
+                </div>
+              </div>
+            )}
             <p className="lbl mb-2 mt-4 flex items-center gap-1.5"><Languages className="size-4" aria-hidden /> {ts("language")}</p>
             <LocaleGrid onChanged={() => setMoreOpen(false)} />
             <div className="mt-4 flex items-center justify-between gap-3">

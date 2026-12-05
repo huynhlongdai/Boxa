@@ -14,7 +14,8 @@ import { useApi } from "@/lib/hooks";
 import { useFmt } from "@/lib/format";
 import { strip } from "@/lib/text";
 import type { Box, List, Overview } from "@/lib/types";
-import { NAV, visibleNav } from "./nav";
+import { PLATFORM_NAV, WORKSPACE_NAV, visibleNav } from "./nav";
+import { PaMark } from "./boxmes/platform";
 import { useSession } from "@/lib/session";
 import { PERMS } from "@/lib/types";
 import { useEmergency } from "./boxmes/emergency";
@@ -163,7 +164,7 @@ export function CommandPaletteProvider({ children }: { children: React.ReactNode
                       </Command.Item>}
                     </Command.Group>
                     <Command.Group heading={t("groupGoto")}>
-                      {NAV.filter((n) => !n.soon && visibleNav(n, can, platformAdmin)).map((n) => (
+                      {WORKSPACE_NAV.filter((n) => !n.soon && visibleNav(n, can, platformAdmin)).map((n) => (
                         <Command.Item key={n.href} value={`${t("goto")} go ${tn(n.key)} ${n.key} ${n.href}${n.key === "developers" ? ` ${t("aliases.developers")}` : ""}`} className={item} onSelect={() => { close(); router.push(n.href); }}>
                           <n.icon /> {tn(n.key)}
                         </Command.Item>
@@ -172,6 +173,16 @@ export function CommandPaletteProvider({ children }: { children: React.ReactNode
                         <Rocket /> {tn("onboarding")}
                       </Command.Item>
                     </Command.Group>
+                    {platformAdmin && (
+                      <Command.Group heading={tn("platformArea")} data-platform-group>
+                        {PLATFORM_NAV.filter((n) => visibleNav(n, can, platformAdmin)).map((n) => (
+                          <Command.Item key={n.href} value={`${t("goto")} go ${tn("platformArea")} platform admin ${tn(n.key)} ${n.key} ${n.href}`} className={item} onSelect={() => { close(); router.push(n.href); }}>
+                            <n.icon /> {tn(n.key)}
+                            <PaMark className="ml-auto" />
+                          </Command.Item>
+                        ))}
+                      </Command.Group>
+                    )}
                     {(boxes?.items.length ?? 0) > 0 && (
                       <Command.Group heading={t("groupBoxes")}>
                         {boxes!.items.slice(0, 12).map((b) => (

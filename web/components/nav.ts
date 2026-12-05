@@ -89,7 +89,7 @@ export const NAV_GROUPS: NavGroup[] = [
     key: "platform",
     platform: true,
     items: [
-      { href: "/infra", key: "infra", rail: true, icon: Server, platform: true },
+      { href: "/infra", key: "infra", icon: Server, platform: true },
       { href: "/admin", key: "admin", icon: ShieldCheck, platform: true },
       // v2.4: hộp thư góp ý từ widget trong app (công cụ tạm cho dev)
       { href: "/admin/feedback", key: "feedback", icon: MessageSquareWarning, platform: true },
@@ -97,8 +97,22 @@ export const NAV_GROUPS: NavGroup[] = [
   },
 ];
 
+/**
+ * Khu "Quản trị nền tảng" (PA): hạ tầng + hệ thống/người dùng + góp ý. Không phải tính năng của workspace:
+ * không nằm trên rail chính, chỉ có MỘT lối vào riêng ở đáy rail (trên Cài đặt), nhóm riêng trong ⌘K và "Thêm".
+ */
+export const PLATFORM_HOME = "/infra";
+export const PLATFORM_NAV: NavItem[] = NAV_GROUPS.filter((g) => g.platform).flatMap((g) => g.items);
+
+/** Đang ở trong khu quản trị nền tảng? (/infra…, /admin…) */
+export function isPlatformPath(pathname: string) {
+  return ["/infra", "/admin"].some((p) => pathname === p || pathname.startsWith(`${p}/`));
+}
+
 /** Danh sách phẳng (bảng lệnh ⌘K, tab "Thêm" trên mobile). */
 export const NAV: NavItem[] = NAV_GROUPS.flatMap((g) => g.items);
+/** Chỉ các mục của workspace (không gồm khu quản trị nền tảng). */
+export const WORKSPACE_NAV: NavItem[] = NAV_GROUPS.filter((g) => !g.platform).flatMap((g) => g.items);
 
 /** Mục nav người dùng được thấy (theo quyền + quản trị nền tảng). */
 export function visibleNav(item: NavItem, can: (p: Perm) => boolean, platformAdmin: boolean) {

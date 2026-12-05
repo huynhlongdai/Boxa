@@ -1,7 +1,7 @@
 {
   "admin": {
-    "title": "Admin",
-    "desc": "System health, jobs, audit, quotas and maintenance.",
+    "title": "System & users",
+    "desc": "System health, jobs, audit, quotas, maintenance, users and workspaces across the platform.",
     "scope": "admin scope",
     "tabs": {
       "system": "System",
@@ -839,7 +839,7 @@
     "secrets": "Secrets",
     "developers": "For agents",
     "settings": "Settings",
-    "admin": "Admin",
+    "admin": "System & users",
     "onboarding": "First-time setup",
     "onboardingShort": "Setup",
     "more": "More",
@@ -855,7 +855,7 @@
       "resources": "Resources",
       "money": "Money",
       "integrations": "Integrations",
-      "platform": "Platform"
+      "platform": "Platform admin"
     },
     "audit": "Audit log",
     "feedback": "Feedback",
@@ -868,9 +868,11 @@
       "approvals": "Inbox",
       "audit": "Audit",
       "more": "More",
-      "settings": "Settings"
+      "settings": "Settings",
+      "platform": "Platform"
     },
-    "breadcrumb": "Breadcrumb"
+    "breadcrumb": "Breadcrumb",
+    "platformArea": "Platform admin"
   },
   "notFound": {
     "title": "Page not found",
@@ -3672,5 +3674,17 @@
     "r3": "E2B · Novita · Daytona",
     "r4": "$5 free ✓",
     "foot": "$5 credit once · no card"
+  },
+  "platformArea": {
+    "title": "Platform admin",
+    "mode": "Platform admin mode",
+    "badge": "PA",
+    "hint": "System-wide, outside any workspace. Customers never see this area.",
+    "subnav": "Platform admin sections",
+    "back": "Back to workspace",
+    "forbiddenCode": "403",
+    "forbiddenTitle": "Platform admins only",
+    "forbiddenBody": "This page manages infrastructure and users for all of Boxmes, not your workspace. This account is not a platform admin.",
+    "forbiddenHome": "Back to Overview"
   }
 }

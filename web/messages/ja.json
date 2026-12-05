@@ -1,7 +1,7 @@
 {
   "admin": {
-    "title": "管理",
-    "desc": "システムの状態、ジョブ、監査、クォータ、メンテナンス。",
+    "title": "システムとユーザー",
+    "desc": "プラットフォーム全体のシステム状態、ジョブ、監査、クォータ、メンテナンス、ユーザー、ワークスペース。",
     "scope": "admin スコープ",
     "tabs": {
       "system": "システム",
@@ -839,7 +839,7 @@
     "secrets": "シークレット",
     "developers": "エージェント連携",
     "settings": "設定",
-    "admin": "管理",
+    "admin": "システムとユーザー",
     "onboarding": "初期セットアップ",
     "onboardingShort": "初期設定",
     "more": "その他",
@@ -855,7 +855,7 @@
       "resources": "リソース",
       "money": "お金",
       "integrations": "連携",
-      "platform": "プラットフォーム"
+      "platform": "プラットフォーム管理"
     },
     "audit": "監査ログ",
     "feedback": "フィードバック",
@@ -868,9 +868,11 @@
       "approvals": "要対応",
       "audit": "監査",
       "more": "その他",
-      "settings": "設定"
+      "settings": "設定",
+      "platform": "基盤"
     },
-    "breadcrumb": "現在地"
+    "breadcrumb": "現在地",
+    "platformArea": "プラットフォーム管理"
   },
   "notFound": {
     "title": "ページが見つかりません",
@@ -3672,5 +3674,17 @@
     "r3": "E2B · Novita · Daytona",
     "r4": "$5 free ✓",
     "foot": "$5 クレジット（1 回）· カード不要"
+  },
+  "platformArea": {
+    "title": "プラットフォーム管理",
+    "mode": "プラットフォーム管理モード",
+    "badge": "PA",
+    "hint": "システム全体の設定で、どのワークスペースにも属しません。顧客にはこの領域は表示されません。",
+    "subnav": "プラットフォーム管理のセクション",
+    "back": "ワークスペースに戻る",
+    "forbiddenCode": "403",
+    "forbiddenTitle": "プラットフォーム管理者専用",
+    "forbiddenBody": "このページは Boxmes 全体のインフラとユーザーを管理します。あなたのワークスペースのページではありません。このアカウントはプラットフォーム管理者ではありません。",
+    "forbiddenHome": "概要に戻る"
   }
 }

@@ -1,7 +1,7 @@
 {
   "admin": {
-    "title": "管理",
-    "desc": "系统健康、任务、审计、配额与维护。",
+    "title": "系统与用户",
+    "desc": "整个平台的系统健康、作业、审计、配额、维护、用户和工作区。",
     "scope": "admin 权限",
     "tabs": {
       "system": "系统",
@@ -839,7 +839,7 @@
     "secrets": "密钥",
     "developers": "接入智能体",
     "settings": "设置",
-    "admin": "管理",
+    "admin": "系统与用户",
     "onboarding": "首次设置",
     "onboardingShort": "首次设置",
     "more": "更多",
@@ -855,7 +855,7 @@
       "resources": "资源",
       "money": "费用",
       "integrations": "集成",
-      "platform": "平台"
+      "platform": "平台管理"
     },
     "audit": "审计日志",
     "feedback": "反馈",
@@ -868,9 +868,11 @@
       "approvals": "待处理",
       "audit": "审计",
       "more": "更多",
-      "settings": "设置"
+      "settings": "设置",
+      "platform": "平台"
     },
-    "breadcrumb": "位置"
+    "breadcrumb": "位置",
+    "platformArea": "平台管理"
   },
   "notFound": {
     "title": "找不到该页面",
@@ -3672,5 +3674,17 @@
     "r3": "E2B · Novita · Daytona",
     "r4": "$5 免费 ✓",
     "foot": "一次性 $5 额度 · 无需信用卡"
+  },
+  "platformArea": {
+    "title": "平台管理",
+    "mode": "平台管理模式",
+    "badge": "PA",
+    "hint": "全系统范围，不属于任何工作区。客户看不到此区域。",
+    "subnav": "平台管理分区",
+    "back": "返回工作区",
+    "forbiddenCode": "403",
+    "forbiddenTitle": "仅限平台管理员",
+    "forbiddenBody": "此页面管理整个 Boxmes 的基础设施和用户，不属于你的工作区。此账号不是平台管理员。",
+    "forbiddenHome": "返回总览"
   }
 }

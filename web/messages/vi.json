@@ -1,7 +1,7 @@
 {
   "admin": {
-    "title": "Quản trị",
-    "desc": "Sức khoẻ hệ thống, job, audit, quota và bảo trì.",
+    "title": "Hệ thống & người dùng",
+    "desc": "Sức khoẻ hệ thống, job, audit, quota, bảo trì, người dùng và workspace của toàn nền tảng.",
     "scope": "scope admin",
     "tabs": {
       "system": "Hệ thống",
@@ -839,7 +839,7 @@
     "secrets": "Secrets",
     "developers": "Cho agent",
     "settings": "Cài đặt",
-    "admin": "Quản trị",
+    "admin": "Hệ thống & người dùng",
     "onboarding": "Khởi động lần đầu",
     "onboardingShort": "Lần đầu",
     "more": "Thêm",
@@ -855,7 +855,7 @@
       "resources": "Tài nguyên",
       "money": "Tiền",
       "integrations": "Tích hợp",
-      "platform": "Nền tảng"
+      "platform": "Quản trị nền tảng"
     },
     "audit": "Nhật ký audit",
     "feedback": "Góp ý",
@@ -868,9 +868,11 @@
       "approvals": "Cần anh",
       "audit": "Nhật ký",
       "more": "Thêm",
-      "settings": "Cài đặt"
+      "settings": "Cài đặt",
+      "platform": "Nền tảng"
     },
-    "breadcrumb": "Vị trí"
+    "breadcrumb": "Vị trí",
+    "platformArea": "Quản trị nền tảng"
   },
   "notFound": {
     "title": "Không tìm thấy trang này",
@@ -3672,5 +3674,17 @@
     "r3": "E2B · Novita · Daytona",
     "r4": "$5 miễn phí ✓",
     "foot": "$5 credit một lần · không cần thẻ"
+  },
+  "platformArea": {
+    "title": "Quản trị nền tảng",
+    "mode": "Chế độ quản trị nền tảng",
+    "badge": "PA",
+    "hint": "Toàn hệ thống, không thuộc workspace nào. Khách hàng không thấy khu này.",
+    "subnav": "Mục quản trị nền tảng",
+    "back": "Về workspace",
+    "forbiddenCode": "403",
+    "forbiddenTitle": "Chỉ dành cho quản trị nền tảng",
+    "forbiddenBody": "Trang này quản lý hạ tầng và người dùng của toàn bộ Boxmes, không thuộc workspace của anh. Tài khoản này không có quyền quản trị nền tảng.",
+    "forbiddenHome": "Về Tổng quan"
   }
 }
